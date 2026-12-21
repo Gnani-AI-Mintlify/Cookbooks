@@ -1,0 +1,18 @@
+{
+  "school": "Government Primary School, Rampur",
+  "class": "Class 3 B",
+  "language": "hi-IN",
+  "teacher_voice": "Kalpana",
+  "target_wcpm": 110,
+  "_target_note": "Words correct per minute expected for this grade. Use your state or programme benchmark. The sample is high because its readers are adult Timbre voices, not children.",
+  "passage": {
+    "id": "barish-ka-din",
+    "title": "बारिश का दिन",
+    "text": "आज सुबह से बादल छाए थे। मीना ने खिड़की से बाहर देखा। तभी ज़ोर से बारिश होने लगी। आँगन में पानी भर गया। मीना ने कागज़ की एक नाव बनाई। उसने नाव को पानी में छोड़ दिया। नाव धीरे धीरे तैरने लगी। छोटा भाई ताली बजाकर हँसने लगा। माँ ने दोनों को गरम पकौड़े दिए।"
+  },
+  "students": [
+    {"id": "s01", "name": "आरव", "recording": "sample_readings/s01.wav"},
+    {"id": "s02", "name": "प्रिया", "recording": "sample_readings/s02.wav"},
+    {"id": "s03", "name": "कबीर", "recording": "sample_readings/s03.wav"}
+  ]
+}

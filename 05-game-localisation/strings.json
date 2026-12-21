@@ -1,0 +1,11 @@
+{
+  "source_language": "en-IN",
+  "lines": [
+    {"key": "guard_halt", "character": "guard", "text": "Halt! Nobody enters the fort after sunset."},
+    {"key": "guard_bribe", "character": "guard", "text": "<giggle> Ten coins? You think I'm that cheap?"},
+    {"key": "merchant_hello", "character": "merchant", "text": "<laugh> Welcome, traveller! Best spices this side of the river."},
+    {"key": "merchant_secret", "character": "merchant", "text": "<whispers> Come closer. I know a tunnel under the east wall."},
+    {"key": "oracle_warning", "character": "oracle", "text": "<slow> The river remembers every name. <pauses> Even yours."},
+    {"key": "kid_found_map", "character": "kid", "text": "<giggle> Look what I found! <pauses> It's a map!"}
+  ]
+}

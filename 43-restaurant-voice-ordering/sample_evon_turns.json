@@ -1,0 +1,133 @@
+{
+  "delivery_order": [
+    {
+      "tool_calls": [
+        {
+          "name": "add_item",
+          "arguments": {
+            "item_id": "chicken_biryani",
+            "qty": 2
+          }
+        },
+        {
+          "name": "add_item",
+          "arguments": {
+            "item_id": "paneer_tikka",
+            "qty": 1
+          }
+        },
+        {
+          "name": "suggest_addons",
+          "arguments": {}
+        }
+      ],
+      "reply": "क्या आप रायता या गुलाब जामुन में से कोई लेना चाहेंगे?"
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "add_item",
+          "arguments": {
+            "item_id": "raita",
+            "qty": 2
+          }
+        },
+        {
+          "name": "set_order_type",
+          "arguments": {
+            "order_type": "delivery",
+            "customer_name": "सुरेश वर्मा",
+            "address": "बी बारा, सेक्टर सी",
+            "area": "अलीगंज"
+          }
+        },
+        {
+          "name": "review_order",
+          "arguments": {}
+        }
+      ],
+      "reply": "सुरेश जी, आपका ऑर्डर कन्फर्म हो गया है। दो चिकन बिरयानी, एक पनीर टिक्का, दो रायता और डिलीवरी फीस सहित कुल 1100 रुपये का भुगतान होगा। डिलीवरी अलीगंज में बी बारा, सेक्टर सी पर होगी। धन्यवाद!"
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {}
+        }
+      ],
+      "reply": "सुरेश जी, आपका ऑर्डर नंबर 211 कन्फर्म हो गया है और यह 45 मिनट में तैयार हो जाएगा। धन्यवाद!"
+    }
+  ],
+  "pickup_sold_out": [
+    {
+      "tool_calls": [
+        {
+          "name": "add_item",
+          "arguments": {
+            "item_id": "mutton_korma",
+            "qty": 1
+          }
+        },
+        {
+          "name": "add_item",
+          "arguments": {
+            "item_id": "rumali_roti",
+            "qty": 4
+          }
+        },
+        {
+          "name": "suggest_addons",
+          "arguments": {}
+        }
+      ],
+      "reply": "क्या आप कोई और व्यंजन लेना चाहेंगी?"
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "add_item",
+          "arguments": {
+            "item_id": "chicken_korma",
+            "qty": 1
+          }
+        },
+        {
+          "name": "set_order_type",
+          "arguments": {
+            "order_type": "pickup",
+            "customer_name": "नाज़िया",
+            "address": "",
+            "area": ""
+          }
+        },
+        {
+          "name": "review_order",
+          "arguments": {}
+        }
+      ],
+      "reply": "आपका ऑर्डर रिव्यू हो गया है। क्या आप इसे प्लेस करना चाहेंगी?"
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "place_order",
+          "arguments": {}
+        }
+      ],
+      "reply": "आपका ऑर्डर प्लेस हो गया है, ऑर्डर नंबर 212 है और यह 25 मिनट में तैयार हो जाएगा। धन्यवाद!"
+    }
+  ],
+  "late_order_complaint": [
+    {
+      "tool_calls": [
+        {
+          "name": "hand_to_staff",
+          "arguments": {
+            "reason": "Late order complaint"
+          }
+        }
+      ],
+      "reply": "मैनेजर आपकी बात सुनेंगे और ऑर्डर नंबर 210 की समस्या को तुरंत सुलझाएंगे।"
+    }
+  ]
+}

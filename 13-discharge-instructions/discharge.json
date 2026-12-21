@@ -1,0 +1,19 @@
+{
+  "patient_ref": "IP-26-04817",
+  "language": "hi-IN",
+  "voice": "Kalpana",
+  "medicines": [
+    {"name": "Metformin 500 mg", "dose": "1 tablet", "times": ["morning", "night"], "food": "after food", "days": 30},
+    {"name": "Amlodipine 5 mg", "dose": "1 tablet", "times": ["morning"], "food": "after breakfast", "days": 30},
+    {"name": "Pantoprazole 40 mg", "dose": "1 tablet", "times": ["morning"], "food": "before breakfast", "days": 14}
+  ],
+  "care": [
+    "Walk for 20 minutes every morning.",
+    "Check your sugar before breakfast and write it down."
+  ],
+  "warning_signs": [
+    "Chest pain or trouble breathing.",
+    "Sugar below 70, with sweating or shaking."
+  ],
+  "follow_up": "Come to the medicine OPD on 7 December and bring your sugar readings."
+}

@@ -1,0 +1,43 @@
+{
+  "_note": "Made-up callers, voiced by Timbre 3 with make-sample. phone is the caller ID the phone system gives you; turns are what the caller says, in order.",
+  "calls": [
+    {
+      "id": "hi_new_booking",
+      "phone": "+91 98450 11223",
+      "language": "hi-IN",
+      "voice": "Harshad",
+      "turns": [
+        "नमस्ते, मुझे कल सुबह दस बजे डॉक्टर मेहता को दिखाना है। मेरा नाम राकेश कुमार है।",
+        "ठीक है, साढ़े दस बजे कर दीजिए।"
+      ]
+    },
+    {
+      "id": "ta_reschedule",
+      "phone": "+91 98860 44556",
+      "language": "ta-IN",
+      "voice": "Chetana",
+      "turns": [
+        "வணக்கம், வியாழக்கிழமை டாக்டர் ராவ் கிட்ட என் அப்பாயிண்ட்மென்ட் இருக்கு. அதை வெள்ளிக்கிழமை சாயங்காலத்துக்கு மாத்த முடியுமா?",
+        "சரி, ஐந்தரை மணிக்கு மாத்திடுங்க."
+      ]
+    },
+    {
+      "id": "bn_cancel",
+      "phone": "+91 98300 77889",
+      "language": "bn-IN",
+      "voice": "Prakash",
+      "turns": [
+        "নমস্কার, শনিবার ডাক্তার রাওয়ের সঙ্গে আমার যে অ্যাপয়েন্টমেন্টটা আছে, সেটা বাতিল করতে চাই।"
+      ]
+    },
+    {
+      "id": "hi_medical_question",
+      "phone": "+91 99723 40018",
+      "language": "hi-IN",
+      "voice": "Kalpana",
+      "turns": [
+        "मेरे बेटे को कल रात से तेज़ बुखार है, कौन सी दवा दे दूँ?"
+      ]
+    }
+  ]
+}

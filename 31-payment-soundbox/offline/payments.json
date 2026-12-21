@@ -1,0 +1,13 @@
+{
+  "_note": "A morning at the counter. Only id and amount are used; note is for you.",
+  "payments": [
+    {"id": "p1", "amount": 20, "note": "two cups of chai"},
+    {"id": "p2", "amount": 1499, "note": "monthly grocery top-up"},
+    {"id": "p3", "amount": 250, "note": "atta, 5 kg"},
+    {"id": "p4", "amount": 500, "note": "a recharge"},
+    {"id": "p5", "amount": 12050.50, "note": "a sweet-shop order for a wedding"},
+    {"id": "p6", "amount": 1, "note": "a toffee"},
+    {"id": "p7", "amount": 0.75, "note": "change for a coin"},
+    {"id": "p8", "amount": 100000, "note": "a wholesale payment"}
+  ]
+}

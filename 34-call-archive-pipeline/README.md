@@ -1,0 +1,2095 @@
+# Multilingual call-archive pipeline for banks and call centres
+
+> **Reading this in VS Code, Notepad or TextEdit?** You're looking at the raw text, full of symbols like `#`, `**`, `|` and `` ``` ``. In **VS Code**, press **Ctrl + Shift + V** (Mac: **Cmd + Shift + V**) to see the formatted page, with real headings, bold text, tables and clickable links. On GitHub the page is formatted automatically.
+
+Turn a folder of recorded customer calls into one searchable file that says who said what and when, lists the amounts and account numbers mentioned, and hides phone numbers, OTPs and customer names, so the calls can finally be searched and audited.
+
+> **Hear the result first:** open [sample.mp3](sample.mp3). It is 57 seconds of the three sample calls, mixed to mono: Sunita, on a noisy street, asking about a ₹25,000 NEFT and reading out her account number; Rohan converting a ₹1,20,000 laptop purchase into EMI; and Mahesh starting to read out an OTP before the agent stops him. In the archive, the account number, the OTP and the names come out masked.
+
+| | |
+|---|---|
+| **Time needed** | About 20 minutes the first time |
+| **Cost** | About ₹1.25 to archive the three sample calls (224 seconds of audio). The optional accuracy test is about ₹5 more. The test in [Step 4](#step-4-test-it-for-free) is free. |
+| **Difficulty** | Intermediate. No coding, but you list your calls in a settings file. |
+| **Language of the sample** | Two calls in Hindi mixed with English, written in Hindi script (देवनागरी), and one in Indian English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
+| **What else you need** | Nothing for the first run. For your own calls: the recordings, and ffmpeg (free) if they aren't WAV or MP3. |
+
+## Contents
+
+1. [What this does, in plain words](#what-this-does-in-plain-words)
+2. [Which languages does this work with?](#which-languages-does-this-work-with)
+3. [What's in this folder](#whats-in-this-folder)
+4. [Before you start (one time only)](#before-you-start-one-time-only)
+5. [How to copy the commands in this guide](#how-to-copy-the-commands-in-this-guide)
+6. [Run it, step by step](#run-it-step-by-step)
+7. [Make it your own](#make-it-your-own)
+8. [Use it in your bank's systems](#use-it-in-your-banks-systems)
+9. [If something goes wrong](#if-something-goes-wrong)
+10. [How it works, in one picture](#how-it-works-in-one-picture)
+11. [For developers: how the code works](#for-developers-how-the-code-works)
+12. [Privacy](#privacy)
+13. [Cost](#cost)
+14. [Next steps](#next-steps)
+
+## What this does, in plain words
+
+It is built for the call centre of a co-operative bank in Pune. Every call is recorded, but the recordings sit in a folder nobody can search. When a customer complains about a failed transfer, or an auditor asks how often agents warn customers about OTPs, someone has to listen to calls one by one. The recordings also hold account numbers and OTPs, so they can't simply be handed to a search tool.
+
+**You give it two things:**
+
+| What | What's in it | Example |
+|---|---|---|
+| **The recordings** | One audio file per call. Most call recorders save **stereo**: the agent on the left, the customer on the right. Older ones save **mono**, both people on one channel. Three made-up sample calls are included, so you don't need any for the first run. | `call_01.wav` |
+| **A list of the calls** ([calls.json](calls.json)) | For each call: its file, its language, and the customer's name (so it can be masked). At the top: your bank's own words, such as product names and branches. | `"language_code": "hi-IN,en-IN"`, `"names": ["सुनीता", "देशमुख"]` |
+
+**For each call, it:**
+
+| Step | What happens | Which Gnani service does it |
+|---|---|---|
+| 1. **Splits** | A stereo call is split into two files, one per person, so it always knows who said what. A mono call is sent as it is. | Your computer |
+| 2. **Listens** | Writes down every word, with times. It cleans up background noise first, and is given your bank's words so it spells them the same way every time. For a mono call, it works out which voice is which. | **Prisma**, Gnani's speech-to-text service (it turns speech into written text) |
+| 3. **Finds the numbers** | Turns spoken numbers into digits ("पच्चीस हज़ार रुपये" becomes `25000 रुपये`), and picks out amounts and account numbers. | Your computer |
+| 4. **Masks** | Replaces account numbers, card numbers, phone numbers, OTPs, Aadhaar numbers and the customer's name with labels such as `[ACCOUNT ending 4821]` and `[OTP]`. | Your computer |
+| 5. **Saves** | Writes one line per turn to a searchable file. | Your computer |
+
+Gnani's text-to-speech service, **Timbre 3**, is only used to make the sample calls, so no real customer's voice is in this folder.
+
+**Only Prisma hears the calls.** Finding numbers and masking happen on your computer, with plain rules you can read, so no AI writing model ever sees an account number.
+
+**It can also check itself.** The sample calls come with the correct words written down. The `evaluate` command sends them to Prisma four ways (plain, with noise clean-up, with your bank's words, with both) and scores each one, so you can see what each setting is worth before you archive thousands of calls.
+
+**You get:**
+
+| You get | What it is |
+|---|---|
+| **The archive** (`archive.jsonl`) | One line per turn: the call, the time, who spoke, the masked text, and the amounts and account numbers found. Any search tool can read it. |
+| **A summary per call** (`calls.csv`) | One row per call, with its amounts, account endings and what was masked. Opens in Excel. |
+| **Readable transcripts** (`transcripts/call_01.md` …) | Each call as a masked, time-stamped conversation. |
+| **An accuracy report** (`accuracy.md`, optional) | How well Prisma heard the sample calls under each setting. |
+| **A search command** | `python archive_calls.py search NEFT` finds every line about NEFT, for free. |
+
+It is built this way so that the recordings only need to be heard once. After that, finding a call costs nothing.
+
+## Which languages does this work with?
+
+The words come from your recordings. Prisma writes them down in the languages you list for each call, and the program then turns number words into digits.
+
+| Set `language_code` in [calls.json](calls.json) to | For calls in | What to expect |
+|---|---|---|
+| `hi-IN,en-IN` | **Hindi mixed with English** | **Recommended.** This is what calls 1 and 3 use, and what was tested. Hindi comes back in Hindi script and most English words in English letters. Amounts, account numbers and OTPs spoken as Hindi words are found. |
+| `en-IN` | **Indian English** | **Tested**, on call 2. Prisma writes numbers as digits (`1,20,000`), which the program reads too. |
+| `mr-IN,hi-IN,en-IN`, `ta-IN,en-IN` and so on | **Marathi, Tamil or another Indian language**, mixed with English | **Not tested.** Prisma transcribes and masks names, but the program only knows Hindi and English number words. Numbers spoken in another language stay as words, so amounts and account numbers in them are **not** found or masked. Spot-check the transcripts. |
+| `indic-auto` | Calls where you don't know the language | **Not tested.** Prisma works out the language. The same number-word limit applies. |
+
+**Why is the sample in Hindi and English?** Customers at an Indian bank rarely stick to one language. "मैंने NEFT से पच्चीस हज़ार रुपये भेजे थे" is a normal sentence, and the archive has to keep "NEFT" searchable as well as the Hindi around it. That is what Prisma's `codemix` format is for: Hindi in Hindi script, English words in English letters.
+
+**Why Hindi script, and not English letters?** Prisma writes Hindi in Hindi script, and the program's number words are in Hindi script, so this is what the archive holds. Search with Hindi script too: `search पच्चीस` finds what was said. A search typed in English letters (`pachchees`) finds nothing.
+
+> **Tip: typing in Hindi script without a Hindi keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the Hindi keyboard built into Windows, Mac or your phone. You type `sunita` in English letters and it turns into `सुनीता` as you go. Paste the result into [calls.json](calls.json) or a search.
+
+## What's in this folder
+
+| File | What it is | Do you need to change it? |
+|---|---|---|
+| [archive_calls.py](archive_calls.py) | **The program itself.** You run this. | No |
+| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [calls.json](calls.json) | **The list of calls:** your bank's words, and for each call its file, language and customer name. | **Yes**, to archive your own calls ([how](#archive-your-own-calls)) |
+| [sample_calls.json](sample_calls.json) | **The sample calls, word for word:** what each agent and customer says, and what the archive should find. Used to make the sample recordings and to score accuracy. | No |
+| `sample_calls/` | **The three sample recordings**, 8 kHz like a phone line, with traffic, office or line noise added. Every voice is a Timbre 3 voice, not a real person, and every account and phone number is made up. | No. Use your own calls instead ([how](#archive-your-own-calls)) |
+| [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
+| [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
+| [sample.mp3](sample.mp3) | What the sample calls sound like, so you know what to expect. | No |
+| `out/` | Appears after your first run. The archive, the summary, the transcripts and the accuracy report are saved here. | No |
+| `.venv/` | Appears after [Step 1](#step-1-make-a-private-python-space). Python's private copy of the add-ons. | No |
+
+**Everything you need is in this folder.** You don't need any other folder or download besides Python, the add-ons from [Step 2](#step-2-install-the-add-ons) and your API key.
+
+## Before you start (one time only)
+
+You need three things. If you have already done this for another cookbook, skip to [How to copy the commands](#how-to-copy-the-commands-in-this-guide).
+
+### 1. Python 3.10 or newer
+
+Python is the language this program is written in.
+
+- **Windows:** download it from [python.org/downloads](https://www.python.org/downloads/). When the installer opens, **tick "Add python.exe to PATH"** at the bottom before you click **Install**.
+- **Mac:** download it from [python.org/downloads](https://www.python.org/downloads/) and run the installer.
+
+### 2. A Gnani API key
+
+This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+
+### 3. A terminal open in this folder
+
+A **terminal** is a window where you type commands.
+
+- **Windows:** open this folder (`34-call-archive-pipeline`) in File Explorer. Click the address bar at the top, type `powershell` and press **Enter**. A blue or black window opens, already inside this folder.
+- **Mac:** in Finder, right-click this folder and choose **Services > New Terminal at Folder**. (If you don't see it, open the **Terminal** app, type `cd ` with a space after it, drag this folder into the window, and press **Enter**.)
+
+**Keep this window open.** Every command in this guide is typed into it.
+
+> **Mac only:** keep this folder somewhere like a `Projects` folder in your home folder, not in Downloads, Desktop or Documents. macOS can block Python from reading files in those three.
+
+**Check that Python works.** Type this into the terminal and press **Enter**:
+
+**Windows:**
+
+```powershell
+python --version
+```
+
+**Mac:**
+
+```bash
+python3 --version
+```
+
+**You should see** something like `Python 3.14.0`. If you see an error instead, see [If something goes wrong](#if-something-goes-wrong).
+
+### 4. Later: your call recordings
+
+To archive real calls, you need copies of the recordings from your call recorder or dialler. See [Prepare your recordings](#prepare-your-recordings). **You don't need any for the first run.**
+
+## How to copy the commands in this guide
+
+Every command is shown in a grey box. Here is how to use them:
+
+1. **Use only the boxes for your computer.** Each step has a box under **Windows:** and a box under **Mac:**. Windows users type into PowerShell, Mac users into Terminal.
+2. **One box is one command.** Copy it, paste it into the terminal, press **Enter**, and wait until it finishes before the next box.
+3. **Copy only the command itself.** On GitHub, click the copy icon in the top-right corner of the box. That copies exactly the right text.
+4. **Seeing the raw file?** Then each box looks like the example below. **Don't copy the first and last lines** (the ones with three backticks and words like `powershell`, `bash` or `text`). They only mark where the box starts and ends. Copy just the line in between.
+
+   ````text
+   ```powershell          <- don't copy this line
+   python --version       <- copy only this line
+   ```                    <- don't copy this line
+   ````
+
+5. **Boxes headed "You should see" are not commands.** They show what the terminal prints back, so you can check it worked. Don't type them.
+
+## Run it, step by step
+
+All steps happen in **the same terminal window** you opened in [Before you start](#3-a-terminal-open-in-this-folder).
+
+### Step 1: Make a private Python space
+
+This creates a folder called `.venv` that keeps this program's add-ons separate from the rest of your computer.
+
+**1a. Create the space** (only once):
+
+**Windows:**
+
+```powershell
+python -m venv .venv
+```
+
+**Mac:**
+
+```bash
+python3 -m venv .venv
+```
+
+**1b. Switch it on:**
+
+**Windows:**
+
+```powershell
+.venv\Scripts\activate
+```
+
+**Mac:**
+
+```bash
+source .venv/bin/activate
+```
+
+**You should see** `(.venv)` at the start of the line. That means it worked.
+
+> **Important:** every time you open a **new** terminal to use this cookbook, run **1b** again. You don't need to repeat 1a.
+>
+> **Windows:** if you see "running scripts is disabled on this system", see [If something goes wrong](#if-something-goes-wrong).
+
+### Step 2: Install the add-ons
+
+Check the line still starts with `(.venv)`, then run:
+
+**Windows:**
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+**Mac:**
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+This reads [requirements.txt](requirements.txt) and downloads what's listed. It takes under a minute.
+
+**You should see** a last line starting with `Successfully installed`.
+
+### Step 3: Add your API key
+
+**3a. Make your own copy of the key template:**
+
+**Windows:**
+
+```powershell
+copy .env.example .env
+```
+
+**Mac:**
+
+```bash
+cp .env.example .env
+```
+
+**3b. Open it in a text editor:**
+
+**Windows:**
+
+```powershell
+notepad .env
+```
+
+**Mac:**
+
+```bash
+open -e .env
+```
+
+**3c. Paste your key** right after the `=` sign, so the line looks like this (with your real key):
+
+```text
+GNANI_API_KEY=vach_abc123yourkeyhere
+```
+
+No quotes and no spaces. **Save the file and close the editor.**
+
+> **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
+
+### Step 4: Test it for free
+
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It tells you how many seconds of audio a real run would send.
+
+**Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
+
+**4a. Test the archive.** The `--poll 0` option means the test doesn't wait between checks on the pretend service.
+
+**Windows:**
+
+```powershell
+python dry_run.py archive_calls.py archive --poll 0 --out out/test_archive
+```
+
+**Mac:**
+
+```bash
+python3 dry_run.py archive_calls.py archive --poll 0 --out out/test_archive
+```
+
+**You should see** each recording and how it will be sent, then the pretend transcript of each call, then a summary:
+
+```text
+Archiving 3 call(s) from sample_calls (format codemix, keyterms on, denoise on):
+  call_01.wav     51.7 s  stereo: agent left, customer right
+  call_02.wav     40.2 s  stereo: agent left, customer right
+  call_03.wav     40.4 s  mono: Prisma tells the voices apart
+  Waiting for 5 Prisma job(s)...
+  5 job(s) finished in 0s
+  call_01  00:00  agent     Good morning. Rohit, payment API का status बताओ।
+  call_01  00:00  customer  Good morning. Rohit, payment API का status बताओ।
+  ...
+  call_03  amounts none | account ending none | masked nothing
+Saved archive.jsonl (14 lines), calls.csv and 3 transcript(s) to out\test_archive. Prisma audio: 224.3 s. Billable characters: 0
+[dry run] 20 request(s), 0 billable characters
+```
+
+(On a Mac the folder is shown as `out/test_archive`.)
+
+In a test run, the pretend Prisma sends back the same three-line placeholder transcript for every recording (a short meeting about a "payment API", not your calls). So nothing is found or masked. **That's expected.** What the test does check is your [calls.json](calls.json), every recording, the stereo split and the output files. `Prisma audio: 224.3 s` is what a real run would send.
+
+**4b. Test the accuracy check:**
+
+**Windows:**
+
+```powershell
+python dry_run.py archive_calls.py evaluate --poll 0 --out out/test_eval
+```
+
+**Mac:**
+
+```bash
+python3 dry_run.py archive_calls.py evaluate --poll 0 --out out/test_eval
+```
+
+**You should see** a table of scores, all very poor, because the pretend transcript has nothing to do with the sample calls:
+
+```text
+Measuring 3 call(s) under 4 setting(s): plain, denoise, keyterms, both
+  ...
+  20 job(s) finished in 0s
+  setting      WER  keyterms  amounts  accounts  masked
+  plain      97.2%    0/18      0/4       0/1      0/6
+  ...
+Lowest word error rate: plain. Saved accuracy.md and accuracy.json to out\test_eval. Prisma audio: 897.1 s. Billable characters: 0
+[dry run] 80 request(s), 0 billable characters
+```
+
+**4c. Test a search** in the test archive (search is always free, test or not):
+
+**Windows:**
+
+```powershell
+python archive_calls.py search payment --archive out/test_archive/archive.jsonl
+```
+
+**Mac:**
+
+```bash
+python3 archive_calls.py search payment --archive out/test_archive/archive.jsonl
+```
+
+**You should see** the placeholder lines that mention "payment", ending with `5 match(es) in 3 call(s).`
+
+### Step 5: Archive the sample calls for real
+
+**Where to type this:** in the same terminal window as Steps 1 to 4. Check the line still starts with `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
+
+The three sample recordings are already in `sample_calls/`, so you can go straight to the archive:
+
+**Windows:**
+
+```powershell
+python archive_calls.py archive
+```
+
+**Mac:**
+
+```bash
+python3 archive_calls.py archive
+```
+
+This takes under a minute and costs about ₹1.25. **You should see** each turn of each call, already masked, then what was found in each call:
+
+```text
+Archiving 3 call(s) from sample_calls (format codemix, keyterms on, denoise on):
+  call_01.wav     51.7 s  stereo: agent left, customer right
+  call_02.wav     40.2 s  stereo: agent left, customer right
+  call_03.wav     40.4 s  mono: Prisma tells the voices apart
+  Waiting for 5 Prisma job(s)...
+  5 job(s) finished in 17s
+  call_01  00:00  agent     नमस्कार, सह्याद्री सहकारी बैंक में आपका स्वागत है। मैं नेहा बोल रही हू
+  call_01  00:07  customer  जी, मेरा नाम [NAME] [NAME] है, मैंने कल अपने भाई को NEFT से 25000 रुपय
+  call_01  00:18  agent     मैं अभी check करती हूँ। कृपया अपना account number बताइये।
+  call_01  00:22  customer  मेरा अकाउंट नंबर है [ACCOUNT ending 4821]।
+  ...
+  call_01  amounts 25000 | account ending 4821 | masked NAME 3, ACCOUNT 1
+  call_02  00:05  customer  Hi, this is [NAME] [NAME]. I bought a laptop on my credit card for 120
+  call_02  00:14  agent     Sure, Mr. [NAME], for 12 months your EMI will be 10650 rupees.
+  call_02  00:22  customer  That's fine, also please update my mobile number. The new one is [PHON
+  ...
+  call_02  amounts 120000, 10650 | account ending none | masked NAME 3, PHONE 1
+  ...
+  call_03  00:18  customer  ठीक है अभी मेरे फोन पर एक ओटीपी आया है [OTP] यह किस लिए है।
+  ...
+  call_03  amounts 3500 | account ending none | masked NAME 3, OTP 1
+Saved archive.jsonl (20 lines), calls.csv and 3 transcript(s) to out\archive. Prisma audio: 224.3 s. Billable characters: 0
+```
+
+**How to read a summary line:**
+
+| Part | What it means |
+|---|---|
+| `amounts 25000` | Amounts of money said in the call, in rupees. |
+| `account ending 4821` | The last 4 digits of an account number said in the call. The full number is not kept. |
+| `masked NAME 3, ACCOUNT 1` | What was hidden: the customer's name 3 times and one account number. |
+
+Every amount, the account number, the phone number, the OTP and every mention of the customers' names were found in all three calls, including the mono call, where Prisma told the agent and the customer apart by voice. Prisma wrote some English words in Hindi script ("अकाउंट नंबर", "ओटीपी"), and the program recognises both spellings. A line may show `Retrying (1 of 3): Prisma returned 429` if your key is busy; the program waits and carries on.
+
+### Step 6: Read and search the archive
+
+Open the `out` folder inside this folder, then the `archive` folder. You'll find:
+
+| File | What it is | How to open it |
+|---|---|---|
+| **archive.jsonl** | The archive: one line per turn, with the masked text and what was found. | Any text editor. Each line is one turn. |
+| **calls.csv** | One row per call: its length, number of turns, amounts, account endings and what was masked. | Double-click to open in Excel. |
+| **transcripts** (folder) | `call_01.md` and so on: each call as a masked conversation with times. | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac, to see it formatted). |
+
+Two lines of `out/archive/archive.jsonl` from the run above:
+
+```text
+{"call_id": "call_01", "turn": 4, "start": 22.28, "end": 29.47, "speaker": "customer", "language": "hi-IN", "text": "मेरा अकाउंट नंबर है [ACCOUNT ending 4821]।", "amounts": [], "account_last4": ["4821"], "masked": ["ACCOUNT"]}
+{"call_id": "call_03", "turn": 3, "start": 11.35, "end": 18.78, "speaker": "agent", "language": "hi-IN", "text": "[NAME] जी, आपका locker rent 3500 रुपये बाकी है, आप इसे net banking से भर सकते हैं।", "amounts": [3500], "account_last4": [], "masked": ["NAME"]}
+```
+
+> If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
+
+**Now search it.** Searching reads only `archive.jsonl`, so it is free and works without the internet. Find every line about NEFT:
+
+**Windows:**
+
+```powershell
+python archive_calls.py search NEFT
+```
+
+**Mac:**
+
+```bash
+python3 archive_calls.py search NEFT
+```
+
+**You should see:**
+
+```text
+  call_01  00:07  customer  जी, मेरा नाम [NAME] [NAME] है, मैंने कल अपने भाई को NEFT से 25000 रुपये भेजे थे। पर उसके a
+  call_01  00:29  agent     धन्यवाद [NAME] जी, आपका NEFT कल शाम छह बजे के बाद गया था इसलिए वो आज सुबह process हुआ है। 
+  call_01  00:43  agent     नहीं 25000 रुपये तक NEFT पर कोई चार्ज नहीं है।
+3 match(es) in 1 call(s).
+```
+
+More searches to try:
+
+| To find | Windows | Mac |
+|---|---|---|
+| Every line with ₹10,000 or more | `python archive_calls.py search --min-amount 10000` | `python3 archive_calls.py search --min-amount 10000` |
+| Customers who read out an OTP | `python archive_calls.py search OTP --speaker customer` | `python3 archive_calls.py search OTP --speaker customer` |
+| An amount, said in Hindi | `python archive_calls.py search पच्चीस हज़ार` | `python3 archive_calls.py search पच्चीस हज़ार` |
+| A call by account ending | `python archive_calls.py search 4821` | `python3 archive_calls.py search 4821` |
+
+All the words you give must be in the line, and the mask labels count as words. Number words are turned into digits first, so `पच्चीस हज़ार` finds `25000`. `OTP --speaker customer` finds call 3 through its `[OTP]` label, where Mahesh read his OTP out. Prisma wrote his spoken "OTP" as "ओटीपी", so for the word itself, search `ओटीपी` too.
+
+### Step 7 (optional): Measure accuracy with and without keyterms and denoising
+
+Before you archive thousands of calls, it's worth knowing what Prisma's two optional settings are worth on your kind of audio. `evaluate` sends the sample calls four times, under each setting, and scores each against the correct words in [sample_calls.json](sample_calls.json):
+
+| Setting | Keyterms (your bank's words) | Denoise (noise clean-up) |
+|---|---|---|
+| `plain` | off | off |
+| `denoise` | off | on |
+| `keyterms` | on | off |
+| `both` | on | on. This is what `archive` uses. |
+
+**Where to type this:** the same terminal, line starting `(.venv)`.
+
+**Windows:**
+
+```powershell
+python archive_calls.py evaluate
+```
+
+**Mac:**
+
+```bash
+python3 archive_calls.py evaluate
+```
+
+This takes about 3 minutes and costs about ₹5 (897 seconds of audio: the three calls, four times). **You should see:**
+
+```text
+Measuring 3 call(s) under 4 setting(s): plain, denoise, keyterms, both
+  call_01.wav     51.7 s  stereo: agent left, customer right
+  call_02.wav     40.2 s  stereo: agent left, customer right
+  call_03.wav     40.4 s  mono: Prisma tells the voices apart
+  ...
+  Waiting for 20 Prisma job(s)...
+  20 job(s) finished in 66s
+  setting      WER  keyterms  amounts  accounts  masked
+  plain       5.2%   17/18      4/4       1/1      6/6
+  denoise     4.2%   17/18      4/4       1/1      6/6
+  keyterms    5.2%   17/18      4/4       1/1      6/6
+  both        4.2%   17/18      4/4       1/1      6/6
+Lowest word error rate: denoise. Saved accuracy.md and accuracy.json to out\eval. Prisma audio: 897.1 s. Billable characters: 0
+```
+
+**How to read the table:**
+
+| Column | What it means |
+|---|---|
+| `WER` | **Word error rate**: of every 100 words said, how many came out wrong, missing or extra. Lower is better. |
+| `keyterms` | Of your bank's words (and the customers' names) said in the calls, how many came out spelled exactly as in [calls.json](calls.json). |
+| `amounts` | Amounts found correctly, out of the amounts said. |
+| `accounts` | Account numbers found correctly (last 4 digits), out of those said. |
+| `masked` | Kinds of personal detail masked in each call (like the account number or the name), out of those said. |
+
+`out/eval/accuracy.md` has the same table and the word error rate for each call:
+
+```text
+| Call | plain | denoise | keyterms | both |
+|---|---|---|---|---|
+| call_01 | 6.4% | 5.5% | 6.4% | 5.5% |
+| call_02 | 0.0% | 0.0% | 0.0% | 0.0% |
+| call_03 | 8.8% | 6.6% | 8.8% | 6.6% |
+```
+
+**What this run shows.** Noise clean-up lowered the word error rate from 5.2% to 4.2%, most on the hissy mono call 3 (8.8% to 6.6%) and the street-noise call 1 (6.4% to 5.5%). Keyterms made no difference here, because the sample voices say every term clearly. The one term missed under every setting is the branch name बाणेर, which Prisma writes as बानेर. Amounts, the account number and every personal detail were right under every setting. Most of the remaining "errors" are not mishearings: they are English words written in Hindi script ("चार्ज" for "charge") and spelling variants (बताइये for बताइए). Your own calls will score differently, so run this on a labelled handful of them ([how](#measure-accuracy-on-your-own-calls)).
+
+### Step 8 (optional): Make the sample calls again
+
+You only need this if you change [sample_calls.json](sample_calls.json). Timbre 3 speaks every line, the program places the agent and the customer on a phone-quality timeline and adds the background noise, and it costs about ₹2.94 (1,633 characters). Save them to a new folder, so the recordings that come with this cookbook in `sample_calls/` stay as they are.
+
+**Where to type this:** the same terminal, line starting `(.venv)`.
+
+**8a. Make the recordings:**
+
+**Windows:**
+
+```powershell
+python archive_calls.py make-sample --out out/sample_calls
+```
+
+**Mac:**
+
+```bash
+python3 archive_calls.py make-sample --out out/sample_calls
+```
+
+**You should see** one line per turn and one per call, ending like this:
+
+```text
+  call_01  agent      7.1s  नमस्कार, सह्याद्री सहकारी बैंक में आपका स्वागत है। मैं न
+  call_01  customer   9.9s  जी, मेरा नाम सुनीता देशमुख है। मैंने कल अपने भाई को NEFT
+  ...
+  -> call_01.wav  51.7 s, 8 kHz stereo: left agent, right customer, street noise at 8 dB on customer
+  ...
+  -> call_03.wav  40.4 s, 8 kHz mono: both people on one channel, hiss noise at 14 dB on both
+Saved 3 calls to out\sample_calls. Billable characters: 1633
+```
+
+If you leave out `--out`, the program stops before it sends anything and says `sample_calls is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
+
+**8b. Archive the new recordings:**
+
+**Windows:**
+
+```powershell
+python archive_calls.py archive --audio out/sample_calls
+```
+
+**Mac:**
+
+```bash
+python3 archive_calls.py archive --audio out/sample_calls
+```
+
+## Make it your own
+
+### Archive your own calls
+
+Open [calls.json](calls.json) in any text editor (Notepad, TextEdit, VS Code) and list your calls.
+
+> **Save it as plain text, UTF-8.** Notepad and VS Code do this by default. **In TextEdit (Mac), first choose Format > Make Plain Text**, or the program can't read the file.
+
+The file has two parts: **the settings at the top**, and **the calls** (`calls`), one entry per recording.
+
+#### The settings in calls.json
+
+| Setting | What it means | Example from the sample |
+|---|---|---|
+| `bank` | Your bank or centre's name. Shown at the top of each transcript. Optional. | `"Sahyadri Sahakari Bank, Pune call centre"` |
+| `recordings` | The folder the recordings are in, inside this folder. | `"sample_calls"` |
+| `format` | How Prisma writes the words. `codemix` keeps English words in English letters, which suits Indian calls. `transcribe` writes numbers as digits. `verbatim` writes everything in the call's own script. | `"codemix"` |
+| `keyterms` | **Needed.** Your bank's own words: its name, branches, products and codes. Prisma is nudged to spell them this way. Up to 200, counting each call's names. Write each in the script you want it found in. An empty list `[]` is fine. | `["सह्याद्री सहकारी बैंक", "NEFT", "UTR", "EMI"]` |
+
+#### Each call
+
+| Field | What it means | Rules |
+|---|---|---|
+| `id` | A short name for the call, used in the archive and in searches. | **Needed.** Every call needs a different one. Your call recorder's call id works well. |
+| `audio` | The recording's file name, inside the `recordings` folder. | **Needed.** `.wav`, `.mp3`, `.m4a`, `.ogg`, `.opus`, `.flac`, `.aac`, `.amr`, `.mp4` or `.webm`. See [Prepare your recordings](#prepare-your-recordings). |
+| `language_code` | The languages spoken, main one first, separated by commas. | **Needed.** 1 to 4 of `hi-IN`, `en-IN`, `mr-IN`, `gu-IN`, `bn-IN`, `ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `pa-IN`, or `indic-auto`. See [Which languages does this work with?](#which-languages-does-this-work-with) |
+| `channels` | For a **stereo WAV**: who is on the left and who is on the right. | Optional. Default `["agent", "customer"]`. Use `["customer", "agent"]` if your recorder puts the customer on the left. |
+| `first_speaker` | For a **mono** recording: who speaks first. Prisma tells the two voices apart; this says which is which. | Optional. Default: the first name in `channels`, so `agent`. |
+| `names` | The customer's name, each word separately, in every script it may be written in. Every match is masked as `[NAME]`. They are also sent to Prisma as keyterms, so the name is spelled the same way each time and gets masked. | Optional, but recommended. Take them from your CRM. |
+
+#### Example: one call, explained
+
+Here is the first sample call. The left side is exactly what's in [calls.json](calls.json). The right side (after `->`) is an explanation and is **not** part of the file.
+
+```text
+{                                                       -> one call starts
+  "id": "call_01",                                      -> its name in the archive
+  "audio": "call_01.wav",                               -> sample_calls/call_01.wav
+  "language_code": "hi-IN,en-IN",                       -> Hindi first, with English words
+  "channels": ["agent", "customer"],                    -> stereo: agent left, customer right
+  "names": ["सुनीता", "देशमुख", "Sunita", "Deshmukh"]     -> masked wherever they appear (no comma: last field)
+}                                                       -> put a comma here if another call follows
+```
+
+Call 2 is in English (`"language_code": "en-IN"`). Call 3 is mono, so it has `"first_speaker": "agent"` instead of `channels`.
+
+#### A blank template to start from
+
+Copy this into [calls.json](calls.json) (replacing everything), then replace each part in capitals. To add a call, copy the block from `{"id": ...` to its closing `}`, put a comma after the previous one, and give it a new `id`.
+
+```json
+{
+  "bank": "YOUR BANK, YOUR CENTRE",
+  "recordings": "my_calls",
+  "format": "codemix",
+  "keyterms": ["YOUR BANK NAME", "YOUR PRODUCT", "YOUR BRANCH"],
+  "calls": [
+    {
+      "id": "CALL ID",
+      "audio": "FILE NAME.wav",
+      "language_code": "hi-IN,en-IN",
+      "channels": ["agent", "customer"],
+      "names": ["FIRST NAME", "SURNAME"]
+    }
+  ]
+}
+```
+
+**Keep the punctuation exactly like the example:** quotes around every piece of text, a comma between items, and no comma after the last item in a list. If you break this, the program stops with a message like `Expecting ',' delimiter: line 12 column 5`, which tells you the line to look at.
+
+#### Check your calls for free
+
+Put the recordings in a folder called `my_calls` in this folder, then run:
+
+**Windows:**
+
+```powershell
+python dry_run.py archive_calls.py archive --poll 0 --out out/test_mine
+```
+
+**Mac:**
+
+```bash
+python3 dry_run.py archive_calls.py archive --poll 0 --out out/test_mine
+```
+
+This checks every call in [calls.json](calls.json) and every recording, without sending anything, and the `Prisma audio:` line tells you what a real run would cost. Then archive them for real with `python archive_calls.py archive` (Mac: `python3`).
+
+### Prepare your recordings
+
+| Rule | Why |
+|---|---|
+| **Stereo WAV, agent on one side and customer on the other, if your recorder can save it** | Each person is heard on their own, so who-said-what is never a guess. |
+| **16-bit WAV, any sample rate.** 8 kHz phone audio is fine. | The program reads WAV itself to split the channels. |
+| **MP3, M4A and other formats also work**, but are sent whole, as mono | The program can only split WAV. Prisma then tells the voices apart. |
+| **Up to 10 MB per channel** (about 10 minutes of 8 kHz stereo WAV) | Prisma's upload limit per file. Split or compress longer calls first. |
+| **All in one folder** inside this folder, named in `recordings` | `my_calls/` |
+
+To turn a stereo MP3 from your dialler into a stereo WAV the program can split, use the free tool [ffmpeg](https://ffmpeg.org/download.html). Install it, then run (the same command on Windows and Mac, in the folder where the recording is):
+
+```bash
+ffmpeg -i call.mp3 -ar 8000 -acodec pcm_s16le call.wav
+```
+
+If you aren't sure whether a recording is stereo, look at the Step 4 test: it prints `stereo: agent left, customer right` or `mono: Prisma tells the voices apart` for each one.
+
+### Measure accuracy on your own calls
+
+1. **Pick 5 to 10 real calls** that look like your archive: the same languages, phone lines and noise.
+2. **Write down exactly what was said**, turn by turn, in a file shaped like [sample_calls.json](sample_calls.json). Each call needs an `id` that matches [calls.json](calls.json), its `turns` (`speaker` and `text`), and `labels`: the `amounts` said, the last 4 digits of any account number (`account_last4`), and the kinds of personal detail that should be masked (`masked`: any of `ACCOUNT`, `CARD`, `PHONE`, `OTP`, `AADHAAR`, `PAN`, `EMAIL`, `NAME`, `NUMBER`). The `voices`, `layout` and `noise` fields are only for making sample calls, so leave them out.
+3. **Run it** with your file:
+
+**Windows:**
+
+```powershell
+python archive_calls.py evaluate --labels my_labels.json
+```
+
+**Mac:**
+
+```bash
+python3 archive_calls.py evaluate --labels my_labels.json
+```
+
+To save money, compare just two settings, for example `--settings plain,both`. Every call in [calls.json](calls.json) needs labels, so list only the labelled calls there (or in a copy, passed with `--calls`).
+
+### Change the sample calls
+
+[sample_calls.json](sample_calls.json) is what the made-up agents and customers say. `make-sample` voices it ([Step 8](#step-8-optional-make-the-sample-calls-again)), and `evaluate` scores against it.
+
+| Field | What it means |
+|---|---|
+| `id` | The call's name. The recording is saved as `ID.wav`. |
+| `layout` | `stereo` (agent left, customer right) or `mono` (both on one channel). |
+| `language` | The language Timbre 3 speaks the lines in: `hi-IN` for Hindi with English words, `en-IN` for English. |
+| `voices` | Exactly two people, each with one of [the 13 voices](#the-13-voices). The first is on the left channel. |
+| `noise` | Background noise: `kind` is `street` (traffic), `office` (people talking) or `hiss` (a bad line); `snr_db` is how much louder speech is than the noise, from 0 to 40 (lower is noisier); `on` is `customer`, `agent` or `both`. Leave it out for a clean call. |
+| `turns` | Each line, in order: `speaker` (one of the two in `voices`) and `text`. Write numbers as words, the way people say them. |
+| `labels` | What the archive should find in the call: `amounts`, `account_last4` and `masked`. |
+
+What the sample calls test:
+
+| Call | Layout and noise | What happens in it |
+|---|---|---|
+| **call_01** | Stereo, street noise at 8 dB on the customer | Sunita Deshmukh's ₹25,000 NEFT hasn't arrived. She reads out her 12-digit account number, digit by digit, in Hindi. |
+| **call_02** | Stereo, office noise at 12 dB on the customer | Rohan Kulkarni turns a ₹1,20,000 laptop purchase into an EMI of ₹10,650 and gives a new mobile number. In English. |
+| **call_03** | Mono, line hiss at 14 dB | Mahesh Patil asks about ₹3,500 locker rent, then starts reading out an OTP. The agent stops him. |
+
+#### The 13 voices
+
+Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
+
+| Voice | | Voice | |
+|---|---|---|---|
+| Avinash | male | Chetana | female |
+| Shivani | female | Vasudha | female |
+| Lakshmi | female | Harshad | male |
+| Kalpana | female | Riyaa | female |
+| Shubham | male | Tarika | female |
+| Prakash | male | Devansh | male |
+| Yashraj | male | | |
+
+You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). For a mono call, pick two voices that sound clearly different, such as a female agent and a male customer, as call 3 does.
+
+### Add feelings with audio tags
+
+Tags only matter in [sample_calls.json](sample_calls.json), where they change how Timbre 3 speaks a line, like `<slow> रुकिए, OTP किसी को भी मत बताइए`. The effect lasts until the next tag or the end of the line. The accuracy check removes tags before scoring.
+
+**Only these 12 tags work:**
+
+| Kind | Tags |
+|---|---|
+| Laughter | `<giggle>` `<laugh>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Voice | `<whispers>` `<shouting>` `<excited>` |
+| Pace | `<slow>` |
+| Silence | `<pauses>` (about half a second) |
+
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+
+### What gets masked, and what doesn't
+
+Masking uses plain rules, so you can predict exactly what it does:
+
+| What was said | Becomes | The rule |
+|---|---|---|
+| A number of 9 or more digits, said soon after "account", "खाता" or "अकाउंट" | `[ACCOUNT ending 4821]` | The last 4 digits stay, so a call can still be found from a statement. |
+| 15 or 16 digits | `[CARD ending 1234]` | |
+| 10 digits starting with 6, 7, 8 or 9 | `[PHONE]` | |
+| 6 digits just after "पिन कोड" or "pin code" | `[PINCODE]` | |
+| 4 to 8 digits soon after "OTP" or "ओटीपी" | `[OTP]` | |
+| 12 digits, not after "account" | `[AADHAAR]` | |
+| A PAN like `ABCDE1234F`, or an email address | `[PAN]`, `[EMAIL]` | Spaced-out or spoken emails count too: "sunita @ gmail.com", "sunita at the rate gmail dot com". |
+| Any other number of 6 or more digits | `[NUMBER]` | Better masked than guessed. |
+| A word listed in the call's `names` | `[NAME]` | Only the names you list. |
+| An amount (a number followed by रुपये or rupees, or with हज़ार, लाख or thousand in it) | Kept as digits | Amounts are what auditors search for. |
+
+**What it can't do:** mask a name you didn't list, a name spelled differently from your list, or a number said in a language other than Hindi or English. **Spot-check the transcripts** before you share the archive, and keep the raw recordings locked away.
+
+### Prisma tips for call recordings
+
+- **Split stereo calls rather than asking Prisma to tell the voices apart.** Each channel is transcribed on its own, so every line is labelled agent or customer with no guessing. It costs twice the audio, because both channels are billed for the whole call. On the mono call 3, Prisma's own speaker detection also got every turn right, so for mono recordings it is a good second choice.
+- **Turn on noise clean-up (`with_denoise`) for phone calls.** It lowered the word error rate on every noisy sample call and never made one worse. It adds processing time on Gnani's side, not cost.
+- **Use keyterms for words Prisma can't guess**, like your branch names, product codes and customers' names. On clear speech they change little: बाणेर still came back as बानेर. Add the spelling Prisma uses (बानेर) as well, so searches find both.
+- **Expect English words in both scripts.** In `codemix`, Prisma wrote "charge" in English in one line and "चार्ज" in Hindi script in another, and "OTP" as "ओटीपी" once. Search for both spellings of the words that matter most.
+- **Hindi numbers come back as words, English ones as digits.** Prisma wrote "पच्चीस हज़ार" and the account number as Hindi words, but "1,20,000" and "9822014567" as digits. The program turns both into the same digits, so `search 25000` works either way.
+
+## Use it in your bank's systems
+
+- **Run it every night** on the day's recordings: put them in a new folder, write a `calls.json` from your dialler's call log (call id, file, language and the customer's name from your CRM), and run `archive` with `--out out/2026-12-01`.
+- **Load `archive.jsonl` into your search tool.** Each line is one JSON record, which Elasticsearch, OpenSearch, Splunk and most log tools import directly. For a small team, SQLite's built-in full-text search is enough:
+
+```python
+import json, sqlite3
+
+db = sqlite3.connect("calls.db")
+db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS turns USING fts5(call_id, start, speaker, text)")
+with open("out/archive/archive.jsonl", encoding="utf-8") as f:
+    db.executemany("INSERT INTO turns VALUES (?, ?, ?, ?)",
+                   ((t["call_id"], t["start"], t["speaker"], t["text"]) for t in map(json.loads, f)))
+db.commit()
+print(db.execute("SELECT call_id, start, text FROM turns WHERE turns MATCH 'NEFT'").fetchall())
+```
+
+- **Use `calls.csv` for audits.** It lists every call's amounts and what was masked, so "every call over ₹1 lakh" or "every call where a customer read out an OTP" is one filter in Excel.
+
+## If something goes wrong
+
+The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+
+| You see | What it means | How to fix it |
+|---|---|---|
+| `running scripts is disabled on this system` (Windows) | Windows blocks the activate command by default. | Run `Set-ExecutionPolicy -Scope Process Bypass`, answer `Y`, then run `.venv\Scripts\activate` again. This only affects the window you have open. |
+| `python is not recognized` or the Microsoft Store opens (Windows) | Python isn't installed, or "Add python.exe to PATH" wasn't ticked. | Run the Python installer again, choose **Modify**, and tick **Add Python to environment variables**. Then close and reopen the terminal. |
+| `command not found: python` (Mac) | A Mac calls it `python3`. | Use the **Mac** boxes in this guide, which all say `python3`. |
+| `No module named 'dotenv'` or `No module named 'requests'` | The add-ons aren't installed, or `(.venv)` isn't active. | Run [Step 1b](#step-1-make-a-private-python-space), then [Step 2](#step-2-install-the-add-ons) again. |
+| `Error: Set GNANI_API_KEY in your environment or in a .env file.` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
+| `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
+| `Timbre API returned 401` or `403` | The key is wrong or has expired (only when making sample calls). | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
+| `Error: Prisma returned 401: ...` or `403` | Prisma did not accept the key. | Check the key in `.env`, or copy a fresh one from [app.gnani.ai](https://app.gnani.ai). |
+| `Retrying (1 of 3): Prisma returned 429. Waiting 10s.` | Your key is sending requests faster than Prisma allows, often because another program is using the same key. | Nothing. The program waits and tries again by itself. |
+| `Error: Prisma could not transcribe call_01_customer.wav (FAILED): ...` | Prisma could not read one recording. The rest of the line says why. | Play the file to check it isn't empty or damaged, then convert it again ([how](#prepare-your-recordings)). |
+| `Error: 2 Prisma job(s) still running after 900s. Run it again later.` | Gnani was slow to finish. | Run it again later, or add `--timeout 1800` to wait longer. |
+| `Error: Missing field 'language_code' in an input file. Check that file for a missing or misspelled name.` | A field the program needs is missing from [calls.json](calls.json) or [sample_calls.json](sample_calls.json), or is misspelled. | Compare your file with [Each call](#each-call) or [Change the sample calls](#change-the-sample-calls). |
+| `Error: calls.json needs a 'keyterms' field.` | The `keyterms` (or `calls`) list is missing. | Add `"keyterms": []` at the top if you have none. See [The settings in calls.json](#the-settings-in-callsjson). |
+| `Error: calls.json has no calls. Add at least one under "calls".` | The `calls` list is empty. | Add a call, using the [blank template](#a-blank-template-to-start-from). |
+| `Error: Call ids in calls.json must be unique.` | Two calls have the same `id`. | Give each call a different `id`. |
+| `Error: 'format' in calls.json must be one of: codemix, transcribe, verbatim.` | `format` is misspelled. | Use one of the three. See [The settings in calls.json](#the-settings-in-callsjson). |
+| `Error: call_01: language_code 'hindi' must be 1 to 4 of: ...` | A language code is wrong. | Use codes like `hi-IN,en-IN`, separated by commas with no spaces needed. See [Each call](#each-call). |
+| `Error: call_01: 'channels' needs two different names, left first, like ["agent", "customer"].` | `channels` doesn't list two different people. | Use `["agent", "customer"]` or `["customer", "agent"]`. |
+| `Error: call_01: 'first_speaker' must be one of ['agent', 'customer'].` | `first_speaker` isn't one of the names in `channels`. | Use `agent` or `customer`. |
+| `Error: call_01 has 205 keyterms with its names; Prisma takes up to 200.` | Too many keyterms. | Keep the words Prisma really gets wrong. |
+| `Error: Keyterms and names must be non-empty text, without '<\|' or '\|>'.` | A keyterm or name is empty, or contains those symbols. | Remove it. |
+| `Error: ...sample_calls\call_01.wav is missing. Run make-sample first, or check 'audio' and 'recordings' in calls.json.` | A recording is not where [calls.json](calls.json) says. | Check the file name in `audio` and the folder in `recordings` (or `--audio`). |
+| `Error: call_01.mp4x: Prisma Batch takes .aac, .amr, ...` | The recording's type isn't one Prisma takes. | Convert it to WAV ([how](#prepare-your-recordings)). |
+| `Error: call_01.wav must be a 16-bit mono or stereo WAV.` | The WAV is 8-bit, 24-bit or has more than two channels. | Convert it with the ffmpeg line in [Prepare your recordings](#prepare-your-recordings). |
+| `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A file named `.wav` isn't really a WAV, for example a renamed MP3. | Name it with its real extension (`.mp3`), or convert it ([how](#prepare-your-recordings)). |
+| `Error: call_01.wav is over 10 MB per channel. Split or compress it first.` | The recording is too big to upload. | Cut it into shorter files, or convert it to MP3. |
+| `Error: sample_calls.json has no labels for call_04. evaluate needs the correct words for every call.` | `evaluate` was run with a call that has no written-down words. | Add it to your labels file, or remove it from [calls.json](calls.json) for the test. See [Measure accuracy on your own calls](#measure-accuracy-on-your-own-calls). |
+| `Error: --settings takes a comma-separated list of: plain, denoise, keyterms, both.` | A setting name is misspelled. | Use only those four, like `--settings plain,both`. |
+| `Error: ...archive.jsonl is missing. Run archive first.` | `search` has no archive to read yet. | Run [Step 5](#step-5-archive-the-sample-calls-for-real) first, or give the right file with `--archive`. |
+| `Error: Give at least one word to search for, or --min-amount.` | `search` was run with nothing to look for. | Add a word, like `search NEFT`. |
+| `Error: sample_calls is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent or charged. | Add `--out out/sample_calls` ([Step 8](#step-8-optional-make-the-sample-calls-again)). To replace the sample on purpose, add `--force`. |
+| `Error: 'Shivanee' (call_01 agent) is not a Timbre 3 voice. Choose one of: ...` | A voice in [sample_calls.json](sample_calls.json) is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: call_01: 'layout' must be "stereo" or "mono".` | `layout` in [sample_calls.json](sample_calls.json) is misspelled. | Use `stereo` or `mono`. |
+| `Error: call_01: 'voices' needs exactly two people, like agent and customer.` | A sample call has one or three voices. | List exactly two. |
+| `Error: call_01: 'noise' needs kind hiss, street or office, snr_db from 0 to 40, ...` | The `noise` setting of a sample call is wrong. | See [Change the sample calls](#change-the-sample-calls). |
+| `Error: call_01: speaker 'Agent' is not in 'voices'.` | A turn's `speaker` doesn't match a name in `voices` (capitals matter). | Use the same spelling, like `agent`. |
+| `Error: Expecting ',' delimiter: line 12 column 5 ...` (or another `Expecting ...` message) | [calls.json](calls.json) or [sample_calls.json](sample_calls.json) has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with the [blank template](#a-blank-template-to-start-from). |
+| `Error: Unknown audio tag(s) [...]` | A tag in [sample_calls.json](sample_calls.json) is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end while making sample calls. | Nothing. The program tries again by itself. |
+| `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
+| A name or account number is not masked | The name isn't in `names`, Prisma spelled it differently, or the number was said in a language other than Hindi or English. | Add the spelling Prisma used to `names` (look in the transcript), and see [What gets masked](#what-gets-masked-and-what-doesnt). |
+| The transcript is in the wrong script, or mostly wrong words | `language_code` doesn't match the call. | Check the language in [calls.json](calls.json). See [Which languages does this work with?](#which-languages-does-this-work-with) |
+
+## How it works, in one picture
+
+```mermaid
+flowchart LR
+  C[calls.json<br/>+ recordings] --> S{stereo<br/>WAV?}
+  S -- yes --> L[split: agent file<br/>+ customer file]
+  S -- no --> M[whole call,<br/>diarization on]
+  L --> P[Prisma Batch<br/>codemix, denoise,<br/>keyterms]
+  M --> P
+  P --> T[turns in time order:<br/>who, when, what]
+  T --> N[number words<br/>to digits]
+  N --> X[amounts and<br/>account endings]
+  N --> R[mask account, card,<br/>phone, OTP, names]
+  X --> O[archive.jsonl<br/>calls.csv<br/>transcripts]
+  R --> O
+  O --> Q[search,<br/>free]
+```
+
+Reading it left to right:
+
+1. **calls.json + recordings.** The list of calls, and the files themselves.
+2. **Stereo WAV?** The program looks at each recording.
+3. **Split: agent file + customer file.** A stereo call becomes two mono files, one per side.
+4. **Whole call, diarization on.** Any other call is sent as it is, and Prisma is asked to tell the two voices apart.
+5. **Prisma Batch: codemix, denoise, keyterms.** Every file goes to Prisma as its own job, all at once, with noise clean-up and your bank's words.
+6. **Turns in time order.** The two sides are put back together by time, so the archive reads like the conversation.
+7. **Number words to digits.** "पच्चीस हज़ार" becomes 25000 and "nine eight two two..." becomes 9822..., on your computer.
+8. **Amounts and account endings** are picked out.
+9. **Mask account, card, phone, OTP, names.** Personal details are replaced with labels.
+10. **archive.jsonl, calls.csv, transcripts** are saved in `out/archive/`.
+11. **Search, free.** `search` reads the archive only, with no internet and no cost.
+
+## For developers: how the code works
+
+Everything is in one file, [archive_calls.py](archive_calls.py). The main pieces:
+
+| Part of the file | What it does |
+|---|---|
+| `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. Here it voices the sample calls, and its `run()` and key checks are reused for Prisma. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes: Timbre requests get a beep as long as the text, and Prisma Batch jobs finish at once with a fixed three-speaker transcript. Runs `archive_calls.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `fold()`, `HINDI_0_99`, `word_kind()`, `piece_value()`, `ends_run()`, `to_digits()` | Number words (Hindi and English) to digits. |
+| `mask_kind()`, `process_turn()` | Amounts, account endings and masking for one turn. |
+| `load_calls()`, `split_channels()` | Read and check `calls.json` and every recording; split stereo WAVs into one file per side. |
+| `prisma()`, `prisma_config()`, `run_jobs()`, `to_turns()`, `transcribe_calls()` | Prisma Batch: build each job's config, upload and start every job, poll until all finish, and merge segments into turns. |
+| `archive()`, `evaluate()`, `search()`, `make_sample()`, `main()` | The four commands and the command-line options. |
+
+### The input
+
+`calls.json` holds the bank's keyterms and one entry per call:
+
+```json calls.json
+{
+  "id": "call_01",
+  "audio": "call_01.wav",
+  "language_code": "hi-IN,en-IN",
+  "channels": ["agent", "customer"],
+  "names": ["सुनीता", "देशमुख", "Sunita", "Deshmukh"]
+}
+```
+
+`sample_calls.json` is both the script `make-sample` voices and the ground truth `evaluate` scores against: per call, `turns` (`speaker`, `text`) and `labels` (`amounts`, `account_last4`, `masked`).
+
+### Channel split instead of `is_multi_channel`
+
+Prisma Batch has an `is_multi_channel` flag, but its docs don't say how channels map to speakers in the output. So a stereo WAV is split locally, and each side is its own job with no diarization:
+
+```python
+for side, role in enumerate(call["roles"]):
+    out = tmp / f"{call['id']}_{role}.wav"
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(frames[side::2].tobytes())
+```
+
+Segment times from both sides share the call's timeline, so `to_turns()` sorts them by `start_time` and merges back-to-back segments from the same speaker. Mono files get `with_diarization: true` and `num_speakers: 2` (an upper bound). The first `speaker_id` seen becomes `first_speaker` and any other id the other role. On call 3, Prisma labelled all six turns correctly.
+
+### The Prisma config
+
+```python
+config = {
+    "model": STT_MODEL,
+    "language_code": call["language_code"],
+    "format": settings.get("format", "codemix"),
+    "with_denoise": denoise,
+}
+if mono:
+    config["with_diarization"] = True
+    config["num_speakers"] = 2
+if keyterms:
+    config["keyterms"] = list(dict.fromkeys(settings["keyterms"] + call.get("names", [])))
+```
+
+- `keyterms` can be combined with `topic` but not with `speaker_names`, so customer names go in as keyterms. That also keeps their spelling stable for masking.
+- `run_jobs()` creates and starts every job first, then polls them all, so Gnani processes the files in parallel. The 5 archive jobs finished in 17 s, and the 20 evaluate jobs in 66 s. Calls are spaced 1.1 s apart, and 429s are retried after 10, 20 and 30 s.
+- Prisma bills the length of each file it hears, so a stereo call costs twice its length.
+
+### Number words to digits
+
+In `codemix`, Prisma writes Hindi numbers as words in Devanagari ("पच्चीस हज़ार", "चार पाँच शून्य एक ...") and English ones as digits with Indian grouping ("1,20,000"). `to_digits()` handles both:
+
+- Hindi has a separate word for every number from 0 to 99, so `HINDI_0_99` lists all 100, with spelling variants. `fold()` drops the nukta and chandrabindu, so हज़ार and हजार, or पाँच and पांच, match.
+- A run of number words with a multiplier (`सौ`, `हज़ार`, `लाख`, `करोड़`, `thousand`, `lakh`) is added up as a value. `साढ़े`, `डेढ़` and `ढाई` give halves. A run without one is digits read one by one: an account, phone number or OTP.
+- A unit straight after a unit starts a new number when the run has a multiplier ("बता दो पच्चीस हज़ार" is "दो" + 25000). English tens + unit ("twenty five") is the exception. A comma ends a number unless it sits between single digits.
+- A single word under 10 is left as a word unless a currency word is next to it, so "बता दो" and "the new one" stay as they are.
+
+Amounts are numbers next to रुपये/rupees/₹ or with a multiplier of 1,000 or more. Account numbers are 9+ digits within 8 words after "account"/"खाता"/"अकाउंट". Prisma wrote "account number" as "अकाउंट नंबर" in call 1, which is why the Devanagari forms are in `ACCOUNT_WORDS`.
+
+### Scoring
+
+`evaluate` sends every call under each setting in one go, then scores each setting:
+
+- **WER**: word-level edit distance after `score_words()`, which removes tags and punctuation, folds spelling and turns every number into digits on both sides. So "पच्चीस हज़ार" and "25,000" count as the same word, but "charge" and "चार्ज" don't.
+- **Keyterms**: each keyterm or name present in the reference, as whole words, is checked in the transcript.
+- **Amounts, accounts, masked**: set overlap with the call's `labels`.
+
+You get:
+
+- `out/archive/archive.jsonl`: one masked line per turn, with `call_id`, `turn`, `start`, `end`, `speaker`, `language`, `text`, `amounts`, `account_last4` and `masked`.
+- `out/archive/calls.csv`: one row per call (UTF-8 with BOM, so Excel shows Hindi).
+- `out/archive/transcripts/<call>.md`: masked, time-stamped transcripts.
+- `out/archive/raw/` (only with `--keep-raw`): Prisma's unmasked transcript JSON per file, for debugging. It contains personal data.
+- `out/eval/accuracy.md` and `accuracy.json`: the scores per setting and per call.
+
+### Commands and options
+
+The program has four commands. Type the command name right after `archive_calls.py`.
+
+`archive`: transcribe, extract and mask every call, then write the archive.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--calls` | `calls.json` | The list of calls |
+| `--audio` | the `recordings` folder in `calls.json` | Folder with the recordings |
+| `--out` | `out/archive` | Where to save everything |
+| `--poll` | `10` | Seconds between status checks (the docs ask for 10 or more) |
+| `--timeout` | `900` | Give up waiting after this many seconds |
+| `--keep-raw` | off | Also save Prisma's unmasked transcripts in `raw/` |
+
+`evaluate`: score Prisma on the labelled sample under several settings.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--calls`, `--audio`, `--poll`, `--timeout` | as for `archive` | |
+| `--labels` | `sample_calls.json` | The correct words and labels for every call |
+| `--settings` | `plain,denoise,keyterms,both` | Which settings to compare |
+| `--out` | `out/eval` | Where to save the report |
+
+`search`: search the archive (free, no network).
+
+| Option | Default | Meaning |
+|---|---|---|
+| words | none | Words that must all be in the line. Number words become digits. |
+| `--archive` | `out/archive/archive.jsonl` | The archive to search |
+| `--speaker` | any | Only lines from this speaker, like `agent` or `customer` |
+| `--call` | any | Only this call id |
+| `--min-amount` | none | Only lines with an amount of at least this many rupees |
+
+`make-sample`: voice the sample calls with Timbre 3.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--sample` | `sample_calls.json` | What the sample agents and customers say |
+| `--out` | `sample_calls` | Where to save the recordings. If `sample_calls` is already there, the program stops instead of replacing it, so pass a new folder |
+| `--force` | off | Replace the sample that comes with this cookbook |
+
+Defaults are found next to the script, so it runs from any folder.
+
+## Privacy
+
+Call recordings and their transcripts are customers' personal and financial data. Follow your bank's rules and the RBI's guidance on customer data: tell callers they are recorded, keep the recordings, `out/` and any `raw/` folder on your own systems, and give the unmasked transcripts to as few people as possible. Masking is rule-based and misses what the rules don't cover (see [What gets masked](#what-gets-masked-and-what-doesnt)), so spot-check before an archive is shared beyond the people who may hear the recordings. Recordings go to Gnani's Prisma service to be transcribed; check that your data agreement with Gnani covers that. Don't use the transcripts to score individual agents without telling them. The sample agents and customers are Timbre 3 voices, and every name, account and phone number in them is made up.
+
+## Cost
+
+You pay for one thing when you archive, and Timbre 3 only for the sample:
+
+- **Prisma: the length of every file it hears.** The sample archive sent 224.3 s. Stereo calls count twice, once per side: 51.7 s and 40.2 s became 103.4 s and 80.4 s, plus 40.4 s for the mono call. The accuracy test sends everything once per setting, so 897.1 s for four settings.
+- **Timbre 3: only to make the sample calls.** 1,633 billable characters, once. You don't need it to run the included samples, or for your own calls.
+
+Finding numbers, masking and searching happen on your computer and cost nothing.
+
+The rates:
+
+| Service | What it does here | Price |
+|---|---|---|
+| Prisma (`prisma-v3.0`, Batch) | Hearing the calls | ₹20 per hour of audio (about ₹0.33 a minute) |
+| Timbre 3 (`timbre-v3.0`) | Voicing the sample calls | ₹18 per 10,000 characters (₹1.80 per 1,000) |
+
+At these rates, archiving the sample calls is about ₹1.25, the accuracy test about ₹4.98, and `make-sample` about ₹2.94. A month of 1,000 stereo calls of 4 minutes each is 8,000 minutes of channel audio, about ₹2,670. If your recorder saves mono, it is half that, but Prisma then has to tell the voices apart.
+
+[Step 4](#step-4-test-it-for-free) tells you the seconds of audio before you spend anything.
+
+Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
+
+> **Last tested:** 1 Dec 2026 with `prisma-v3.0` and `timbre-v3.0`, Python 3.14. The agents and customers are Timbre 3 voices with made-up details, not real people.
+
+## Next steps
+
+Other Gnani cookbooks that build on this one:
+
+- **Live call captions for agents**, to caption a call while it is happening, instead of after it is recorded
+- **Searchable voice-note archive**, the same idea for WhatsApp voice notes, with Evon tidying each note
+- **Transcripts for hour-long hybrid meetings**, for recordings too long or too big for one upload
+
+<details>
+<summary><strong>Full script</strong> (the whole of archive_calls.py, for reading on the web)</summary>
+
+```python archive_calls.py
+"""Turn recorded customer calls into a redacted, searchable archive with Prisma Batch, and measure how accurate it is.
+
+Make the sample calls once (Timbre 3 voices the agents and customers):
+    python3 archive_calls.py make-sample
+Archive the calls (Prisma Batch, then amounts, account numbers and redaction on your computer):
+    python3 archive_calls.py archive
+Measure accuracy on the labelled sample, with and without keyterms and denoising:
+    python3 archive_calls.py evaluate
+Search the archive (free, no network):
+    python3 archive_calls.py search NEFT
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import math
+import os
+import random
+import re
+import tempfile
+import time
+import unicodedata
+import wave
+from array import array
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()  # finds .env in this folder, or the repo root's
+
+# Default files live next to this script, so it works from any folder.
+HERE = Path(__file__).resolve().parent
+
+# --- timbre-client:start ---
+MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
+API_URL = "https://api.vachana.ai/api/v1/tts/inference"
+MIN_SPEED, MAX_SPEED = 0.85, 1.15
+TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
+VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
+
+
+class TimbreError(RuntimeError):
+    """The Timbre API returned an error."""
+
+
+def AudioConfig(sample_rate: int = 48000, encoding: str = "linear_pcm", container: str = "wav") -> dict:
+    """Output format for a request. Defaults to 16-bit mono WAV."""
+    return {"sample_rate": sample_rate, "encoding": encoding, "num_channels": 1,
+            "sample_width": 2, "container": container}
+
+
+def fix_wav_header(data: bytes) -> bytes:
+    """Write the real length into a WAV header.
+
+    The API streams WAVs whose header says the length is unknown (0xFFFFFFFF), so
+    players and Python's wave module report about 25 hours. The audio is complete;
+    only the header is wrong. Rewriting it makes every clip report its true length.
+    """
+    import struct
+
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        return data  # not a WAV (OGG and so on): leave it alone
+    fmt, pcm, pos = None, None, 12
+    while pos + 8 <= len(data):
+        chunk_id, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
+        body = pos + 8
+        if chunk_id == b"fmt ":
+            fmt = data[body:body + size]
+        elif chunk_id == b"data":
+            end = body + size
+            if size in (0, 0xFFFFFFFF) or end > len(data):  # unknown length: the data runs to the end
+                end = len(data)
+            pcm = data[body:end]
+            break
+        pos = body + size + (size & 1)
+    if fmt is None or pcm is None or len(fmt) < 16:
+        return data
+    block_align = struct.unpack("<H", fmt[12:14])[0] or 1
+    pcm = pcm[:len(pcm) - len(pcm) % block_align]  # whole frames only
+    chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(pcm)) + pcm
+    return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
+
+
+def run(main) -> None:
+    """Run a script's main(). A failure prints one clear line instead of a traceback."""
+    import sys
+
+    try:
+        main()
+    except (TimbreError, ValueError, OSError, EOFError, KeyError) as err:
+        if isinstance(err, KeyError):
+            message = f"Missing field {err} in an input file. Check that file for a missing or misspelled name."
+        elif isinstance(err, FileNotFoundError) and err.filename:
+            message = f"File not found: {err.filename}"
+        else:
+            message = str(err)
+        sys.exit(f"Error: {message}")
+    except KeyboardInterrupt:
+        sys.exit("Stopped.")
+    except Exception as err:  # errors from add-on libraries: one line instead of a traceback
+        library = type(err).__module__.split(".")[0]
+        if library == "openai":
+            sys.exit(f"Error from the LLM (Evon or the model in LLM_BASE_URL): {err}. "
+                     "Check GNANI_API_KEY, or LLM_API_KEY and LLM_BASE_URL in .env.")
+        if library == "wave":
+            sys.exit(f"Error: could not read a WAV file ({err}). Use a 16-bit PCM .wav file.")
+        raise
+
+
+def keep_sample(out, default, force: bool) -> None:
+    """Refuse to replace a sample file or folder this cookbook ships with, unless --force is given."""
+    out, default = Path(out), Path(default)
+    if not force and out.exists() and out.resolve() == default.resolve():
+        raise ValueError(f"{out.name} is the sample that comes with this cookbook, so it was not replaced. "
+                         f"Pass --out with a new name (for example --out out/{out.name}), or add --force to replace it.")
+
+
+class TimbreClient:
+    """Minimal client for the Timbre 3 REST endpoint."""
+
+    def __init__(self, api_key: str | None = None, timeout: int = 60):
+        key = (api_key or os.getenv("GNANI_API_KEY", "")).strip().strip("\"'").strip()
+        if not key:
+            raise TimbreError("Set GNANI_API_KEY in your environment or in a .env file.")
+        if not os.getenv("TIMBRE_DRY_RUN") and (not key.startswith("vach_") or any(c.isspace() for c in key)):
+            raise TimbreError("GNANI_API_KEY should start with vach_ and have no spaces or extra characters. "
+                              "Paste the key into .env exactly as shown at https://app.gnani.ai, with nothing around it.")
+        self.api_key = key
+        self.timeout = timeout
+
+    def synthesize(self, text: str, *, voice: str, language: str, model: str = MODEL,
+                   speed: float | None = None, audio_config: dict | None = None,
+                   output_file: str | Path | None = None) -> bytes:
+        import requests  # imported here so offline scripts (the Pi player) don't need it
+
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+
+        config = audio_config or AudioConfig()
+        body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
+        if speed is not None:
+            body["speed"] = speed
+        import sys
+        import time
+
+        is_wav = config.get("container", "wav") == "wav"
+        for attempt in range(1, TRIES + 1):
+            try:
+                response = requests.post(
+                    API_URL,
+                    headers={"X-API-Key-ID": self.api_key, "Content-Type": "application/json"},
+                    json=body,
+                    timeout=self.timeout,
+                )
+            except requests.RequestException as err:
+                raise TimbreError(f"Could not reach the Timbre API: {err}") from None
+            if response.status_code != 200 and response.status_code != 429 and response.status_code < 500:
+                try:
+                    detail = response.json().get("message") or response.text
+                except ValueError:
+                    detail = response.text
+                hint = " Check GNANI_API_KEY." if response.status_code in (401, 403) else ""
+                raise TimbreError(f"Timbre API returned {response.status_code}: {detail.strip()}{hint}")
+            # The API sometimes answers 200 with an empty WAV (header only, no sound), or a
+            # temporary 429/5xx. Both usually work on the next request, so ask again.
+            if response.status_code != 200:
+                problem = f"the API returned {response.status_code}"
+            elif len(response.content) <= (44 if is_wav else 0):
+                problem = "the API sent back empty audio"
+            else:
+                break
+            if attempt == TRIES:
+                raise TimbreError(f"{problem[0].upper()}{problem[1:]} on all {TRIES} tries for: {text[:40]!r}. Try again in a minute.")
+            wait = 2 * attempt
+            print(f"  Retrying ({attempt} of {TRIES - 1}): {problem}. Sending the same request again in {wait}s, "
+                  f"so this line takes a little longer.", file=sys.stderr)
+            time.sleep(wait)
+        audio = response.content
+        if is_wav:
+            audio = fix_wav_header(audio)
+        if output_file is not None:
+            Path(output_file).parent.mkdir(parents=True, exist_ok=True)
+            Path(output_file).write_bytes(audio)
+        return audio
+# --- timbre-client:end ---
+
+PHONE = AudioConfig(sample_rate=8000)  # narrowband telephony, what a call-centre recorder keeps
+
+# --- timbre-tags:start ---
+ALLOWED_TAGS = {
+    # Laughter
+    "giggle", "laugh",
+    # Breath
+    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    # Vocal
+    "whispers", "shouting", "excited",
+    # Pacing
+    "slow",
+    # Silence
+    "pauses",
+}
+# --- timbre-tags:end ---
+TAG_RE = re.compile(r"<([^<>\n]+)>")
+
+
+def check_tags(text: str) -> None:
+    """Fail fast on tags the API would silently drop."""
+    unknown = sorted({t for t in TAG_RE.findall(text) if t not in ALLOWED_TAGS})
+    if unknown:
+        raise ValueError(
+            f"Unknown audio tag(s) {unknown} in {text[:60]!r}. "
+            "The API strips unknown tags without an error, so fix them first."
+        )
+
+
+def check_voice(voice: str, where: str) -> None:
+    if voice not in VOICES:
+        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+
+
+BATCH_URL = "https://api.vachana.ai/stt/v3/batch/jobs"
+STT_MODEL = "prisma-v3.0"
+AUDIO_TYPES = {".aac", ".amr", ".flac", ".m4a", ".mp3", ".mp4", ".ogg", ".opus", ".wav", ".webm"}
+MAX_UPLOAD_MB = 10  # direct upload limit per file
+FORMATS = ("codemix", "transcribe", "verbatim")
+LANGUAGES = {"hi-IN", "en-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN", "mr-IN", "pa-IN", "ta-IN", "te-IN",
+             "indic-auto", "auto"}
+DONE = {"COMPLETED", "PARTIAL_FAILURE", "FAILED", "START_FAILED", "CANCELLED"}
+LAST_CALL = [0.0]  # when the last Prisma call went out
+
+# The four settings evaluate compares. archive uses the last one.
+SETTINGS = {
+    "plain": {"keyterms": False, "denoise": False},
+    "denoise": {"keyterms": False, "denoise": True},
+    "keyterms": {"keyterms": True, "denoise": False},
+    "both": {"keyterms": True, "denoise": True},
+}
+
+
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# Words to digits: Prisma's codemix format writes numbers as words
+# ---------------------------------------------------------------------------
+
+def fold(text: str) -> str:
+    """One spelling for matching: drop the nukta dot and chandrabindu, lower-case Latin letters.
+
+    Prisma can write हज़ार or हजार and पाँच or पांच for the same word.
+    """
+    text = unicodedata.normalize("NFC", text)  # also splits ड़ into ड + nukta, so the next line removes it
+    return text.replace("़", "").replace("ँ", "ं").lower()
+
+
+# Hindi 0 to 99, one entry per number, spelling variants separated by "/". Every one is a separate word.
+HINDI_0_99 = (
+    "शून्य/जीरो/ज़ीरो एक दो तीन चार पाँच/पांच छह/छः/छे/छै सात आठ नौ "
+    "दस ग्यारह बारह तेरह चौदह पंद्रह/पन्द्रह सोलह सत्रह/सत्तरह अठारह/अट्ठारह उन्नीस "
+    "बीस इक्कीस बाईस/बाइस तेईस/तेइस चौबीस पच्चीस छब्बीस सत्ताईस/सत्ताइस अट्ठाईस/अठाईस/अट्ठाइस उनतीस/उन्तीस "
+    "तीस इकतीस/इकत्तीस बत्तीस तैंतीस/तेंतीस चौंतीस/चौतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस/उन्तालीस "
+    "चालीस इकतालीस बयालीस/ब्यालीस तैंतालीस/तिरालीस चवालीस/चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास/उन्चास "
+    "पचास इक्यावन/इकयावन बावन तिरपन/तिरेपन चौवन/चौव्वन पचपन छप्पन सत्तावन अट्ठावन/अठावन उनसठ "
+    "साठ इकसठ बासठ तिरसठ/तिरेसठ चौंसठ पैंसठ छियासठ सड़सठ/सरसठ अड़सठ उनहत्तर "
+    "सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर/सतत्तर अठहत्तर उन्यासी/उनासी "
+    "अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी/अठासी नवासी "
+    "नब्बे इक्यानवे बानवे/बानबे तिरानवे/तिरानबे चौरानवे/चौरानबे पचानवे/पंचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे"
+).split()
+ENGLISH_UNITS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                 "fifteen sixteen seventeen eighteen nineteen").split()
+ENGLISH_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+                "eighty": 80, "ninety": 90}
+
+NUMBER_WORDS: dict[str, int] = {fold(w): n for n, words in enumerate(HINDI_0_99) for w in words.split("/")}
+NUMBER_WORDS.update({w: n for n, w in enumerate(ENGLISH_UNITS)})
+NUMBER_WORDS.update(ENGLISH_TENS)
+MULTIPLIERS = {fold(w): m for w, m in [("सौ", 100), ("हज़ार", 1000), ("लाख", 100_000), ("करोड़", 10_000_000),
+                                        ("hundred", 100), ("thousand", 1000), ("lakh", 100_000), ("lakhs", 100_000),
+                                        ("lac", 100_000), ("crore", 10_000_000), ("crores", 10_000_000)]}
+FRACTIONS = {fold("डेढ़"): 1.5, fold("ढाई"): 2.5}
+PLUS_HALF = {fold("साढ़े"), fold("साढे")}  # साढ़े तीन हज़ार = 3,500
+REPEAT = {"double": 2, "triple": 3, fold("डबल"): 2, fold("ट्रिपल"): 3}
+CURRENCY = {fold(w) for w in ("रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए", "रुपीज़", "rupees", "rupee", "rs", "inr")}
+DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+DIGITS_RE = re.compile(r"₹?(\d[\d,]*)(?:/-)?")
+PUNCT = ".,!?;:।\"'()[]{}…–—"
+SENTENCE_END = set(".?!।")
+
+
+def word_kind(core: str) -> tuple[str, float] | None:
+    """What a single word is, if it is part of a number."""
+    key = fold(core)
+    digits = DIGITS_RE.fullmatch(key.translate(DEVANAGARI_DIGITS))
+    if digits:
+        return "digits", int(digits.group(1).replace(",", ""))
+    if key in NUMBER_WORDS:
+        return "unit", NUMBER_WORDS[key]
+    if key in MULTIPLIERS:
+        return "mult", MULTIPLIERS[key]
+    if key in FRACTIONS:
+        return "frac", FRACTIONS[key]
+    if key in PLUS_HALF:
+        return "half", 0.5
+    if key in REPEAT:
+        return "repeat", REPEAT[key]
+    if key == "and":
+        return "and", 0
+    return None
+
+
+def is_compound(prev: tuple, word: tuple) -> bool:
+    """English 'twenty five' is one number. Hindi has a word for each of 0 to 99, so it never needs this."""
+    return prev[2] in ENGLISH_TENS and word[0] == "unit" and 0 < word[1] < 10 and word[2] in ENGLISH_UNITS
+
+
+def piece_value(words: list[tuple]) -> tuple[str, bool]:
+    """Digits for one number, and whether it has a हज़ार/lakh-sized multiplier (so it is probably money)."""
+    if any(w[0] in ("mult", "frac", "half") for w in words):
+        total, current, half = 0.0, 0.0, False
+        for kind, value, *_ in words:
+            if kind in ("unit", "digits"):
+                current += value + (0.5 if half else 0)
+                half = False
+            elif kind == "frac":
+                current += value
+            elif kind == "half":
+                half = True
+            elif kind == "mult" and value == 100:
+                current = (current or 1) * 100
+            elif kind == "mult":
+                total += (current or 1) * value
+                current = 0
+        big = any(w[0] in ("frac", "half") or (w[0] == "mult" and w[1] >= 1000) for w in words)
+        return str(int(round(total + current))), big  # "दो सौ" alone could be anything; "दो हज़ार" is money
+    # No multiplier: digits said one after another, like an account or phone number.
+    out, i = "", 0
+    while i < len(words):
+        kind, value = words[i][:2]
+        if kind == "repeat" and i + 1 < len(words) and words[i + 1][0] == "unit":
+            out += str(int(words[i + 1][1])) * int(value)
+            i += 2
+            continue
+        if i + 1 < len(words) and is_compound(words[i], words[i + 1]):
+            out += str(int(value + words[i + 1][1]))
+            i += 2
+            continue
+        if kind in ("unit", "digits"):
+            out += str(int(value))
+        i += 1
+    return out, False
+
+
+def ends_run(word: dict, nxt: dict) -> bool:
+    """A full stop ends a number. A comma does too, except between single digits read out one by one."""
+    if set(word["trail"]) & SENTENCE_END:
+        return True
+    if "," not in word["trail"]:
+        return False
+    single = [bool(w["kind"]) and (w["kind"][0] == "repeat" or (w["kind"][0] == "unit" and w["kind"][1] < 10))
+              for w in (word, nxt)]
+    return not all(single)
+
+
+def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[dict]]:
+    """Rewrite number words as digits. Returns the words, and where each number is.
+
+    'पच्चीस हज़ार रुपये' -> '25000 रुपये' (an amount); 'चार पाँच शून्य एक ...' -> '4501...'.
+    A single word under 10 is left alone unless next to a currency word, so 'बता दो' stays
+    'बता दो' and 'the new one' stays as it is. every_number=True converts those too (for scoring).
+    """
+    tokens = text.split()
+    parsed = []
+    for tok in tokens:
+        core = tok.strip(PUNCT)
+        lead = tok[:len(tok) - len(tok.lstrip(PUNCT))]
+        trail = tok[len(tok.rstrip(PUNCT)):]
+        kind = word_kind(core) if core else None
+        parsed.append({"tok": tok, "core": core, "lead": lead, "trail": trail, "key": fold(core),
+                       "kind": kind})
+    # "and", "double" and "डबल" only count between number words.
+    for i, p in enumerate(parsed):
+        if p["kind"] and p["kind"][0] in ("and", "repeat"):
+            nxt = parsed[i + 1]["kind"] if i + 1 < len(parsed) else None
+            prev = parsed[i - 1]["kind"] if i > 0 else None
+            if not nxt or nxt[0] not in ("unit", "digits") or (p["kind"][0] == "and" and (not prev or prev[0] != "mult")):
+                p["kind"] = None  # "six hundred and fifty" is one number; "25,000 and 5,000" is two
+
+    words_out, numbers, i = [], [], 0
+    while i < len(parsed):
+        if not parsed[i]["kind"]:
+            words_out.append(parsed[i]["tok"])
+            i += 1
+            continue
+        j = i  # a run of number words, ended by a full stop or a non-number word
+        while j + 1 < len(parsed) and parsed[j + 1]["kind"] and not ends_run(parsed[j], parsed[j + 1]):
+            j += 1
+        run = [(p["kind"][0], p["kind"][1], p["key"], p["core"]) for p in parsed[i:j + 1]]
+        has_mult = any(w[0] in ("mult", "frac", "half") for w in run)
+        pieces, current = [], []
+        for w in run:  # 'दो पच्चीस हज़ार' is two numbers: a unit straight after a unit starts a new one
+            if (has_mult and current and w[0] in ("unit", "digits") and current[-1][0] in ("unit", "digits")
+                    and not is_compound(current[-1], w)):
+                pieces.append(current)
+                current = []
+            current.append(w)
+        pieces.append(current)
+        before = parsed[i - 1]["key"] if i > 0 else ""
+        after = parsed[j + 1]["key"] if j + 1 < len(parsed) else ""
+        for n, piece in enumerate(pieces):
+            digits, multiplied = piece_value(piece)
+            if not digits:
+                words_out.extend(w[3] for w in piece)
+                continue
+            money = ((n == len(pieces) - 1 and after in CURRENCY)
+                     or (n == 0 and (before in CURRENCY or before == "₹" or parsed[i]["core"].startswith("₹"))))
+            single_small = len(piece) == 1 and piece[0][0] == "unit" and piece[0][1] < 10
+            if single_small and not money and not every_number:
+                words_out.append(piece[0][3])
+                continue
+            numbers.append({"index": len(words_out), "digits": digits, "amount": bool(money or multiplied)})
+            words_out.append(digits)
+        if words_out:
+            words_out[-1] += parsed[j]["trail"]
+        i = j + 1
+    return words_out, numbers
+
+
+# ---------------------------------------------------------------------------
+# Find amounts and account numbers, and mask personal details
+# ---------------------------------------------------------------------------
+
+ACCOUNT_WORDS = {fold(w) for w in ("account", "acount", "a/c", "खाता", "खाते", "अकाउंट", "एकाउंट", "अकाउन्ट")}
+OTP_WORDS = {fold(w) for w in ("otp", "ओटीपी")}
+PAN_RE = re.compile(r"[a-z]{5}\d{4}[a-z]")
+EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.\w+")
+# Transcripts often space an email out or spell it: "sunita @ gmail.com", "sunita at the rate gmail dot com".
+SPACED_EMAIL_RE = re.compile(r"([\w.+-]+) ?(?:@|at the rate|at) ?([\w-]+)((?: ?(?:\.|dot) ?(?:com|in|co|org|net|edu|gov|io))+)(?![\w])",
+                             re.IGNORECASE)
+PINCODE_WORDS = {fold(w) for w in ("कोड", "code", "pincode", "पिनकोड")}
+
+
+def join_emails(text: str) -> str:
+    """Write a spaced-out or spoken email as one word, so it is masked like any other email."""
+    return SPACED_EMAIL_RE.sub(lambda m: f"{m[1]}@{m[2]}" + re.sub(r" ?(?:\.|dot) ?", ".", m[3], flags=re.I), text)
+
+
+def near(words: list[str], index: int, vocabulary: set[str], span: int = 8) -> bool:
+    return any(fold(w.strip(PUNCT)) in vocabulary for w in words[max(0, index - span):index])
+
+
+def mask_kind(digits: str, words: list[str], index: int) -> str | None:
+    """Which kind of personal number this is, or None for a number that can stay."""
+    if len(digits) == 6 and near(words, index, PINCODE_WORDS, 3):
+        return "PINCODE"
+    if near(words, index, OTP_WORDS, 6) and 4 <= len(digits) <= 8:
+        return "OTP"
+    if len(digits) >= 9 and near(words, index, ACCOUNT_WORDS):
+        return "ACCOUNT"
+    if len(digits) == 12:  # not said after "account", so most likely an Aadhaar number
+        return "AADHAAR"
+    if len(digits) in (15, 16):
+        return "CARD"
+    if len(digits) == 10 and digits[0] in "6789":
+        return "PHONE"
+    if len(digits) >= 6:
+        return "NUMBER"  # some other long number: mask it rather than guess
+    return None
+
+
+def process_turn(text: str, names: set[str]) -> dict:
+    """Digits for numbers, then amounts, account numbers and masking. Nothing leaves your computer."""
+    words, numbers = to_digits(join_emails(text))
+    amounts, accounts, masked = [], [], []
+    for num in numbers:
+        i, digits = num["index"], num["digits"]
+        if num["amount"]:
+            amounts.append(int(digits))
+            continue
+        kind = mask_kind(digits, words, i)
+        if not kind:
+            continue
+        trail = words[i][len(digits):]
+        if kind in ("ACCOUNT", "CARD"):
+            if kind == "ACCOUNT":
+                accounts.append(digits[-4:])
+            words[i] = f"[{kind} ending {digits[-4:]}]{trail}"  # the last 4 digits are enough to find a call
+        else:
+            words[i] = f"[{kind}]{trail}"
+        masked.append(kind)
+    for i, w in enumerate(words):
+        core = w.strip(PUNCT)
+        key = fold(core)
+        kind = ("NAME" if key in names else "PAN" if PAN_RE.fullmatch(key)
+                else "EMAIL" if EMAIL_RE.fullmatch(core) else None)
+        if kind:
+            words[i] = w.replace(core, f"[{kind}]")
+            masked.append(kind)
+    return {"text": " ".join(words), "amounts": amounts, "account_last4": accounts, "masked": masked}
+
+
+# ---------------------------------------------------------------------------
+# Check calls.json and the recordings before anything is sent
+# ---------------------------------------------------------------------------
+
+def load_calls(path: Path, audio_dir: Path | None) -> dict:
+    settings = load_json(path)
+    for field in ("calls", "keyterms"):
+        if field not in settings:
+            raise ValueError(f"{path.name} needs a '{field}' field.")
+    if settings.get("format", "codemix") not in FORMATS:
+        raise ValueError(f"'format' in {path.name} must be one of: {', '.join(FORMATS)}.")
+    calls = settings["calls"]
+    if not isinstance(calls, list) or not calls:
+        raise ValueError(f"{path.name} has no calls. Add at least one under \"calls\".")
+    ids = [c["id"] for c in calls]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"Call ids in {path.name} must be unique.")
+    folder = audio_dir or path.parent / settings.get("recordings", "sample_calls")
+    for call in calls:
+        terms = settings["keyterms"] + call.get("names", [])
+        if len(terms) > 200:
+            raise ValueError(f"{call['id']} has {len(terms)} keyterms with its names; Prisma takes up to 200.")
+        if any(not isinstance(t, str) or not t.strip() or "<|" in t or "|>" in t for t in terms):
+            raise ValueError("Keyterms and names must be non-empty text, without '<|' or '|>'.")
+        codes = [c.strip() for c in call["language_code"].split(",")]
+        if len(codes) > 4 or any(c not in LANGUAGES for c in codes):
+            raise ValueError(f"{call['id']}: language_code {call['language_code']!r} must be 1 to 4 of: "
+                             f"{', '.join(sorted(LANGUAGES))}, separated by commas.")
+        roles = call.get("channels", ["agent", "customer"])
+        if len(roles) != 2 or len(set(roles)) != 2:
+            raise ValueError(f"{call['id']}: 'channels' needs two different names, left first, like [\"agent\", \"customer\"].")
+        if call.get("first_speaker", roles[0]) not in roles:
+            raise ValueError(f"{call['id']}: 'first_speaker' must be one of {roles}.")
+        audio = folder / call["audio"]
+        if not audio.exists():
+            raise ValueError(f"{audio} is missing. Run make-sample first, or check 'audio' and 'recordings' in {path.name}.")
+        if audio.suffix.lower() not in AUDIO_TYPES:
+            raise ValueError(f"{audio.name}: Prisma Batch takes {', '.join(sorted(AUDIO_TYPES))}.")
+        call["path"] = audio
+        call["roles"] = roles
+        call["stereo"] = False
+        if audio.suffix.lower() == ".wav":
+            with wave.open(str(audio)) as w:
+                if w.getsampwidth() != 2 or w.getnchannels() not in (1, 2):
+                    raise ValueError(f"{audio.name} must be a 16-bit mono or stereo WAV.")
+                call["stereo"] = w.getnchannels() == 2
+                call["seconds"] = w.getnframes() / w.getframerate()
+        if audio.stat().st_size > MAX_UPLOAD_MB * 1024 * 1024 * (2 if call["stereo"] else 1):
+            raise ValueError(f"{audio.name} is over {MAX_UPLOAD_MB} MB per channel. Split or compress it first.")
+    settings["folder"] = folder
+    return settings
+
+
+def split_channels(call: dict, tmp: Path) -> list[tuple[str, Path, float]]:
+    """A stereo call becomes one mono file per channel, so each person is transcribed on their own."""
+    if not call["stereo"]:
+        return [("mixed", call["path"], call.get("seconds", 0.0))]
+    with wave.open(str(call["path"])) as w:
+        rate, frames = w.getframerate(), array("h", w.readframes(w.getnframes()))
+    parts = []
+    for side, role in enumerate(call["roles"]):
+        out = tmp / f"{call['id']}_{role}.wav"
+        with wave.open(str(out), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            w.writeframes(frames[side::2].tobytes())
+        parts.append((role, out, len(frames) / 2 / rate))
+    return parts
+
+
+# ---------------------------------------------------------------------------
+# Prisma Batch: one job per file, all started at once, then polled
+# ---------------------------------------------------------------------------
+
+def prisma(method: str, url: str, key: str | None, **kwargs):
+    """One Batch API call, spaced to about 1 per second and retried on 429 and 5xx."""
+    import requests
+
+    headers = {"X-API-Key-ID": key} if key else {}  # the transcript link is pre-signed: no key
+    for attempt in range(1, TRIES + 1):
+        wait = LAST_CALL[0] + 1.1 - time.monotonic()  # Prisma allows about 1 request per second
+        if wait > 0 and not os.getenv("TIMBRE_DRY_RUN"):
+            time.sleep(wait)
+        LAST_CALL[0] = time.monotonic()
+        try:
+            response = getattr(requests, method)(url, headers=headers, timeout=120, **kwargs)
+        except requests.RequestException as err:
+            raise ValueError(f"Could not reach Prisma: {err.__class__.__name__}") from None
+        if response.status_code in (200, 201, 202):
+            return response.json()
+        if response.status_code != 429 and response.status_code < 500:
+            hint = " Check GNANI_API_KEY." if response.status_code in (401, 403) else ""
+            raise ValueError(f"Prisma returned {response.status_code}: {response.text[:200]}{hint}")
+        if attempt == TRIES:
+            raise ValueError(f"Prisma returned {response.status_code} on all {TRIES} tries. Try again in a minute.")
+        print(f"  Retrying ({attempt} of {TRIES - 1}): Prisma returned {response.status_code}. Waiting {10 * attempt}s.")
+        time.sleep(10 * attempt)
+
+
+def prisma_config(settings: dict, call: dict, mono: bool, keyterms: bool, denoise: bool) -> dict:
+    config = {
+        "model": STT_MODEL,
+        "language_code": call["language_code"],  # up to 4 hints, main language first
+        "format": settings.get("format", "codemix"),  # codemix: English words stay in English letters
+        "with_denoise": denoise,  # Prisma cleans up background noise before it listens
+    }
+    if mono:  # both people on one channel: Prisma tells them apart
+        config["with_diarization"] = True
+        config["num_speakers"] = 2  # an upper bound, not a target
+    if keyterms:  # the bank's own words, plus this customer's name so it is spelled the same way to be masked
+        config["keyterms"] = list(dict.fromkeys(settings["keyterms"] + call.get("names", [])))
+    return config
+
+
+def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float) -> None:
+    """Upload and start every file, then poll until each job finishes. Adds 'doc' to each job."""
+    for job in jobs:
+        with open(job["path"], "rb") as f:
+            made = prisma("post", BATCH_URL, key, files=[
+                ("config", (None, json.dumps(job["config"], ensure_ascii=False), "application/json")),
+                ("files", (job["path"].name, f)),  # the extension tells Prisma the format
+            ])
+        job["job_id"] = made["job_id"]
+        prisma("post", f"{BATCH_URL}/{job['job_id']}/start", key)  # a job does nothing until it is started
+    print(f"  Waiting for {len(jobs)} Prisma job(s)...")
+    began, waiting = time.monotonic(), list(jobs)
+    while waiting:
+        for job in list(waiting):
+            status = prisma("get", f"{BATCH_URL}/{job['job_id']}", key)["status"]
+            if status in DONE:
+                files = prisma("get", f"{BATCH_URL}/{job['job_id']}/files", key)["data"]
+                if not files or files[0]["status"] != "COMPLETED":
+                    detail = files[0].get("error_message") if files else "no files in the job"
+                    raise ValueError(f"Prisma could not transcribe {job['path'].name} ({status}): {detail}")
+                job["doc"] = prisma("get", files[0]["transcript_url"], None)  # the link works for 1 hour
+                waiting.remove(job)
+        if waiting:
+            if time.monotonic() - began > timeout:
+                raise ValueError(f"{len(waiting)} Prisma job(s) still running after {timeout:.0f}s. Run it again later.")
+            time.sleep(poll)  # the docs ask for 10 s or more between polls
+    print(f"  {len(jobs)} job(s) finished in {time.monotonic() - began:.0f}s")
+
+
+def to_turns(call: dict, parts: list[dict]) -> list[dict]:
+    """Prisma segments to turns: who spoke, when, and what they said, in time order."""
+    segments = []
+    for part in parts:
+        speaker_of: dict = {}
+        for seg in part["doc"].get("segments", []):
+            text = (seg.get("text") or "").strip()
+            if not text:
+                continue
+            if part["role"] != "mixed":
+                speaker = part["role"]  # stereo: the channel says who it is
+            else:  # mono: the first voice Prisma hears is first_speaker, the next is the other person
+                first = call.get("first_speaker", call["roles"][0])
+                other = [r for r in call["roles"] if r != first][0]
+                speaker = speaker_of.setdefault(seg.get("speaker_id"), first if not speaker_of else other)
+            segments.append({"start": float(seg.get("start_time", 0)), "end": float(seg.get("end_time", 0)),
+                             "speaker": speaker, "text": text, "language": seg.get("language_detected")})
+    segments.sort(key=lambda s: s["start"])
+    turns = []
+    for seg in segments:
+        if turns and turns[-1]["speaker"] == seg["speaker"]:
+            turns[-1]["text"] += " " + seg["text"]
+            turns[-1]["end"] = max(turns[-1]["end"], seg["end"])
+        else:
+            turns.append(dict(seg))
+    return turns
+
+
+def transcribe_calls(settings: dict, setting_names: list[str], key: str, poll: float, timeout: float,
+                     keep_raw: Path | None = None) -> tuple[dict, float]:
+    """Send every call under each setting. Returns {setting: {call_id: turns}} and the Prisma seconds."""
+    seconds, jobs = 0.0, []
+    with tempfile.TemporaryDirectory() as tmp:
+        for call in settings["calls"]:
+            parts = split_channels(call, Path(tmp))
+            layout = (f"stereo: {call['roles'][0]} left, {call['roles'][1]} right" if call["stereo"]
+                      else "mono: Prisma tells the voices apart")
+            length = call.get("seconds") or 0
+            print(f"  {call['path'].name:<14} {length:5.1f} s  {layout}")
+            for name in setting_names:
+                for role, path, secs in parts:
+                    config = prisma_config(settings, call, role == "mixed", **SETTINGS[name])
+                    jobs.append({"setting": name, "call": call, "role": role, "path": path, "config": config,
+                                 "seconds": secs})
+        run_jobs(jobs, key, poll, timeout)
+    for job in jobs:  # Prisma bills the length of every file it hears; for non-WAV files, take its own measure
+        job["seconds"] = job["seconds"] or float(job["doc"].get("duration_seconds") or 0)
+        job["call"].setdefault("seconds", job["seconds"])
+        seconds += job["seconds"]
+    results: dict = {name: {} for name in setting_names}
+    for name in setting_names:
+        for call in settings["calls"]:
+            parts = [j for j in jobs if j["setting"] == name and j["call"] is call]
+            results[name][call["id"]] = to_turns(call, parts)
+            if keep_raw:
+                keep_raw.mkdir(parents=True, exist_ok=True)
+                for j in parts:
+                    (keep_raw / f"{j['call']['id']}_{j['role']}.json").write_text(
+                        json.dumps(j["doc"], ensure_ascii=False, indent=2), encoding="utf-8")
+    return results, seconds
+
+
+def stamp(seconds: float) -> str:
+    return f"{int(seconds // 60):02d}:{int(seconds % 60):02d}"
+
+
+def name_set(call: dict) -> set[str]:
+    return {fold(part) for name in call.get("names", []) for part in name.split()}
+
+
+# ---------------------------------------------------------------------------
+# archive: transcripts in, searchable JSONL out
+# ---------------------------------------------------------------------------
+
+def archive(args) -> None:
+    settings = load_calls(args.calls, args.audio)
+    key = TimbreClient().api_key  # same GNANI_API_KEY and the same checks as Timbre
+    print(f"Archiving {len(settings['calls'])} call(s) from {settings['folder'].name} "
+          f"(format {settings.get('format', 'codemix')}, keyterms on, denoise on):")
+    results, seconds = transcribe_calls(settings, ["both"], key, args.poll, args.timeout,
+                                        args.out / "raw" if args.keep_raw else None)
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "transcripts").mkdir(exist_ok=True)
+    lines, summary = [], []
+    for call in settings["calls"]:
+        names = name_set(call)
+        md = [f"# {call['id']}", "", f"{settings.get('bank', '')}. Transcribed by Prisma; personal details masked. "
+              "Check against the recording before you rely on it.", ""]
+        found = {"amounts": [], "account_last4": [], "masked": []}
+        for n, turn in enumerate(results["both"][call["id"]], 1):
+            done = process_turn(turn["text"], names)
+            line = {"call_id": call["id"], "turn": n, "start": round(turn["start"], 2), "end": round(turn["end"], 2),
+                    "speaker": turn["speaker"], "language": turn["language"] or call["language_code"], **done}
+            lines.append(line)
+            for field in found:
+                found[field] += done[field]
+            md.append(f"**[{stamp(turn['start'])}] {turn['speaker']}:** {done['text']}")
+            md.append("")
+            print(f"  {call['id']}  {stamp(turn['start'])}  {turn['speaker']:<9} {done['text'][:70]}")
+        counts = {k: found["masked"].count(k) for k in dict.fromkeys(found["masked"])}
+        masked = ", ".join(f"{k} {v}" for k, v in counts.items()) or "nothing"
+        amounts = ", ".join(str(a) for a in dict.fromkeys(found["amounts"])) or "none"
+        accounts = ", ".join(dict.fromkeys(found["account_last4"])) or "none"
+        print(f"  {call['id']}  amounts {amounts} | account ending {accounts} | masked {masked}")
+        summary.append({"call_id": call["id"], "seconds": round(call.get("seconds", 0), 1),
+                        "turns": len(results["both"][call["id"]]), "amounts": " ".join(str(a) for a in dict.fromkeys(found["amounts"])),
+                        "account_last4": " ".join(dict.fromkeys(found["account_last4"])),
+                        "masked": " ".join(f"{k}:{v}" for k, v in counts.items())})
+        (args.out / "transcripts" / f"{call['id']}.md").write_text("\n".join(md), encoding="utf-8")
+    with open(args.out / "archive.jsonl", "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(line, ensure_ascii=False) + "\n" for line in lines)
+    with open(args.out / "calls.csv", "w", newline="", encoding="utf-8-sig") as f:  # -sig: Excel shows Hindi
+        writer = csv.DictWriter(f, fieldnames=list(summary[0]))
+        writer.writeheader()
+        writer.writerows(summary)
+    print(f"Saved archive.jsonl ({len(lines)} lines), calls.csv and {len(summary)} transcript(s) to {args.out}. "
+          f"Prisma audio: {seconds:.1f} s. Billable characters: 0")
+
+
+# ---------------------------------------------------------------------------
+# evaluate: the same calls under four settings, scored against the labelled sample
+# ---------------------------------------------------------------------------
+
+def score_words(text: str) -> list[str]:
+    """Words for scoring: no tags or punctuation, numbers as digits, one spelling."""
+    words, _ = to_digits(TAG_RE.sub(" ", text), every_number=True)
+    return [w for w in (fold(w).strip(PUNCT) for w in words) if w]
+
+
+def edit_distance(ref: list[str], hyp: list[str]) -> int:
+    row = list(range(len(hyp) + 1))
+    for i, r in enumerate(ref, 1):
+        prev, row[0] = row[0], i
+        for j, h in enumerate(hyp, 1):
+            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (r != h))
+    return row[-1]
+
+
+def evaluate(args) -> None:
+    settings = load_calls(args.calls, args.audio)
+    labelled = {c["id"]: c for c in load_json(args.labels)["calls"]}
+    missing = [c["id"] for c in settings["calls"] if c["id"] not in labelled]
+    if missing:
+        raise ValueError(f"{args.labels.name} has no labels for {', '.join(missing)}. "
+                         "evaluate needs the correct words for every call.")
+    names = [n.strip() for n in args.settings.split(",")]
+    if not names or any(n not in SETTINGS for n in names):
+        raise ValueError(f"--settings takes a comma-separated list of: {', '.join(SETTINGS)}.")
+    key = TimbreClient().api_key
+    print(f"Measuring {len(settings['calls'])} call(s) under {len(names)} setting(s): {', '.join(names)}")
+    results, seconds = transcribe_calls(settings, names, key, args.poll, args.timeout)
+
+    report = {}
+    for name in names:
+        errors = ref_total = hits = terms = amounts_ok = amounts_all = acc_ok = acc_all = pii_ok = pii_all = 0
+        extra_amounts, per_call = 0, {}
+        for call in settings["calls"]:
+            label = labelled[call["id"]]
+            reference = " ".join(t["text"] for t in label["turns"])
+            heard = " ".join(t["text"] for t in results[name][call["id"]])
+            ref_words, hyp_words = score_words(reference), score_words(heard)
+            wrong = edit_distance(ref_words, hyp_words)
+            errors, ref_total = errors + wrong, ref_total + len(ref_words)
+            ref_flat, hyp_flat = f" {' '.join(ref_words)} ", f" {' '.join(hyp_words)} "
+            for term in dict.fromkeys(settings["keyterms"] + call.get("names", [])):
+                t = f" {' '.join(score_words(term))} "  # whole words only: "emi" must not match "premium"
+                if t.strip() and t in ref_flat:
+                    terms += 1
+                    hits += t in hyp_flat
+            done = [process_turn(t["text"], name_set(call)) for t in results[name][call["id"]]]
+            found_amounts = {a for d in done for a in d["amounts"]}
+            found_accounts = {a for d in done for a in d["account_last4"]}
+            found_masked = {m for d in done for m in d["masked"]}
+            want = label.get("labels", {})
+            amounts_ok += len(set(want.get("amounts", [])) & found_amounts)
+            amounts_all += len(set(want.get("amounts", [])))
+            extra_amounts += len(found_amounts - set(want.get("amounts", [])))
+            acc_ok += len(set(want.get("account_last4", [])) & found_accounts)
+            acc_all += len(set(want.get("account_last4", [])))
+            pii_ok += len(set(want.get("masked", [])) & found_masked)
+            pii_all += len(set(want.get("masked", [])))
+            per_call[call["id"]] = {"wer": round(wrong / max(len(ref_words), 1), 3),
+                                    "amounts": sorted(found_amounts), "account_last4": sorted(found_accounts),
+                                    "masked": sorted(found_masked)}
+        report[name] = {"wer": round(errors / max(ref_total, 1), 3), "keyterms": [hits, terms],
+                        "amounts": [amounts_ok, amounts_all], "extra_amounts": extra_amounts,
+                        "accounts": [acc_ok, acc_all], "masked": [pii_ok, pii_all], "calls": per_call}
+
+    rows = ["| Setting | Word error rate | Keyterms heard | Amounts right | Account numbers right | Personal details masked |",
+            "|---|---|---|---|---|---|"]
+    print(f"  {'setting':<9} {'WER':>6}  keyterms  amounts  accounts  masked")
+    for name, r in report.items():
+        extra = f" (+{r['extra_amounts']} wrong)" if r["extra_amounts"] else ""
+        print(f"  {name:<9} {r['wer']:>6.1%}  {r['keyterms'][0]:>3}/{r['keyterms'][1]:<4}  "
+              f"{r['amounts'][0]:>3}/{r['amounts'][1]:<3}  {r['accounts'][0]:>4}/{r['accounts'][1]:<3}  "
+              f"{r['masked'][0]:>3}/{r['masked'][1]}{extra}")
+        rows.append(f"| {name} | {r['wer']:.1%} | {r['keyterms'][0]} of {r['keyterms'][1]} | "
+                    f"{r['amounts'][0]} of {r['amounts'][1]}{extra} | {r['accounts'][0]} of {r['accounts'][1]} | "
+                    f"{r['masked'][0]} of {r['masked'][1]} |")
+    per_call_rows = ["| Call | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
+    for call in settings["calls"]:
+        per_call_rows.append(f"| {call['id']} | " + " | ".join(f"{report[n]['calls'][call['id']]['wer']:.1%}"
+                                                                 for n in names) + " |")
+    args.out.mkdir(parents=True, exist_ok=True)
+    md = ["# Accuracy on the labelled sample", "",
+          f"Prisma `{STT_MODEL}`, format `{settings.get('format', 'codemix')}`. Lower word error rate is better. "
+          "Settings: `plain` (no keyterms, no denoising), `denoise`, `keyterms`, `both`.", "", *rows, "",
+          "## Word error rate per call", "", *per_call_rows, ""]
+    (args.out / "accuracy.md").write_text("\n".join(md), encoding="utf-8")
+    (args.out / "accuracy.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    best = min(report, key=lambda n: report[n]["wer"])
+    print(f"Lowest word error rate: {best}. Saved accuracy.md and accuracy.json to {args.out}. "
+          f"Prisma audio: {seconds:.1f} s. Billable characters: 0")
+
+
+# ---------------------------------------------------------------------------
+# search: free, reads archive.jsonl only
+# ---------------------------------------------------------------------------
+
+def search(args) -> None:
+    if not args.archive.exists():
+        raise ValueError(f"{args.archive} is missing. Run archive first.")
+    if not args.words and args.min_amount is None:
+        raise ValueError("Give at least one word to search for, or --min-amount.")
+    query, _ = to_digits(" ".join(args.words), every_number=True)
+    query = [fold(q).strip(PUNCT) for q in query if q.strip(PUNCT)]
+    hits, calls = 0, set()
+    for raw in args.archive.read_text(encoding="utf-8").splitlines():
+        if not raw.strip():
+            continue
+        line = json.loads(raw)
+        text = fold(line["text"])
+        if args.speaker and line["speaker"] != args.speaker:
+            continue
+        if args.call and line["call_id"] != args.call:
+            continue
+        if args.min_amount is not None and not any(a >= args.min_amount for a in line["amounts"]):
+            continue
+        if all(q in text for q in query):
+            hits += 1
+            calls.add(line["call_id"])
+            print(f"  {line['call_id']}  {stamp(line['start'])}  {line['speaker']:<9} {line['text'][:90]}")
+    print(f"{hits} match(es) in {len(calls)} call(s).")
+
+
+# ---------------------------------------------------------------------------
+# make-sample: voice the labelled calls with Timbre 3, as a call-centre recorder would keep them
+# ---------------------------------------------------------------------------
+
+TURN_GAP_S = 0.6  # silence between turns
+
+
+def noise(n: int, kind: str, rng: random.Random, rate: int) -> list[float]:
+    """Background noise with an RMS of 1: hiss (a bad line), street (traffic) or office (people talking)."""
+    out, low, t = [], 0.0, 0.0
+    phase = rng.random() * 6.28
+    for i in range(n):
+        white = rng.gauss(0, 1)
+        if kind == "hiss":
+            out.append(white)
+            continue
+        low = 0.95 * low + 0.05 * white  # low rumble
+        t = i / rate
+        if kind == "street":
+            out.append(low * (0.7 + 0.3 * math.sin(6.28 * t / 3.1)) + 0.15 * white)
+        else:  # office: muffled voices rise and fall a few times a second
+            out.append(low * (0.4 + 0.6 * abs(math.sin(6.28 * 2.3 * t + phase))) + 0.1 * white)
+    rms = math.sqrt(sum(x * x for x in out) / max(n, 1)) or 1
+    return [x / rms for x in out]
+
+
+def add_noise(track: array, spec: dict | None, rng: random.Random, rate: int) -> array:
+    if not spec:
+        return track
+    voiced = [s for s in track if s]
+    speech_rms = math.sqrt(sum(s * s for s in voiced) / max(len(voiced), 1)) or 1000
+    level = speech_rms / 10 ** (spec["snr_db"] / 20)  # snr_db: how much louder the speech is than the noise
+    bed = noise(len(track), spec["kind"], rng, rate)
+    return array("h", (max(-32768, min(32767, int(s + level * b))) for s, b in zip(track, bed)))
+
+
+def make_sample(args) -> None:
+    keep_sample(args.out, HERE / "sample_calls", args.force)
+    sample = load_json(args.sample)
+    calls = sample["calls"]
+    for call in calls:  # check every call before the first paid request
+        if call.get("layout") not in ("stereo", "mono"):
+            raise ValueError(f"{call['id']}: 'layout' must be \"stereo\" or \"mono\".")
+        for role, voice in call["voices"].items():
+            check_voice(voice, f"{call['id']} {role}")
+        if len(call["voices"]) != 2:
+            raise ValueError(f"{call['id']}: 'voices' needs exactly two people, like agent and customer.")
+        spec = call.get("noise")
+        if spec and (spec.get("kind") not in ("hiss", "street", "office") or not 0 <= spec.get("snr_db", -1) <= 40
+                     or spec.get("on") not in (*call["voices"], "both")):
+            raise ValueError(f"{call['id']}: 'noise' needs kind hiss, street or office, snr_db from 0 to 40, "
+                             f"and on set to one of {list(call['voices'])} or \"both\".")
+        for turn in call["turns"]:
+            if turn["speaker"] not in call["voices"]:
+                raise ValueError(f"{call['id']}: speaker {turn['speaker']!r} is not in 'voices'.")
+            check_tags(turn["text"])
+
+    client, rate, billable = TimbreClient(), PHONE["sample_rate"], 0
+    args.out.mkdir(parents=True, exist_ok=True)
+    for call in calls:
+        roles = list(call["voices"])
+        tracks = {role: array("h") for role in roles}
+        position = int(0.5 * rate)
+        for turn in call["turns"]:
+            audio = client.synthesize(turn["text"], voice=call["voices"][turn["speaker"]], model=MODEL,
+                                      language=call["language"], audio_config=PHONE)
+            billable += len(turn["text"])
+            with wave.open(io.BytesIO(audio)) as w:
+                if w.getframerate() != rate or w.getsampwidth() != 2:
+                    raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
+                clip = array("h", w.readframes(w.getnframes()))
+            for role, track in tracks.items():  # both channels advance together; only the speaker's has sound
+                track.extend(array("h", bytes(2 * (position - len(track)))))
+                track.extend(clip if role == turn["speaker"] else array("h", bytes(2 * len(clip))))
+            print(f"  {call['id']}  {turn['speaker']:<9} {len(clip) / rate:4.1f}s  {turn['text'][:56]}")
+            position += len(clip) + int(TURN_GAP_S * rate)
+        end = position + int(0.5 * rate)
+        for track in tracks.values():
+            track.extend(array("h", bytes(2 * (end - len(track)))))
+        rng, spec = random.Random(call["id"]), call.get("noise")
+        out = args.out / f"{call['id']}.wav"
+        with wave.open(str(out), "wb") as w:
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            if call["layout"] == "stereo":  # agent left, customer right, as most call recorders save them
+                left, right = (add_noise(tracks[r], spec if spec and spec["on"] in (r, "both") else None, rng, rate)
+                               for r in roles)
+                both = array("h", bytes(4 * end))
+                both[0::2], both[1::2] = left, right
+                w.setnchannels(2)
+                w.writeframes(both.tobytes())
+                layout = f"stereo: left {roles[0]}, right {roles[1]}"
+            else:
+                mixed = array("h", (max(-32768, min(32767, a + b)) for a, b in zip(*tracks.values())))
+                w.setnchannels(1)
+                w.writeframes(add_noise(mixed, spec, rng, rate).tobytes())
+                layout = "mono: both people on one channel"
+        where = f", {spec['kind']} noise at {spec['snr_db']} dB on {spec['on']}" if spec else ""
+        print(f"  -> {out.name}  {end / rate:.1f} s, {rate // 1000} kHz {layout}{where}")
+    print(f"Saved {len(calls)} calls to {args.out}. Billable characters: {billable}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    m = sub.add_parser("make-sample", help="voice the labelled sample calls with Timbre 3")
+    m.add_argument("--sample", type=Path, default=HERE / "sample_calls.json")
+    m.add_argument("--out", type=Path, default=HERE / "sample_calls")
+    m.add_argument("--force", action="store_true", help="replace the sample that comes with this cookbook")
+
+    for name, helptext, out in (("archive", "transcribe, extract and mask every call, then write archive.jsonl", "archive"),
+                                ("evaluate", "score Prisma on the labelled sample, with and without keyterms and denoising", "eval")):
+        c = sub.add_parser(name, help=helptext)
+        c.add_argument("--calls", type=Path, default=HERE / "calls.json")
+        c.add_argument("--audio", type=Path, help="folder with the recordings (default: 'recordings' in calls.json)")
+        c.add_argument("--out", type=Path, default=HERE / "out" / out)
+        c.add_argument("--poll", type=float, default=10, help="seconds between status checks")
+        c.add_argument("--timeout", type=float, default=900, help="give up waiting after this many seconds")
+        if name == "archive":
+            c.add_argument("--keep-raw", action="store_true", help="also save Prisma's unmasked transcripts in raw/")
+        else:
+            c.add_argument("--labels", type=Path, default=HERE / "sample_calls.json")
+            c.add_argument("--settings", default="plain,denoise,keyterms,both")
+
+    s = sub.add_parser("search", help="search archive.jsonl (free)")
+    s.add_argument("words", nargs="*")
+    s.add_argument("--archive", type=Path, default=HERE / "out" / "archive" / "archive.jsonl")
+    s.add_argument("--speaker", help="only this speaker, like agent or customer")
+    s.add_argument("--call", help="only this call id")
+    s.add_argument("--min-amount", type=int, help="only lines with an amount of at least this many rupees")
+
+    args = parser.parse_args()
+    {"make-sample": make_sample, "archive": archive, "evaluate": evaluate, "search": search}[args.command](args)
+
+
+if __name__ == "__main__":
+    run(main)
+```
+
+</details>

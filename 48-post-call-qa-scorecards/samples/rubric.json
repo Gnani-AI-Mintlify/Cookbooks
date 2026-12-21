@@ -1,0 +1,16 @@
+{
+  "name": "Collections and service call QA",
+  "scale": "0 = not done, 1 = partly done, 2 = fully done",
+  "criteria": [
+    {"id": "greeting", "weight": 1, "description": "Agent greets the customer and gives their name and the company name.",
+     "look_for": ["नमस्ते", "बोल रही हूँ", "स्वागत"]},
+    {"id": "recording_disclosure", "weight": 2, "critical": true, "description": "Agent says the call is being recorded, near the start.",
+     "look_for": ["रिकॉर्ड"]},
+    {"id": "identity_check", "weight": 2, "description": "Agent confirms they are speaking to the right customer before discussing the account.",
+     "look_for": ["क्या मेरी बात", "रजिस्टर्ड"]},
+    {"id": "clear_next_step", "weight": 2, "description": "Agent states a clear next step or timeline (payment link, refund date, reference number).",
+     "look_for": ["लिंक", "रेफरेंस", "दिनों में"]},
+    {"id": "courtesy", "weight": 1, "description": "Agent stays polite, avoids pressure or threats, and closes the call properly.",
+     "look_for": ["ठीक है", "धन्यवाद", "मदद"]}
+  ]
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front desk phrasebook</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 16px; color: #1d1d1f; background: #fff; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 28px; }
+  td, th { border: 1px solid #ddd; padding: 8px; vertical-align: top; text-align: left; }
+  th.reply { width: 22%; font-weight: 600; }
+  .said { font-size: 15px; margin-top: 4px; }
+  audio { width: 100%; max-width: 260px; }
+  tr.alert { background: #ffe3e3; }
+  tr.check { background: #fff6d6; }
+</style>
+</head>
+<body>
+<h1 id="desk"></h1>
+<h2>Tap to answer in the visitor's language</h2>
+<table id="phrases"></table>
+<h2>Visitors this session</h2>
+<table id="visits"></table>
+<script>
+  // front_desk_phrasebook.py replaces the next line with the phrasebook and the visitor log.
+  const DATA = /*DATA*/null;
+
+  function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function player(clip) {
+    const a = el("audio");
+    a.controls = true;
+    a.preload = "none";
+    a.src = "clips/" + clip;
+    return a;
+  }
+  function row(cells) {
+    const tr = el("tr");
+    cells.forEach(c => tr.appendChild(c));
+    return tr;
+  }
+
+  document.getElementById("desk").textContent = DATA.desk;
+  const codes = Object.keys(DATA.languages);
+
+  const phrases = document.getElementById("phrases");
+  phrases.appendChild(row([el("th", "Reply"), ...codes.map(c => el("th", DATA.languages[c]))]));
+  DATA.phrases.forEach(p => {
+    const cells = codes.map(c => {
+      const td = el("td");
+      td.appendChild(player(p.clips[c]));
+      td.appendChild(el("div", p.text[c], "said"));
+      return td;
+    });
+    phrases.appendChild(row([el("th", p.reply_en, "reply"), ...cells]));
+  });
+
+  const visits = document.getElementById("visits");
+  visits.appendChild(row(["Time", "Language", "What they asked", "Phrase", "Status", "Reply played"].map(t => el("th", t))));
+  if (!DATA.visits.length) {
+    const td = el("td", "No visitors yet. Run listen.");
+    td.colSpan = 6;
+    visits.appendChild(row([td]));
+  }
+  DATA.visits.forEach(v => {
+    const play = el("td");
+    play.appendChild(player(v.clip));
+    const tr = row([el("td", v.time), el("td", v.language_name), el("td", v.heard_en || v.transcript),
+                    el("td", v.phrase), el("td", v.status), play]);
+    tr.className = v.phrase === "emergency" ? "alert" : (v.status === "ok" ? "" : "check");
+    visits.appendChild(tr);
+  });
+</script>
+</body>
+</html>

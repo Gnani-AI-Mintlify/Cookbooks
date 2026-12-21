@@ -1,0 +1,11 @@
+{
+  "meeting": "Monthly product review, QuickKirana app",
+  "language_code": "hi-IN,en-IN",
+  "members": [
+    {"name": "Meenakshi", "where": "room", "city": "Bengaluru office", "voice": "Chetana", "aliases": ["मीनाक्षी"]},
+    {"name": "Imran", "where": "remote", "city": "Hyderabad", "voice": "Devansh", "aliases": ["इमरान"]},
+    {"name": "Kavya", "where": "remote", "city": "Pune", "voice": "Riyaa", "aliases": ["काव्या"]},
+    {"name": "Arjun", "where": "room", "city": "Bengaluru office", "voice": "Yashraj", "aliases": ["अर्जुन"]},
+    {"name": "Priya", "where": "room", "city": "Bengaluru office", "voice": "Kalpana", "aliases": ["प्रिया"]}
+  ]
+}

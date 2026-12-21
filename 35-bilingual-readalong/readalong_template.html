@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read-along preview</title>
+<style>
+  body { font-family: "Noto Sans", "Nirmala UI", "Mangal", sans-serif; background: #fdf8ee; color: #222; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  .meta { color: #666; margin: 0 0 20px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+  button { font: inherit; font-size: 18px; padding: 10px 16px; border: 2px solid #c58b00; border-radius: 10px;
+           background: #fff; cursor: pointer; }
+  button.on { background: #c58b00; color: #fff; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  #page { background: #fff; border-radius: 16px; padding: 28px; font-size: 32px; line-height: 1.8;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); min-height: 160px; }
+  .sentence { border-bottom: 3px solid transparent; }
+  .sentence.now { border-bottom-color: #f3c64a; }
+  .word { border-radius: 6px; padding: 0 2px; cursor: pointer; }
+  .word.now { background: #ffd84d; }
+  #number { font-size: 18px; color: #666; }
+  .note { font-size: 14px; color: #777; margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="meta">Read-along preview. Tap a word to hear it again.</p>
+  <div class="bar" id="langs"></div>
+  <div class="bar">
+    <button id="prev">&larr;</button>
+    <button id="play">Play</button>
+    <button id="next">&rarr;</button>
+    <span id="number"></span>
+  </div>
+  <div id="page"></div>
+  <p class="note" id="note"></p>
+  <audio id="audio" preload="auto"></audio>
+</main>
+<script>
+const BOOK = /*READALONG_DATA*/null;
+let lang = BOOK.languages[0], index = 0, stopAt = null, spans = [];
+const audio = document.getElementById("audio");
+const el = (id) => document.getElementById(id);
+
+function show() {
+  const page = BOOK.pages[index][lang];
+  document.documentElement.lang = lang.split("-")[0];
+  el("title").textContent = BOOK.title[lang];
+  el("number").textContent = (index + 1) + " / " + BOOK.pages.length;
+  el("prev").disabled = index === 0;
+  el("next").disabled = index === BOOK.pages.length - 1;
+  el("note").textContent = BOOK.note;
+  const box = el("page");
+  box.innerHTML = "";
+  spans = [];
+  page.sentences.forEach((sentence) => {
+    const s = document.createElement("span");
+    s.className = "sentence";
+    sentence.words.forEach((word) => {
+      const w = document.createElement("span");
+      w.className = "word";
+      w.textContent = word.text;
+      w.onclick = () => { audio.currentTime = word.start; stopAt = word.end; audio.play(); };
+      s.appendChild(w);
+      s.appendChild(document.createTextNode(" "));
+      spans.push({ el: w, sentenceEl: s, sentence: sentence, word: word });
+    });
+    box.appendChild(s);
+  });
+  audio.src = page.audio;
+  stopAt = null;
+  el("play").textContent = "Play";
+  [...el("langs").children].forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+}
+
+function tick() {
+  const t = audio.currentTime;
+  if (stopAt !== null && t >= stopAt) { audio.pause(); stopAt = null; }
+  spans.forEach((x) => {
+    x.el.classList.toggle("now", t >= x.word.start && t < x.word.end);
+    x.sentenceEl.classList.toggle("now", t >= x.sentence.start && t < x.sentence.end);
+  });
+  if (!audio.paused) requestAnimationFrame(tick);
+}
+
+BOOK.languages.forEach((code) => {
+  const b = document.createElement("button");
+  b.textContent = BOOK.labels[code];
+  b.dataset.lang = code;
+  b.onclick = () => { audio.pause(); lang = code; show(); };
+  el("langs").appendChild(b);
+});
+el("prev").onclick = () => { audio.pause(); index -= 1; show(); };
+el("next").onclick = () => { audio.pause(); index += 1; show(); };
+el("play").onclick = () => { if (audio.paused) { stopAt = null; audio.play(); } else { audio.pause(); } };
+audio.onplay = () => { el("play").textContent = "Pause"; requestAnimationFrame(tick); };
+audio.onpause = () => { el("play").textContent = "Play"; tick(); };
+audio.onended = () => { el("play").textContent = "Play"; tick(); };
+show();
+</script>
+</body>
+</html>

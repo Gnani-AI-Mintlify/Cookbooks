@@ -1,0 +1,9 @@
+{
+  "_note": "Original sample answers written for this cookbook. make-sample voices them into sample_answers/QUESTION_ID.wav. One strong answer, one that misses a point, and one with a wrong reason.",
+  "voice": "Riyaa",
+  "answers": {
+    "q1_ohms_law": "ओम के नियम के अनुसार, किसी conductor में बहने वाली current उसके दोनों सिरों के बीच के potential difference के directly proportional होती है, अगर temperature constant रहे। यानी V equal to I R, जहाँ R resistance है।",
+    "q2_meter_bridge": "सर, मीटर ब्रिज Wheatstone bridge के principle पर काम करता है। <pauses> इससे हम unknown resistance निकालते हैं। उसमें एक मीटर लंबी wire होती है।",
+    "q3_potentiometer": "<sigh> क्योंकि पोटेंशियोमीटर की wire बहुत लंबी होती है, तो उसका resistance ज़्यादा होता है। इसलिए वो वोल्टमीटर से ज़्यादा accurate reading देता है।"
+  }
+}

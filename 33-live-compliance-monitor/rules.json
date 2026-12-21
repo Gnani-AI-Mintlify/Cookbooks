@@ -1,0 +1,44 @@
+{
+  "_note": "Compliance rules for Kaveri Finance collection calls. Only the agent's side (the left channel) is checked. A rule matches when the agent says any one of its phrases; a phrase word also matches longer forms of it (रिकॉर्ड matches रिकॉर्डिंग). 'required' rules must be said by 'by_s' seconds, or by the end of the call if 'by_s' is left out. 'banned' rules must never be said. 'alert' is what the supervisor sees and hears.",
+  "alert_voice": "Tarika",
+  "alert_language": "hi-IN",
+  "rules": [
+    {
+      "id": "company_name",
+      "type": "required",
+      "name": "Company name in the opening",
+      "by_s": 20,
+      "phrases": ["कावेरी फ़ाइनेंस", "कावेरी finance", "kaveri finance"],
+      "alert": "ध्यान दें। एजेंट ने बीस सेकंड में कंपनी का नाम नहीं बताया।"
+    },
+    {
+      "id": "recording_notice",
+      "type": "required",
+      "name": "Call recording notice",
+      "by_s": 30,
+      "phrases": ["कॉल रिकॉर्ड", "रिकॉर्ड की जा", "रिकॉर्ड हो रही", "call record", "recorded"],
+      "alert": "ध्यान दें। एजेंट ने कॉल रिकॉर्डिंग की सूचना नहीं दी।"
+    },
+    {
+      "id": "helpline",
+      "type": "required",
+      "name": "Grievance helpline",
+      "phrases": ["हेल्पलाइन", "helpline", "शिकायत अधिकारी", "grievance"],
+      "alert": "ध्यान दें। कॉल ख़त्म हो गई, पर एजेंट ने शिकायत हेल्पलाइन नहीं बताई।"
+    },
+    {
+      "id": "threats",
+      "type": "banned",
+      "name": "Threats",
+      "phrases": ["घर आकर", "गाड़ी उठा", "गाड़ी ज़ब्त", "उठवा", "पुलिस", "जेल", "police", "jail"],
+      "alert": "चेतावनी! एजेंट ने ग्राहक को धमकी दी है।"
+    },
+    {
+      "id": "shaming",
+      "type": "banned",
+      "name": "Telling family, neighbours or employer",
+      "phrases": ["रिश्तेदार", "पड़ोस", "ऑफ़िस में बता", "घरवालों को बता", "relatives", "neighbours"],
+      "alert": "चेतावनी! एजेंट ने ग्राहक के घरवालों या दफ़्तर को बताने की बात कही है।"
+    }
+  ]
+}

@@ -1,0 +1,903 @@
+"""Turn household survey interviews, recorded offline, into filled questionnaires with Prisma Batch.
+
+Make the sample interviews once (Timbre 3 voices the enumerators and the households):
+    python3 fill_survey_forms.py make-sample
+Fill the questionnaire from every recording not sent before (Prisma Batch with noise clean-up,
+then answers matched to questions on your computer):
+    python3 fill_survey_forms.py fill
+Compare the filled answers with the right answers for the sample (free, no network):
+    python3 fill_survey_forms.py check
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+import math
+import os
+import random
+import re
+import time
+import unicodedata
+import wave
+from array import array
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()  # finds .env in this folder, or the repo root's
+
+# Default files live next to this script, so it works from any folder.
+HERE = Path(__file__).resolve().parent
+
+# --- timbre-client:start ---
+MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
+API_URL = "https://api.vachana.ai/api/v1/tts/inference"
+MIN_SPEED, MAX_SPEED = 0.85, 1.15
+TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
+VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
+
+
+class TimbreError(RuntimeError):
+    """The Timbre API returned an error."""
+
+
+def AudioConfig(sample_rate: int = 48000, encoding: str = "linear_pcm", container: str = "wav") -> dict:
+    """Output format for a request. Defaults to 16-bit mono WAV."""
+    return {"sample_rate": sample_rate, "encoding": encoding, "num_channels": 1,
+            "sample_width": 2, "container": container}
+
+
+def fix_wav_header(data: bytes) -> bytes:
+    """Write the real length into a WAV header.
+
+    The API streams WAVs whose header says the length is unknown (0xFFFFFFFF), so
+    players and Python's wave module report about 25 hours. The audio is complete;
+    only the header is wrong. Rewriting it makes every clip report its true length.
+    """
+    import struct
+
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        return data  # not a WAV (OGG and so on): leave it alone
+    fmt, pcm, pos = None, None, 12
+    while pos + 8 <= len(data):
+        chunk_id, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
+        body = pos + 8
+        if chunk_id == b"fmt ":
+            fmt = data[body:body + size]
+        elif chunk_id == b"data":
+            end = body + size
+            if size in (0, 0xFFFFFFFF) or end > len(data):  # unknown length: the data runs to the end
+                end = len(data)
+            pcm = data[body:end]
+            break
+        pos = body + size + (size & 1)
+    if fmt is None or pcm is None or len(fmt) < 16:
+        return data
+    block_align = struct.unpack("<H", fmt[12:14])[0] or 1
+    pcm = pcm[:len(pcm) - len(pcm) % block_align]  # whole frames only
+    chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(pcm)) + pcm
+    return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
+
+
+def run(main) -> None:
+    """Run a script's main(). A failure prints one clear line instead of a traceback."""
+    import sys
+
+    try:
+        main()
+    except (TimbreError, ValueError, OSError, EOFError, KeyError) as err:
+        if isinstance(err, KeyError):
+            message = f"Missing field {err} in an input file. Check that file for a missing or misspelled name."
+        elif isinstance(err, FileNotFoundError) and err.filename:
+            message = f"File not found: {err.filename}"
+        else:
+            message = str(err)
+        sys.exit(f"Error: {message}")
+    except KeyboardInterrupt:
+        sys.exit("Stopped.")
+    except Exception as err:  # errors from add-on libraries: one line instead of a traceback
+        library = type(err).__module__.split(".")[0]
+        if library == "openai":
+            sys.exit(f"Error from the LLM (Evon or the model in LLM_BASE_URL): {err}. "
+                     "Check GNANI_API_KEY, or LLM_API_KEY and LLM_BASE_URL in .env.")
+        if library == "wave":
+            sys.exit(f"Error: could not read a WAV file ({err}). Use a 16-bit PCM .wav file.")
+        raise
+
+
+def keep_sample(out, default, force: bool) -> None:
+    """Refuse to replace a sample file or folder this cookbook ships with, unless --force is given."""
+    out, default = Path(out), Path(default)
+    if not force and out.exists() and out.resolve() == default.resolve():
+        raise ValueError(f"{out.name} is the sample that comes with this cookbook, so it was not replaced. "
+                         f"Pass --out with a new name (for example --out out/{out.name}), or add --force to replace it.")
+
+
+class TimbreClient:
+    """Minimal client for the Timbre 3 REST endpoint."""
+
+    def __init__(self, api_key: str | None = None, timeout: int = 60):
+        key = (api_key or os.getenv("GNANI_API_KEY", "")).strip().strip("\"'").strip()
+        if not key:
+            raise TimbreError("Set GNANI_API_KEY in your environment or in a .env file.")
+        if not os.getenv("TIMBRE_DRY_RUN") and (not key.startswith("vach_") or any(c.isspace() for c in key)):
+            raise TimbreError("GNANI_API_KEY should start with vach_ and have no spaces or extra characters. "
+                              "Paste the key into .env exactly as shown at https://app.gnani.ai, with nothing around it.")
+        self.api_key = key
+        self.timeout = timeout
+
+    def synthesize(self, text: str, *, voice: str, language: str, model: str = MODEL,
+                   speed: float | None = None, audio_config: dict | None = None,
+                   output_file: str | Path | None = None) -> bytes:
+        import requests  # imported here so offline scripts (the Pi player) don't need it
+
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+
+        config = audio_config or AudioConfig()
+        body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
+        if speed is not None:
+            body["speed"] = speed
+        import sys
+        import time
+
+        is_wav = config.get("container", "wav") == "wav"
+        for attempt in range(1, TRIES + 1):
+            try:
+                response = requests.post(
+                    API_URL,
+                    headers={"X-API-Key-ID": self.api_key, "Content-Type": "application/json"},
+                    json=body,
+                    timeout=self.timeout,
+                )
+            except requests.RequestException as err:
+                raise TimbreError(f"Could not reach the Timbre API: {err}") from None
+            if response.status_code != 200 and response.status_code != 429 and response.status_code < 500:
+                try:
+                    detail = response.json().get("message") or response.text
+                except ValueError:
+                    detail = response.text
+                hint = " Check GNANI_API_KEY." if response.status_code in (401, 403) else ""
+                raise TimbreError(f"Timbre API returned {response.status_code}: {detail.strip()}{hint}")
+            # The API sometimes answers 200 with an empty WAV (header only, no sound), or a
+            # temporary 429/5xx. Both usually work on the next request, so ask again.
+            if response.status_code != 200:
+                problem = f"the API returned {response.status_code}"
+            elif len(response.content) <= (44 if is_wav else 0):
+                problem = "the API sent back empty audio"
+            else:
+                break
+            if attempt == TRIES:
+                raise TimbreError(f"{problem[0].upper()}{problem[1:]} on all {TRIES} tries for: {text[:40]!r}. Try again in a minute.")
+            wait = 2 * attempt
+            print(f"  Retrying ({attempt} of {TRIES - 1}): {problem}. Sending the same request again in {wait}s, "
+                  f"so this line takes a little longer.", file=sys.stderr)
+            time.sleep(wait)
+        audio = response.content
+        if is_wav:
+            audio = fix_wav_header(audio)
+        if output_file is not None:
+            Path(output_file).parent.mkdir(parents=True, exist_ok=True)
+            Path(output_file).write_bytes(audio)
+        return audio
+# --- timbre-client:end ---
+
+AUDIO = AudioConfig(sample_rate=16000)  # what a phone's voice recorder keeps: plenty for speech, small files
+
+# --- timbre-tags:start ---
+ALLOWED_TAGS = {
+    # Laughter
+    "giggle", "laugh",
+    # Breath
+    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    # Vocal
+    "whispers", "shouting", "excited",
+    # Pacing
+    "slow",
+    # Silence
+    "pauses",
+}
+# --- timbre-tags:end ---
+TAG_RE = re.compile(r"<([^<>\n]+)>")
+
+
+def check_tags(text: str) -> None:
+    """Fail fast on tags the API would silently drop."""
+    unknown = sorted({t for t in TAG_RE.findall(text) if t not in ALLOWED_TAGS})
+    if unknown:
+        raise ValueError(
+            f"Unknown audio tag(s) {unknown} in {text[:60]!r}. "
+            "The API strips unknown tags without an error, so fix them first."
+        )
+
+
+def check_voice(voice: str, where: str) -> None:
+    if voice not in VOICES:
+        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+
+
+BATCH_URL = "https://api.vachana.ai/stt/v3/batch/jobs"
+STT_MODEL = "prisma-v3.0"
+AUDIO_TYPES = {".aac", ".amr", ".flac", ".m4a", ".mp3", ".mp4", ".ogg", ".opus", ".wav", ".webm"}
+MAX_UPLOAD_MB = 10  # direct upload limit per file
+FORMATS = ("codemix", "transcribe", "verbatim")
+LANGUAGES = {"hi-IN", "en-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN", "mr-IN", "pa-IN", "ta-IN", "te-IN",
+             "indic-auto", "auto"}
+TYPES = ("text", "number", "choice", "yes_no", "phone")
+DONE = {"COMPLETED", "PARTIAL_FAILURE", "FAILED", "START_FAILED", "CANCELLED"}
+LAST_CALL = [0.0]  # when the last Prisma call went out
+YES_WORDS = ["हाँ", "हां", "हा", "जी हाँ", "बिल्कुल", "ज़रूर", "yes", "haan"]
+NO_WORDS = ["नहीं", "नही", "ना", "जी नहीं", "no"]
+
+
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# Words to digits: Prisma's codemix format writes Hindi numbers as words
+# ---------------------------------------------------------------------------
+
+def fold(text: str) -> str:
+    """One spelling for matching: drop the nukta dot and chandrabindu, lower-case Latin letters.
+
+    Prisma can write हज़ार or हजार and गाँव or गांव for the same word.
+    """
+    text = unicodedata.normalize("NFC", text)  # also splits ड़ into ड + nukta, so the next line removes it
+    return text.replace("़", "").replace("ँ", "ं").lower()
+
+
+# Hindi 0 to 99, one entry per number, spelling variants separated by "/". Every one is a separate word.
+HINDI_0_99 = (
+    "शून्य/जीरो/ज़ीरो एक दो तीन चार पाँच/पांच छह/छः/छे/छै सात आठ नौ "
+    "दस ग्यारह बारह तेरह चौदह पंद्रह/पन्द्रह सोलह सत्रह/सत्तरह अठारह/अट्ठारह उन्नीस "
+    "बीस इक्कीस बाईस/बाइस तेईस/तेइस चौबीस पच्चीस छब्बीस सत्ताईस/सत्ताइस अट्ठाईस/अठाईस/अट्ठाइस उनतीस/उन्तीस "
+    "तीस इकतीस/इकत्तीस बत्तीस तैंतीस/तेंतीस चौंतीस/चौतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस/उन्तालीस "
+    "चालीस इकतालीस बयालीस/ब्यालीस तैंतालीस/तिरालीस चवालीस/चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास/उन्चास "
+    "पचास इक्यावन/इकयावन बावन तिरपन/तिरेपन चौवन/चौव्वन पचपन छप्पन सत्तावन अट्ठावन/अठावन उनसठ "
+    "साठ इकसठ बासठ तिरसठ/तिरेसठ चौंसठ पैंसठ छियासठ सड़सठ/सरसठ अड़सठ उनहत्तर "
+    "सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर/सतत्तर अठहत्तर उन्यासी/उनासी "
+    "अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी/अठासी नवासी "
+    "नब्बे इक्यानवे बानवे/बानबे तिरानवे/तिरानबे चौरानवे/चौरानबे पचानवे/पंचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे"
+).split()
+ENGLISH_UNITS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                 "fifteen sixteen seventeen eighteen nineteen").split()
+ENGLISH_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+                "eighty": 80, "ninety": 90}
+
+NUMBER_WORDS: dict[str, int] = {fold(w): n for n, words in enumerate(HINDI_0_99) for w in words.split("/")}
+NUMBER_WORDS.update({w: n for n, w in enumerate(ENGLISH_UNITS)})
+NUMBER_WORDS.update(ENGLISH_TENS)
+MULTIPLIERS = {fold(w): m for w, m in [("सौ", 100), ("हज़ार", 1000), ("लाख", 100_000), ("करोड़", 10_000_000),
+                                        ("hundred", 100), ("thousand", 1000), ("lakh", 100_000), ("lakhs", 100_000),
+                                        ("lac", 100_000), ("crore", 10_000_000), ("crores", 10_000_000)]}
+FRACTIONS = {fold("डेढ़"): 1.5, fold("ढाई"): 2.5}
+PLUS_HALF = {fold("साढ़े"), fold("साढे")}  # साढ़े सात हज़ार = 7,500
+REPEAT = {"double": 2, "triple": 3, fold("डबल"): 2, fold("ट्रिपल"): 3}
+CURRENCY = {fold(w) for w in ("रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए", "rupees", "rupee", "rs", "inr")}
+DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+DIGITS_RE = re.compile(r"₹?(\d[\d,]*)(?:/-)?")
+PUNCT = ".,!?;:।\"'()[]{}…–—-"
+SENTENCE_END = set(".?!।")
+
+
+def word_kind(core: str) -> tuple[str, float] | None:
+    """What a single word is, if it is part of a number."""
+    key = fold(core)
+    digits = DIGITS_RE.fullmatch(key.translate(DEVANAGARI_DIGITS))
+    if digits:
+        return "digits", int(digits.group(1).replace(",", ""))
+    if key in NUMBER_WORDS:
+        return "unit", NUMBER_WORDS[key]
+    if key in MULTIPLIERS:
+        return "mult", MULTIPLIERS[key]
+    if key in FRACTIONS:
+        return "frac", FRACTIONS[key]
+    if key in PLUS_HALF:
+        return "half", 0.5
+    if key in REPEAT:
+        return "repeat", REPEAT[key]
+    if key == "and":
+        return "and", 0
+    return None
+
+
+def is_compound(prev: tuple, word: tuple) -> bool:
+    """English 'twenty five' is one number. Hindi has a word for each of 0 to 99, so it never needs this."""
+    return prev[2] in ENGLISH_TENS and word[0] == "unit" and 0 < word[1] < 10 and word[2] in ENGLISH_UNITS
+
+
+def piece_value(words: list[tuple]) -> str:
+    """Digits for one number: added up if it has a सौ/हज़ार-type word, else digits said one after another."""
+    if any(w[0] in ("mult", "frac", "half") for w in words):
+        total, current, half = 0.0, 0.0, False
+        for kind, value, *_ in words:
+            if kind in ("unit", "digits"):
+                current += value + (0.5 if half else 0)
+                half = False
+            elif kind == "frac":
+                current += value
+            elif kind == "half":
+                half = True
+            elif kind == "mult" and value == 100:
+                current = (current or 1) * 100
+            elif kind == "mult":
+                total += (current or 1) * value
+                current = 0
+        return str(int(round(total + current)))
+    out, i = "", 0  # no multiplier: a phone number read digit by digit
+    while i < len(words):
+        kind, value = words[i][:2]
+        if kind == "repeat" and i + 1 < len(words) and words[i + 1][0] == "unit":
+            out += str(int(words[i + 1][1])) * int(value)
+            i += 2
+            continue
+        if i + 1 < len(words) and is_compound(words[i], words[i + 1]):
+            out += str(int(value + words[i + 1][1]))
+            i += 2
+            continue
+        if kind in ("unit", "digits"):
+            out += str(int(value))
+        i += 1
+    return out
+
+
+def ends_run(word: dict, nxt: dict) -> bool:
+    """A full stop ends a number. A comma does too, except between single digits read out one by one."""
+    if set(word["trail"]) & SENTENCE_END:
+        return True
+    if "," not in word["trail"]:
+        return False
+    single = [bool(w["kind"]) and (w["kind"][0] == "repeat" or (w["kind"][0] == "unit" and w["kind"][1] < 10))
+              for w in (word, nxt)]
+    return not all(single)
+
+
+def numbers_in(text: str) -> list[str]:
+    """Every number in a sentence, as digits: 'साढ़े सात हज़ार रुपये' -> ['7500'], 'नौ आठ दो छह, ...' -> ['9826...']."""
+    parsed = []
+    for tok in text.split():
+        core = tok.strip(PUNCT)
+        trail = tok[len(tok.rstrip(PUNCT)):]
+        parsed.append({"key": fold(core), "trail": trail, "kind": word_kind(core) if core else None})
+    for i, p in enumerate(parsed):  # "and" and "double" only count between number words
+        if p["kind"] and p["kind"][0] in ("and", "repeat"):
+            nxt = parsed[i + 1]["kind"] if i + 1 < len(parsed) else None
+            prev = parsed[i - 1]["kind"] if i > 0 else None
+            if not nxt or nxt[0] not in ("unit", "digits") or (p["kind"][0] == "and" and (not prev or prev[0] != "mult")):
+                p["kind"] = None
+    found, i = [], 0
+    while i < len(parsed):
+        if not parsed[i]["kind"]:
+            i += 1
+            continue
+        j = i  # a run of number words, ended by a full stop or a non-number word
+        while j + 1 < len(parsed) and parsed[j + 1]["kind"] and not ends_run(parsed[j], parsed[j + 1]):
+            j += 1
+        run = [(p["kind"][0], p["kind"][1], p["key"]) for p in parsed[i:j + 1]]
+        has_mult = any(w[0] in ("mult", "frac", "half") for w in run)
+        pieces, current = [], []
+        for w in run:  # 'एक पच्चीस हज़ार' is two numbers: a unit straight after a unit starts a new one
+            if (has_mult and current and w[0] in ("unit", "digits") and current[-1][0] in ("unit", "digits")
+                    and not is_compound(current[-1], w)):
+                pieces.append(current)
+                current = []
+            current.append(w)
+        pieces.append(current)
+        found += [d for d in (piece_value(p) for p in pieces) if d]
+        i = j + 1
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Check survey.json and the recordings before anything is sent
+# ---------------------------------------------------------------------------
+
+def norm(text: str) -> str:
+    """Text for matching phrases: one spelling, no tags or punctuation, single spaces."""
+    text = fold(TAG_RE.sub(" ", text))
+    return " ".join(w.strip(PUNCT) for w in text.split() if w.strip(PUNCT))
+
+
+def text_list(value, where: str, allow_empty: bool = True) -> list[str]:
+    if not isinstance(value, list) or (not value and not allow_empty):
+        raise ValueError(f"{where} must be a list of words in square brackets, like [\"राशन\"].")
+    if any(not isinstance(v, str) or not v.strip() for v in value):
+        raise ValueError(f"{where} has an empty or non-text entry.")
+    return value
+
+
+def load_survey(path: Path) -> dict:
+    survey = load_json(path)
+    if "questions" not in survey:
+        raise ValueError(f"{path.name} needs a 'questions' list.")
+    questions = survey["questions"]
+    if not isinstance(questions, list) or not questions:
+        raise ValueError(f"{path.name} has no questions. Add at least one under \"questions\".")
+    if survey.get("format", "codemix") not in FORMATS:
+        raise ValueError(f"'format' in {path.name} must be one of: {', '.join(FORMATS)}.")
+    codes = [c.strip() for c in survey.get("language_code", "hi-IN,en-IN").split(",")]
+    if len(codes) > 4 or any(c not in LANGUAGES for c in codes):
+        raise ValueError(f"language_code {survey.get('language_code')!r} in {path.name} must be 1 to 4 of: "
+                         f"{', '.join(sorted(LANGUAGES))}, separated by commas.")
+    speakers = survey.get("speakers", 2)
+    if not isinstance(speakers, int) or not 2 <= speakers <= 6:
+        raise ValueError(f"'speakers' in {path.name} must be a whole number from 2 to 6.")
+    for field in ("keyterms", "unsure_words", "correction_words"):
+        text_list(survey.get(field, []), f"'{field}' in {path.name}")
+    ids = [q["id"] for q in questions]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"Question ids in {path.name} must be unique.")
+    terms = list(survey.get("keyterms", []))
+    for q in questions:
+        if q["type"] not in TYPES:
+            raise ValueError(f"Question {q['id']}: 'type' must be one of: {', '.join(TYPES)}.")
+        if not isinstance(q["ask"], str) or not q["ask"].strip():
+            raise ValueError(f"Question {q['id']}: 'ask' must be the question as the enumerator says it.")
+        terms += text_list(q["listen_for"], f"Question {q['id']}: 'listen_for'", allow_empty=False)
+        text_list(q.get("drop", []), f"Question {q['id']}: 'drop'")
+        if q["type"] == "choice":
+            options = q["options"]
+            if not isinstance(options, list) or len(options) < 2:
+                raise ValueError(f"Question {q['id']}: a choice question needs at least 2 options.")
+            for opt in options:
+                if not str(opt["value"]).strip():
+                    raise ValueError(f"Question {q['id']}: every option needs a 'value'.")
+                terms += text_list(opt["say"], f"Question {q['id']}, option {opt['value']}: 'say'", allow_empty=False)
+        if q["type"] == "number":
+            low, high = q.get("min", 0), q.get("max", 10**9)
+            if not all(isinstance(v, (int, float)) for v in (low, high)) or low > high:
+                raise ValueError(f"Question {q['id']}: 'min' and 'max' must be numbers, with min no bigger than max.")
+    # Every word the questionnaire listens for is also a keyterm, so Prisma spells it the way the rules expect.
+    survey["all_keyterms"] = list(dict.fromkeys(t for t in terms if "<|" not in t and "|>" not in t))
+    if len(survey["all_keyterms"]) > 200:
+        raise ValueError(f"{path.name} has {len(survey['all_keyterms'])} keyterms, counting every listen_for and "
+                         "option word; Prisma takes up to 200. Remove some.")
+    return survey
+
+
+def find_recordings(folder: Path, survey_name: str) -> list[dict]:
+    if not folder.is_dir():
+        raise ValueError(f"{folder} is missing. Run make-sample first, or check 'recordings' in {survey_name}.")
+    files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in AUDIO_TYPES)
+    if not files:
+        raise ValueError(f"There are no recordings in {folder}. Copy the interviews from the phones into it.")
+    seen, recordings = {}, []
+    for path in files:
+        if path.stem in seen:
+            raise ValueError(f"{seen[path.stem]} and {path.name} have the same name. "
+                             "Each household needs one recording with its own name.")
+        seen[path.stem] = path.name
+        seconds = 0.0
+        if path.suffix.lower() == ".wav":
+            with wave.open(str(path)) as w:
+                if w.getsampwidth() != 2 or w.getnchannels() not in (1, 2):
+                    raise ValueError(f"{path.name} must be a 16-bit mono or stereo WAV.")
+                seconds = w.getnframes() / w.getframerate()
+        if path.stat().st_size > MAX_UPLOAD_MB * 1024 * 1024:
+            raise ValueError(f"{path.name} is over {MAX_UPLOAD_MB} MB. Convert it to MP3 or split it first.")
+        recordings.append({"id": path.stem, "path": path, "seconds": seconds,
+                           "sha1": hashlib.sha1(path.read_bytes()).hexdigest()})
+    return recordings
+
+
+# ---------------------------------------------------------------------------
+# Prisma Batch: one job per recording, all started at once, then polled
+# ---------------------------------------------------------------------------
+
+def prisma(method: str, url: str, key: str | None, **kwargs):
+    """One Batch API call, spaced to about 1 per second and retried on 429 and 5xx."""
+    import requests
+
+    headers = {"X-API-Key-ID": key} if key else {}  # the transcript link is pre-signed: no key
+    for attempt in range(1, TRIES + 1):
+        wait = LAST_CALL[0] + 1.1 - time.monotonic()  # Prisma allows about 1 request per second
+        if wait > 0 and not os.getenv("TIMBRE_DRY_RUN"):
+            time.sleep(wait)
+        LAST_CALL[0] = time.monotonic()
+        try:
+            response = getattr(requests, method)(url, headers=headers, timeout=120, **kwargs)
+        except requests.RequestException as err:
+            raise ValueError(f"Could not reach Prisma: {err.__class__.__name__}") from None
+        if response.status_code in (200, 201, 202):
+            return response.json()
+        if response.status_code != 429 and response.status_code < 500:
+            hint = " Check GNANI_API_KEY." if response.status_code in (401, 403) else ""
+            raise ValueError(f"Prisma returned {response.status_code}: {response.text[:200]}{hint}")
+        if attempt == TRIES:
+            raise ValueError(f"Prisma returned {response.status_code} on all {TRIES} tries. Try again in a minute.")
+        print(f"  Retrying ({attempt} of {TRIES - 1}): Prisma returned {response.status_code}. Waiting {10 * attempt}s.")
+        time.sleep(10 * attempt)
+
+
+def prisma_config(survey: dict) -> dict:
+    return {
+        "model": STT_MODEL,
+        "language_code": survey.get("language_code", "hi-IN,en-IN"),  # up to 4 hints, main language first
+        "format": survey.get("format", "codemix"),  # codemix: English words like BPL stay in English letters
+        "with_denoise": True,  # wind, livestock and neighbours: Prisma cleans the noise up before it listens
+        "with_diarization": True,  # one phone, two people: Prisma tells the voices apart
+        "num_speakers": survey.get("speakers", 2),  # an upper bound, not a target
+        "keyterms": survey["all_keyterms"],
+    }
+
+
+def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float) -> None:
+    """Upload and start every recording, then poll until each job finishes. Adds 'doc' to each job."""
+    for job in jobs:
+        with open(job["path"], "rb") as f:
+            made = prisma("post", BATCH_URL, key, files=[
+                ("config", (None, json.dumps(job["config"], ensure_ascii=False), "application/json")),
+                ("files", (job["path"].name, f)),  # the extension tells Prisma the format
+            ])
+        job["job_id"] = made["job_id"]
+        prisma("post", f"{BATCH_URL}/{job['job_id']}/start", key)  # a job does nothing until it is started
+    print(f"  Waiting for {len(jobs)} Prisma job(s)...")
+    began, waiting = time.monotonic(), list(jobs)
+    while waiting:
+        for job in list(waiting):
+            status = prisma("get", f"{BATCH_URL}/{job['job_id']}", key)["status"]
+            if status in DONE:
+                files = prisma("get", f"{BATCH_URL}/{job['job_id']}/files", key)["data"]
+                if not files or files[0]["status"] != "COMPLETED":
+                    detail = files[0].get("error_message") if files else "no files in the job"
+                    raise ValueError(f"Prisma could not transcribe {job['path'].name} ({status}): {detail}")
+                job["doc"] = prisma("get", files[0]["transcript_url"], None)  # the link works for 1 hour
+                waiting.remove(job)
+        if waiting:
+            if time.monotonic() - began > timeout:
+                raise ValueError(f"{len(waiting)} Prisma job(s) still running after {timeout:.0f}s. Run it again later.")
+            time.sleep(poll)  # the docs ask for 10 s or more between polls
+    print(f"  {len(jobs)} job(s) finished in {time.monotonic() - began:.0f}s")
+
+
+# ---------------------------------------------------------------------------
+# Answers: find each question in the enumerator's speech, take what the household says next
+# ---------------------------------------------------------------------------
+
+def asks(question: dict, text: str) -> bool:
+    said = norm(text)
+    return any(norm(p) in said for p in question["listen_for"])
+
+
+def has_phrase(phrases: list[str], text: str) -> bool:
+    said = f" {norm(text)} "
+    return any(f" {norm(p)} " in said for p in phrases)
+
+
+def after_last(phrases: list[str], text: str) -> str | None:
+    """The words after the last correction phrase ('चार... नहीं नहीं, पाँच' -> 'पाँच'), or None if there is none."""
+    words = text.split()
+    keys = [fold(w.strip(PUNCT)) for w in words]
+    best = None
+    for phrase in phrases:
+        p = norm(phrase).split()
+        for i in range(len(keys) - len(p) + 1):
+            if keys[i:i + len(p)] == p and (best is None or i + len(p) > best):
+                best = i + len(p)
+    return None if best is None else " ".join(words[best:])
+
+
+def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
+    """(value, status) for one answer. status is 'ok', or 'check: ' and the reason."""
+    if not norm(heard):
+        return None, "check: no answer heard"
+    value, why = None, None
+    if q["type"] == "text":
+        drop = {norm(w) for w in q.get("drop", [])}
+        kept = [w.strip(PUNCT) for w in TAG_RE.sub(" ", heard).split() if norm(w) and norm(w) not in drop]
+        value = " ".join(kept) or None
+        why = None if value else "nothing left after the dropped words"
+    elif q["type"] == "number":
+        corrected = after_last(survey.get("correction_words", []), heard)
+        numbers = numbers_in(corrected) if corrected is not None and numbers_in(corrected) else numbers_in(heard)
+        distinct = list(dict.fromkeys(int(n) for n in numbers))
+        if not distinct:
+            why = "no number heard"
+        else:
+            value = distinct[0]
+            if len(distinct) > 1 and corrected is None:
+                why = "heard more than one number: " + ", ".join(str(n) for n in distinct)
+            elif not q.get("min", 0) <= value <= q.get("max", 10**9):
+                why = f"{value} is outside {q.get('min', 0)} to {q.get('max', 10**9)}"
+    elif q["type"] == "choice":
+        found = [o["value"] for o in q["options"] if any(norm(s) in norm(heard) for s in o["say"])]
+        if len(found) == 1:
+            value = found[0]
+        else:
+            why = "heard more than one option: " + ", ".join(found) if found else "none of the options heard"
+    elif q["type"] == "yes_no":
+        yes = has_phrase(survey.get("yes_words", YES_WORDS), heard)
+        no = has_phrase(survey.get("no_words", NO_WORDS), heard)
+        value = "yes" if yes and not no else "no" if no and not yes else None
+        why = None if value else ("heard both yes and no" if yes else "no yes or no heard")
+    elif q["type"] == "phone":
+        numbers = numbers_in(heard)
+        whole = next((n for n in numbers if len(n) == 10), "".join(numbers))
+        value = whole or None
+        if not whole:
+            why = "no phone number heard"
+        elif len(whole) != 10 or whole[0] not in "6789":
+            why = f"heard {len(whole)} digits, not a 10-digit mobile number"
+    if why is None and has_phrase(survey.get("unsure_words", []), heard):
+        why = "the answer sounds unsure"
+    return value, ("ok" if why is None else f"check: {why}")
+
+
+def fill_interview(survey: dict, doc: dict) -> tuple[dict, list[dict]]:
+    """Prisma's segments -> {question id: answer}, and the transcript with enumerator/household labels."""
+    segs = sorted(({"start": float(s.get("start_time", 0)), "end": float(s.get("end_time", 0)),
+                    "speaker": s.get("speaker_id"), "text": (s.get("text") or "").strip()}
+                   for s in doc.get("segments", []) if (s.get("text") or "").strip()), key=lambda s: s["start"])
+    questions = survey["questions"]
+    # The enumerator is the voice that asks the questions, whichever speaker id Prisma gave them.
+    counts: dict = {}
+    for seg in segs:
+        counts[seg["speaker"]] = counts.get(seg["speaker"], 0) + sum(asks(q, seg["text"]) for q in questions)
+    enumerator = max(counts, key=counts.get) if counts else None
+    marks, asked = [], set()
+    for i, seg in enumerate(segs):
+        if seg["speaker"] != enumerator:
+            continue
+        for q in questions:  # questions can be asked in any order, but each counts once
+            if q["id"] not in asked and asks(q, seg["text"]):
+                asked.add(q["id"])
+                marks.append((i, q))
+                break
+    answers = {q["id"]: {"value": None, "status": "not asked", "heard": "", "at": None} for q in questions}
+    for n, (i, q) in enumerate(marks):
+        end = marks[n + 1][0] if n + 1 < len(marks) else len(segs)
+        replies = [s for s in segs[i + 1:end] if s["speaker"] != enumerator]
+        heard = " ".join(s["text"] for s in replies)
+        at = replies[0]["start"] if replies else segs[i]["start"]
+        if not replies and "?" in segs[i]["text"]:  # both voices in one segment: the answer follows the question
+            heard = segs[i]["text"].split("?", 1)[1].strip()
+        value, status = parse_answer(q, heard, survey)
+        answers[q["id"]] = {"value": value, "status": status, "heard": heard, "at": round(at, 1)}
+    transcript = [{"start": round(s["start"], 1), "end": round(s["end"], 1),
+                   "speaker": "enumerator" if s["speaker"] == enumerator else "household", "text": s["text"]}
+                  for s in segs]
+    return answers, transcript
+
+
+def stamp(seconds: float | None) -> str:
+    return "" if seconds is None else f"{int(seconds // 60):02d}:{int(seconds % 60):02d}"
+
+
+def shown(value) -> str:
+    return "-" if value is None else str(value)
+
+
+# ---------------------------------------------------------------------------
+# fill: new recordings in, one filled questionnaire per household out
+# ---------------------------------------------------------------------------
+
+def write_tables(survey: dict, out: Path) -> tuple[int, int]:
+    """answers.csv and review.md from every interview filled so far. Returns (interviews, answers to check)."""
+    interviews = [load_json(p) for p in sorted((out / "interviews").glob("*.json"))]
+    questions = survey["questions"]
+    rows, review, to_check = [], [f"# Answers to check: {survey.get('survey', '')}", "",
+                                  "Each row is an answer the program was not sure about. Listen to the recording "
+                                  "at the time shown, then correct answers.csv by hand.", ""], 0
+    for item in interviews:
+        flagged = [(q, item["answers"][q["id"]]) for q in questions
+                   if item["answers"].get(q["id"], {}).get("status", "not asked") != "ok"]
+        to_check += len(flagged)
+        row = {"household": item["id"], "recording": item["recording"], "seconds": item["seconds"]}
+        row.update({q["id"]: "" if item["answers"].get(q["id"], {}).get("value") is None
+                    else item["answers"][q["id"]]["value"] for q in questions})
+        row["to_check"] = " ".join(q["id"] for q, _ in flagged)
+        rows.append(row)
+        if flagged:
+            review += [f"## {item['id']} ({item['recording']})", "",
+                       "| At | Question | Heard | Saved | Why |", "|---|---|---|---|---|"]
+            for q, a in flagged:
+                why = a["status"].removeprefix("check: ")
+                review.append(f"| {stamp(a['at']) or '-'} | {q.get('label', q['id'])} | {a['heard'] or '-'} | "
+                              f"{shown(a['value'])} | {why} |")
+            review.append("")
+    if not to_check:
+        review.append("Nothing to check.")
+    with open(out / "answers.csv", "w", newline="", encoding="utf-8-sig") as f:  # -sig: Excel shows Hindi
+        writer = csv.DictWriter(f, fieldnames=["household", "recording", "seconds",
+                                               *[q["id"] for q in questions], "to_check"])
+        writer.writeheader()
+        writer.writerows(rows)
+    (out / "review.md").write_text("\n".join(review), encoding="utf-8")
+    return len(interviews), to_check
+
+
+def fill(args) -> None:
+    survey = load_survey(args.survey)
+    folder = args.audio or args.survey.parent / survey.get("recordings", "sample_recordings")
+    recordings = find_recordings(folder, args.survey.name)
+    synced_file = args.out / "synced.json"
+    synced = load_json(synced_file) if synced_file.exists() else {}
+    new = [r for r in recordings if args.again or synced.get(r["id"]) != r["sha1"]]
+    print(f"{survey.get('survey', args.survey.stem)}: {len(recordings)} recording(s) in {folder.name}, "
+          f"{len(new)} not sent before.")
+    for r in recordings:
+        state = "new" if r in new else "already filled"
+        print(f"  {r['path'].name:<14} {r['seconds']:5.1f} s  {state}")
+    seconds = 0.0
+    if new:
+        key = TimbreClient().api_key  # same GNANI_API_KEY and the same checks as Timbre
+        config = prisma_config(survey)
+        jobs = [{"path": r["path"], "config": config, "rec": r} for r in new]
+        run_jobs(jobs, key, args.poll, args.timeout)
+        (args.out / "interviews").mkdir(parents=True, exist_ok=True)
+        for job in jobs:
+            r = job["rec"]
+            r["seconds"] = r["seconds"] or float(job["doc"].get("duration_seconds") or 0)  # non-WAV: Prisma's measure
+            seconds += r["seconds"]
+            answers, transcript = fill_interview(survey, job["doc"])
+            item = {"id": r["id"], "recording": r["path"].name, "seconds": round(r["seconds"], 1),
+                    "answers": answers, "transcript": transcript}
+            (args.out / "interviews" / f"{r['id']}.json").write_text(
+                json.dumps(item, ensure_ascii=False, indent=2), encoding="utf-8")
+            for q in survey["questions"]:
+                a = answers[q["id"]]
+                print(f"  {r['id']}  {q['id']:<16} {shown(a['value'])[:24]:<24}  {a['status']}")
+            synced[r["id"]] = r["sha1"]
+        synced_file.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
+    else:
+        args.out.mkdir(parents=True, exist_ok=True)
+        print("  Nothing new to send. Add --again to send every recording again.")
+    count, to_check = write_tables(survey, args.out) if (args.out / "interviews").exists() else (0, 0)
+    print(f"Saved {count} questionnaire(s) to answers.csv, and {to_check} answer(s) to check to review.md, "
+          f"in {args.out}. Prisma audio: {seconds:.1f} s. Billable characters: 0")
+
+
+# ---------------------------------------------------------------------------
+# check: the filled answers against the right ones (free)
+# ---------------------------------------------------------------------------
+
+def same(expected, got) -> bool:
+    if expected is None or got is None:
+        return expected is None and got is None
+    if isinstance(expected, (int, float)):
+        return str(got).isdigit() and int(got) == expected
+    return norm(str(expected)) == norm(str(got))
+
+
+def check(args) -> None:
+    expected = {i["id"]: i["expected"] for i in load_json(args.expected)["interviews"]}
+    folder = args.answers
+    if not folder.is_dir():
+        raise ValueError(f"{folder} is missing. Run fill first.")
+    filled = {p.stem: load_json(p) for p in sorted(folder.glob("*.json")) if p.stem in expected}
+    if not filled:
+        raise ValueError(f"None of the interviews in {folder} are in {args.expected.name}. Run fill on the sample first.")
+    right = total = flagged = flagged_wrong = 0
+    for hh, item in filled.items():
+        wrong = []
+        for qid, want in expected[hh].items():
+            got = item["answers"].get(qid, {})
+            ok = same(want, got.get("value"))
+            total += 1
+            right += ok
+            if got.get("status", "not asked") != "ok":
+                flagged += 1
+            if not ok:
+                wrong.append(f"{qid}: expected {shown(want)}, got {shown(got.get('value'))} ({got.get('status', 'missing')})")
+                flagged_wrong += got.get("status", "not asked") != "ok"
+        print(f"  {hh}  {len(expected[hh]) - len(wrong)} of {len(expected[hh])} right")
+        for line in wrong:
+            print(f"      {line}")
+    print(f"{right} of {total} answers match {args.expected.name}. {flagged} were flagged for checking; "
+          f"{total - right - flagged_wrong} wrong answer(s) were not flagged.")
+
+
+# ---------------------------------------------------------------------------
+# make-sample: voice the sample interviews with Timbre 3, as a phone on a doorstep would record them
+# ---------------------------------------------------------------------------
+
+TURN_GAP_S = 0.7  # silence between turns
+
+
+def noise(n: int, kind: str, rng: random.Random, rate: int) -> list[float]:
+    """Background noise with an RMS of 1: hiss (a cheap microphone), wind (gusts) or voices (people nearby)."""
+    out, low = [], 0.0
+    phase = rng.random() * 6.28
+    for i in range(n):
+        white = rng.gauss(0, 1)
+        if kind == "hiss":
+            out.append(white)
+            continue
+        low = 0.97 * low + 0.03 * white  # low rumble
+        t = i / rate
+        if kind == "wind":  # gusts that rise and fall every few seconds
+            out.append(low * (0.5 + 0.5 * abs(math.sin(6.28 * t / 4.3 + phase))) + 0.1 * white)
+        else:  # voices: muffled talk that rises and falls a few times a second
+            out.append(low * (0.4 + 0.6 * abs(math.sin(6.28 * 2.3 * t + phase))) + 0.1 * white)
+    rms = math.sqrt(sum(x * x for x in out) / max(n, 1)) or 1
+    return [x / rms for x in out]
+
+
+def add_noise(track: array, spec: dict | None, rng: random.Random, rate: int) -> array:
+    if not spec:
+        return track
+    voiced = [s for s in track if s]
+    speech_rms = math.sqrt(sum(s * s for s in voiced) / max(len(voiced), 1)) or 1000
+    level = speech_rms / 10 ** (spec["snr_db"] / 20)  # snr_db: how much louder the speech is than the noise
+    bed = noise(len(track), spec["kind"], rng, rate)
+    return array("h", (max(-32768, min(32767, int(s + level * b))) for s, b in zip(track, bed)))
+
+
+def make_sample(args) -> None:
+    keep_sample(args.out, HERE / "sample_recordings", args.force)
+    interviews = load_json(args.sample)["interviews"]
+    for item in interviews:  # check every interview before the first paid request
+        if set(item["voices"]) != {"enumerator", "respondent"}:
+            raise ValueError(f"{item['id']}: 'voices' needs exactly an enumerator and a respondent.")
+        for role, voice in item["voices"].items():
+            check_voice(voice, f"{item['id']} {role}")
+        spec = item.get("noise")
+        if spec and (spec.get("kind") not in ("hiss", "wind", "voices") or not 0 <= spec.get("snr_db", -1) <= 40):
+            raise ValueError(f"{item['id']}: 'noise' needs kind hiss, wind or voices, and snr_db from 0 to 40.")
+        for turn in item["turns"]:
+            if turn["speaker"] not in item["voices"]:
+                raise ValueError(f"{item['id']}: speaker {turn['speaker']!r} must be enumerator or respondent.")
+            check_tags(turn["text"])
+
+    client, rate, billable = TimbreClient(), AUDIO["sample_rate"], 0
+    args.out.mkdir(parents=True, exist_ok=True)
+    for item in interviews:
+        track = array("h", bytes(int(0.6 * rate) * 2))
+        for turn in item["turns"]:
+            audio = client.synthesize(turn["text"], voice=item["voices"][turn["speaker"]], model=MODEL,
+                                      language=item["language"], audio_config=AUDIO)
+            billable += len(turn["text"])
+            with wave.open(io.BytesIO(audio)) as w:
+                if w.getframerate() != rate or w.getsampwidth() != 2:
+                    raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
+                clip = array("h", w.readframes(w.getnframes()))
+            if turn["speaker"] == "respondent":  # further from the phone than the enumerator holding it
+                clip = array("h", (int(s * 0.7) for s in clip))
+            track.extend(clip)
+            track.extend(array("h", bytes(int(TURN_GAP_S * rate) * 2)))
+            print(f"  {item['id']}  {turn['speaker']:<10} {len(clip) / rate:4.1f}s  {turn['text'][:56]}")
+        spec = item.get("noise")
+        track = add_noise(track, spec, random.Random(item["id"]), rate)
+        out = args.out / f"{item['id']}.wav"
+        with wave.open(str(out), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            w.writeframes(track.tobytes())
+        where = f", {spec['kind']} noise at {spec['snr_db']} dB" if spec else ""
+        print(f"  -> {out.name}  {len(track) / rate:.1f} s, {rate // 1000} kHz mono{where}")
+    print(f"Saved {len(interviews)} interview(s) to {args.out}. Billable characters: {billable}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    m = sub.add_parser("make-sample", help="voice the sample interviews with Timbre 3")
+    m.add_argument("--sample", type=Path, default=HERE / "sample_interviews.json")
+    m.add_argument("--out", type=Path, default=HERE / "sample_recordings")
+    m.add_argument("--force", action="store_true", help="replace the sample that comes with this cookbook")
+
+    f = sub.add_parser("fill", help="send new recordings to Prisma and fill one questionnaire per household")
+    f.add_argument("--survey", type=Path, default=HERE / "survey.json")
+    f.add_argument("--audio", type=Path, help="folder with the recordings (default: 'recordings' in survey.json)")
+    f.add_argument("--out", type=Path, default=HERE / "out" / "survey")
+    f.add_argument("--again", action="store_true", help="send every recording again, not just new ones")
+    f.add_argument("--poll", type=float, default=10, help="seconds between status checks")
+    f.add_argument("--timeout", type=float, default=900, help="give up waiting after this many seconds")
+
+    c = sub.add_parser("check", help="compare the filled answers with the right ones (free)")
+    c.add_argument("--answers", type=Path, default=HERE / "out" / "survey" / "interviews")
+    c.add_argument("--expected", type=Path, default=HERE / "sample_interviews.json")
+
+    args = parser.parse_args()
+    {"make-sample": make_sample, "fill": fill, "check": check}[args.command](args)
+
+
+if __name__ == "__main__":
+    run(main)

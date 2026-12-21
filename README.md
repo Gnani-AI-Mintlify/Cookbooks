@@ -1,0 +1,335 @@
+# Timbre 3 cookbooks
+
+Fifty-seven ready-made projects that show what you can build with Gnani's voice AI: audiobooks, radio ads, quiz hosts, talking textbooks, live captions, meeting notes, phone booking lines and more.
+
+Each project (we call them "cookbooks" or "recipes") is a folder with a small program, sample files to try it on, and a step-by-step guide. You don't need to write any code to try one. If you can copy and paste a command, you can run it.
+
+## Contents
+
+1. [New here? Start with this](#new-here-start-with-this)
+2. [Words you'll see](#words-youll-see)
+3. [What's in this folder](#whats-in-this-folder)
+4. [Pick a cookbook](#pick-a-cookbook)
+5. [How to run any cookbook](#how-to-run-any-cookbook)
+6. [Timbre 3 voices](#timbre-3-voices)
+7. [Audio tags in one minute](#audio-tags-in-one-minute)
+8. [Try any cookbook without spending money](#try-any-cookbook-without-spending-money)
+9. [Pricing](#pricing)
+10. [Use another AI model instead of Evon](#use-another-ai-model-instead-of-evon)
+11. [Good habits](#good-habits)
+12. [If you see "Retrying"](#if-you-see-retrying)
+13. [For maintainers](#for-maintainers)
+
+## New here? Start with this
+
+1. **Listen first.** Every cookbook folder has a `sample.mp3` showing what it makes. Open a few and pick the one you like.
+2. **Start with an easy one.** [01 Audiobook](01-audiobook-public-domain) or [03 Quiz host](03-quiz-host) take about 15 minutes and cost ₹1 to ₹2.
+3. **Open that folder's README** and follow "Run it, step by step". It walks you through installing Python, getting a key, and running the program, on Windows or Mac.
+4. **Test for free first.** Every cookbook has a "test it for free" step that pretends to call Gnani, so you see what will happen and what it will cost before you pay anything.
+
+## Words you'll see
+
+| Word | What it means |
+|---|---|
+| **Timbre 3** | Gnani's **text-to-speech**: you send text, you get back spoken audio. Used by every cookbook. |
+| **Prisma** | Gnani's **speech-to-text**: you send audio, you get back the words that were said. Used by cookbooks 19 to 30, 33, 34 and 40 to 57. |
+| **Evon** | Gnani's **AI writing model** (like ChatGPT). Cookbooks use it to translate, rewrite or summarise text. It uses the same key as Timbre and Prisma. |
+| **API key** | A private password that lets the programs use Gnani's services and bills your account. You get it at [app.gnani.ai](https://app.gnani.ai). It starts with `vach_`. |
+| **`.env` file** | A small text file where you paste your API key, so the program can read it. Each cookbook has a `.env.example` you copy to make one. |
+| **Terminal** | A window where you type commands. PowerShell on Windows, Terminal on a Mac. |
+| **Python** | The programming language the cookbooks are written in. You install it once from [python.org](https://www.python.org/downloads/). |
+| **Virtual environment (`.venv`)** | A private folder of Python add-ons for one project, so it doesn't clash with anything else on your computer. |
+| **`requirements.txt`** | The list of Python add-ons a cookbook needs. One command installs them all. |
+| **Dry run** | A free practice run against a pretend Gnani service. Nothing is sent and nothing is charged. |
+| **Audio tags** | Words in angle brackets, like `<whispers>`, that change how a line is spoken. See [Audio tags in one minute](#audio-tags-in-one-minute). |
+| **WAV / MP3** | Audio file types. Double-click either to play it. |
+
+## What's in this folder
+
+```text
+begf cook/
+├── README.md                  <- you are here
+├── .env.example               <- key template, if you want one key file for ALL cookbooks
+├── requirements.txt           <- add-ons for ALL cookbooks at once
+├── 01-audiobook-public-domain/
+│   ├── README.md              <- the step-by-step guide for this cookbook
+│   ├── make_audiobook.py      <- the program you run
+│   ├── sample_chapter.txt     <- sample input (edit to use your own)
+│   ├── cast.json              <- sample settings (edit to change voices)
+│   ├── sample.mp3             <- what the result sounds like
+│   ├── .env.example           <- key template for just this cookbook
+│   └── requirements.txt       <- add-ons for just this cookbook
+├── 02-audio-microdrama/       <- every cookbook folder follows the same pattern
+├── ...
+├── 31-payment-soundbox/       <- two versions inside: online/ and offline/, each a full cookbook
+├── 32-accessible-textbook/
+├── 33-live-compliance-monitor/
+├── 34-call-archive-pipeline/
+├── 35-bilingual-readalong/
+├── 36-shorts-voiceover-factory/
+├── 37-live-cricket-commentary/
+├── 38-catalogue-audio/
+├── 39-guided-workout-timelines/
+├── 40-field-survey-recordings/
+├── 41-long-audio-over-rest/
+├── 42-voice-product-search/
+├── 43-restaurant-voice-ordering/
+├── 44-voice-pension-form/
+├── 45-call-anonymiser/
+├── 46-realtime-voice-agent/    <- 46 to 57 have a tests/ folder and preview with --dry-run (see each README)
+├── ...
+├── 57-accessibility-widget/
+├── tools/                     <- shared helpers (you only ever run dry_run.py)
+└── .github/                   <- automatic checks for maintainers. Ignore it.
+```
+
+Every cookbook folder works on its own. Open the folder you want, follow its README, and you never need to touch the others.
+
+The `tools` folder holds files the cookbooks share:
+
+| File | What it's for | Will you use it? |
+|---|---|---|
+| [tools/dry_run.py](tools/dry_run.py) | Runs any cookbook for free against a pretend Gnani service | Yes, in every cookbook's "test it for free" step |
+| [tools/tags.json](tools/tags.json) | The official list of voices and audio tags | No (maintainers only) |
+| [tools/sync_tags.py](tools/sync_tags.py) | Copies that list and the shared code into every program | No (maintainers only) |
+| [tools/client_block.py](tools/client_block.py) | The shared code every program uses to talk to Timbre 3 | No (maintainers only) |
+| [tools/live_check.py](tools/live_check.py) | A quick check against the real service | No (maintainers only) |
+| [tools/make_timbre_samples.py](tools/make_timbre_samples.py) | Remakes the sample recordings of cookbooks 46 to 57 with natural Timbre voices | No (maintainers only) |
+
+## Pick a cookbook
+
+"Needs" tells you what you'll need besides Python and a Gnani key. "Evon" uses the same Gnani key, so it needs nothing extra. Each cookbook's README also shows how to run it without Evon.
+
+### Make audio from text (Timbre 3 only)
+
+| # | Cookbook | What you get | Needs | Level |
+|---|---|---|---|---|
+| 01 | [Audiobooks from public-domain Indian literature](01-audiobook-public-domain) | A narrated story with a voice per character | Nothing extra | Beginner |
+| 02 | [Audio microdramas](02-audio-microdrama) | A finished drama episode, plus each line as its own file | Nothing extra | Beginner |
+| 03 | [Audio host for a quiz app](03-quiz-host) | Quiz-host audio clips and a list your app can play from | Nothing extra | Beginner |
+| 04 | [SRT to timed voiceover](04-srt-to-voiceover) | A voiceover that lines up with a video's subtitles | Nothing extra | Beginner |
+| 06 | [Radio and audio ad variants](06-ad-variants) | Five different readings of one ad, each fitted to the slot length | Nothing extra | Beginner |
+| 09 | [Listen-to-article for publishers](09-listen-to-article) | An article read aloud, with chapter markers | Nothing extra | Beginner |
+| 10 | [Training modules for frontline staff](10-training-modules) | Narrated audio for each slide of a PowerPoint deck | Nothing extra | Beginner |
+| 31 | [Payment soundbox for small shops](31-payment-soundbox) | A spoken "payment received" alert for any amount, in two versions: online (whole sentences) or offline (no internet needed) | Nothing extra | Beginner |
+| 35 | [Bilingual read-along storybook](35-bilingual-readalong) | A children's story read aloud page by page in Hindi and English, with timings that light up each word as it is read | A web browser | Beginner |
+| 39 | [Guided workout and meditation audio](39-guided-workout-timelines) | One spoken workout or meditation session where every instruction, countdown and breath cue starts on its exact second, plus a cue sheet and captions for an app | Nothing extra | Beginner |
+| 07 | [Indic character bot for Telegram](07-indic-character-bot) | A Telegram bot that replies with voice notes | A Telegram bot token | Intermediate |
+| 08 | [Talking toy on Raspberry Pi](08-talking-toy-raspberry-pi) | Toy phrases that play offline at the press of a button | A Raspberry Pi (optional for testing) | Intermediate |
+| 12 | [Smart-home announcements](12-smart-home-announcements) | Spoken home announcements, saved so common ones play offline | Home Assistant (optional) | Intermediate |
+| 32 | [Accessible textbook chapters for visually impaired students](32-accessible-textbook) | A textbook chapter as audio a blind student can move through by heading, with tables and maths read out properly | Nothing extra | Intermediate |
+| 36 | [Shorts and Reels voiceover factory](36-shorts-voiceover-factory) | Voiceovers that last exactly 30 or 60 seconds, with captions burned into a vertical video | ffmpeg (free) | Intermediate |
+| 14 | [Low-latency narration server](14-narration-server) | A web page that starts reading aloud almost instantly | A web browser | Advanced |
+
+### Text-to-speech plus AI writing (Timbre 3 + Evon)
+
+| # | Cookbook | What you get | Needs | Level |
+|---|---|---|---|---|
+| 05 | [Game localisation pipeline](05-game-localisation) | Game dialogue translated and voiced in several languages | Nothing extra | Intermediate |
+| 11 | [Brand voice with voice cloning](11-brand-voice-cloning) | One consented, cloned voice speaking ads in several languages | A voice recording and written consent | Advanced |
+| 13 | [Discharge instructions in the patient's language](13-discharge-instructions) | Slow, clear audio of hospital instructions, plus a printed sheet with a QR code | Nothing extra | Intermediate |
+| 15 | [Hourly news bulletin](15-hourly-news-bulletin) | A three-minute news bulletin read by an anchor and reporters | Nothing extra | Intermediate |
+| 16 | [Brand pronunciation management](16-brand-pronunciation) | A list of how to say brand names, with a page to approve each by ear | A web browser | Intermediate |
+| 17 | [Podcast production pipeline](17-podcast-production) | A two-host podcast episode as MP3, with chapters, show notes and a feed entry | Nothing extra | Intermediate |
+| 18 | [Railway and bus station announcements](18-station-announcements) | Station announcements in Hindi, English and a regional language, with chimes | Nothing extra | Intermediate |
+| 37 | [Live Hindi cricket commentary](37-live-cricket-commentary) | Spoken Hindi commentary for every ball of a match from a scoring app's feed, with excited calls for fours, sixes and wickets and the exact score after each over | Nothing extra | Intermediate |
+| 38 | [Product catalogue audio for online stores](38-catalogue-audio) | Each product's name and description spoken in Hindi, English, Marathi and Tamil, made again only when a product changes | Nothing extra | Intermediate |
+
+### Turn speech into text (Prisma, often with Evon)
+
+| # | Cookbook | What you get | Needs | Level |
+|---|---|---|---|---|
+| 19 | [Meeting minutes for code-mixed teams](19-team-meeting-minutes) | Who-said-what notes and action items from a Hindi-English meeting | Nothing extra | Intermediate |
+| 21 | [Transcripts for hour-long hybrid meetings](21-hybrid-meeting-transcripts) | A full meeting transcript with speakers, chapters and captions | ffmpeg (free) | Intermediate |
+| 22 | [Subtitles for regional creators](22-regional-subtitles) | Hindi subtitle files for a video, plus a Hinglish version | Nothing extra | Intermediate |
+| 23 | [Searchable voice-note archive](23-voice-note-archive) | WhatsApp voice notes turned into searchable text | Nothing extra | Intermediate |
+| 34 | [Multilingual call-archive pipeline for banks and call centres](34-call-archive-pipeline) | Recorded calls turned into a searchable archive with account numbers, OTPs and names masked, amounts pulled out, and an accuracy check | Nothing extra | Intermediate |
+| 40 | [Field survey answers from offline recordings](40-field-survey-recordings) | Household interviews recorded on a phone with no network, turned into one filled questionnaire per household, with every unclear answer listed with its time in the recording | Nothing extra | Intermediate |
+| 41 | [Few-minute recordings transcribed in seconds](41-long-audio-over-rest) | The full text of a two- or three-minute recording about 10 seconds after you send it, plus a speed and accuracy test against Prisma Batch | Nothing extra | Intermediate |
+| 20 | [Live call captions for agents](20-live-call-captions) | Live captions of a phone call in a web page | A web browser | Advanced |
+| 25 | [Live lecture captions](25-live-lecture-captions) | Big live captions of a teacher's voice on a projector, plus notes after class | A web browser | Advanced |
+| 52 | [Voice memo to CRM logger](52-voice-crm-logger) | A voice memo after a client meeting turned into a CRM record, a follow-up email draft and a calendar invite | Nothing extra | Intermediate |
+| 53 | [Standup to decisions, blockers and tickets](53-standup-action-items) | A Hinglish standup turned into decisions, blockers and owner-assigned tasks ready for Slack, Linear or Jira | Nothing extra | Intermediate |
+| 33 | [Real-time compliance monitor for calls](33-live-compliance-monitor) | Live alerts, on screen and spoken, when an agent skips a required disclosure or says a banned phrase, plus a report after the call | A web browser | Advanced |
+
+### Two-way voice apps (Prisma + Timbre 3, most with Evon)
+
+| # | Cookbook | What you get | Needs | Level |
+|---|---|---|---|---|
+| 24 | [Hands-free data entry for field agents](24-hands-free-field-forms) | A form filled in by speaking, read back to check | Nothing extra | Intermediate |
+| 26 | [Front-desk phrasebook](26-front-desk-phrasebook) | Approved replies played in the visitor's own language | Nothing extra | Intermediate |
+| 27 | [Reading fluency assessment for schools](27-reading-fluency) | A reading-speed report for each child in a class, with practice audio | Nothing extra | Intermediate |
+| 28 | [Clinic appointment booking by phone](28-clinic-appointment-booking) | Appointments booked, moved and cancelled by voice | Nothing extra | Advanced |
+| 29 | [Voice tutor for viva practice](29-viva-voice-tutor) | Spoken exam questions, marked answers and spoken hints | Nothing extra | Intermediate |
+| 30 | [Spoken English coach](30-spoken-english-coach) | Spoken corrections, grammar tips and a pronunciation drill | Nothing extra | Intermediate |
+| 42 | [Voice search for a product catalogue](42-voice-product-search) | Spoken product searches in Hindi or English matched to the right product, even when the brand is misheard, with a spoken answer and the price | Nothing extra | Intermediate |
+| 44 | [Pension form by voice at a help desk](44-voice-pension-form) | A government form filled in by speaking, with every answer read back for a yes or no and anything unclear left for staff, without an AI model | Nothing extra | Intermediate |
+| 45 | [Anonymise recorded calls for sharing](45-call-anonymiser) | A copy of each call in new voices, with names, phone, account and OTP numbers swapped for made-up ones, and a check that no real detail can still be heard | Nothing extra | Intermediate |
+| 43 | [Restaurant voice ordering by phone](43-restaurant-voice-ordering) | Phone orders taken in Hindi: dishes added to a cart, a side offered, sold-out dishes swapped, the order and total read back, and a ticket for the kitchen | Nothing extra | Advanced |
+| 49 | [Mock interview coach](49-mock-interview-coach) | Interview questions asked out loud, your spoken answers scored, and spoken feedback on each | Nothing extra | Intermediate |
+| 55 | [Pronunciation coach for Hindi, Tamil and Kannada](55-pronunciation-coach) | Word-by-word feedback on what came through when a learner says a phrase, plus a slow clip to repeat | Nothing extra | Intermediate |
+| 54 | [Voice SQL runner](54-voice-sql-runner) | A question asked out loud answered from a local database, through read-only guardrails, and spoken back | Nothing extra | Intermediate |
+| 56 | [Proof-of-delivery voice logger](56-delivery-pod-logger) | A driver's spoken update turned into a dispatch event, with problems routed to the right team | Nothing extra | Intermediate |
+| 47 | [Support agent grounded in your docs](47-docs-support-agent) | Spoken answers taken only from your help articles, by voice or WhatsApp voice note, and "I don't know" when they don't cover it | Nothing extra | Advanced |
+| 48 | [Post-call QA scorecards](48-post-call-qa-scorecards) | Every call scored against your rubric, pass or fail with timestamped evidence, and a spoken summary for the manager | Nothing extra | Advanced |
+| 50 | [Cross-language dubbing](50-cross-language-dubbing) | A video or recording dubbed into another Indian language, each line fitted to its original timing, with subtitles | ffmpeg (free) for video | Advanced |
+| 46 | [Realtime voice agent with interruption handling](46-realtime-voice-agent) | A voice agent that stops talking the moment the caller does, with latency per turn and a browser playground | A web browser (optional) | Advanced |
+| 51 | [Live agent assist](51-live-agent-assist) | Live captions and playbook suggestions on a call-centre agent's screen during the call | Nothing extra | Advanced |
+| 57 | [Voice accessibility widget for any website](57-accessibility-widget) | One script tag that gives a website "Listen in Hindi, Tamil or English" and spoken navigation | A web browser | Advanced |
+
+## How to run any cookbook
+
+Every cookbook's README has a section called **Run it, step by step** with exact commands for Windows and Mac. The steps are always the same shape:
+
+1. Open a terminal inside the cookbook's folder.
+2. Make a private Python space: `python -m venv .venv`, then activate it.
+3. Install the add-ons: `python -m pip install -r requirements.txt`
+4. Copy `.env.example` to `.env` and paste your Gnani key into it.
+5. Test for free with the dry run.
+6. Run it for real and open the result in the `out` folder.
+
+Direct links: [01](01-audiobook-public-domain/README.md#run-it-step-by-step) · [02](02-audio-microdrama/README.md#run-it-step-by-step) · [03](03-quiz-host/README.md#run-it-step-by-step) · [04](04-srt-to-voiceover/README.md#run-it-step-by-step) · [05](05-game-localisation/README.md#run-it-step-by-step) · [06](06-ad-variants/README.md#run-it-step-by-step) · [07](07-indic-character-bot/README.md#run-it-step-by-step) · [08](08-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [09](09-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#step-1-get-your-free-gnani-api-key) · [47](47-docs-support-agent/README.md#step-1-get-your-free-gnani-api-key) · [48](48-post-call-qa-scorecards/README.md#step-1-get-your-free-gnani-api-key) · [49](49-mock-interview-coach/README.md#step-1-get-your-free-gnani-api-key) · [50](50-cross-language-dubbing/README.md#step-1-get-your-free-gnani-api-key) · [51](51-live-agent-assist/README.md#step-1-get-your-free-gnani-api-key) · [52](52-voice-crm-logger/README.md#step-1-get-your-free-gnani-api-key) · [53](53-standup-action-items/README.md#step-1-get-your-free-gnani-api-key) · [54](54-voice-sql-runner/README.md#step-1-get-your-free-gnani-api-key) · [55](55-pronunciation-coach/README.md#step-1-get-your-free-gnani-api-key) · [56](56-delivery-pod-logger/README.md#step-1-get-your-free-gnani-api-key) · [57](57-accessibility-widget/README.md#step-1-get-your-free-gnani-api-key)
+
+### Want to try many cookbooks? Set up once in this main folder
+
+Instead of setting up each folder, you can do it once here. Open a terminal in this main folder, then:
+
+Windows:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+copy .env.example .env
+notepad .env
+```
+
+Mac:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+cp .env.example .env
+open -e .env
+```
+
+Paste your key after `GNANI_API_KEY=` and save. Then run any cookbook from this main folder by putting its folder name in front, for example:
+
+```bash
+python 03-quiz-host/make_quiz_host.py
+```
+
+The programs look for a `.env` in their own folder first, then in this main folder, so one key file here works for all of them.
+
+## Timbre 3 voices
+
+Timbre 3 has 13 voices. Every cookbook uses the same list. Names must be spelled exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
+
+| Voice | | Voice | |
+|---|---|---|---|
+| Avinash | male | Chetana | female |
+| Shivani | female | Vasudha | female |
+| Lakshmi | female | Harshad | male |
+| Kalpana | female | Riyaa | female |
+| Shubham | male | Tarika | female |
+| Prakash | male | Devansh | male |
+| Yashraj | male | | |
+
+You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). Try a few on your own text before you pick one.
+
+## Audio tags in one minute
+
+Put a tag in angle brackets where the way of speaking should change. It lasts until the next tag or the end of that piece of text.
+
+```text
+<giggle> Ten coins? <pauses> You think I'm that cheap?
+```
+
+Only these 12 tags work: `<coughs>`, `<excited>`, `<exhales>`, `<giggle>`, `<laugh>`, `<pauses>`, `<shouting>`, `<sigh>`, `<slow>`, `<sniffles>`, `<whispers>`, `<yawns>`.
+
+- Any other tag, like `<chuckle>` or `<softly>`, is quietly ignored by Gnani, with no error. Every program here checks your tags first and stops if one is wrong, before you pay.
+- `<pauses>` adds about half a second of silence.
+- Tags count as characters you pay for, angle brackets included.
+- In story files (cookbooks 01, 02 and 17), speaker names are written in CAPITALS, like `NARRATOR:`.
+
+Full list and rules: [Audio tags docs](https://docs.gnani.ai/api/TTS/tts-audio-tags).
+
+## Try any cookbook without spending money
+
+`tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would bill. Each cookbook's README gives the exact command in its "test it for free" step. From inside a cookbook folder it looks like this:
+
+```bash
+python ../tools/dry_run.py ad_variants.py
+```
+
+Evon (the AI writing model) is not pretended, so each README shows the flag or sample file to use instead during a dry run.
+
+## Pricing
+
+Pay-as-you-go rates from [app.gnani.ai](https://app.gnani.ai), as of 25 Nov 2026. Rates can change, so check there before you plan a budget.
+
+| Service | What it does | Price | Limit |
+|---|---|---|---|
+| Timbre (`timbre-v3.0`, `timbre-v2.5`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000) | 60 requests a minute |
+| Prisma REST and Batch (`prisma-v3.0`, `prisma-v2.5`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) | 60 requests a minute |
+| Prisma realtime (`prisma-v3.0`, `prisma-v2.5`) | Live speech to text | ₹20 per hour of audio | 20 at the same time |
+| Evon (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input | 1 request a second, 60 a minute; 64K input tokens; 20 tool calls per request |
+
+A **token** is roughly a short word or part of a word. Every cookbook's Cost section gives the real characters, audio seconds and tokens of its sample run, so you can work out your own cost. Voice cloning (cookbook 11) is not on this rate card, so ask Gnani for its price.
+
+## Use another AI model instead of Evon
+
+The cookbooks that write or translate text talk to Evon in the same way you'd talk to OpenAI. So any AI service that offers an "OpenAI-compatible" connection works too. You don't need to change any code. Just change four lines in your `.env` file:
+
+```bash
+LLM_BASE_URL=https://api.openai.com/v1   # the provider's OpenAI-compatible address
+LLM_MODEL=gpt-4o-mini                    # a model name that provider offers
+LLM_API_KEY=sk-...                       # your key for that provider
+LLM_REASONING_EFFORT=                    # leave empty if the model rejects this setting
+```
+
+| Provider | `LLM_BASE_URL` | Notes |
+|---|---|---|
+| Gnani Evon (default) | `https://api.vachana.ai/v1` | Uses your `GNANI_API_KEY`. Leave `LLM_API_KEY` empty. |
+| OpenAI | `https://api.openai.com/v1` | Leave `LLM_REASONING_EFFORT` empty for models like `gpt-4o-mini` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai/` | Gemini's OpenAI-compatible address |
+| Ollama (runs on your own computer) | `http://localhost:11434/v1` | No key needed. Download the model first, for example `ollama pull llama3.1` |
+| Groq, Together, OpenRouter, vLLM and others | Their OpenAI-compatible address | Check the model supports "JSON mode" |
+
+Good to know:
+
+- **Your Gnani key only goes to Gnani.** If `LLM_BASE_URL` isn't a Gnani address and `LLM_API_KEY` is empty, the program stops and asks for `LLM_API_KEY` rather than send your Gnani key somewhere else.
+- **The model must support JSON mode,** and tool calling for [cookbook 28](28-clinic-appointment-booking).
+- **The prompts were tuned on Evon,** including for Hindi and other Indian languages. Check the first results from another model carefully.
+- **Token counts and costs** in each README are Evon's. Other models count differently.
+- **Every cookbook also runs without any AI model.** Each README shows the flag or sample file to use.
+
+## Good habits
+
+- **Test for free first, then run for real once.** After the real run, check that no audio clip is 0.0 seconds long and the total length looks right.
+- **Use only the 12 tags above, and use them sparingly.** Two or three per paragraph is plenty. Tag the original text, not translations.
+- **Plan for about 0.08 seconds of audio per character in Hindi.** To fit a time slot, the programs render once, measure, and re-render once a little faster or slower. If a line still runs over, shorten the text.
+- **Make the audio once, then reuse the files.** Quiz clips, toy phrases and training audio are made ahead of time, so playing them costs nothing.
+- **Put limits on anything the public can type into.** The Telegram bot caps messages at 300 characters, with a 10-second wait per user.
+- **Know Evon's limits.** On Free and Pay-as-you-go plans, Evon takes 1 request a second and 100,000 tokens a day (reset at midnight IST). See [LLM limits](https://docs.gnani.ai/api/LLM/limits).
+- **Never share your `.env` file,** and have medical, children's or other sensitive content checked by someone qualified for your market and language.
+
+## If you see "Retrying"
+
+Sometimes Gnani's service sends back empty audio or a temporary error. The programs notice this and ask again, up to 3 more times, printing a line like:
+
+```text
+  Retrying (1 of 3): the API sent back empty audio. Sending the same request again in 2s, so this line takes a little longer.
+```
+
+This is normal. It isn't stuck, and only that one line takes longer. If all 4 tries fail, the program stops with a clear `Error:` line. Wait a minute and run it again. It isn't yet confirmed whether retried requests are billed, so keep an eye on your usage on the first few runs.
+
+## For maintainers
+
+- To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook on each push, with no API key or credits.
+- The root `requirements.txt` pins the versions last tested. Each cookbook's own `requirements.txt` uses the same versions, so bump them together and re-run every cookbook.
+- `tools/tags.json` holds the Timbre 3 model ID, the 12 tags and the 13 voices, and `tools/client_block.py` holds the API client every script uses. Edit either, then run `python3 tools/sync_tags.py` to update every script. `--check` fails if anything is out of sync or a sample uses an unknown tag.
+- `tools/client_block.py` also retries empty audio and temporary 429/5xx responses (`TRIES` at the top). Change it there and run `sync_tags.py`.
+- `sync_tags.py` refreshes the "Full script" block (folded at the bottom of each cookbook README) from the script, so edit the script, never the README copy.
+- Each cookbook README follows the same beginner-first layout: plain summary, folder map, one-time setup, step-by-step run, make it your own, troubleshooting, diagram explained, then developer notes. Keep new cookbooks to it.

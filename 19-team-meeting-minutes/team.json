@@ -1,0 +1,9 @@
+{
+  "meeting": "Daily standup, payments app team",
+  "language_code": "hi-IN,en-IN",
+  "members": [
+    {"name": "Ananya", "role": "Product manager, runs the standup", "voice": "Kalpana", "aliases": ["अनन्या"]},
+    {"name": "Rohit", "role": "Backend engineer, payments API", "voice": "Shubham", "aliases": ["रोहित"]},
+    {"name": "Farhan", "role": "Mobile engineer, Android and iOS apps", "voice": "Devansh", "aliases": ["फ़रहान", "फरहान"]}
+  ]
+}

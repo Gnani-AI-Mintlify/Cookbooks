@@ -1,0 +1,11 @@
+{
+  "hi-01": {"language": "hi-IN", "text": "मुझे स्टेशन जाने का रास्ता बताइए", "meaning": "Please tell me the way to the station", "level": "beginner"},
+  "hi-02": {"language": "hi-IN", "text": "क्या आप थोड़ा धीरे बोल सकते हैं", "meaning": "Could you speak a little slower", "level": "beginner"},
+  "hi-03": {"language": "hi-IN", "text": "मैं कल सुबह दस बजे दफ़्तर पहुँचूँगा", "meaning": "I will reach the office at ten tomorrow morning", "level": "intermediate"},
+  "ta-01": {"language": "ta-IN", "text": "இந்த பேருந்து எங்கே போகிறது", "meaning": "Where does this bus go", "level": "beginner"},
+  "ta-02": {"language": "ta-IN", "text": "எனக்கு தமிழ் கொஞ்சம் தெரியும்", "meaning": "I know a little Tamil", "level": "beginner"},
+  "ta-03": {"language": "ta-IN", "text": "நாளை காலை பத்து மணிக்கு சந்திப்போம்", "meaning": "Let's meet tomorrow at ten in the morning", "level": "intermediate"},
+  "kn-01": {"language": "kn-IN", "text": "ನನಗೆ ಸ್ವಲ್ಪ ಕನ್ನಡ ಬರುತ್ತೆ", "meaning": "I know a little Kannada", "level": "beginner"},
+  "kn-02": {"language": "kn-IN", "text": "ಈ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗುತ್ತಾ", "meaning": "Does this bus go to Majestic", "level": "beginner"},
+  "kn-03": {"language": "kn-IN", "text": "ದಯವಿಟ್ಟು ಮೀಟರ್ ಹಾಕಿ", "meaning": "Please put the meter on", "level": "beginner"}
+}

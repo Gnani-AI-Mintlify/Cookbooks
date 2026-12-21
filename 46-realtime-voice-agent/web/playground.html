@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barge-in playground · Gnani</title>
+<style>
+  body { font: 16px/1.5 system-ui, "Noto Sans Devanagari", sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #1b1f2a; }
+  button { font: inherit; border-radius: 10px; padding: .65rem 1rem; border: 1px solid #c9cedb; background: #f5f7fc; cursor: pointer; margin: .2rem .3rem .2rem 0; }
+  button.primary { background: #1d3fd8; color: #fff; border-color: #1d3fd8; }
+  button.on { background: #d62839; color: #fff; border-color: #d62839; }
+  button:focus-visible { outline: 3px solid #ffb000; outline-offset: 2px; }
+  .card { border: 1px solid #dfe3ee; border-radius: 14px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .metric { display: inline-block; min-width: 13rem; margin: .3rem 1rem .3rem 0; }
+  .metric b { display: block; font-size: 1.6rem; }
+  #state { font-weight: 600; } .roman { color: #5b6275; }
+  #log { font: 13px/1.5 ui-monospace, monospace; max-height: 16rem; overflow: auto; background: #f7f8fb; padding: .6rem; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Barge-in playground</h1>
+<p>The assistant reads a long answer. Talk over it with headphones on, or press <b>Simulate an interruption</b>.
+   It should stop the moment you start speaking, then reply to what you said.</p>
+
+<div>
+  <button class="primary" id="long">Play a long answer</button>
+  <button id="sim">Simulate an interruption (no microphone)</button>
+  <button id="mic">&#127908; Use my microphone</button>
+</div>
+
+<div class="card">
+  <div>State: <span id="state">connecting...</span></div>
+  <div id="text"></div><div class="roman" id="roman"></div>
+</div>
+
+<div class="card">
+  <span class="metric">Time to first audio<b id="m_first">-</b></span>
+  <span class="metric">Voice detected after speaking began<b id="m_detect">-</b></span>
+  <span class="metric">Audio stopped after detection<b id="m_stop">-</b></span>
+  <span class="metric">Queued answer dropped<b id="m_drop">-</b></span>
+</div>
+
+<div id="log" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ws = new WebSocket('ws://' + location.hostname + ':__WS_PORT__');
+ws.binaryType = 'arraybuffer';
+let ctx = null, rate = 24000, nextTime = 0, sources = [], mic = null;
+
+function audio() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+function log(s) { const d = document.createElement('div'); d.textContent = new Date().toISOString().slice(11, 23) + '  ' + s; $('log').prepend(d); }
+
+ws.onopen = () => { $('state').textContent = 'connected'; };
+ws.onclose = () => { $('state').textContent = 'disconnected (is playground.py still running?)'; };
+ws.onmessage = e => {
+  if (e.data instanceof ArrayBuffer) { play(e.data); return; }
+  const m = JSON.parse(e.data);
+  log(JSON.stringify(m));
+  if (m.type === 'ready') rate = m.sample_rate;
+  if (m.type === 'speaking') { $('state').textContent = 'speaking (' + m.label + ')'; $('text').textContent = m.text; $('roman').textContent = m.romanised !== m.text ? m.romanised : ''; }
+  if (m.type === 'first_audio') $('m_first').textContent = m.ms + ' ms';
+  if (m.type === 'barge_in') cut(m);
+  if (m.type === 'speech_start' && sources.length) cut(m);   // still playing here, even if the server had finished sending
+  if (m.type === 'error') { $('state').textContent = m.message; }
+  if (m.type === 'transcript') { $('state').textContent = 'heard you'; $('text').textContent = 'You: ' + m.text; $('roman').textContent = m.romanised !== m.text ? m.romanised : ''; }
+  if (m.type === 'done_speaking') $('state').textContent = 'listening';
+};
+
+// Play 16-bit PCM chunks back to back, keeping every scheduled source so they can all be stopped at once.
+function play(buf) {
+  const c = audio(), pcm = new Int16Array(buf), f = new Float32Array(pcm.length);
+  for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 32768;
+  const b = c.createBuffer(1, f.length, rate); b.copyToChannel(f, 0);
+  const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination);
+  nextTime = Math.max(nextTime, c.currentTime + 0.05);
+  s.start(nextTime); nextTime += b.duration;
+  sources.push(s); s.onended = () => { sources = sources.filter(x => x !== s); };
+}
+
+function cut(m) {
+  const t = performance.now(), c = audio(), dropped = Math.max(0, nextTime - c.currentTime);
+  sources.forEach(s => { try { s.stop(); } catch (e) {} });
+  sources = []; nextTime = c.currentTime;
+  $('m_stop').textContent = Math.round(performance.now() - t) + ' ms';
+  $('m_drop').textContent = dropped.toFixed(1) + ' s';
+  if (m.detect_ms !== undefined) $('m_detect').textContent = m.detect_ms + ' ms';
+  else $('m_detect').textContent = 'live mic';
+  $('state').textContent = 'interrupted';
+}
+
+$('long').onclick = () => { audio(); ws.send(JSON.stringify({cmd: 'play_long'})); };
+$('sim').onclick = () => { audio(); ws.send(JSON.stringify({cmd: 'simulate'})); };
+
+// Microphone: 16 kHz, 16-bit, sent in 1,024-byte frames as Prisma realtime expects.
+$('mic').onclick = async () => {
+  if (mic) { mic.stop(); mic = null; $('mic').classList.remove('on'); $('mic').innerHTML = '&#127908; Use my microphone'; return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }
+  catch (e) {
+    const why = 'Microphone not available (' + (e.name === 'NotAllowedError' ? 'permission was not given' : e.message || e.name) +
+                '). Allow it in the browser\'s address bar, or use "Simulate an interruption".';
+    $('state').textContent = why; log(why); return;
+  }
+  const c = audio(), src = c.createMediaStreamSource(stream), proc = c.createScriptProcessor(4096, 1, 1);
+  let carry = new Int16Array(0);
+  proc.onaudioprocess = e => {
+    const input = e.inputBuffer.getChannelData(0), ratio = c.sampleRate / 16000, n = Math.floor(input.length / ratio);
+    const out = new Int16Array(carry.length + n); out.set(carry);
+    for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)])); out[carry.length + i] = s < 0 ? s * 0x8000 : s * 0x7fff; }
+    let o = 0;
+    while (out.length - o >= 512) { ws.send(out.slice(o, o + 512).buffer); o += 512; }
+    carry = out.slice(o);
+  };
+  src.connect(proc); proc.connect(c.destination);
+  mic = { stop: () => { proc.disconnect(); src.disconnect(); stream.getTracks().forEach(t => t.stop()); } };
+  $('mic').classList.add('on'); $('mic').textContent = '■ Stop microphone';
+  log('Microphone on. Use headphones so the assistant does not hear itself.');
+};
+</script>
+</body>
+</html>

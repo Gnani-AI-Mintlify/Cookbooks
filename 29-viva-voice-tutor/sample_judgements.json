@@ -1,0 +1,54 @@
+{
+  "q1_ohms_law": {
+    "points": {
+      "proportional": {
+        "covered": true,
+        "quote": "directly proportional",
+        "note": "Student states current is directly proportional to potential difference."
+      },
+      "condition": {
+        "covered": true,
+        "quote": "temperature constant",
+        "note": "Student mentions temperature constant as condition."
+      },
+      "formula": {
+        "covered": true,
+        "quote": "V equal to IR",
+        "note": "Student gives V = IR formula."
+      }
+    }
+  },
+  "q2_meter_bridge": {
+    "points": {
+      "principle": {
+        "covered": true,
+        "quote": "meter bridge wheatstone bridge के principle पर काम करता है",
+        "note": "Student explicitly states the principle as Wheatstone bridge"
+      },
+      "null_point": {
+        "covered": false,
+        "quote": "",
+        "note": "Student does not mention galvanometer or null point"
+      },
+      "use": {
+        "covered": true,
+        "quote": "unknown resistance निकालते हैं",
+        "note": "Student mentions finding unknown resistance"
+      }
+    }
+  },
+  "q3_potentiometer": {
+    "points": {
+      "no_current": {
+        "covered": false,
+        "quote": "",
+        "note": "Student mentions long wire and high resistance but does not state the null method or no current drawn."
+      },
+      "true_emf": {
+        "covered": false,
+        "quote": "",
+        "note": "Student does not mention measuring true emf or absence of internal resistance drop."
+      }
+    }
+  }
+}

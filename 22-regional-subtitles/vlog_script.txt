@@ -1,0 +1,7 @@
+# Original demo food vlog written for this cookbook. make_sample_vlog.py voices it into vlog.wav.
+CREATOR: <excited> नमस्ते दोस्तों, welcome back to the channel! आज हम आए हैं इंदौर के सराफा बाज़ार, जो रात को दस बजे के बाद खुलता है। और आज का plan simple है, सिर्फ़ तीन चीज़ें try करेंगे।
+CREATOR: पहला stop है भुट्टे का कीस। भैया, ये कब से बना रहे हो?
+VENDOR: अरे, हमारी दुकान 1985 से है। तीन पीढ़ी से यही काम कर रहे हैं। एक plate चालीस रुपये की है, घी में बनता है, ऊपर से नींबू और हरा धनिया।
+CREATOR: <laugh> भैया, ये तो कमाल है! मीठा भी है, तीखा भी। Guys, अगर आप इंदौर आएँ, तो ये miss मत करना।
+VENDOR: और जलेबी भी खाकर जाना, बिल्कुल गरम है।
+CREATOR: <pauses> ठीक है, अगला stop जलेबी ही है। Video अच्छा लगे तो like और subscribe कर दो, मिलते हैं अगले stop पर!

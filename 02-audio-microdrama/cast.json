@@ -1,0 +1,10 @@
+{
+  "language": "hi-IN",
+  "target_minutes": [0.5, 6],
+  "voices": {
+    "NARRATOR": "Vasudha",
+    "ARJUN": "Shubham",
+    "PRIYA": "Lakshmi",
+    "MAMAJI": "Prakash"
+  }
+}

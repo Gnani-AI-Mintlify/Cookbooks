@@ -1,0 +1,10 @@
+{
+  "lines": [
+    {"key": "hi_kyc", "language": "hi-IN", "voice": "Shivani", "text": "Kredilo app में अपना KYC दो मिनट में पूरा करें।"},
+    {"key": "hi_flex", "language": "hi-IN", "voice": "Shivani", "text": "<excited> अब Kredilo Flex के साथ हर खरीद को आसान EMI में बदलें।"},
+    {"key": "hi_flexipay", "language": "hi-IN", "voice": "Yashraj", "text": "UPI से भुगतान करें, और Flexipay पर पहले महीने कोई ब्याज नहीं।"},
+    {"key": "hi_nbfc", "language": "hi-IN", "voice": "Yashraj", "text": "<slow> Kredilo, RBI में पंजीकृत NBFC के साथ मिलकर काम करता है।"},
+    {"key": "ta_kyc", "language": "ta-IN", "voice": "Kalpana", "text": "Kredilo app-இல் உங்கள் KYC-ஐ இரண்டு நிமிடங்களில் முடிக்கவும்."},
+    {"key": "ta_flexipay", "language": "ta-IN", "voice": "Kalpana", "text": "Flexipay மூலம் வாங்குங்கள், UPI மூலம் செலுத்துங்கள்."}
+  ]
+}

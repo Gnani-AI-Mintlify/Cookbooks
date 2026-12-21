@@ -1,0 +1,12 @@
+{
+  "consent_id": "ANN-2026-014",
+  "brand": "Annapurna Masale",
+  "speaker": "Sample speaker (rendered with the Timbre 3 voice Vasudha, not a real person)",
+  "recorded_on": "2026-11-23",
+  "reference_file": "reference.wav",
+  "allowed_use": "Radio and digital ads for Annapurna Masale",
+  "allowed_languages": ["hi-IN", "ta-IN", "bn-IN"],
+  "expires_on": "2027-03-31",
+  "statement_language": "hi-IN",
+  "statement_must_include": ["अनुमति", "अन्नपूर्णा"]
+}

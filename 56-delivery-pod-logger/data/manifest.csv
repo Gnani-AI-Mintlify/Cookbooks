@@ -1,0 +1,6 @@
+order_id,area,customer,payment,cod_amount,slot
+4821,Koramangala,Customer A,COD,850,10:00-12:00
+4830,Indiranagar,Customer B,COD,1240,10:00-12:00
+4844,Jayanagar,Customer C,COD,820,12:00-14:00
+4851,HSR Layout,Customer D,prepaid,0,12:00-14:00
+4862,BTM Layout,Customer E,COD,499,14:00-16:00

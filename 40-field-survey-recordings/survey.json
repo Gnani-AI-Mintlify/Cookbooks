@@ -1,0 +1,100 @@
+{
+  "_note": "The questionnaire. Each question says how the enumerator asks it, which words show it was asked (listen_for), and what kind of answer it takes. Recordings go in the 'recordings' folder, one file per household, named after the household (HH-0141.wav).",
+  "survey": "पोषण सर्वे 2026, धार ब्लॉक (Narmada Gram Vikas Samiti)",
+  "recordings": "sample_recordings",
+  "language_code": "hi-IN,en-IN",
+  "format": "codemix",
+  "keyterms": ["नर्मदा ग्राम विकास समिति", "पोषण", "फलिया"],
+  "unsure_words": ["शायद", "पता नहीं", "याद नहीं", "मालूम नहीं", "maybe"],
+  "correction_words": ["नहीं नहीं", "मतलब", "माफ़ कीजिए", "sorry"],
+  "questions": [
+    {
+      "id": "head_name",
+      "label": "Head of household",
+      "type": "text",
+      "ask": "परिवार के मुखिया का नाम क्या है?",
+      "listen_for": ["मुखिया"],
+      "drop": ["मेरा", "मेरे", "नाम", "है", "जी", "हमारा", "पति", "मैं", "ही", "हूँ"]
+    },
+    {
+      "id": "village",
+      "label": "Village",
+      "type": "choice",
+      "ask": "आपका गाँव कौन सा है?",
+      "listen_for": ["गाँव", "गांव", "village"],
+      "options": [
+        {"value": "जामली", "say": ["जामली"]},
+        {"value": "कुंडी", "say": ["कुंडी", "कुण्डी"]},
+        {"value": "मोहनपुर", "say": ["मोहनपुर"]},
+        {"value": "बोरखेड़ा", "say": ["बोरखेड़ा"]}
+      ]
+    },
+    {
+      "id": "members",
+      "label": "People in the household",
+      "type": "number",
+      "ask": "घर में कुल कितने लोग रहते हैं?",
+      "listen_for": ["कितने लोग"],
+      "min": 1,
+      "max": 30
+    },
+    {
+      "id": "children_under5",
+      "label": "Children under 5",
+      "type": "number",
+      "ask": "पाँच साल से कम उम्र के कितने बच्चे हैं?",
+      "listen_for": ["साल से कम"],
+      "min": 0,
+      "max": 15
+    },
+    {
+      "id": "ration_card",
+      "label": "Ration card",
+      "type": "choice",
+      "ask": "आपके पास कौन सा राशन कार्ड है?",
+      "listen_for": ["राशन", "ration"],
+      "options": [
+        {"value": "AAY", "say": ["अंत्योदय", "antyodaya"]},
+        {"value": "BPL", "say": ["बीपीएल", "BPL", "गरीबी रेखा"]},
+        {"value": "APL", "say": ["एपीएल", "APL"]},
+        {"value": "none", "say": ["कोई कार्ड नहीं", "कार्ड नहीं है", "no card"]}
+      ]
+    },
+    {
+      "id": "anganwadi",
+      "label": "Children go to the anganwadi",
+      "type": "yes_no",
+      "ask": "क्या बच्चे आंगनवाड़ी जाते हैं?",
+      "listen_for": ["आंगनवाड़ी", "आँगनवाड़ी", "anganwadi"]
+    },
+    {
+      "id": "water_source",
+      "label": "Drinking water",
+      "type": "choice",
+      "ask": "पीने का पानी कहाँ से आता है?",
+      "listen_for": ["पानी"],
+      "options": [
+        {"value": "handpump", "say": ["हैंडपंप", "हैंड पंप", "handpump", "hand pump"]},
+        {"value": "tap", "say": ["नल", "टोंटी", "tap"]},
+        {"value": "well", "say": ["कुआँ", "कुएँ", "कुंआ", "कुँए", "well"]},
+        {"value": "tanker", "say": ["टैंकर", "tanker"]}
+      ]
+    },
+    {
+      "id": "monthly_income",
+      "label": "Monthly income (₹)",
+      "type": "number",
+      "ask": "परिवार की महीने की कुल आमदनी कितनी है?",
+      "listen_for": ["आमदनी", "कमाई", "income"],
+      "min": 0,
+      "max": 500000
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile number",
+      "type": "phone",
+      "ask": "आपका मोबाइल नंबर बता दीजिए।",
+      "listen_for": ["मोबाइल", "mobile", "फ़ोन नंबर", "phone"]
+    }
+  ]
+}

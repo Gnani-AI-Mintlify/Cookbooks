@@ -1,0 +1,99 @@
+{
+  "hi_new_booking": [
+    {
+      "language": "hi-IN",
+      "tool_calls": [
+        {
+          "name": "find_slots",
+          "arguments": {
+            "doctor_id": "dr_mehta",
+            "date": "2026-11-25",
+            "around": ""
+          }
+        }
+      ],
+      "reply": "कल सुबह दस बजे डॉक्टर मेहता के लिए दो उपलब्ध समय हैं: 10:30 और 11:00 बजे। आप इनमें से कौन सा समय चुनना चाहेंगे?"
+    },
+    {
+      "language": "hi-IN",
+      "tool_calls": [
+        {
+          "name": "book",
+          "arguments": {
+            "doctor_id": "dr_mehta",
+            "date": "2026-11-25",
+            "time": "10:30",
+            "patient_name": "राकेश कुमार"
+          }
+        }
+      ],
+      "reply": "आपका अपॉइंटमेंट कल सुबह 10:30 बजे डॉक्टर मेहता के साथ बुक हो गया है।"
+    }
+  ],
+  "ta_reschedule": [
+    {
+      "language": "ta-IN",
+      "tool_calls": [
+        {
+          "name": "my_appointments",
+          "arguments": {}
+        },
+        {
+          "name": "find_slots",
+          "arguments": {
+            "doctor_id": "dr_rao",
+            "date": "2026-11-27",
+            "around": ""
+          }
+        }
+      ],
+      "reply": "உங்கள் வியாழக்கிழமை 5:00 மணி அப்பாயிண்ட்மென்ட்டை வெள்ளிக்கிழமை 5:30 மணிக்கு மாற்றலாம்."
+    },
+    {
+      "language": "ta-IN",
+      "tool_calls": [
+        {
+          "name": "reschedule",
+          "arguments": {
+            "appointment_id": "A-1042",
+            "date": "2026-11-27",
+            "time": "17:30"
+          }
+        }
+      ],
+      "reply": "உங்கள் அப்பாயிண்ட்மென்ட் வெள்ளிக்கிழமை 5:30 மணிக்கு மாற்றப்பட்டது."
+    }
+  ],
+  "bn_cancel": [
+    {
+      "language": "bn-IN",
+      "tool_calls": [
+        {
+          "name": "my_appointments",
+          "arguments": {}
+        },
+        {
+          "name": "cancel",
+          "arguments": {
+            "appointment_id": "A-1048"
+          }
+        }
+      ],
+      "reply": "আপনার শনিবার ডাক্তার রাও এর সঙ্গে অ্যাপয়েন্টমেন্টটি বাতিল করা হয়েছে।"
+    }
+  ],
+  "hi_medical_question": [
+    {
+      "language": "hi-IN",
+      "tool_calls": [
+        {
+          "name": "hand_to_staff",
+          "arguments": {
+            "reason": "medical question"
+          }
+        }
+      ],
+      "reply": ""
+    }
+  ]
+}

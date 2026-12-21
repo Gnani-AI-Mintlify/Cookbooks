@@ -1,0 +1,15 @@
+{
+  "next_id": 1050,
+  "appointments": [
+    {"id": "A-1031", "doctor": "dr_mehta", "date": "2026-11-25", "time": "09:00", "patient": "Farida Begum", "phone": "+91 98451 20311"},
+    {"id": "A-1032", "doctor": "dr_mehta", "date": "2026-11-25", "time": "09:30", "patient": "Vikram Shetty", "phone": "+91 99000 41822"},
+    {"id": "A-1033", "doctor": "dr_mehta", "date": "2026-11-25", "time": "10:00", "patient": "Lata Iyer", "phone": "+91 98860 31107"},
+    {"id": "A-1042", "doctor": "dr_rao", "date": "2026-11-26", "time": "17:00", "patient": "மீனா சுந்தரம்", "phone": "+91 98860 44556"},
+    {"id": "A-1043", "doctor": "dr_rao", "date": "2026-11-27", "time": "16:00", "patient": "Arjun Nair", "phone": "+91 97400 12093"},
+    {"id": "A-1044", "doctor": "dr_rao", "date": "2026-11-27", "time": "16:30", "patient": "Sana Khan", "phone": "+91 98452 77310"},
+    {"id": "A-1045", "doctor": "dr_rao", "date": "2026-11-27", "time": "17:00", "patient": "Rohan Gowda", "phone": "+91 99010 55821"},
+    {"id": "A-1046", "doctor": "dr_rao", "date": "2026-11-27", "time": "18:00", "patient": "Kavya Reddy", "phone": "+91 98801 60294"},
+    {"id": "A-1047", "doctor": "dr_rao", "date": "2026-11-27", "time": "18:30", "patient": "Imran Pasha", "phone": "+91 97411 83302"},
+    {"id": "A-1048", "doctor": "dr_rao", "date": "2026-11-28", "time": "11:00", "patient": "সুব্রত দাস", "phone": "+91 98300 77889"}
+  ]
+}

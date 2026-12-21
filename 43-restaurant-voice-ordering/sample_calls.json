@@ -1,0 +1,36 @@
+{
+  "_note": "Made-up callers, voiced by Timbre 3 with make-sample. phone is the caller ID the phone system gives you; turns are what the caller says, in order. The second caller asks for mutton korma, which is sold out tonight in restaurant.json.",
+  "calls": [
+    {
+      "id": "delivery_order",
+      "phone": "+91 94150 22871",
+      "language": "hi-IN",
+      "voice": "Harshad",
+      "turns": [
+        "नमस्ते, दो चिकन बिरयानी और एक पनीर टिक्का भेज दीजिए।",
+        "हाँ, दो रायता भी डाल दीजिए। डिलीवरी करनी है, बी-बारह, सेक्टर सी, अलीगंज। मेरा नाम सुरेश वर्मा है।",
+        "हाँ, पक्का कर दीजिए।"
+      ]
+    },
+    {
+      "id": "pickup_sold_out",
+      "phone": "+91 98390 61504",
+      "language": "hi-IN",
+      "voice": "Kalpana",
+      "turns": [
+        "एक मटन कोरमा और चार रुमाली रोटी चाहिए। मैं ख़ुद लेने आऊँगी।",
+        "ठीक है, चिकन कोरमा ही दे दीजिए। मेरा नाम नाज़िया है।",
+        "हाँ, ठीक है।"
+      ]
+    },
+    {
+      "id": "late_order_complaint",
+      "phone": "+91 99350 44120",
+      "language": "hi-IN",
+      "voice": "Prakash",
+      "turns": [
+        "सुनिए, मेरा ऑर्डर एक घंटे से नहीं आया। ऑर्डर नंबर दो सौ दस है, क्या हो रहा है?"
+      ]
+    }
+  ]
+}

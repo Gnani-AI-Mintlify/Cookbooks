@@ -1,0 +1,44 @@
+{
+  "restaurant": "Awadh Rasoi, Aminabad, Lucknow",
+  "language": "hi-IN",
+  "voice": "Riyaa",
+  "next_order": 211,
+  "delivery": {
+    "min_order": 300,
+    "fee": 40,
+    "free_above": 1200,
+    "minutes": 45,
+    "areas": ["अमीनाबाद", "हज़रतगंज", "कैसरबाग", "अलीगंज", "गोमती नगर"]
+  },
+  "pickup_minutes": 25,
+  "max_per_item": 20,
+  "topic": "Phone call to a Lucknow restaurant to order biryani, kebabs and curries for delivery or pickup",
+  "menu": {
+    "chicken_biryani": {"name": "Lucknowi chicken biryani", "spoken": "चिकन बिरयानी", "category": "biryani", "veg": false, "price": 320, "available": true, "goes_with": ["raita", "gulab_jamun"]},
+    "mutton_biryani": {"name": "Lucknowi mutton biryani", "spoken": "मटन बिरयानी", "category": "biryani", "veg": false, "price": 420, "available": true, "goes_with": ["raita", "phirni"]},
+    "veg_biryani": {"name": "Subz biryani", "spoken": "वेज बिरयानी", "category": "biryani", "veg": true, "price": 260, "available": true, "goes_with": ["raita", "gulab_jamun"]},
+    "galouti_kebab": {"name": "Galouti kebab (6 pcs)", "spoken": "गलौटी कबाब", "category": "starter", "veg": false, "price": 300, "available": true, "goes_with": ["sheermal"]},
+    "paneer_tikka": {"name": "Paneer tikka", "spoken": "पनीर टिक्का", "category": "starter", "veg": true, "price": 280, "available": true, "goes_with": ["rumali_roti"]},
+    "mutton_korma": {"name": "Mutton korma", "spoken": "मटन कोरमा", "category": "curry", "veg": false, "price": 380, "available": false, "goes_with": ["sheermal", "rumali_roti"]},
+    "chicken_korma": {"name": "Chicken korma", "spoken": "चिकन कोरमा", "category": "curry", "veg": false, "price": 340, "available": true, "goes_with": ["sheermal", "rumali_roti"]},
+    "dal_makhani": {"name": "Dal makhani", "spoken": "दाल मखनी", "category": "curry", "veg": true, "price": 240, "available": true, "goes_with": ["rumali_roti"]},
+    "rumali_roti": {"name": "Rumali roti", "spoken": "रुमाली रोटी", "category": "bread", "veg": true, "price": 30, "available": true, "goes_with": []},
+    "sheermal": {"name": "Sheermal", "spoken": "शीरमाल", "category": "bread", "veg": true, "price": 60, "available": true, "goes_with": []},
+    "raita": {"name": "Boondi raita", "spoken": "बूंदी रायता", "heard_as": ["रायता"], "category": "side", "veg": true, "price": 70, "available": true, "goes_with": []},
+    "gulab_jamun": {"name": "Gulab jamun (2 pcs)", "spoken": "गुलाब जामुन", "category": "dessert", "veg": true, "price": 90, "available": true, "goes_with": []},
+    "phirni": {"name": "Phirni", "spoken": "फिरनी", "category": "dessert", "veg": true, "price": 110, "available": true, "goes_with": []}
+  },
+  "say": {
+    "and": "और",
+    "free_delivery": "डिलीवरी मुफ़्त",
+    "delivery_fee": "डिलीवरी चार्ज {fee} रुपये",
+    "or": "या",
+    "sold_out": "माफ़ कीजिए, आज {item} ख़त्म हो गया है।",
+    "instead": "उसकी जगह {offer} ले सकते हैं।",
+    "readback_delivery": "<slow> {name} जी, आपका ऑर्डर है: {items}। डिलीवरी {address} पर होगी, {fee}। कुल {total} रुपये। <pauses> क्या मैं ऑर्डर पक्का कर दूँ?",
+    "readback_pickup": "<slow> {name} जी, आपका ऑर्डर है: {items}। आप इसे रेस्टोरेंट के काउंटर से लेंगे। कुल {total} रुपये। <pauses> क्या मैं ऑर्डर पक्का कर दूँ?",
+    "placed_delivery": "शुक्रिया {name} जी! आपका ऑर्डर नंबर {order} है। खाना लगभग {minutes} मिनट में पहुँच जाएगा। <pauses> पैसे डिलीवरी पर दे दीजिए।",
+    "placed_pickup": "शुक्रिया {name} जी! आपका ऑर्डर नंबर {order} है। खाना {minutes} मिनट में तैयार होगा, अमीनाबाद वाले काउंटर से ले लीजिए।",
+    "handoff": "मैं आपको हमारे मैनेजर से जोड़ रही हूँ, <pauses> एक मिनट रुकिए।"
+  }
+}

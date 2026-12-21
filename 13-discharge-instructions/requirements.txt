@@ -1,0 +1,8 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# For the translation step (Evon, Gnani's AI writing model)
+openai~=3.45.0
+# For the QR code on the printed sheet
+qrcode~=8.2

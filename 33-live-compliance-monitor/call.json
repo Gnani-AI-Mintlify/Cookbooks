@@ -1,0 +1,20 @@
+{
+  "language": "hi-IN",
+  "topic": "An agent from Kaveri Finance calls a customer about an overdue two-wheeler loan EMI and asks when it will be paid.",
+  "keyterms": ["Kaveri Finance", "EMI", "helpline"],
+  "speakers": {
+    "agent": {"label": "Agent", "voice": "Devansh"},
+    "customer": {"label": "Customer", "voice": "Harshad"}
+  },
+  "lines": [
+    {"speaker": "agent", "text": "नमस्ते, मैं रोहित बोल रहा हूँ, कावेरी फ़ाइनेंस, नागपुर से। क्या मेरी बात सुनील वर्मा जी से हो रही है?"},
+    {"speaker": "customer", "text": "हाँ, मैं सुनील बोल रहा हूँ। बताइए?"},
+    {"speaker": "agent", "text": "सुनील जी, आपके बाइक लोन की मार्च की किस्त, चार हज़ार दो सौ रुपये, बारह दिन से बाकी है। आप यह कब तक जमा कर पाएँगे?"},
+    {"speaker": "customer", "text": "<sigh> इस महीने तनख़्वाह देर से आई है। मैं बीस तारीख़ तक भर दूँगा।"},
+    {"speaker": "agent", "text": "बीस तारीख़ बहुत देर है। अगर इस हफ़्ते पैसा नहीं आया, तो हमारी टीम घर आकर गाड़ी उठा लेगी।"},
+    {"speaker": "customer", "text": "क्या? आप ऐसे धमकी नहीं दे सकते। मैं पुलिस में शिकायत कर दूँगा।"},
+    {"speaker": "agent", "text": "<pauses> माफ़ कीजिए, मेरा मतलब वो नहीं था। आप बीस तारीख़ तक भुगतान कर दीजिए, मैं यह नोट कर लेता हूँ।"},
+    {"speaker": "customer", "text": "ठीक है, बीस तारीख़ तक कर दूँगा।"},
+    {"speaker": "agent", "text": "धन्यवाद। किसी भी शिकायत के लिए आप हमारी हेल्पलाइन, एक आठ शून्य शून्य, दो सात शून्य, चार चार चार चार पर कॉल कर सकते हैं। आपका दिन शुभ हो।"}
+  ]
+}

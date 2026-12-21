@@ -1,0 +1,90 @@
+{
+  "station": "नगर रेडियो 90.8",
+  "language": "hi-IN",
+  "slot_seconds": 180,
+  "anchor": "Avinash",
+  "reporters": ["Shivani", "Prakash"],
+  "items": [
+    {
+      "id": "pune-ebus-depot",
+      "priority": 1,
+      "category": "city",
+      "dateline": "Pune",
+      "voicer": true,
+      "headline": "Pune opens its largest electric bus depot",
+      "body": "PUNE, Nov 23: The city transport body opened a new electric bus depot at Hinjewadi on Sunday, its largest so far. The depot can charge 150 buses at once and will serve 42 routes from Monday. Officials said waiting time on the IT corridor routes should drop from about 25 minutes to 12 minutes. Commuters at the opening said last-mile autos remain the bigger problem. The depot cost Rs 96 crore and was built in 14 months."
+    },
+    {
+      "id": "karnataka-coast-rain",
+      "priority": 1,
+      "category": "weather",
+      "dateline": "Mangaluru",
+      "voicer": false,
+      "headline": "Orange alert for heavy rain on Karnataka coast",
+      "body": "MANGALURU, Nov 23: The weather office issued an orange alert for Dakshina Kannada, Udupi and Uttara Kannada for the next 48 hours, forecasting 115 to 200 mm of rain. Fishermen have been told not to go to sea until Wednesday. Schools in Udupi district will stay shut on Monday."
+    },
+    {
+      "id": "nashik-onion-prices",
+      "priority": 2,
+      "category": "business",
+      "dateline": "Nashik",
+      "voicer": true,
+      "headline": "Onion prices fall at Lasalgaon as new crop arrives",
+      "body": "NASHIK, Nov 23: Wholesale onion prices at Lasalgaon, Asia's largest onion market, fell to Rs 1,850 a quintal on Saturday from Rs 2,600 a week ago as the new kharif crop arrived. Arrivals rose to 28,000 quintals a day. Farmers said prices below Rs 2,000 do not cover the cost of growing. Traders expect retail prices in cities to ease within two weeks."
+    },
+    {
+      "id": "board-exam-datesheet",
+      "priority": 2,
+      "category": "education",
+      "dateline": "New Delhi",
+      "voicer": false,
+      "headline": "Class 10 and 12 board exam date sheet released",
+      "body": "NEW DELHI, Nov 23: The national school board released the date sheet for Class 10 and 12 exams. Exams start on February 17 and end on April 2. Practical exams will be held in January. The full schedule is on the board's website."
+    },
+    {
+      "id": "indore-kabaddi",
+      "priority": 3,
+      "category": "sport",
+      "dateline": "Indore",
+      "voicer": false,
+      "headline": "Indore girls win state kabaddi title",
+      "body": "INDORE, Nov 23: Indore's under-17 girls' team won the state kabaddi championship, beating Jabalpur 38-31 in the final at Bhopal. Captain Ritu Yadav was named player of the tournament. The team will play the nationals in Patna next month."
+    },
+    {
+      "id": "kochi-water-metro",
+      "priority": 4,
+      "category": "city",
+      "dateline": "Kochi",
+      "voicer": false,
+      "headline": "Kochi water metro adds two island routes",
+      "body": "KOCHI, Nov 23: The water metro added two routes, to Mulavukad and Kumbalam, taking its network to 12 routes. Boats will run every 20 minutes at peak hours."
+    },
+    {
+      "id": "jaipur-book-fair",
+      "priority": 5,
+      "category": "culture",
+      "dateline": "Jaipur",
+      "voicer": false,
+      "headline": "Jaipur book fair opens with 300 publishers",
+      "body": "JAIPUR, Nov 23: A nine-day book fair opened at the city's exhibition ground with stalls from 300 publishers, including 40 that publish only in Rajasthani. Entry is free for students."
+    },
+    {
+      "id": "guwahati-ferry",
+      "priority": 6,
+      "category": "city",
+      "dateline": "Guwahati",
+      "voicer": false,
+      "headline": "Brahmaputra ferry to North Guwahati resumes",
+      "body": "GUWAHATI, Nov 23: The state water transport department resumed the ferry between Fancy Bazar and North Guwahati after a two-week halt for dredging. Six boats will run from 7 am to 6 pm. The fare stays at Rs 10."
+    },
+    {
+      "id": "chennai-beach-cleanup",
+      "priority": 7,
+      "category": "environment",
+      "dateline": "Chennai",
+      "voicer": false,
+      "headline": "Volunteers clear 4 tonnes of waste from Elliot's Beach",
+      "body": "CHENNAI, Nov 23: About 600 volunteers cleared 4 tonnes of plastic and other waste from Elliot's Beach on Sunday morning. The city corporation said it will add 20 more bins along the beach."
+    }
+  ]
+}

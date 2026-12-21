@@ -1,0 +1,20 @@
+{
+  "language": "hi-IN",
+  "version": 3,
+  "audition_voice": "Shivani",
+  "carrier": "आज हम {term} की बात करेंगे।",
+  "entries": [
+    {"term": "Kredilo Flex", "say": "क्रेडीलो फ्लेक्स", "status": "approved", "approved_by": "brand team", "approved_on": "2026-11-02", "note": "product name, two words"},
+    {"term": "Kredilo", "say": "क्रेडीलो", "status": "approved", "approved_by": "brand team", "approved_on": "2026-10-14", "note": "kreh-DEE-lo, stress on DEE"},
+    {"term": "KYC", "say": "के वाई सी", "status": "approved", "approved_by": "brand team", "approved_on": "2026-10-14", "note": "letter by letter"},
+    {"term": "UPI", "say": "यू पी आई", "status": "approved", "approved_by": "brand team", "approved_on": "2026-10-14", "note": "letter by letter"},
+    {"term": "EMI", "say": "ई एम आई", "status": "pending", "note": "letter by letter, never 'emmy'"},
+    {"term": "NBFC", "say": "एन बी एफ सी", "status": "pending", "note": "letter by letter"},
+    {"term": "Flexipay", "say": "", "status": "pending", "note": "new feature: FLEK-see-pay, sounds like flexi + pay"}
+  ],
+  "changelog": [
+    {"version": 1, "date": "2026-10-14", "by": "brand team", "changes": ["added Kredilo, KYC, UPI"]},
+    {"version": 2, "date": "2026-11-02", "by": "brand team", "changes": ["added Kredilo Flex"]},
+    {"version": 3, "date": "2026-11-20", "by": "content team", "changes": ["proposed EMI, NBFC, Flexipay"]}
+  ]
+}

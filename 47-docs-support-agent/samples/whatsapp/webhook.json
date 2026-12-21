@@ -1,0 +1,21 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [{
+    "id": "DEMO-WABA",
+    "changes": [{
+      "field": "messages",
+      "value": {
+        "messaging_product": "whatsapp",
+        "metadata": {"display_phone_number": "910000000000", "phone_number_id": "DEMO-PHONE-ID"},
+        "contacts": [{"profile": {"name": "Demo customer"}, "wa_id": "919000000001"}],
+        "messages": [{
+          "from": "919000000001",
+          "id": "wamid.demo-voice-note-1",
+          "timestamp": "1765180800",
+          "type": "audio",
+          "audio": {"id": "voice_note", "mime_type": "audio/ogg; codecs=opus", "voice": true}
+        }]
+      }
+    }]
+  }]
+}

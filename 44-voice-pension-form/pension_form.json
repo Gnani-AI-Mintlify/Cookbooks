@@ -1,0 +1,111 @@
+{
+  "form": "Old-age pension application",
+  "office": "Jan Seva Kendra, Laharpur, Sitapur",
+  "office_code": "LHP",
+  "next_ref": 1041,
+  "language": "hi-IN",
+  "voice": "Vasudha",
+  "topic": "An elderly person applying for an old-age pension at a government help desk in a village in Uttar Pradesh",
+  "say": {
+    "welcome": "नमस्ते। मैं वृद्धावस्था पेंशन का फ़ॉर्म भरने में आपकी मदद करूँगी। <pauses> हर जवाब के बाद मैं उसे दोहराऊँगी, आप बस हाँ या नहीं कहिए।",
+    "confirm": "आपने कहा, {value}। सही है?",
+    "again": "माफ़ कीजिए, मैं समझ नहीं पाई। {hint}",
+    "ask_again": "ठीक है, फिर से बताइए। {question}",
+    "staff": "कोई बात नहीं, यह जवाब हमारे कर्मचारी आपके साथ भरेंगे।",
+    "done": "धन्यवाद{name}। आपकी रसीद का नंबर {ref} है। {pending}",
+    "pending_none": "आपका फ़ॉर्म पूरा भर गया है। <pauses> रसीद लेकर काउंटर पर अपना आधार कार्ड और बैंक पासबुक दिखाइए।",
+    "pending_some": "{count} जवाब कर्मचारी के साथ भरने बाकी हैं। <pauses> रसीद लेकर काउंटर पर जाइए।"
+  },
+  "fields": [
+    {
+      "id": "name",
+      "label": "Name",
+      "type": "name",
+      "question": "अपना पूरा नाम बताइए।",
+      "hint": "बस अपना नाम बोलिए, जैसे रामवती देवी।"
+    },
+    {
+      "id": "age",
+      "label": "Age",
+      "type": "number",
+      "question": "आपकी उम्र कितने साल है?",
+      "hint": "पेंशन के लिए उम्र 60 साल या उससे ज़्यादा होनी चाहिए। अपनी उम्र साल में बताइए।",
+      "unit": "साल",
+      "min": 60,
+      "max": 110
+    },
+    {
+      "id": "gender",
+      "label": "Gender",
+      "type": "choice",
+      "question": "आप पुरुष हैं या महिला?",
+      "hint": "पुरुष, महिला या अन्य, इनमें से एक बोलिए।",
+      "confirm": false,
+      "options": [
+        {"value": "Male", "spoken": "पुरुष", "heard_as": ["आदमी", "मर्द"]},
+        {"value": "Female", "spoken": "महिला", "heard_as": ["औरत", "स्त्री"]},
+        {"value": "Other", "spoken": "अन्य", "heard_as": ["ट्रांसजेंडर", "किन्नर"]}
+      ]
+    },
+    {
+      "id": "village",
+      "label": "Village",
+      "type": "choice",
+      "question": "आप किस गाँव से हैं?",
+      "hint": "अपनी ग्राम पंचायत का नाम बोलिए, जैसे बेहटा या सरैया।",
+      "options": [
+        {"value": "Behta", "spoken": "बेहटा", "heard_as": ["बहटा"]},
+        {"value": "Saraiya", "spoken": "सरैया", "heard_as": ["सरइया", "सरैय्या"]},
+        {"value": "Mubarakpur", "spoken": "मुबारकपुर", "heard_as": []},
+        {"value": "Tambaur", "spoken": "तंबौर", "heard_as": ["तम्बौर", "तंबोर"]},
+        {"value": "Rampur Kalan", "spoken": "रामपुर कलां", "heard_as": ["रामपुर कला"]},
+        {"value": "Hargaon", "spoken": "हरगाँव", "heard_as": ["हरगांव"]}
+      ]
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile",
+      "type": "phone",
+      "question": "आपका या घर के किसी सदस्य का मोबाइल नंबर बताइए।",
+      "hint": "दस अंकों का मोबाइल नंबर, एक एक अंक करके बोलिए।"
+    },
+    {
+      "id": "has_bank_account",
+      "label": "Has bank account",
+      "type": "yes_no",
+      "question": "क्या आपका बैंक में खाता है?",
+      "hint": "हाँ या नहीं बोलिए।"
+    },
+    {
+      "id": "bank",
+      "label": "Bank",
+      "type": "choice",
+      "question": "आपका खाता किस बैंक में है?",
+      "hint": "इनमें से एक बोलिए: स्टेट बैंक, बड़ौदा यूपी बैंक, पंजाब नेशनल बैंक या डाकघर।",
+      "ask_if": {"field": "has_bank_account", "is": true},
+      "options": [
+        {"value": "State Bank of India", "spoken": "स्टेट बैंक", "heard_as": ["एसबीआई", "sbi", "भारतीय स्टेट"]},
+        {"value": "Baroda UP Bank", "spoken": "बड़ौदा यूपी बैंक", "heard_as": ["बड़ौदा", "ग्रामीण बैंक"]},
+        {"value": "Punjab National Bank", "spoken": "पंजाब नेशनल बैंक", "heard_as": ["पंजाब", "पीएनबी", "pnb"]},
+        {"value": "India Post Payments Bank", "spoken": "डाकघर", "heard_as": ["पोस्ट ऑफिस", "डाक घर", "पोस्ट पेमेंट"]}
+      ]
+    },
+    {
+      "id": "monthly_income",
+      "label": "Family income per month (Rs)",
+      "type": "number",
+      "question": "आपके परिवार की महीने की कुल आमदनी कितने रुपये है?",
+      "hint": "महीने की आमदनी रुपये में बताइए, जैसे तीन हज़ार।",
+      "unit": "रुपये महीना",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "id": "other_pension",
+      "label": "Gets another pension",
+      "type": "yes_no",
+      "question": "क्या आपको कोई और सरकारी पेंशन मिलती है?",
+      "hint": "हाँ या नहीं बोलिए।"
+    }
+  ]
+}

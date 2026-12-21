@@ -1,0 +1,24 @@
+{
+  "title": "Indore Sarafa Bazaar food walk, part 1",
+  "language_code": "hi-IN,en-IN",
+  "topic": "A Hindi food vlog at Sarafa Bazaar, the night food market in Indore. The creator tastes bhutte ka kees and jalebi and talks to a stall owner.",
+  "keyterms": [
+    "सराफा बाज़ार",
+    "इंदौर",
+    "भुट्टे का कीस",
+    "जलेबी"
+  ],
+  "speakers": 2,
+  "voices": {
+    "CREATOR": "Riyaa",
+    "VENDOR": "Prakash"
+  },
+  "fixes": {
+    "keys": "कीस"
+  },
+  "spellings": {
+    "भुट्टे का कीस": "bhutte ka kees",
+    "घी": "ghee",
+    "सराफा": "Sarafa"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "subject": "Class 12 Physics practical viva",
+  "language": "hi-IN",
+  "examiner_voice": "Prakash",
+  "student_name": "अनन्या",
+  "pass_percent": 70,
+  "topic": "Class 12 physics practical viva: current electricity, meter bridge, potentiometer",
+  "keyterms": ["Ohm's law", "potential difference", "resistance", "Wheatstone bridge", "galvanometer", "null point", "potentiometer", "emf", "internal resistance", "terminal voltage"],
+  "say": {
+    "score": "{name}, इस सवाल में आपको {marks} में से {got} अंक मिले।",
+    "full": "<excited> बहुत बढ़िया! आपने सारी ज़रूरी बातें कहीं।",
+    "missed": "<pauses> अगली बार यह भी कहिए। <slow> {hints}",
+    "model": "<pauses> सही जवाब ध्यान से सुनिए। <slow> {answer}",
+    "total": "आज के अभ्यास में आपको {total} में से {got} अंक मिले। {verdict}",
+    "pass": "वाइवा के लिए आप तैयार हैं।",
+    "practise": "<pauses> छूटे हुए बिंदु एक बार और दोहराइए, फिर से अभ्यास करेंगे।"
+  },
+  "questions": [
+    {
+      "id": "q1_ohms_law",
+      "ask": "पहला सवाल। ओम का नियम क्या है, और यह किस शर्त पर लागू होता है?",
+      "model_answer": "किसी चालक में बहने वाली धारा उसके सिरों के बीच के विभवांतर के समानुपाती होती है, बशर्ते तापमान स्थिर रहे। यानी V बराबर I R, और प्रतिरोध की इकाई ओम है।",
+      "rubric": [
+        {"id": "proportional", "marks": 1, "point": "Current through a conductor is directly proportional to the potential difference across it", "hint": "धारा, विभवांतर के समानुपाती होती है।"},
+        {"id": "condition", "marks": 1, "point": "It holds only when temperature and other physical conditions stay constant", "hint": "यह नियम तभी लागू होता है जब तापमान स्थिर रहे।"},
+        {"id": "formula", "marks": 1, "point": "States V = IR, naming R as resistance (unit ohm)", "hint": "V बराबर I R, जहाँ R प्रतिरोध है।"}
+      ]
+    },
+    {
+      "id": "q2_meter_bridge",
+      "ask": "दूसरा सवाल। मीटर ब्रिज किस सिद्धांत पर काम करता है, और इससे हम क्या नापते हैं?",
+      "model_answer": "मीटर ब्रिज व्हीटस्टोन ब्रिज के सिद्धांत पर काम करता है। संतुलन बिंदु पर गैल्वेनोमीटर में कोई विक्षेप नहीं होता। इससे किसी अज्ञात प्रतिरोध का मान निकालते हैं।",
+      "rubric": [
+        {"id": "principle", "marks": 1, "point": "Works on the principle of the Wheatstone bridge", "hint": "यह व्हीटस्टोन ब्रिज के सिद्धांत पर काम करता है।"},
+        {"id": "null_point", "marks": 1, "point": "At the balance (null) point the galvanometer shows no deflection, i.e. no current through it", "hint": "संतुलन बिंदु पर गैल्वेनोमीटर में कोई विक्षेप नहीं होता।"},
+        {"id": "use", "marks": 1, "point": "Used to find an unknown resistance (or the resistivity of a wire)", "hint": "इससे अज्ञात प्रतिरोध का मान निकालते हैं।"}
+      ]
+    },
+    {
+      "id": "q3_potentiometer",
+      "ask": "तीसरा सवाल। सेल का emf नापने के लिए पोटेंशियोमीटर को वोल्टमीटर से बेहतर क्यों माना जाता है?",
+      "model_answer": "संतुलन बिंदु पर पोटेंशियोमीटर सेल से कोई धारा नहीं लेता। इसलिए आंतरिक प्रतिरोध पर कोई विभव पतन नहीं होता, और हमें सेल का असली emf मिलता है, टर्मिनल वोल्टेज नहीं।",
+      "rubric": [
+        {"id": "no_current", "marks": 1, "point": "At the balance point the potentiometer draws no current from the cell (null method). A long wire or a high resistance alone does not earn this point", "hint": "संतुलन बिंदु पर पोटेंशियोमीटर सेल से कोई धारा नहीं लेता।"},
+        {"id": "true_emf", "marks": 1, "point": "So there is no drop across the internal resistance and it measures the true emf, while a voltmeter draws current and reads the terminal voltage", "hint": "इसलिए हमें सेल का असली emf मिलता है, जबकि वोल्टमीटर टर्मिनल वोल्टेज दिखाता है।"}
+      ]
+    }
+  ]
+}

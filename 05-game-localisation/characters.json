@@ -1,0 +1,6 @@
+{
+  "guard": {"gender": "male"},
+  "merchant": {"gender": "male"},
+  "oracle": {"gender": "female", "voices": {"hi-IN": "Kalpana"}},
+  "kid": {"gender": "female"}
+}

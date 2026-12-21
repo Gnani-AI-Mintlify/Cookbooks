@@ -1,0 +1,14 @@
+# Sample chapter. This is original demo text written for the cookbook.
+# Replace it with your public-domain source text, one SPEAKER: line per paragraph.
+# A line with only *** marks a scene break.
+NARRATOR: गाँव के किनारे एक पुराना बरगद का पेड़ था, और उसके नीचे हर शाम कहानियाँ सुनाई जाती थीं।
+NARRATOR: उस शाम हवा ठंडी थी। <pauses> दूर कहीं मंदिर की घंटी बज रही थी।
+MEERA: <giggle> दादी, आज कौन सी कहानी सुनाओगी?
+DADI: <whispers> आज उस राजा की कहानी, जो अपनी ही परछाईं से डरता था।
+MEERA: अपनी परछाईं से? <laugh> ऐसा भी कोई होता है?
+***
+NARRATOR: <slow> बहुत समय पहले, पहाड़ों के पार एक छोटा सा राज्य था।
+RAJA: <shouting> दरबार में आज से कोई दीया नहीं जलेगा! सारे दीये बुझा दो!
+NARRATOR: <whispers> मंत्री एक-दूसरे को देखने लगे। <pauses> किसी की हिम्मत नहीं हुई कुछ पूछने की।
+DADI: <giggle> और जानती हो मीरा, अंधेरे में भी परछाईं उसका पीछा नहीं छोड़ती थी।
+MEERA: <whispers> फिर क्या हुआ, दादी?

@@ -1,0 +1,7 @@
+numpy>=1.26
+requests>=2.31
+websockets>=12.0
+openai>=1.40
+sounddevice>=0.4.6
+# A Mac's built-in Python 3.9 uses LibreSSL; urllib3 2 prints a NotOpenSSLWarning on every run there.
+urllib3<2; sys_platform == "darwin" and python_version < "3.10"

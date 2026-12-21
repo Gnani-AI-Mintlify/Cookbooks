@@ -1,0 +1,20 @@
+{
+  "_note": "Original demo voice notes written for this cookbook. make_sample_export.py voices them with Timbre 3 and writes a WhatsApp-style export to sample_export/.",
+  "chat": "Balaji Distributors Field Team",
+  "messages": [
+    {"at": "2026-11-18 09:14:03", "sender": "Ramesh Yadav", "voice": "Yashraj", "language": "hi-IN",
+     "text": "गुप्ता जनरल स्टोर से order मिल गया है। बीस carton Parle-G और दस carton Aashirvaad आटा। Payment Friday तक UPI से कर देंगे, बोल रहे थे।"},
+    {"at": "2026-11-18 09:20:41", "sender": "Vikram Malhotra", "text": "👍"},
+    {"at": "2026-11-18 11:02:17", "sender": "Selvi Murugan", "voice": "Lakshmi", "language": "ta-IN",
+     "text": "அன்னபூர்ணா ஸ்டோர்ஸ்ல போன மாசம் பதினெட்டாயிரத்து ஐநூறு ரூபாய் பாக்கி இருக்கு. திங்கள்கிழமை செக் தருவதா சொன்னாங்க."},
+    {"at": "2026-11-19 08:40:55", "sender": "Manjunath Gowda", "voice": "Devansh", "language": "kn-IN",
+     "text": "<sigh> ಹೊಸೂರು ರೋಡ್‌ನಲ್ಲಿ ನಮ್ಮ ಟ್ರಕ್ ಟ್ರಾಫಿಕ್‌ನಲ್ಲಿ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ. ಮಲ್ಲೇಶ್ವರಂ ಡೆಲಿವರಿ ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಆಗುತ್ತೆ."},
+    {"at": "2026-11-19 15:20:09", "sender": "Sunita Patil", "voice": "Riyaa", "language": "mr-IN",
+     "text": "वाशी मार्केटमध्ये सर्फ एक्सेलचा स्टॉक संपला आहे. पुढच्या आठवड्यात पन्नास बॉक्स पाठवा, नाहीतर दुकानदार दुसरीकडून घेतील."},
+    {"at": "2026-11-20 10:05:32", "sender": "Arijit Sen", "voice": "Harshad", "language": "bn-IN",
+     "text": "শিলিগুড়ির দোকানগুলোতে নতুন স্কিমটা ভালো চলছে। দশ কার্টন নিলে পাঁচ শতাংশ ছাড়। সবাই জিজ্ঞেস করছে GST বিল কবে আসবে।"},
+    {"at": "2026-11-20 18:30:12", "sender": "Vikram Malhotra", "voice": "Avinash", "language": "hi-IN",
+     "text": "सबको नमस्ते, इस हफ़्ते का quick update। पहली बात, जो भी payment pending है उसकी list शुक्रवार शाम तक मुझे भेज दीजिए, खासकर Annapoorna Stores वाला अठारह हज़ार पाँच सौ। दूसरी बात, नई scheme में दस carton पर पाँच percent discount है, लेकिन सिर्फ़ इस महीने के आख़िर तक। तीसरी बात, GST invoice अब system से ही बनेगा, हाथ से लिखा bill कोई मत देना। और Manjunath, Hosur road वाले truck के लिए Monday को मुझसे बात करना। धन्यवाद।"},
+    {"at": "2026-11-20 18:34:50", "sender": "Selvi Murugan", "text": "Sure sir 🙏"}
+  ]
+}

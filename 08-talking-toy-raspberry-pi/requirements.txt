@@ -1,0 +1,7 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+
+# On the Raspberry Pi you need nothing from this list. The Pi uses gpiozero and aplay,
+# which come with Raspberry Pi OS.

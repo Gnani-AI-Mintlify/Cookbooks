@@ -1,0 +1,55 @@
+{
+  "_note": "The three sample calls: what each person says, word for word, and what the archive should find in each call. make-sample voices them with Timbre 3 into sample_calls/. evaluate uses the same file as the correct answer. Every person, account number and phone number here is made up.",
+  "calls": [
+    {
+      "id": "call_01",
+      "layout": "stereo",
+      "language": "hi-IN",
+      "voices": {"agent": "Shivani", "customer": "Kalpana"},
+      "noise": {"on": "customer", "kind": "street", "snr_db": 8},
+      "turns": [
+        {"speaker": "agent", "text": "नमस्कार, सह्याद्री सहकारी बैंक में आपका स्वागत है। मैं नेहा बोल रही हूँ, बताइए मैं आपकी क्या मदद कर सकती हूँ?"},
+        {"speaker": "customer", "text": "जी, मेरा नाम सुनीता देशमुख है। मैंने कल अपने भाई को NEFT से पच्चीस हज़ार रुपये भेजे थे, पर उसके account में अभी तक नहीं पहुँचे।"},
+        {"speaker": "agent", "text": "मैं अभी check करती हूँ। कृपया अपना account number बताइए।"},
+        {"speaker": "customer", "text": "मेरा account number है चार पाँच शून्य एक दो सात आठ नौ चार आठ दो एक।"},
+        {"speaker": "agent", "text": "धन्यवाद सुनीता जी। आपका NEFT कल शाम छह बजे के बाद गया था, इसलिए वह आज सुबह process हुआ है। <pauses> UTR मैं आपको SMS कर रही हूँ।"},
+        {"speaker": "customer", "text": "अच्छा। इसका कोई charge तो नहीं लगा?"},
+        {"speaker": "agent", "text": "नहीं, पच्चीस हज़ार रुपये तक NEFT पर कोई charge नहीं है।"},
+        {"speaker": "customer", "text": "ठीक है, बहुत धन्यवाद।"}
+      ],
+      "labels": {"amounts": [25000], "account_last4": ["4821"], "masked": ["ACCOUNT", "NAME"]}
+    },
+    {
+      "id": "call_02",
+      "layout": "stereo",
+      "language": "en-IN",
+      "voices": {"agent": "Prakash", "customer": "Avinash"},
+      "noise": {"on": "customer", "kind": "office", "snr_db": 12},
+      "turns": [
+        {"speaker": "agent", "text": "Good afternoon, Sahyadri Sahakari Bank, this is Prakash. How may I help you?"},
+        {"speaker": "customer", "text": "Hi, this is Rohan Kulkarni. I bought a laptop on my credit card for one lakh twenty thousand rupees, and I want to convert it into EMI."},
+        {"speaker": "agent", "text": "Sure, Mr Kulkarni. For twelve months, your EMI will be ten thousand six hundred and fifty rupees."},
+        {"speaker": "customer", "text": "That's fine. Also, please update my mobile number. The new one is nine eight two two zero one four five six seven."},
+        {"speaker": "agent", "text": "Done. You will get an OTP on the new number. <pauses> Please don't share it with anyone, not even with bank staff."},
+        {"speaker": "customer", "text": "Okay, thank you."}
+      ],
+      "labels": {"amounts": [120000, 10650], "account_last4": [], "masked": ["PHONE", "NAME"]}
+    },
+    {
+      "id": "call_03",
+      "layout": "mono",
+      "language": "hi-IN",
+      "voices": {"agent": "Chetana", "customer": "Harshad"},
+      "noise": {"on": "both", "kind": "hiss", "snr_db": 14},
+      "turns": [
+        {"speaker": "agent", "text": "नमस्कार, सह्याद्री सहकारी बैंक, बाणेर branch से मैं प्रिया बोल रही हूँ।"},
+        {"speaker": "customer", "text": "नमस्ते जी, मेरा नाम महेश पाटिल है। मेरे locker का किराया कितना बाकी है?"},
+        {"speaker": "agent", "text": "महेश जी, आपका locker rent साढ़े तीन हज़ार रुपये बाकी है। आप इसे net banking से भर सकते हैं।"},
+        {"speaker": "customer", "text": "ठीक है। अभी मेरे phone पर एक OTP आया है, छह चार दो नौ एक तीन, यह किसलिए है?"},
+        {"speaker": "agent", "text": "<slow> रुकिए, OTP किसी को भी मत बताइए, बैंक वालों को भी नहीं। अगर आपने कोई transaction नहीं किया है, तो अभी अपना card block कीजिए।"},
+        {"speaker": "customer", "text": "अरे, ठीक है, मैं अभी block करता हूँ। धन्यवाद।"}
+      ],
+      "labels": {"amounts": [3500], "account_last4": [], "masked": ["OTP", "NAME"]}
+    }
+  ]
+}

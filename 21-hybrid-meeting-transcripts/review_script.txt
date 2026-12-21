@@ -1,0 +1,14 @@
+# Original demo meeting written for this cookbook. make_sample_meeting.py voices it into review.wav.
+# Priya, Arjun and Meenakshi share one room mic in Bengaluru; Imran and Kavya join on the call.
+PRIYA: Good afternoon सबको। मैं Priya, Bengaluru office से। Room में मेरे साथ Arjun और Meenakshi हैं। Call पर कौन है?
+IMRAN: Hi, मैं Imran, Hyderabad से join कर रहा हूँ।
+KAVYA: और मैं Kavya, Pune से। आवाज़ ठीक आ रही है?
+PRIYA: हाँ, clear है। पहला topic delivery time का है। Arjun, numbers बताओ।
+ARJUN: पिछले महीने average delivery time बाईस minute था, अब अठारह minute है। Dark store वाले pilot से फ़र्क पड़ा।
+MEENAKSHI: पर weekend पर cancellations बढ़े हैं। ज़्यादातर orders में items out of stock थे।
+IMRAN: <sigh> हाँ, inventory sync हर घंटे चलता है। मैं उसे हर पंद्रह minute पर कर सकता हूँ, बस server cost थोड़ा बढ़ेगा।
+PRIYA: ठीक है, करो। अगला topic, Hindi voice search। Kavya?
+KAVYA: Voice search का beta दो हज़ार users को दिया था। लोग "आधा किलो टमाटर" जैसे पूरे sentences बोल रहे हैं, और हम सही product दिखा रहे हैं।
+ARJUN: Tamil और Kannada कब तक आएगा?
+KAVYA: अगले sprint में Tamil, फिर Kannada।
+PRIYA: Great. तो Imran sync fix करेंगे, और Kavya Tamil की planning share करेंगी। Thanks everyone!

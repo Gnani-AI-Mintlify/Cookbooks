@@ -1,0 +1,179 @@
+{
+  "form": "crop_loss_survey",
+  "title": "Kisan Suraksha Bima: crop-loss survey",
+  "language": "hi-IN",
+  "topic": "A crop insurance field agent in Punjab fills a crop-loss survey form by voice, standing in a paddy field. Answers are short: a village, a farmer's name, a mobile number, a rice variety, acres, the cause of damage, a percentage and a date.",
+  "prompt_voice": "Shivani",
+  "fields": [
+    {
+      "id": "village",
+      "label": "Village",
+      "label_hi": "गाँव",
+      "type": "choice",
+      "prompt": "गाँव का नाम बताइए।",
+      "options": [
+        {
+          "id": "bhagwanpur",
+          "label": "भगवानपुर"
+        },
+        {
+          "id": "kheri_kalan",
+          "label": "खेड़ी कलां"
+        },
+        {
+          "id": "nayagaon",
+          "label": "नयागाँव"
+        },
+        {
+          "id": "rampura_jagir",
+          "label": "रामपुरा जागीर"
+        }
+      ],
+      "keyterms": [
+        "भगवानपुर",
+        "खेड़ी कलां",
+        "नयागाँव",
+        "रामपुरा जागीर"
+      ]
+    },
+    {
+      "id": "farmer_name",
+      "label": "Farmer name",
+      "label_hi": "किसान",
+      "type": "text",
+      "prompt": "किसान का पूरा नाम?",
+      "keyterms": [
+        "हरप्रीत सिंह ढिल्लों",
+        "सुखविंदर कौर",
+        "रामकिशन यादव",
+        "बलजीत सिंह संधू"
+      ]
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile number",
+      "label_hi": "मोबाइल",
+      "type": "phone",
+      "prompt": "किसान का मोबाइल नंबर बोलिए।",
+      "keyterms": []
+    },
+    {
+      "id": "crop",
+      "label": "Crop variety",
+      "label_hi": "फ़सल",
+      "type": "choice",
+      "prompt": "कौन सी फ़सल और किस्म?",
+      "options": [
+        {
+          "id": "pusa_basmati_1121",
+          "label": "Pusa Basmati 1121"
+        },
+        {
+          "id": "pr_126",
+          "label": "PR 126"
+        },
+        {
+          "id": "pusa_44",
+          "label": "Pusa 44"
+        },
+        {
+          "id": "pr_121",
+          "label": "PR 121"
+        }
+      ],
+      "keyterms": [
+        "धान",
+        "Pusa Basmati 1121",
+        "PR 126",
+        "Pusa 44",
+        "PR 121"
+      ]
+    },
+    {
+      "id": "area_acres",
+      "label": "Area sown (acres)",
+      "label_hi": "रकबा",
+      "type": "number",
+      "min": 0.1,
+      "max": 50,
+      "unit": "acres",
+      "unit_hi": "एकड़",
+      "prompt": "कितने एकड़ में बोई गई थी?",
+      "keyterms": [
+        "एकड़",
+        "कनाल",
+        "साढ़े"
+      ]
+    },
+    {
+      "id": "damage_cause",
+      "label": "Cause of damage",
+      "label_hi": "नुकसान की वजह",
+      "type": "choice",
+      "prompt": "नुकसान किस वजह से हुआ?",
+      "options": [
+        {
+          "id": "hailstorm",
+          "label": "ओलावृष्टि"
+        },
+        {
+          "id": "waterlogging",
+          "label": "जलभराव"
+        },
+        {
+          "id": "pest",
+          "label": "कीट (जैसे भूरा फुदका, तना छेदक)"
+        },
+        {
+          "id": "unseasonal_rain",
+          "label": "बेमौसम बारिश"
+        }
+      ],
+      "keyterms": [
+        "ओलावृष्टि",
+        "जलभराव",
+        "भूरा फुदका",
+        "तना छेदक",
+        "बेमौसम बारिश"
+      ]
+    },
+    {
+      "id": "damage_percent",
+      "label": "Crop damaged (%)",
+      "label_hi": "ख़राब फ़सल",
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "prompt": "अंदाज़न कितने प्रतिशत फ़सल ख़राब हुई?",
+      "keyterms": [
+        "प्रतिशत",
+        "फ़ीसदी"
+      ]
+    },
+    {
+      "id": "loss_date",
+      "label": "Date damage was first seen",
+      "label_hi": "नुकसान दिखा",
+      "type": "date",
+      "prompt": "नुकसान पहली बार कब दिखा?",
+      "keyterms": [
+        "नवंबर",
+        "अक्टूबर",
+        "तारीख"
+      ]
+    }
+  ],
+  "sample_answers": {
+    "voice": "Prakash",
+    "answers": {
+      "village": "खेड़ी कलां।",
+      "farmer_name": "हरप्रीत सिंह ढिल्लों।",
+      "mobile": "नौ आठ एक पाँच, <pauses> चार शून्य दो सात, छह तीन।",
+      "crop": "धान है, पूसा बासमती ग्यारह इक्कीस।",
+      "area_acres": "साढ़े तीन एकड़।",
+      "damage_cause": "भूरा फुदका लगा है, <sigh> आधे से ज़्यादा खेत पीला पड़ गया।",
+      "damage_percent": "लगभग साठ प्रतिशत।",
+      "loss_date": "बारह नवंबर को पहली बार दिखा।"
+    }
+  }
+}

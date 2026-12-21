@@ -1,0 +1,11 @@
+{
+  "store": "Annapurna Kitchenware, Pune",
+  "source_language": "en-IN",
+  "voices": {
+    "hi-IN": "Shivani",
+    "en-IN": "Riyaa",
+    "mr-IN": "Vasudha",
+    "ta-IN": "Lakshmi"
+  },
+  "max_chars": 400
+}

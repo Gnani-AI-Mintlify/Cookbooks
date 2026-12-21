@@ -1,0 +1,14 @@
+{
+  "role": "Customer support executive (bank)",
+  "language": "en-IN",
+  "voice": "Harshad",
+  "intro": "Hello, I'm your practice interviewer. I'm an AI, so treat this as rehearsal. I'll ask three questions. Take your time with each answer.",
+  "questions": [
+    {"id": "q1", "ask": "Tell me about yourself and why you want this role.",
+     "good_answer": "Short background, relevant customer-facing experience, a clear reason for wanting banking support, under one minute."},
+    {"id": "q2", "ask": "A customer is angry because money was debited twice. How do you handle the call?",
+     "good_answer": "Listen and acknowledge, verify identity, check the transactions, explain the reversal timeline clearly, give a reference number, follow up."},
+    {"id": "q3", "ask": "A caller asks you to share their OTP over the phone to speed things up. What do you do?",
+     "good_answer": "Refuse politely, explain that the bank never asks for OTPs, warn about fraud, and offer the safe way to complete the task."}
+  ]
+}

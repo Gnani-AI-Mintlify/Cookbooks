@@ -1,0 +1,70 @@
+{
+  "desk": "Arogya Multispeciality Hospital, OPD front desk, Bengaluru",
+  "topic": "A visitor at a hospital front desk in Bengaluru asks for help: registration or an OPD token, a patient's ward, test reports, or emergency care.",
+  "languages": {
+    "hi-IN": {"name": "Hindi", "voice": "Shivani"},
+    "ta-IN": {"name": "Tamil", "voice": "Lakshmi"},
+    "bn-IN": {"name": "Bengali", "voice": "Vasudha"}
+  },
+  "fallback_language": "hi-IN",
+  "phrases": [
+    {
+      "id": "register",
+      "visitor_means": "Where do I register, see a doctor or get an OPD token?",
+      "reply_en": "Registration is at counter 2, on your left. Please keep an ID card ready.",
+      "keyterms": ["OPD", "टोकन", "रजिस्ट्रेशन", "பதிவு", "টোকেন"],
+      "reply": {
+        "hi-IN": "<slow> रजिस्ट्रेशन काउंटर नंबर दो, बाईं तरफ़ है। पहचान पत्र साथ रखिए।",
+        "ta-IN": "<slow> பதிவு கவுண்டர் எண் இரண்டு, இடது பக்கம். அடையாள அட்டை வைத்திருங்கள்.",
+        "bn-IN": "<slow> রেজিস্ট্রেশন কাউন্টার দুই নম্বর, বাঁ দিকে। পরিচয়পত্র সঙ্গে রাখুন।"
+      }
+    },
+    {
+      "id": "find_ward",
+      "visitor_means": "Where is a patient's ward or room? I am visiting someone who is admitted.",
+      "reply_en": "Please tell me the patient's name. Wards are on the third floor; take the lift on the right.",
+      "keyterms": ["वार्ड", "भर्ती", "வார்டு", "ওয়ার্ড", "ভর্তি"],
+      "reply": {
+        "hi-IN": "मरीज़ का नाम बताइए। <pauses> वार्ड तीसरी मंज़िल पर हैं, दाईं तरफ़ की लिफ़्ट लीजिए।",
+        "ta-IN": "நோயாளியின் பெயரைச் சொல்லுங்கள். <pauses> வார்டுகள் மூன்றாவது மாடியில், வலது பக்க லிஃப்ட்.",
+        "bn-IN": "রোগীর নাম বলুন। <pauses> ওয়ার্ড তিনতলায়, ডান দিকের লিফটে যান।"
+      }
+    },
+    {
+      "id": "reports",
+      "visitor_means": "Where do I collect test, blood, X-ray or scan reports?",
+      "reply_en": "Reports are given at counter 5 after 4 pm. Please bring your receipt.",
+      "keyterms": ["रिपोर्ट", "एक्स-रे", "ரிப்போர்ட்", "எக்ஸ்ரே", "রিপোর্ট"],
+      "reply": {
+        "hi-IN": "<slow> रिपोर्ट काउंटर नंबर पाँच पर, शाम चार बजे के बाद मिलती है। रसीद साथ लाइए।",
+        "ta-IN": "<slow> ரிப்போர்ட் மாலை நான்கு மணிக்குப் பிறகு, கவுண்டர் ஐந்தில். ரசீதைக் கொண்டு வாருங்கள்.",
+        "bn-IN": "<slow> রিপোর্ট বিকেল চারটের পরে, পাঁচ নম্বর কাউন্টারে। রসিদ সঙ্গে আনুন।"
+      }
+    },
+    {
+      "id": "emergency",
+      "visitor_means": "It is an emergency: someone is badly hurt, unconscious or very sick right now.",
+      "reply_en": "Emergency is straight ahead, through the red door. A nurse is being called now.",
+      "keyterms": ["इमरजेंसी", "घायल", "எமர்ஜென்சி", "அவசரம்", "ইমার্জেন্সি"],
+      "reply": {
+        "hi-IN": "इमरजेंसी सीधे आगे, लाल दरवाज़े से अंदर। नर्स को अभी बुलाया जा रहा है।",
+        "ta-IN": "அவசர சிகிச்சை நேராக, சிவப்புக் கதவு வழியாக. நர்ஸை இப்போதே அழைக்கிறோம்.",
+        "bn-IN": "ইমার্জেন্সি সোজা সামনে, লাল দরজা দিয়ে। এখনই নার্সকে ডাকা হচ্ছে।"
+      }
+    }
+  ],
+  "no_match": {
+    "reply_en": "Please wait a minute. Someone who speaks your language is being called.",
+    "reply": {
+      "hi-IN": "कृपया एक मिनट रुकिए। <pauses> आपकी भाषा जानने वाले को बुलाया जा रहा है।",
+      "ta-IN": "ஒரு நிமிடம் காத்திருங்கள். <pauses> உங்கள் மொழி தெரிந்தவரை அழைக்கிறோம்.",
+      "bn-IN": "এক মিনিট অপেক্ষা করুন। <pauses> আপনার ভাষা জানেন এমন কাউকে ডাকা হচ্ছে।"
+    }
+  },
+  "sample_visitors": [
+    {"file": "ta_reports.wav", "voice": "Harshad", "language": "ta-IN", "text": "எக்ஸ்ரே ரிப்போர்ட் எங்கே வாங்கணும்?"},
+    {"file": "bn_ward.wav", "voice": "Chetana", "language": "bn-IN", "text": "আমার বাবা এখানে ভর্তি আছেন, ওনার ওয়ার্ডটা কোথায়?"},
+    {"file": "hi_register.wav", "voice": "Prakash", "language": "hi-IN", "text": "भैया, डॉक्टर को दिखाना है, पर्ची कहाँ बनेगी?"},
+    {"file": "hi_parking.wav", "voice": "Avinash", "language": "hi-IN", "text": "गाड़ी पार्क करनी है, पार्किंग किधर है?"}
+  ]
+}

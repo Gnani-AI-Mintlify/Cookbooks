@@ -1,0 +1,293 @@
+"""A talking toy: render its phrases once on your laptop, then play them offline on a Raspberry Pi.
+
+On your laptop (needs internet and a Gnani API key):
+    python3 talking_toy.py render --phrases phrases.json --out toy_audio
+
+On the Pi (no internet needed), after copying toy_audio/ across:
+    python3 talking_toy.py play --audio toy_audio            # GPIO buttons
+    python3 talking_toy.py play --audio toy_audio --keyboard # test without buttons
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+# Default files live next to this script, so it works from any folder.
+HERE = Path(__file__).resolve().parent
+
+# --- timbre-client:start ---
+MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
+API_URL = "https://api.vachana.ai/api/v1/tts/inference"
+MIN_SPEED, MAX_SPEED = 0.85, 1.15
+TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
+VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
+
+
+class TimbreError(RuntimeError):
+    """The Timbre API returned an error."""
+
+
+def AudioConfig(sample_rate: int = 48000, encoding: str = "linear_pcm", container: str = "wav") -> dict:
+    """Output format for a request. Defaults to 16-bit mono WAV."""
+    return {"sample_rate": sample_rate, "encoding": encoding, "num_channels": 1,
+            "sample_width": 2, "container": container}
+
+
+def fix_wav_header(data: bytes) -> bytes:
+    """Write the real length into a WAV header.
+
+    The API streams WAVs whose header says the length is unknown (0xFFFFFFFF), so
+    players and Python's wave module report about 25 hours. The audio is complete;
+    only the header is wrong. Rewriting it makes every clip report its true length.
+    """
+    import struct
+
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        return data  # not a WAV (OGG and so on): leave it alone
+    fmt, pcm, pos = None, None, 12
+    while pos + 8 <= len(data):
+        chunk_id, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
+        body = pos + 8
+        if chunk_id == b"fmt ":
+            fmt = data[body:body + size]
+        elif chunk_id == b"data":
+            end = body + size
+            if size in (0, 0xFFFFFFFF) or end > len(data):  # unknown length: the data runs to the end
+                end = len(data)
+            pcm = data[body:end]
+            break
+        pos = body + size + (size & 1)
+    if fmt is None or pcm is None or len(fmt) < 16:
+        return data
+    block_align = struct.unpack("<H", fmt[12:14])[0] or 1
+    pcm = pcm[:len(pcm) - len(pcm) % block_align]  # whole frames only
+    chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(pcm)) + pcm
+    return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
+
+
+def run(main) -> None:
+    """Run a script's main(). A failure prints one clear line instead of a traceback."""
+    import sys
+
+    try:
+        main()
+    except (TimbreError, ValueError, OSError, EOFError, KeyError) as err:
+        if isinstance(err, KeyError):
+            message = f"Missing field {err} in an input file. Check that file for a missing or misspelled name."
+        elif isinstance(err, FileNotFoundError) and err.filename:
+            message = f"File not found: {err.filename}"
+        else:
+            message = str(err)
+        sys.exit(f"Error: {message}")
+    except KeyboardInterrupt:
+        sys.exit("Stopped.")
+    except Exception as err:  # errors from add-on libraries: one line instead of a traceback
+        library = type(err).__module__.split(".")[0]
+        if library == "openai":
+            sys.exit(f"Error from the LLM (Evon or the model in LLM_BASE_URL): {err}. "
+                     "Check GNANI_API_KEY, or LLM_API_KEY and LLM_BASE_URL in .env.")
+        if library == "wave":
+            sys.exit(f"Error: could not read a WAV file ({err}). Use a 16-bit PCM .wav file.")
+        raise
+
+
+def keep_sample(out, default, force: bool) -> None:
+    """Refuse to replace a sample file or folder this cookbook ships with, unless --force is given."""
+    out, default = Path(out), Path(default)
+    if not force and out.exists() and out.resolve() == default.resolve():
+        raise ValueError(f"{out.name} is the sample that comes with this cookbook, so it was not replaced. "
+                         f"Pass --out with a new name (for example --out out/{out.name}), or add --force to replace it.")
+
+
+class TimbreClient:
+    """Minimal client for the Timbre 3 REST endpoint."""
+
+    def __init__(self, api_key: str | None = None, timeout: int = 60):
+        key = (api_key or os.getenv("GNANI_API_KEY", "")).strip().strip("\"'").strip()
+        if not key:
+            raise TimbreError("Set GNANI_API_KEY in your environment or in a .env file.")
+        if not os.getenv("TIMBRE_DRY_RUN") and (not key.startswith("vach_") or any(c.isspace() for c in key)):
+            raise TimbreError("GNANI_API_KEY should start with vach_ and have no spaces or extra characters. "
+                              "Paste the key into .env exactly as shown at https://app.gnani.ai, with nothing around it.")
+        self.api_key = key
+        self.timeout = timeout
+
+    def synthesize(self, text: str, *, voice: str, language: str, model: str = MODEL,
+                   speed: float | None = None, audio_config: dict | None = None,
+                   output_file: str | Path | None = None) -> bytes:
+        import requests  # imported here so offline scripts (the Pi player) don't need it
+
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+
+        config = audio_config or AudioConfig()
+        body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
+        if speed is not None:
+            body["speed"] = speed
+        import sys
+        import time
+
+        is_wav = config.get("container", "wav") == "wav"
+        for attempt in range(1, TRIES + 1):
+            try:
+                response = requests.post(
+                    API_URL,
+                    headers={"X-API-Key-ID": self.api_key, "Content-Type": "application/json"},
+                    json=body,
+                    timeout=self.timeout,
+                )
+            except requests.RequestException as err:
+                raise TimbreError(f"Could not reach the Timbre API: {err}") from None
+            if response.status_code != 200 and response.status_code != 429 and response.status_code < 500:
+                try:
+                    detail = response.json().get("message") or response.text
+                except ValueError:
+                    detail = response.text
+                hint = " Check GNANI_API_KEY." if response.status_code in (401, 403) else ""
+                raise TimbreError(f"Timbre API returned {response.status_code}: {detail.strip()}{hint}")
+            # The API sometimes answers 200 with an empty WAV (header only, no sound), or a
+            # temporary 429/5xx. Both usually work on the next request, so ask again.
+            if response.status_code != 200:
+                problem = f"the API returned {response.status_code}"
+            elif len(response.content) <= (44 if is_wav else 0):
+                problem = "the API sent back empty audio"
+            else:
+                break
+            if attempt == TRIES:
+                raise TimbreError(f"{problem[0].upper()}{problem[1:]} on all {TRIES} tries for: {text[:40]!r}. Try again in a minute.")
+            wait = 2 * attempt
+            print(f"  Retrying ({attempt} of {TRIES - 1}): {problem}. Sending the same request again in {wait}s, "
+                  f"so this line takes a little longer.", file=sys.stderr)
+            time.sleep(wait)
+        audio = response.content
+        if is_wav:
+            audio = fix_wav_header(audio)
+        if output_file is not None:
+            Path(output_file).parent.mkdir(parents=True, exist_ok=True)
+            Path(output_file).write_bytes(audio)
+        return audio
+# --- timbre-client:end ---
+
+
+# --- timbre-tags:start ---
+ALLOWED_TAGS = {
+    # Laughter
+    "giggle", "laugh",
+    # Breath
+    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    # Vocal
+    "whispers", "shouting", "excited",
+    # Pacing
+    "slow",
+    # Silence
+    "pauses",
+}
+# --- timbre-tags:end ---
+TAG_RE = re.compile(r"<([^<>\n]+)>")
+
+
+def check_tags(text: str) -> None:
+    """Fail fast on tags the API would silently drop."""
+    unknown = sorted({t for t in TAG_RE.findall(text) if t not in ALLOWED_TAGS})
+    if unknown:
+        raise ValueError(
+            f"Unknown audio tag(s) {unknown} in {text[:60]!r}. "
+            "The API strips unknown tags without an error, so fix them first."
+        )
+
+
+def render(phrases_path: Path, out: Path) -> None:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    toy = json.loads(phrases_path.read_text(encoding="utf-8"))
+    for category, lines in toy["phrases"].items():
+        if not isinstance(lines, list) or not all(isinstance(text, str) for text in lines):
+            raise ValueError(f'The "{category}" phrases must be a list in square brackets, '
+                             f'like "{category}": ["first line", "second line"].')
+        for text in lines:
+            check_tags(text)
+
+    client = TimbreClient()
+    small = AudioConfig(sample_rate=22050)  # plenty for a small speaker, light on the Pi's SD card
+    index, billable = {"buttons": toy["buttons"], "clips": {}}, 0
+    for category, lines in toy["phrases"].items():
+        for i, text in enumerate(lines):
+            path = out / category / f"{i:02d}.wav"
+            client.synthesize(text, voice=toy["voice"], model=MODEL, language=toy["language"],
+                              audio_config=small, output_file=path)
+            billable += len(text)
+            index["clips"].setdefault(category, []).append(f"{category}/{path.name}")
+            print(f"  {category}/{path.name}  {text[:50]}")
+    (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Rendered {sum(len(v) for v in index['clips'].values())} clips. Billable characters: {billable}")
+    print(f"Copy the whole {out}/ folder to the Pi.")
+
+
+def play_clip(audio_dir: Path, clips: list[str], dry_run: bool) -> None:
+    clip = audio_dir / random.choice(clips)
+    if dry_run or not shutil.which("aplay"):
+        print(f"  (would play) {clip}")
+        return
+    subprocess.run(["aplay", "-q", str(clip)], check=False)
+
+
+def play(audio_dir: Path, keyboard: bool, dry_run: bool) -> None:
+    index = json.loads((audio_dir / "index.json").read_text(encoding="utf-8"))
+    clips, buttons = index["clips"], index["buttons"]  # buttons: {"17": "hello", ...} GPIO pin to category
+
+    if keyboard:
+        keys = {str(n): cat for n, cat in enumerate(buttons.values(), start=1)}
+        print("Press " + ", ".join(f"{k} for {c}" for k, c in keys.items()) + ", q to quit.")
+        while True:
+            try:
+                choice = input("> ").strip()
+            except EOFError:  # input ended (for example piped input), so quit cleanly
+                print()
+                break
+            if choice == "q":
+                break
+            if choice in keys:
+                play_clip(audio_dir, clips[keys[choice]], dry_run)
+        return
+
+    from signal import pause
+
+    from gpiozero import Button  # preinstalled on Raspberry Pi OS
+
+    held = []
+    for pin, category in buttons.items():
+        button = Button(int(pin), bounce_time=0.1)
+        button.when_pressed = lambda cat=category: play_clip(audio_dir, clips[cat], dry_run)
+        held.append(button)  # keep a reference so the button stays active
+    print("Toy ready. Press a button.")
+    pause()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="mode", required=True)
+    r = sub.add_parser("render")
+    r.add_argument("--phrases", type=Path, default=HERE / "phrases.json")
+    r.add_argument("--out", type=Path, default=HERE / "toy_audio")
+    p = sub.add_parser("play")
+    p.add_argument("--audio", type=Path, default=HERE / "toy_audio")
+    p.add_argument("--keyboard", action="store_true")
+    p.add_argument("--dry-run", action="store_true", help="print instead of playing")
+    args = parser.parse_args()
+
+    if args.mode == "render":
+        render(args.phrases, args.out)
+    else:
+        play(args.audio, args.keyboard, args.dry_run)
+
+
+if __name__ == "__main__":
+    run(main)

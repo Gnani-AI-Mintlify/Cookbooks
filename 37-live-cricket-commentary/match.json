@@ -1,0 +1,61 @@
+{
+  "_note": "The last two overs of a made-up district T20 final in Indore. Names, teams and scores are invented.",
+  "match": "Malwa T20 League final, Holkar ground, Indore",
+  "language": "hi-IN",
+  "voices": {"commentator": "Harshad", "scorer": "Shivani"},
+  "batting_team": "इंदौर टाइगर्स",
+  "bowling_team": "उज्जैन स्ट्राइकर्स",
+  "overs": 20,
+  "target": 171,
+  "start": {"runs": 150, "wickets": 6, "balls": 108},
+  "ball_gap_seconds": 30,
+  "max_line_chars": 140,
+  "evon_for": ["four", "six", "wicket", "win"],
+  "evon_tags": ["excited", "shouting", "pauses", "sigh", "laugh"],
+  "facts": {
+    "four": ["चौका", "चौके"],
+    "six": ["छक्का", "छक्के"],
+    "wicket": ["आउट", "विकेट", "कैच", "बोल्ड", "पवेलियन"],
+    "win": ["जीत", "जिता"],
+    "out_words": ["आउट", "विकेट", "कैच", "पवेलियन"]
+  },
+  "players": {
+    "Sameer Khan": "समीर ख़ान",
+    "Vikas Joshi": "विकास जोशी",
+    "Dinesh Patel": "दिनेश पटेल",
+    "Arjun Rathore": "अर्जुन राठौड़",
+    "Imran Qureshi": "इमरान क़ुरैशी",
+    "Rahul Mishra": "राहुल मिश्रा"
+  },
+  "say": {
+    "dot": [
+      "{bowler} की कसी हुई गेंद, कोई रन नहीं।",
+      "<sigh> {batter} का बल्ला चूका, डॉट बॉल।",
+      "{batter} ने गेंद रोक दी, रन नहीं बना।"
+    ],
+    "runs": [
+      "गेंद गैप में, {batter} के बल्ले से {runs} रन।",
+      "तेज़ दौड़, {batter} के खाते में {runs} रन।"
+    ],
+    "wide": ["{bowler} की गेंद वाइड करार दी गई।"],
+    "no_ball": ["नो बॉल! अगली गेंद फ़्री हिट होगी।"],
+    "four": ["<excited> {batter} का शानदार चौका!"],
+    "six": ["<shouting> छक्का! {batter} ने गेंद को मैदान के बाहर भेज दिया!"],
+    "wicket": ["<shouting> आउट! {batter}, {how}।"],
+    "win": ["<shouting> {batter} ने मैच जिता दिया!"],
+    "how_out": {
+      "caught": "{fielder} के हाथों कैच आउट",
+      "bowled": "बोल्ड हो गए",
+      "lbw": "एल बी डब्ल्यू आउट",
+      "run out": "रन आउट हो गए",
+      "stumped": "स्टंप आउट हो गए"
+    },
+    "score": "{batting_team} का स्कोर {runs} रन, {wickets} विकेट।",
+    "chase": "जीत के लिए {balls} में {need} रन चाहिए।",
+    "ball": "गेंद",
+    "balls": "गेंदों",
+    "won": "<excited> {batting_team} ने {wickets_left} विकेट से मैच जीत लिया!",
+    "lost": "{bowling_team} ने {margin} रन से मैच जीत लिया।",
+    "tie": "<excited> मैच टाई हो गया!"
+  }
+}

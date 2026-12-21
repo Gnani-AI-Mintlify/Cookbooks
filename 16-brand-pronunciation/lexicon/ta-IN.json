@@ -1,0 +1,16 @@
+{
+  "language": "ta-IN",
+  "version": 2,
+  "audition_voice": "Kalpana",
+  "carrier": "இன்று நாம் {term} பற்றி பேசுவோம்.",
+  "entries": [
+    {"term": "Kredilo", "say": "க்ரெடீலோ", "status": "approved", "approved_by": "brand team", "approved_on": "2026-10-14", "note": "kreh-DEE-lo, stress on DEE"},
+    {"term": "UPI", "say": "யூ பி ஐ", "status": "approved", "approved_by": "brand team", "approved_on": "2026-10-14", "note": "letter by letter"},
+    {"term": "KYC", "say": "கே வை சி", "status": "pending", "note": "letter by letter"},
+    {"term": "Flexipay", "say": "", "status": "pending", "note": "new feature: FLEK-see-pay, sounds like flexi + pay"}
+  ],
+  "changelog": [
+    {"version": 1, "date": "2026-10-14", "by": "brand team", "changes": ["added Kredilo, UPI"]},
+    {"version": 2, "date": "2026-11-20", "by": "content team", "changes": ["proposed KYC, Flexipay"]}
+  ]
+}

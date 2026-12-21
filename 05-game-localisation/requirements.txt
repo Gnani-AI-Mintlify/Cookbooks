@@ -1,0 +1,6 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# openai talks to Evon (Gnani's AI writing model) for the translation step
+openai~=3.45.0

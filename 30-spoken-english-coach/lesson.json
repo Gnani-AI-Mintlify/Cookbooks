@@ -1,0 +1,40 @@
+{
+  "centre": "Sahyog Skill Centre, Indore",
+  "course": "Hotel front office, spoken English, week 3",
+  "level": "beginner: understands simple English, speaks in short sentences, thinks in Hindi",
+  "coach": {"name": "Chetana", "voice": "Chetana", "language": "en-IN"},
+  "tips_language": "hi-IN",
+  "learner": {"id": "L07", "name": "Ravi", "recordings": "sample_learner"},
+  "say": {
+    "listen": "Now listen, and say these words after me.",
+    "well_said": "<excited> Well said, {name}! Every word was clear.",
+    "practise": "Good try, {name}. Let's practise these again. <pauses> <slow> {words}.",
+    "not_heard": "Sorry {name}, I couldn't hear you. <pauses> Please try once more, a little louder."
+  },
+  "turns": [
+    {
+      "id": "t1",
+      "question": "Good morning, Ravi! Tell me, what did you do at work yesterday?",
+      "grammar": "simple past for finished actions (went, checked)",
+      "tip_hi": "जो काम कल हो चुका, उसके लिए past form बोलिए: go की जगह went, और check की जगह checked.",
+      "drill": ["fill", "feel", "live", "leave"],
+      "focus": "short i and long ee"
+    },
+    {
+      "id": "t2",
+      "question": "That sounds busy. How many guests came to the front desk?",
+      "grammar": "plurals and was/were (many guests were, fifty people)",
+      "tip_hi": "Many के बाद plural आता है, और plural के साथ were बोलिए। People पहले से plural है, इसलिए peoples नहीं।",
+      "drill": ["three", "tree", "thank", "tank"],
+      "focus": "th and t"
+    },
+    {
+      "id": "t3",
+      "question": "What is the most difficult part of your job?",
+      "grammar": "simple present for habits and feelings (guests talk, I don't understand)",
+      "tip_hi": "आदत और समझने जैसी बातों के लिए simple present बोलिए: I don't understand, न कि I am not understanding.",
+      "drill": ["wait", "west", "welcome"],
+      "focus": "w"
+    }
+  ]
+}

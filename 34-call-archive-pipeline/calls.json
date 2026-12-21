@@ -1,0 +1,41 @@
+{
+  "_note": "The calls to archive. Each call is one recording in the 'recordings' folder. Stereo WAV calls are split into two channels (agent and customer). Any other call goes to Prisma whole, and Prisma works out who is speaking.",
+  "bank": "Sahyadri Sahakari Bank, Pune call centre",
+  "recordings": "sample_calls",
+  "format": "codemix",
+  "keyterms": [
+    "सह्याद्री सहकारी बैंक",
+    "Sahyadri Sahakari Bank",
+    "NEFT",
+    "UTR",
+    "EMI",
+    "OTP",
+    "locker",
+    "net banking",
+    "बाणेर",
+    "credit card"
+  ],
+  "calls": [
+    {
+      "id": "call_01",
+      "audio": "call_01.wav",
+      "language_code": "hi-IN,en-IN",
+      "channels": ["agent", "customer"],
+      "names": ["सुनीता", "देशमुख", "Sunita", "Deshmukh"]
+    },
+    {
+      "id": "call_02",
+      "audio": "call_02.wav",
+      "language_code": "en-IN",
+      "channels": ["agent", "customer"],
+      "names": ["Rohan", "Kulkarni", "रोहन", "कुलकर्णी"]
+    },
+    {
+      "id": "call_03",
+      "audio": "call_03.wav",
+      "language_code": "hi-IN,en-IN",
+      "first_speaker": "agent",
+      "names": ["महेश", "पाटिल", "Mahesh", "Patil"]
+    }
+  ]
+}

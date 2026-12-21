@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance monitor</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#667085; --line:#d0d5dd; --agent:#e8eef9; --cust:#f2f4f7;
+    --ok:#067647; --okbg:#dcfae6; --bad:#b42318; --badbg:#fee4e2; --wait:#b54708; --waitbg:#fef0c7; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111418; --card:#1a1f26; --ink:#e8eaed; --muted:#98a2b3; --line:#344054;
+    --agent:#1d2a40; --cust:#22272f; --ok:#75e0a7; --okbg:#053321; --bad:#fda29b; --badbg:#55160c; --wait:#fec84b; --waitbg:#4e1d09; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, "Noto Sans Devanagari", sans-serif; }
+  header { position:sticky; top:0; z-index:2; background:var(--card); padding:10px 16px; border-bottom:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; font-size:15px; }
+  button { font:inherit; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button.on { background:var(--okbg); color:var(--ok); border-color:var(--ok); }
+  main { max-width:1100px; margin:0 auto; padding:16px; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  @media (min-width:860px) { main { grid-template-columns:minmax(0,5fr) minmax(0,6fr); }
+    main > section:first-child { position:sticky; top:64px; align-self:start; } }  /* rules stay in view as the call grows */
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 8px; }
+  section { min-width:0; }
+  .rule { display:flex; justify-content:space-between; gap:8px; padding:8px 12px; margin-bottom:6px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
+  .rule small { display:block; color:var(--muted); font-size:13px; }
+  .badge { align-self:center; white-space:nowrap; font-size:13px; font-weight:600; padding:2px 8px; border-radius:99px; }
+  .waiting { background:var(--waitbg); color:var(--wait); }
+  .kept, .clear { background:var(--okbg); color:var(--ok); }
+  .missed, .broken, .late { background:var(--badbg); color:var(--bad); }
+  .alert { padding:10px 12px; margin-bottom:8px; border-radius:10px; background:var(--badbg); color:var(--ink); border-left:5px solid var(--bad); }
+  .alert b { color:var(--bad); }
+  .alert .meta, .c .meta { font-size:13px; color:var(--muted); }
+  #alerts:empty::after { content:"No alerts yet."; color:var(--muted); }
+  #log { display:flex; flex-direction:column; gap:8px; }
+  .c { max-width:88%; padding:8px 12px; border-radius:12px; background:var(--agent); overflow-wrap:anywhere; }
+  .c.right { align-self:flex-end; background:var(--cust); }
+  .c.flag { outline:2px solid var(--bad); }
+</style></head><body>
+<header><b>Compliance monitor</b><span id="status">Waiting for the call...</span>
+  <button id="sound" hidden>Turn on spoken alerts</button></header>
+<main>
+  <section><h2>Rules</h2><div id="rules"></div><h2 style="margin-top:16px">Alerts</h2><div id="alerts"></div></section>
+  <section><h2>Call</h2><div id="log"></div></section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const words = {waiting:"Waiting", kept:"Kept", late:"Said late", missed:"Missed", clear:"Not said", broken:"Said"};
+  const rules = {};
+  // Browsers only play sound after a click on the page, so the supervisor turns it on once.
+  let soundOn = false, queue = Promise.resolve();
+  $("sound").onclick = () => { soundOn = !soundOn; $("sound").classList.toggle("on", soundOn);
+    $("sound").textContent = soundOn ? "Spoken alerts on" : "Turn on spoken alerts"; };
+  const say = id => { queue = queue.then(() => new Promise(done => {   // one alert at a time, never on top of each other
+    const a = new Audio(`/alert/${id}.wav`); a.onended = a.onerror = done; a.play().catch(done); })); };
+
+  const events = new EventSource("/events");
+  events.addEventListener("setup", e => { $("sound").hidden = !JSON.parse(e.data).sound; });
+  events.addEventListener("rule", e => {
+    const r = JSON.parse(e.data);
+    if (!rules[r.id]) { rules[r.id] = document.createElement("div"); $("rules").appendChild(rules[r.id]); }
+    rules[r.id].className = "rule";
+    rules[r.id].innerHTML = `<div>${esc(r.name)}<small>${r.type === "banned" ? "Banned" : "Required " + esc(r.due)}`
+      + `${r.at ? " · " + esc(r.at) : ""}</small></div><span class="badge ${r.status}">${words[r.status]}</span>`;
+  });
+  events.addEventListener("alert", e => {
+    const a = JSON.parse(e.data), div = document.createElement("div");
+    div.className = "alert";
+    div.innerHTML = `<div class="meta">${a.clock} · ${a.kind === "banned" ? "Banned phrase" : "Missed disclosure"}</div>`
+      + `<b>${esc(a.name)}</b><div>${esc(a.message)}</div>`
+      + (a.heard ? `<div class="meta">Agent said: “${esc(a.heard)}”</div>` : "");
+    $("alerts").prepend(div);
+    if (soundOn) say(a.rule);
+  });
+  events.addEventListener("caption", e => {
+    const c = JSON.parse(e.data), div = document.createElement("div");
+    div.className = "c" + (c.side === 1 ? " right" : "") + (c.flags.length ? " flag" : "");
+    div.innerHTML = `<div class="meta">${esc(c.speaker)} · ${c.clock}</div>${esc(c.text)}`;
+    $("log").appendChild(div);
+    div.scrollIntoView({block:"end"});
+  });
+  events.addEventListener("status", e => { $("status").textContent = JSON.parse(e.data); });
+</script></body></html>

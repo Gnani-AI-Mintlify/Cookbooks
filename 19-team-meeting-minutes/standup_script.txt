@@ -1,0 +1,9 @@
+# Original demo standup written for this cookbook. make_sample_meeting.py voices it into standup.wav.
+ANANYA: Good morning सबको। चलो जल्दी से standup करते हैं। Rohit, तुमसे शुरू करते हैं, payment API का क्या status है?
+ROHIT: <sigh> कल UPI retry वाला bug fix कर दिया, PR raise हो गया है। बस review बाकी है। Farhan, आज review कर सकते हो?
+FARHAN: हाँ, lunch के बाद देख लूँगा। मेरी तरफ़ से, Android app में Hindi और Tamil language toggle ready है, पर iOS build अभी staging पर crash हो रहा है।
+ANANYA: ये crash release blocker है क्या? Friday को हमें Play Store पर push करना है।
+FARHAN: Android के लिए नहीं। iOS का fix मैं Thursday तक कर दूँगा।
+ANANYA: ठीक है। तो decision ये रहा, Friday को सिर्फ़ Android release जाएगा, iOS अगले हफ़्ते। Rohit, release notes तुम लिखोगे, Wednesday शाम तक।
+ROHIT: Done. और Ananya, QA team को भी loop में रखना, उनको staging access चाहिए।
+ANANYA: मैं आज ही access दिलवा देती हूँ। Thanks everyone, कल मिलते हैं।

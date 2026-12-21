@@ -1,0 +1,21 @@
+{
+  "_note": "Made-up shoppers searching the app by voice. make-sample voices each search with Timbre 3; search checks the result against 'expect' (a product id, a list of ids when the app should ask which one, or null when the store doesn't sell it).",
+  "noise_db": -46,
+  "shoppers": {
+    "sunita": {"voice": "Kalpana", "language": "hi-IN"},
+    "rohit": {"voice": "Harshad", "language": "hi-IN"},
+    "arjun": {"voice": "Devansh", "language": "en-IN"}
+  },
+  "searches": [
+    {"id": "q01", "shopper": "sunita", "text": "गरौंदा आटा, पाँच किलो वाला", "expect": "atta-gharonda"},
+    {"id": "q02", "shopper": "sunita", "text": "शुद्धिका घी दिखाइए", "expect": "ghee-shuddhika"},
+    {"id": "q03", "shopper": "rohit", "text": "क्रंचू के मसाला वाले चिप्स", "expect": "chips-krunchoo-masala"},
+    {"id": "q04", "shopper": "rohit", "text": "स्पार्कलीन डिटर्जेंट पाउडर", "expect": "detergent-sparkleen"},
+    {"id": "q05", "shopper": "arjun", "text": "Freshora toothpaste", "expect": "toothpaste-freshora"},
+    {"id": "q06", "shopper": "arjun", "text": "Glowmist neem face wash", "expect": "facewash-glowmist"},
+    {"id": "q07", "shopper": "sunita", "text": "पहाड़ी पत्ती चाय", "expect": "tea-pahadipatti"},
+    {"id": "q08", "shopper": "sunita", "text": "ज़ायकेदार मसाला", "expect": ["masala-zaykedar-garam", "masala-zaykedar-chhole"]},
+    {"id": "q09", "shopper": "rohit", "text": "बिस्कूट किंग बिस्कुट", "expect": "biscuit-biskootking"},
+    {"id": "q10", "shopper": "rohit", "text": "मोबाइल का चार्जर", "expect": null}
+  ]
+}

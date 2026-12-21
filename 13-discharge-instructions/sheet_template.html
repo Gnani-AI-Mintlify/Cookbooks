@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="$lang"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title $patient_ref</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: "Noto Sans Devanagari", "Noto Sans", system-ui, sans-serif; font-size: 17px; line-height: 1.5;
+         color: #111; background: #fff; max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 26px; margin: 0; }
+  h2 { font-size: 20px; margin: 22px 0 6px; border-bottom: 2px solid #111; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #555; padding: 6px 8px; text-align: left; }
+  .tick { text-align: center; width: 70px; font-size: 20px; }
+  .say td { background: #f2f2f2; font-size: 16px; }
+  .warn { border: 3px solid #b00020; padding: 4px 14px; border-radius: 6px; margin-top: 18px; }
+  .top { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+  .qr { width: 160px; text-align: center; font-size: 13px; }
+  .qr svg { width: 140px; height: 140px; }
+  footer { margin-top: 24px; font-size: 12px; color: #444; }
+</style></head><body>
+<div class="top">
+  <div><h1>$title</h1><p>$patient_ref</p></div>
+  <div class="qr">$qr<div>$scan</div></div>
+</div>
+
+<h2>$medicines_header</h2>
+<table>
+  <tr><th>$medicine</th><th>$morning</th><th>$afternoon</th><th>$night</th><th>$days</th></tr>
+  $rows
+</table>
+
+<h2>$care_header</h2>
+<ul>$care</ul>
+
+<div class="warn"><h2>$warning_header</h2><ul>$warnings</ul></div>
+
+<h2>$follow_up_header</h2>
+<p>$follow_up</p>
+
+<footer>$footer</footer>
+</body></html>

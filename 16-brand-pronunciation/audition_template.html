@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pronunciation audition</title>
+<style>
+  :root { --bg: #f7f6f2; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #e3e1d9;
+          --ok: #1f7a4d; --no: #b3261e; --accent: #2f5bd3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161614; --card: #21211e; --ink: #ecebe6; --muted: #a3a29b; --line: #34332f;
+            --ok: #5cc08c; --no: #f08a82; --accent: #8fa8ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .meta { color: var(--muted); margin: 0 0 20px; }
+  .reviewer { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+  input[type=text] { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+                     border-radius: 8px; padding: 6px 10px; min-width: 0; width: 100%; }
+  .reviewer input { width: auto; flex: 1 1 200px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .term { font-size: 1.25rem; font-weight: 600; }
+  .note { color: var(--muted); font-size: .9rem; }
+  .badge { font-size: .75rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 6px; color: var(--muted); }
+  .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .clips div { font-size: .85rem; color: var(--muted); }
+  audio { width: 100%; margin-top: 4px; }
+  .choice { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  .choice label { cursor: pointer; }
+  .row { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin-top: 8px; }
+  .edited { color: var(--accent); font-size: .85rem; min-height: 1.2em; }
+  button { font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; }
+  .summary { color: var(--muted); margin-left: 12px; }
+  @media (max-width: 560px) { .clips { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pronunciation audition</h1>
+  <p class="meta" id="meta"></p>
+  <div class="reviewer"><label for="reviewer">Your name</label><input type="text" id="reviewer" placeholder="Name and team, e.g. Ananya, brand team"></div>
+  <div id="items"></div>
+  <button id="save">Download decisions</button><span class="summary" id="summary"></span>
+</main>
+<script>
+const DATA = __AUDITION_DATA__;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+document.getElementById("meta").textContent =
+  `${DATA.language} · lexicon version ${DATA.lexicon_version} · voice ${DATA.voice} · carrier: ${DATA.carrier}`;
+const box = document.getElementById("items");
+if (!DATA.items.length) box.innerHTML = "<p>Nothing to audition: no pending entries with a spelling.</p>";
+DATA.items.forEach((item, i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="term">${esc(item.term)}<span class="badge">${esc(item.status)}</span>${item.suggested_by_evon ? '<span class="badge">spelling suggested by Evon</span>' : ""}</div>
+    <div class="note">${esc(item.note || "")}</div>
+    <div class="clips">
+      <div>As written (${esc(item.term)})<audio controls preload="none" src="${esc(item.written)}"></audio></div>
+      <div>With lexicon spelling (${esc(item.say)})<audio controls preload="none" src="${esc(item.lexicon)}"></audio></div>
+    </div>
+    <div class="choice">
+      <label><input type="radio" name="d${i}" value="approve"> Approve lexicon spelling</label>
+      <label><input type="radio" name="d${i}" value="reject"> Reject</label>
+      <label><input type="radio" name="d${i}" value="" checked> Decide later</label>
+    </div>
+    <div class="row"><label for="s${i}">Spelling</label><input type="text" id="s${i}" value="${esc(item.say)}"></div>
+    <div class="row"><label for="c${i}">Comment</label><input type="text" id="c${i}" placeholder="optional"></div>
+    <div class="edited" id="e${i}"></div>`;
+  box.appendChild(card);
+  const input = card.querySelector(`#s${i}`);
+  input.addEventListener("input", () => {
+    document.getElementById(`e${i}`).textContent = input.value.trim() === item.say
+      ? "" : "Edited: approving saves this spelling as pending, to be auditioned again. You have not heard it yet.";
+  });
+});
+document.getElementById("save").addEventListener("click", () => {
+  const reviewer = document.getElementById("reviewer").value.trim();
+  if (!reviewer) { alert("Add your name first, so the lexicon records who approved each entry."); return; }
+  const decisions = DATA.items.map((item, i) => ({
+    term: item.term, heard: item.say,
+    decision: (document.querySelector(`input[name=d${i}]:checked`) || {}).value || "",
+    say: document.getElementById(`s${i}`).value.trim(),
+    comment: document.getElementById(`c${i}`).value.trim(),
+  }));
+  const body = {language: DATA.language, lexicon_version: DATA.lexicon_version, reviewer, decisions};
+  const blob = new Blob([JSON.stringify(body, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `decisions_${DATA.language}.json`;
+  a.click();
+  const n = decisions.filter(d => d.decision).length;
+  document.getElementById("summary").textContent = `${n} of ${decisions.length} decided. Now run: python3 brand_lexicon.py apply --decisions decisions_${DATA.language}.json`;
+});
+</script>
+</body>
+</html>

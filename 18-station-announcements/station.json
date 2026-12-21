@@ -1,0 +1,24 @@
+{
+  "name": "KSR Bengaluru",
+  "order": ["hi-IN", "en-IN", "kn-IN"],
+  "voices": {"hi-IN": "Shivani", "en-IN": "Shivani", "kn-IN": "Lakshmi"},
+  "intro": {
+    "hi-IN": "<slow> यात्रीगण कृपया ध्यान दें।",
+    "en-IN": "<slow> May I have your attention, please.",
+    "kn-IN": "<slow> ಪ್ರಯಾಣಿಕರೇ ದಯವಿಟ್ಟು ಗಮನಿಸಿ."
+  },
+  "train_number_words": {"hi-IN": "गाड़ी संख्या", "kn-IN": "ರೈಲು ಸಂಖ್ಯೆ"},
+  "templates": {
+    "arriving": "Train number {train_no}, {train_name}, from {from} to {to}, is arriving on platform number {platform}.",
+    "delayed": "Train number {train_no}, {train_name}, from {from} to {to}, is running late by {delay_min} minutes and is now expected at {expected}. We regret the inconvenience.",
+    "platform_change": "Train number {train_no}, {train_name}, from {from} to {to}, will now leave from platform number {platform}, not platform number {old_platform}.",
+    "cancelled": "Train number {train_no}, {train_name}, from {from} to {to}, scheduled at {scheduled}, is cancelled today. We regret the inconvenience."
+  },
+  "schedule": {
+    "platform_change": {"priority": 1, "repeat_every": 10},
+    "cancelled": {"priority": 2, "repeat_every": 20, "max_plays": 3},
+    "arriving": {"priority": 3, "before_expected": [10, 2]},
+    "delayed": {"priority": 4, "repeat_every": 15}
+  },
+  "horizon_minutes": 60
+}

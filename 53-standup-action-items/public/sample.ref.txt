@@ -1,0 +1,4 @@
+Rahul: ठीक है, standup शुरू करते हैं। मैं Rahul। कल मैंने payment webhook का retry logic merge किया। आज load test चलाऊँगा।
+Priya: Priya here। API latency spike हो रही है, p95 800 ms तक जा रहा है। Thursday तक fix push कर देंगे। Blocker यह है कि staging database का access नहीं है।
+Arjun: Arjun। मैंने तय किया है कि हम Redis cache वापस लाएँगे, Postgres read replica नहीं। Priya का access मैं आज शाम तक दिलवा दूँगा।
+Rahul: ठीक है। और release अगले Monday ही रहेगी, freeze Friday को।

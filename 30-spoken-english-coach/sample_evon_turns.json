@@ -1,0 +1,48 @@
+{
+  "t1": {
+    "corrected": "Yesterday I went to the hotel early and I checked the guest list.",
+    "mistakes": [
+      {
+        "said": "go",
+        "better": "went",
+        "rule": "simple past for finished actions (went, checked)"
+      },
+      {
+        "said": "I'm checking",
+        "better": "I checked",
+        "rule": "simple past for finished actions (went, checked)"
+      }
+    ],
+    "reply": "You went to the hotel early and checked the guest list. That's a good start!",
+    "missed_point": true
+  },
+  "t2": {
+    "corrected": "Many guests were coming, around fifty people.",
+    "mistakes": [
+      {
+        "said": "was coming",
+        "better": "were coming",
+        "rule": "plurals and was/were (many guests were, fifty people)"
+      },
+      {
+        "said": "peoples",
+        "better": "people",
+        "rule": "plurals and was/were (many guests were, fifty people)"
+      }
+    ],
+    "reply": "You said many guests were coming, around fifty people. That's a good start.",
+    "missed_point": true
+  },
+  "t3": {
+    "corrected": "Sometimes guests talk very fast, so I don't understand them.",
+    "mistakes": [
+      {
+        "said": "I am not understanding them.",
+        "better": "I don't understand them.",
+        "rule": "Use simple present for habits and feelings."
+      }
+    ],
+    "reply": "You don't understand them. That's tough, but you're doing your best.",
+    "missed_point": true
+  }
+}

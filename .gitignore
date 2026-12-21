@@ -1,0 +1,12 @@
+.env
+out/
+__pycache__/
+*.pyc
+.venv/
+toy_audio/
+12-smart-home-announcements/cache/
+_overnight/
+54-voice-sql-runner/data/shop.db
+# Local only: an old working copy of cookbook 01 (its fixes are in 01 now) and video scripts and references
+/cook1/
+/videos/

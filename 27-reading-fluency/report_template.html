@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading fluency report</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2em auto; padding: 0 16px; line-height: 1.7; color: #222; background: #fff; }
+  h1 small, h2 small { color: #666; font-weight: normal; font-size: .6em; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; }
+  section { border-top: 2px solid #eee; margin-top: 1.5em; }
+  .passage { font-size: 1.15em; }
+  .skip { color: #b00020; text-decoration: line-through; }
+  .sub { color: #a35200; text-decoration: underline wavy; }
+  .sub sup { font-size: .7em; margin-left: 2px; text-decoration: none; }
+  .extra { color: #888; font-size: .85em; }
+  .unread { color: #aaa; }
+  .heard { color: #555; font-size: .9em; }
+  .on-track { color: #1b7f3b; } .nearly-there { color: #a35200; } .needs-support { color: #b00020; }
+  audio { height: 32px; vertical-align: middle; max-width: 100%; }
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<p>Target: <b id="target"></b> words correct per minute (WCPM).
+  <span class="skip">struck</span> skipped, <span class="sub">wavy<sup>heard</sup></span> read as another word,
+  <span class="extra">grey</span> extra word, <span class="unread">pale</span> not reached.</p>
+<p>Model reading <audio controls src="model_reading.wav"></audio></p>
+<table>
+  <thead><tr><th>Student</th><th>WCPM</th><th>Accuracy</th><th>Skipped</th><th>Misread</th><th>Band</th></tr></thead>
+  <tbody id="summary"></tbody>
+</table>
+<div id="students"></div>
+<script>
+const RESULTS = /*RESULTS*/null;
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  for (const c of children) node.append(c);
+  return node;
+}
+
+document.getElementById("title").append(RESULTS.passage.title, " ",
+  el("small", {}, `${RESULTS.school || ""}, ${RESULTS.class || ""}`));
+document.getElementById("target").textContent = RESULTS.target_wcpm;
+
+for (const s of RESULTS.students) {
+  const band = s.band.replace(/ /g, "-");
+  document.getElementById("summary").append(el("tr", {},
+    el("td", {}, s.name), el("td", {}, el("b", {}, String(s.wcpm))), el("td", {}, `${s.accuracy_pct}%`),
+    el("td", {}, String(s.skipped)), el("td", {}, String(s.substituted)), el("td", { class: band }, s.band)));
+
+  const passage = el("p", { class: "passage" });
+  for (const w of s.words) {
+    if (w.op === "ok" || w.op === "close") passage.append(w.word);
+    else if (w.op === "sub") passage.append(el("span", { class: "sub", title: `heard: ${w.heard}` }, w.word, el("sup", {}, w.heard)));
+    else passage.append(el("span", { class: { skip: "skip", unread: "unread", extra: "extra" }[w.op] }, w.word));
+    passage.append(" ");
+  }
+  document.getElementById("students").append(el("section", {},
+    el("h2", {}, s.name, " ", el("small", {}, `${s.wcpm} WCPM · ${s.accuracy_pct}% accurate · ${s.reading_seconds} s`)),
+    passage,
+    el("p", { class: "heard" }, `Heard: ${s.transcript}`),
+    el("p", {}, "Recording ", el("audio", { controls: "", src: s.recording_rel }),
+      " Practice clip ", el("audio", { controls: "", src: s.practice_rel }))));
+}
+</script>
+</body>
+</html>

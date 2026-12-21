@@ -1,0 +1,24 @@
+{
+  "show": "पटरी पर किस्से",
+  "slug": "patri-par-kisse",
+  "author": "Patri Studio (demo show)",
+  "language": "hi-IN",
+  "hosts": {
+    "MEERA": "Shivani",
+    "KABIR": "Shubham"
+  },
+  "intro": [
+    {"speaker": "MEERA", "text": "<excited> नमस्ते! आप सुन रहे हैं पटरी पर किस्से, भारत की रेल की कहानियाँ।"},
+    {"speaker": "KABIR", "text": "मैं हूँ कबीर, और मेरे साथ हैं मीरा। चलिए, सफ़र शुरू करते हैं।"}
+  ],
+  "outro": [
+    {"speaker": "MEERA", "text": "आज के लिए इतना ही। एपिसोड अच्छा लगा हो, तो किसी दोस्त के साथ शेयर कीजिए।"},
+    {"speaker": "KABIR", "text": "अगले हफ़्ते फिर मिलेंगे, एक नए स्टेशन पर। <pauses> तब तक, सफ़र जारी रखिए।"}
+  ],
+  "intro_chapter": "शुरुआत",
+  "outro_chapter": "अगली बार",
+  "feed": {
+    "audio_base_url": "https://example.com/patri-par-kisse/audio/",
+    "chapters_base_url": "https://example.com/patri-par-kisse/chapters/"
+  }
+}

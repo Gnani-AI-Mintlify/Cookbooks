@@ -1,0 +1,33 @@
+{
+  "store": "Sitabuldi Super Bazaar, Nagpur",
+  "language_code": "hi-IN",
+  "reply_language": "hi-IN",
+  "reply_voice": "Shivani",
+  "keyterms": ["सीताबर्डी सुपर बाज़ार"],
+  "products": [
+    {"id": "atta-gharonda", "brand": "Gharonda", "brand_hi": "गरौंदा", "name": "Gharonda Chakki Atta", "name_hi": "गरौंदा चक्की आटा", "size_hi": "पाँच किलो", "price": 245},
+    {"id": "rice-kesarbagh", "brand": "Kesarbagh", "brand_hi": "केसरबाग", "name": "Kesarbagh Basmati Rice", "name_hi": "केसरबाग बासमती चावल", "size_hi": "एक किलो", "price": 139},
+    {"id": "oil-rasoiraja", "brand": "Rasoi Raja", "brand_hi": "रसोई राजा", "name": "Rasoi Raja Soyabean Oil", "name_hi": "रसोई राजा सोयाबीन तेल", "size_hi": "एक लीटर", "price": 152},
+    {"id": "ghee-shuddhika", "brand": "Shuddhika", "brand_hi": "शुद्धिका", "name": "Shuddhika Desi Ghee", "name_hi": "शुद्धिका देसी घी", "size_hi": "एक लीटर", "price": 615},
+    {"id": "tea-pahadipatti", "brand": "Pahadi Patti", "brand_hi": "पहाड़ी पत्ती", "name": "Pahadi Patti Chai", "name_hi": "पहाड़ी पत्ती चाय", "size_hi": "ढाई सौ ग्राम", "price": 125},
+    {"id": "milk-dailydhaara", "brand": "Daily Dhaara", "brand_hi": "डेली धारा", "name": "Daily Dhaara Toned Milk", "name_hi": "डेली धारा टोंड दूध", "size_hi": "आधा लीटर", "price": 28},
+    {"id": "curd-dailydhaara", "brand": "Daily Dhaara", "brand_hi": "डेली धारा", "name": "Daily Dhaara Dahi", "name_hi": "डेली धारा दही", "size_hi": "चार सौ ग्राम", "price": 45, "aliases": ["Daily Dhaara Curd"]},
+    {"id": "masala-zaykedar-garam", "brand": "Zaykedar", "brand_hi": "ज़ायकेदार", "name": "Zaykedar Garam Masala", "name_hi": "ज़ायकेदार गरम मसाला", "size_hi": "सौ ग्राम", "price": 78},
+    {"id": "masala-zaykedar-chhole", "brand": "Zaykedar", "brand_hi": "ज़ायकेदार", "name": "Zaykedar Chhole Masala", "name_hi": "ज़ायकेदार छोले मसाला", "size_hi": "सौ ग्राम", "price": 72},
+    {"id": "haldi-navratna", "brand": "Navratna", "brand_hi": "नवरत्न", "name": "Navratna Haldi Powder", "name_hi": "नवरत्न हल्दी पाउडर", "size_hi": "दो सौ ग्राम", "price": 64, "aliases": ["Navratna Turmeric Powder"]},
+    {"id": "chips-krunchoo-masala", "brand": "Krunchoo", "brand_hi": "क्रंचू", "name": "Krunchoo Masala Chips", "name_hi": "क्रंचू मसाला चिप्स", "size_hi": "बावन ग्राम", "price": 20},
+    {"id": "chips-krunchoo-salted", "brand": "Krunchoo", "brand_hi": "क्रंचू", "name": "Krunchoo Salted Chips", "name_hi": "क्रंचू नमकीन चिप्स", "size_hi": "बावन ग्राम", "price": 20, "aliases": ["क्रंचू सॉल्टेड चिप्स"]},
+    {"id": "bhujia-kripalu", "brand": "Kripalu", "brand_hi": "कृपालु", "name": "Kripalu Aloo Bhujia", "name_hi": "कृपालु आलू भुजिया", "size_hi": "चार सौ ग्राम", "price": 95},
+    {"id": "biscuit-biskootking", "brand": "Biskoot King", "brand_hi": "बिस्कूट किंग", "name": "Biskoot King Glucose Biscuit", "name_hi": "बिस्कूट किंग ग्लूकोज़ बिस्कुट", "size_hi": "ढाई सौ ग्राम", "price": 30},
+    {"id": "detergent-sparkleen", "brand": "Sparkleen", "brand_hi": "स्पार्कलीन", "name": "Sparkleen Detergent Powder", "name_hi": "स्पार्कलीन डिटर्जेंट पाउडर", "size_hi": "एक किलो", "price": 110, "aliases": ["स्पार्कलीन सर्फ़"]},
+    {"id": "floor-sparkleen", "brand": "Sparkleen", "brand_hi": "स्पार्कलीन", "name": "Sparkleen Floor Cleaner", "name_hi": "स्पार्कलीन फ़र्श क्लीनर", "size_hi": "एक लीटर", "price": 175, "aliases": ["स्पार्कलीन फ़्लोर क्लीनर", "स्पार्कलीन पोछा"]},
+    {"id": "dishbar-chamko", "brand": "Chamko", "brand_hi": "चमको", "name": "Chamko Dishwash Bar", "name_hi": "चमको बर्तन साबुन", "size_hi": "तीन टिकिया", "price": 30, "aliases": ["चमको डिशवॉश बार"]},
+    {"id": "toothpaste-freshora", "brand": "Freshora", "brand_hi": "फ्रेशोरा", "name": "Freshora Toothpaste", "name_hi": "फ्रेशोरा टूथपेस्ट", "size_hi": "डेढ़ सौ ग्राम", "price": 92},
+    {"id": "facewash-glowmist", "brand": "Glowmist", "brand_hi": "ग्लोमिस्ट", "name": "Glowmist Neem Face Wash", "name_hi": "ग्लोमिस्ट नीम फ़ेस वॉश", "size_hi": "सौ एमएल", "price": 149},
+    {"id": "soap-kriti", "brand": "Kriti", "brand_hi": "कृति", "name": "Kriti Sandal Soap", "name_hi": "कृति चंदन साबुन", "size_hi": "सवा सौ ग्राम", "price": 38},
+    {"id": "agarbatti-phoolwari", "brand": "Phoolwari", "brand_hi": "फुलवारी", "name": "Phoolwari Agarbatti", "name_hi": "फुलवारी अगरबत्ती", "size_hi": "सौ अगरबत्ती", "price": 60},
+    {"id": "gur-mithaas", "brand": "Mithaas", "brand_hi": "मिठास", "name": "Mithaas Organic Gur", "name_hi": "मिठास ऑर्गेनिक गुड़", "size_hi": "एक किलो", "price": 90, "aliases": ["Mithaas Jaggery"]},
+    {"id": "sugar-safedmoti", "brand": "Safed Moti", "brand_hi": "सफ़ेद मोती", "name": "Safed Moti Sugar", "name_hi": "सफ़ेद मोती चीनी", "size_hi": "एक किलो", "price": 48},
+    {"id": "noodles-teztadka", "brand": "Tez Tadka", "brand_hi": "तेज़ तड़का", "name": "Tez Tadka Masala Noodles", "name_hi": "तेज़ तड़का मसाला नूडल्स", "size_hi": "सत्तर ग्राम", "price": 14}
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "patient_ref": "IP-26-04817",
+  "language": "hi-IN",
+  "voice": "Kalpana",
+  "notes": {
+    "patient_ref": "IP-26-04817",
+    "language": "hi-IN",
+    "voice": "Kalpana",
+    "medicines": [
+      {
+        "name": "Metformin 500 mg",
+        "dose": "1 tablet",
+        "times": [
+          "morning",
+          "night"
+        ],
+        "food": "after food",
+        "days": 30
+      },
+      {
+        "name": "Amlodipine 5 mg",
+        "dose": "1 tablet",
+        "times": [
+          "morning"
+        ],
+        "food": "after breakfast",
+        "days": 30
+      },
+      {
+        "name": "Pantoprazole 40 mg",
+        "dose": "1 tablet",
+        "times": [
+          "morning"
+        ],
+        "food": "before breakfast",
+        "days": 14
+      }
+    ],
+    "care": [
+      "Walk for 20 minutes every morning.",
+      "Check your sugar before breakfast and write it down."
+    ],
+    "warning_signs": [
+      "Chest pain or trouble breathing.",
+      "Sugar below 70, with sweating or shaking."
+    ],
+    "follow_up": "Come to the medicine OPD on 7 December and bring your sugar readings."
+  },
+  "lines": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "en": "These are your discharge instructions. Please listen carefully. Each medicine is said twice.",
+      "text": "ये आपके डिस्चार्ज निर्देश हैं। कृपया ध्यान से सुनें। प्रत्येक दवा को दो बार कहा जाएगा।",
+      "check": "ok"
+    },
+    {
+      "id": "medicines_header",
+      "kind": "header",
+      "en": "Your medicines.",
+      "text": "आपकी दवाएं।",
+      "check": "ok"
+    },
+    {
+      "id": "medicine_1",
+      "kind": "medicine",
+      "en": "Metformin 500 mg. Take 1 tablet in the morning and at night, after food, for 30 days.",
+      "text": "मेटफॉर्मिन 500 मिलीग्राम। सुबह और रात को, खाने के बाद, 30 दिनों तक 1 गोली लें।",
+      "check": "ok"
+    },
+    {
+      "id": "medicine_2",
+      "kind": "medicine",
+      "en": "Amlodipine 5 mg. Take 1 tablet in the morning, after breakfast, for 30 days.",
+      "text": "एम्लोडिपाइन 5 मिलीग्राम। सुबह, नाश्ते के बाद, 30 दिनों तक 1 गोली लें।",
+      "check": "ok"
+    },
+    {
+      "id": "medicine_3",
+      "kind": "medicine",
+      "en": "Pantoprazole 40 mg. Take 1 tablet in the morning, before breakfast, for 14 days.",
+      "text": "पैंटोप्राज़ोल 40 मिलीग्राम। सुबह, नाश्ते से पहले, 14 दिनों तक 1 गोली लें।",
+      "check": "ok"
+    },
+    {
+      "id": "care_header",
+      "kind": "header",
+      "en": "Looking after yourself at home.",
+      "text": "घर पर अपनी देखभाल।",
+      "check": "ok"
+    },
+    {
+      "id": "care_1",
+      "kind": "care",
+      "en": "Walk for 20 minutes every morning.",
+      "text": "हर सुबह 20 मिनट टहलें।",
+      "check": "ok"
+    },
+    {
+      "id": "care_2",
+      "kind": "care",
+      "en": "Check your sugar before breakfast and write it down.",
+      "text": "नाश्ते से पहले शुगर जांचें और लिख लें।",
+      "check": "ok"
+    },
+    {
+      "id": "warning_header",
+      "kind": "header",
+      "en": "Come back to the hospital at once if you have any of these.",
+      "text": "यदि इनमें से कोई भी लक्षण हो तो तुरंत अस्पताल आएं।",
+      "check": "ok"
+    },
+    {
+      "id": "warning_1",
+      "kind": "warning",
+      "en": "Chest pain or trouble breathing.",
+      "text": "सीने में दर्द या सांस लेने में परेशानी।",
+      "check": "ok"
+    },
+    {
+      "id": "warning_2",
+      "kind": "warning",
+      "en": "Sugar below 70, with sweating or shaking.",
+      "text": "शुगर 70 से नीचे हो, और पसीना आए या शरीर कांपे।",
+      "check": "ok"
+    },
+    {
+      "id": "follow_up_header",
+      "kind": "header",
+      "en": "Your next visit.",
+      "text": "अगली जांच।",
+      "check": "ok"
+    },
+    {
+      "id": "follow_up",
+      "kind": "follow_up",
+      "en": "Come to the medicine OPD on 7 December and bring your sugar readings.",
+      "text": "7 दिसंबर को मेडिसिन ओपीडी में आएं और अपनी शुगर की रीडिंग साथ लाएं।",
+      "check": "ok"
+    },
+    {
+      "id": "label_again",
+      "kind": "label",
+      "en": "Once more:",
+      "text": "एक बार फिर:",
+      "check": "ok"
+    },
+    {
+      "id": "label_title",
+      "kind": "label",
+      "en": "Discharge instructions",
+      "text": "डिस्चार्ज निर्देश",
+      "check": "ok"
+    },
+    {
+      "id": "label_medicine",
+      "kind": "label",
+      "en": "Medicine",
+      "text": "दवा",
+      "check": "ok"
+    },
+    {
+      "id": "label_morning",
+      "kind": "label",
+      "en": "Morning",
+      "text": "सुबह",
+      "check": "ok"
+    },
+    {
+      "id": "label_afternoon",
+      "kind": "label",
+      "en": "Afternoon",
+      "text": "दोपहर",
+      "check": "ok"
+    },
+    {
+      "id": "label_night",
+      "kind": "label",
+      "en": "Night",
+      "text": "रात",
+      "check": "ok"
+    },
+    {
+      "id": "label_days",
+      "kind": "label",
+      "en": "Days",
+      "text": "दिन",
+      "check": "ok"
+    },
+    {
+      "id": "label_scan",
+      "kind": "label",
+      "en": "Scan this code with your phone to hear these instructions again.",
+      "text": "इस कोड को अपने फोन से स्कैन करें ताकि आप फिर से ये निर्देश सुन सकें।",
+      "check": "ok"
+    }
+  ],
+  "approval": {
+    "by": "DEMO ONLY - not a clinical review",
+    "at": "2026-11-23T07:43:13+00:00",
+    "sha256": "6859108098208500bb1061d238dec7b03370f4a7cabdd8fec930be916fc1aee1"
+  }
+}

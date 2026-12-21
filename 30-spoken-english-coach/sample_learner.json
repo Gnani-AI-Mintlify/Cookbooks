@@ -1,0 +1,22 @@
+{
+  "_note": "Ravi is a Timbre 3 voice, not a real learner. Each turn has his answer to the coach's question and the drill words as he repeats them, with mistakes planted on purpose.",
+  "voice": "Shubham",
+  "language": "en-IN",
+  "turns": {
+    "t1": {
+      "answer": "Yesterday I go to hotel early, <pauses> and I am checking the guest list.",
+      "repeat": "Feel. Feel. Leave. Leave.",
+      "planted": "tense (go, am checking); short i said as long ee (fill, live)"
+    },
+    "t2": {
+      "answer": "Many guest was coming. <pauses> Around fifty peoples.",
+      "repeat": "Tree. Tree. Tank. Tank.",
+      "planted": "plural and agreement (guest was, peoples); th said as t (three, thank)"
+    },
+    "t3": {
+      "answer": "Sometimes guests talks very fast, so I am not understanding them.",
+      "repeat": "Wait. West. Welcome.",
+      "planted": "agreement (guests talks), continuous for a state; drill said correctly"
+    }
+  }
+}

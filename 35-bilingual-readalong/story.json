@@ -1,0 +1,32 @@
+{
+  "title": {
+    "hi-IN": "मीरा की पतंग",
+    "en-IN": "Meera's Kite"
+  },
+  "languages": ["hi-IN", "en-IN"],
+  "labels": {"hi-IN": "हिंदी", "en-IN": "English"},
+  "voices": {"hi-IN": "Shivani", "en-IN": "Shivani"},
+  "speed": 0.9,
+  "pages": [
+    {
+      "id": "p1",
+      "hi-IN": "मीरा के पास एक लाल पतंग थी। वह हर शाम छत पर पतंग उड़ाती थी।",
+      "en-IN": "Meera had a red kite. Every evening, she flew it from the roof."
+    },
+    {
+      "id": "p2",
+      "hi-IN": "एक दिन तेज़ हवा चली। <excited> पतंग ऊपर, और ऊपर उड़ गई!",
+      "en-IN": "One day, a strong wind came. <excited> The kite went up, and up, and up!"
+    },
+    {
+      "id": "p3",
+      "hi-IN": "फिर धागा टूट गया। पतंग नीम के पेड़ पर अटक गई। <sigh> मीरा उदास हो गई।",
+      "en-IN": "Then the string broke. The kite got stuck in the neem tree. <sigh> Meera felt sad."
+    },
+    {
+      "id": "p4",
+      "hi-IN": "उसका छोटा भाई सोनू एक लंबी डंडी लाया। दोनों ने मिलकर पतंग उतारी। <giggle> मीरा हँस पड़ी।",
+      "en-IN": "Her little brother Sonu brought a long stick. Together, they got the kite down. <giggle> Meera laughed."
+    }
+  ]
+}

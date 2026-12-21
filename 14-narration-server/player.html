@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narration player</title>
+<style>
+  :root { --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --card: #fff; --line: #e7e5e4; --accent: #0f766e; --heard: #ccfbf1; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1917; --fg: #f5f5f4; --muted: #a8a29e; --card: #292524; --line: #44403c; --accent: #5eead4; --heard: #134e4a; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+  label { color: var(--muted); font-size: .9rem; }
+  select, button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+  button.play { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  #text { min-height: 6em; font-size: 1.15rem; }
+  #text span.sent { border-radius: 4px; transition: background .3s; }
+  #text span.heard { background: var(--heard); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat b { display: block; font-size: 1.5rem; }
+  .stat span { color: var(--muted); font-size: .85rem; }
+  #log { color: var(--muted); font-size: .85rem; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Narration player</h1>
+  <p class="lead">The text arrives word by word, like a streaming LLM reply. Audio starts after the first sentence.</p>
+
+  <div class="controls">
+    <label>To browser
+      <select id="transport"><option value="ws">WebSocket</option><option value="sse">SSE</option></select>
+    </label>
+    <label>To Timbre
+      <select id="mode">
+        <option value="ws">WebSocket, per sentence</option>
+        <option value="sse">SSE, per sentence</option>
+        <option value="rest">REST, per sentence</option>
+        <option value="paragraph">REST, whole paragraph</option>
+      </select>
+    </label>
+    <button class="play" id="play">Play</button>
+    <button id="stop">Stop</button>
+  </div>
+
+  <div class="card" id="text" aria-live="polite"></div>
+
+  <div class="card stats">
+    <div class="stat"><b id="ttfa">–</b><span>first audio (this browser)</span></div>
+    <div class="stat"><b id="server">–</b><span>first audio (server)</span></div>
+    <div class="stat"><b id="stalls">–</b><span>stalls</span></div>
+    <div class="stat"><b id="chars">–</b><span>billable characters</span></div>
+  </div>
+  <div id="log"></div>
+</main>
+<script>
+const RATE = 24000;           // the server asks Timbre for 24 kHz, 16-bit mono PCM
+const LEAD = 0.1;             // a small buffer before the first chunk so later chunks never arrive late
+let ctx, nextTime, clicked, firstHeard, source, sentences, words;
+const $ = (id) => document.getElementById(id);
+
+function reset() {
+  if (source) { source.close(); source = null; }
+  if (ctx) { ctx.close(); ctx = null; }
+  $("text").textContent = ""; $("log").textContent = "";
+  ["ttfa", "server", "stalls", "chars"].forEach((id) => $(id).textContent = "–");
+  sentences = []; words = document.createElement("span"); $("text").append(words);
+  firstHeard = null;
+}
+
+function playPcm(buffer) {
+  const pcm = new Int16Array(buffer);
+  const audio = ctx.createBuffer(1, pcm.length, RATE);
+  const out = audio.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) out[i] = pcm[i] / 32768;
+  const node = ctx.createBufferSource();
+  node.buffer = audio; node.connect(ctx.destination);
+  if (firstHeard === null) {
+    nextTime = ctx.currentTime + LEAD;
+    firstHeard = performance.now() - clicked + LEAD * 1000;
+    $("ttfa").textContent = (firstHeard / 1000).toFixed(2) + " s";
+  }
+  const at = Math.max(nextTime, ctx.currentTime);
+  node.start(at);
+  nextTime = at + audio.duration;
+  const current = sentences[sentences.length - 1];
+  if (current) setTimeout(() => current.classList.add("heard"), (at - ctx.currentTime) * 1000);
+}
+
+function handle(kind, data) {
+  if (kind === "word") {
+    if (!/^<[^<>]+>$/.test(data)) words.append(data + " ");   // audio tags are for the voice, not the reader
+  } else if (kind === "sentence") {
+    const span = document.createElement("span");
+    span.className = "sent"; span.textContent = words.textContent;
+    words.replaceWith(span); sentences.push(span);
+    words = document.createElement("span"); $("text").append(words);
+    $("log").textContent += `sentence ${data.index + 1} ready at ${data.ready.toFixed(2)} s\n`;
+  } else if (kind === "done") {
+    $("server").textContent = data.first_audio.toFixed(2) + " s";
+    $("stalls").textContent = `${data.stalls} (${data.stall_seconds.toFixed(2)} s)`;
+    $("chars").textContent = data.billable;
+  } else if (kind === "error") {
+    $("log").textContent += "Error: " + data + "\n";
+  }
+}
+
+$("play").onclick = () => {
+  reset();
+  ctx = new AudioContext({ sampleRate: RATE });   // created on a click, so the browser lets it play
+  clicked = performance.now();
+  const mode = $("mode").value;
+  if ($("transport").value === "sse") {
+    const es = new EventSource(`/sse?mode=${mode}`);
+    source = es;
+    for (const kind of ["word", "sentence", "done", "error"]) {
+      es.addEventListener(kind, (e) => { handle(kind, JSON.parse(e.data)); if (kind === "done" || kind === "error") es.close(); });
+    }
+    es.addEventListener("audio", (e) => {
+      const bytes = Uint8Array.from(atob(JSON.parse(e.data)), (c) => c.charCodeAt(0));
+      playPcm(bytes.buffer);
+    });
+    es.onerror = () => es.close();
+  } else {
+    const ws = new WebSocket(`ws://${location.host}/ws`);
+    ws.binaryType = "arraybuffer";
+    source = ws;
+    ws.onopen = () => ws.send(JSON.stringify({ mode }));
+    ws.onmessage = (e) => {
+      if (typeof e.data !== "string") return playPcm(e.data);
+      const msg = JSON.parse(e.data);
+      handle(msg.event, msg.data);
+      if (msg.event === "done" || msg.event === "error") ws.close();
+    };
+  }
+};
+$("stop").onclick = () => { if (source) source.close(); if (ctx) ctx.close(); source = ctx = null; };
+reset();
+</script>
+</body>
+</html>

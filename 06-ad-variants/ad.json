@@ -1,0 +1,12 @@
+{
+  "id": "sunehri_chai_diwali",
+  "language": "hi-IN",
+  "voice": "Avinash",
+  "slot_seconds": 15,
+  "deliveries": ["warm", "energetic", "calm_premium", "conversational", "urgent_offer"],
+  "script": {
+    "hook": "सुबह की पहली चुस्की, और दिन बन गया!",
+    "body": "असम के बागानों की सुनहरी चाय। इस दिवाली हर पैक के साथ स्टील का कप मुफ़्त।",
+    "cta": "आज ही लाइए। सुनहरी चाय, हर घूँट में घर।"
+  }
+}

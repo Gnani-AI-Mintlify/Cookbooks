@@ -1,0 +1,113 @@
+name: CI
+
+# Checks every cookbook on each push and pull request, without an API key or credits:
+# the README code blocks must match the scripts, and every script must run end to end against
+# the fake API in tools/dry_run.py. Live runs (real audio) are still done by hand before a release.
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      O: ${{ runner.temp }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: python3 -m pip install -r requirements.txt
+
+      - name: Scripts, READMEs and tags are in sync
+        run: python3 tools/sync_tags.py --check
+
+      - name: Dry-run every cookbook
+        run: |
+          set -e
+          d() { echo "--- $1"; python3 tools/dry_run.py "$@" > /dev/null; }
+          d 01-audiobook-public-domain/make_audiobook.py --chapter 01-audiobook-public-domain/sample_chapter.txt --cast 01-audiobook-public-domain/cast.json --out "$O/01.wav"
+          d 02-audio-microdrama/make_episode.py --script 02-audio-microdrama/episode_03.txt --cast 02-audio-microdrama/cast.json --out "$O/02"
+          d 03-quiz-host/make_quiz_host.py --questions 03-quiz-host/questions.json --out "$O/03"
+          d 04-srt-to-voiceover/srt_to_voiceover.py --srt 04-srt-to-voiceover/explainer_hi.srt --voice Vasudha --language hi-IN --out "$O/04.wav"
+          d 05-game-localisation/localise_and_voice.py --translations 05-game-localisation/sample_translations.json --languages hi-IN --out "$O/05"
+          d 06-ad-variants/ad_variants.py --ad 06-ad-variants/ad.json --out "$O/06"
+          d 08-talking-toy-raspberry-pi/talking_toy.py render --phrases 08-talking-toy-raspberry-pi/phrases.json --out "$O/08"
+          d 09-listen-to-article/article_to_audio.py --article 09-listen-to-article/sample_article.md --voice Shivani --language hi-IN --out "$O/09"
+          d 10-training-modules/pptx_to_training_audio.py --deck 10-training-modules/sample_deck.pptx --voice Yashraj --language hi-IN --out "$O/10"
+          d 11-brand-voice-cloning/brand_voice_campaign.py --translations 11-brand-voice-cloning/sample_translations.json --out "$O/11"
+          d 12-smart-home-announcements/announce_proxy.py prerender --cache "$O/12"
+          d 12-smart-home-announcements/announce_proxy.py selftest --cache "$O/12"
+          d 13-discharge-instructions/make_discharge_pack.py render --draft 13-discharge-instructions/sample_approved.json --out "$O/13"
+          d 14-narration-server/narration_server.py bench --words-per-sec 200 --out "$O/14"
+          d 15-hourly-news-bulletin/make_bulletin.py --scripts 15-hourly-news-bulletin/sample_scripts.json --time 18:00 --out "$O/16"
+          d 16-brand-pronunciation/brand_lexicon.py audition --no-suggest --out "$O/19/audition"
+          d 16-brand-pronunciation/brand_lexicon.py render --out "$O/19/render"
+          d 17-podcast-production/produce_episode.py --script 17-podcast-production/episode_07.txt --show 17-podcast-production/show.json --notes 17-podcast-production/sample_notes.json --out "$O/21/episode_07"
+          d 18-station-announcements/make_announcements.py --translations 18-station-announcements/sample_translations.json --out "$O/22"
+          d 19-team-meeting-minutes/meeting_to_minutes.py --no-llm --poll 0 --out "$O/27"
+          d 19-team-meeting-minutes/make_sample_meeting.py --out "$O/27/standup.wav"
+          d 20-live-call-captions/live_call_captions.py make-call --out "$O/32/call.wav"
+          d 20-live-call-captions/live_call_captions.py caption --audio "$O/32/call.wav" --no-browser --out "$O/32"
+          d 21-hybrid-meeting-transcripts/hybrid_transcript.py --no-llm --poll 0 --out "$O/34"
+          d 21-hybrid-meeting-transcripts/make_sample_meeting.py --out "$O/34/review.wav"
+          d 22-regional-subtitles/make_subtitles.py --no-hinglish --poll 0 --out "$O/35"
+          d 22-regional-subtitles/make_sample_vlog.py --out "$O/35/vlog.wav"
+          d 24-hands-free-field-forms/voice_form_filler.py make-sample --out "$O/42/answers"
+          d 24-hands-free-field-forms/voice_form_filler.py fill --answers "$O/42/answers" --no-llm --out "$O/42"
+          d 25-live-lecture-captions/lecture_captions.py make-lecture --out "$O/45/lecture.wav"
+          d 25-live-lecture-captions/lecture_captions.py caption --audio "$O/45/lecture.wav" --no-browser --session-minutes 0.5 --out "$O/45"
+          d 26-front-desk-phrasebook/front_desk_phrasebook.py make-sample --out "$O/49/visitors"
+          d 26-front-desk-phrasebook/front_desk_phrasebook.py listen --audio "$O/49/visitors" --no-llm --out "$O/49"
+          d 27-reading-fluency/reading_fluency.py make-sample --out-dir "$O/50/readings"
+          d 27-reading-fluency/reading_fluency.py assess --out "$O/50"
+          d 28-clinic-appointment-booking/book_appointments.py make-sample --out "$O/57/calls"
+          d 28-clinic-appointment-booking/book_appointments.py answer --audio "$O/57/calls" --no-llm --out "$O/57"
+          d 29-viva-voice-tutor/viva_tutor.py make-sample --out "$O/62/answers"
+          d 29-viva-voice-tutor/viva_tutor.py practise --answers "$O/62/answers" --no-llm --out "$O/62"
+          d 30-spoken-english-coach/coach_english.py make-sample --out "$O/63/learner"
+          d 30-spoken-english-coach/coach_english.py coach --audio "$O/63/learner" --no-llm --out "$O/63"
+          d 23-voice-note-archive/voice_note_archive.py index --no-llm --poll 0 --db "$O/36/archive.db"
+          d 23-voice-note-archive/voice_note_archive.py search payment --db "$O/36/archive.db"
+          d 23-voice-note-archive/make_sample_export.py --out "$O/36/export"
+          d 31-payment-soundbox/online/announce_payment.py --out "$O/31on"
+          d 31-payment-soundbox/offline/make_soundbox.py prerender --out "$O/31off"
+          d 31-payment-soundbox/offline/make_soundbox.py announce --out "$O/31off"
+          d 32-accessible-textbook/make_talking_book.py prepare --out "$O/32"
+          d 32-accessible-textbook/make_talking_book.py render --spoken "$O/32/spoken.json"
+          d 33-live-compliance-monitor/monitor_compliance.py make-call --out "$O/33/call.wav"
+          d 33-live-compliance-monitor/monitor_compliance.py monitor --audio "$O/33/call.wav" --no-browser --out "$O/33"
+          d 34-call-archive-pipeline/archive_calls.py make-sample --out "$O/34arch/calls"
+          d 34-call-archive-pipeline/archive_calls.py archive --poll 0 --out "$O/34arch/archive"
+          d 34-call-archive-pipeline/archive_calls.py evaluate --poll 0 --out "$O/34arch/eval"
+          d 34-call-archive-pipeline/archive_calls.py search payment --archive "$O/34arch/archive/archive.jsonl"
+          d 35-bilingual-readalong/make_readalong.py --out "$O/35"
+          d 36-shorts-voiceover-factory/make_shorts.py --no-video --out "$O/36"
+          d 37-live-cricket-commentary/commentate_match.py --no-llm --out "$O/37"
+          d 38-catalogue-audio/voice_catalogue.py --no-llm --out "$O/38"
+          d 38-catalogue-audio/voice_catalogue.py --catalogue 38-catalogue-audio/catalogue_week2.csv --no-llm --out "$O/38"
+          d 39-guided-workout-timelines/make_session.py --session 39-guided-workout-timelines/session.json --out "$O/39"
+          d 40-field-survey-recordings/fill_survey_forms.py make-sample --out "$O/40/recordings"
+          d 40-field-survey-recordings/fill_survey_forms.py fill --poll 0 --out "$O/40/survey"
+          d 40-field-survey-recordings/fill_survey_forms.py check --answers "$O/40/survey/interviews"
+          d 41-long-audio-over-rest/transcribe_in_pieces.py make-sample --out "$O/41/report.wav"
+          d 41-long-audio-over-rest/transcribe_in_pieces.py transcribe --out "$O/41/out"
+          d 41-long-audio-over-rest/transcribe_in_pieces.py transcribe --audio "$O/41/report.wav" --carry chain --out "$O/41/beeps"
+          d 41-long-audio-over-rest/transcribe_in_pieces.py compare --poll 0 --out "$O/41/compare"
+          d 42-voice-product-search/search_by_voice.py make-sample --out "$O/42vs/recordings"
+          d 42-voice-product-search/search_by_voice.py search --audio "$O/42vs/recordings" --out "$O/42vs/search"
+          d 43-restaurant-voice-ordering/take_orders.py make-sample --out "$O/43/calls"
+          d 43-restaurant-voice-ordering/take_orders.py answer --audio "$O/43/calls" --no-llm --out "$O/43/out"
+          d 44-voice-pension-form/fill_form.py make-sample --out "$O/44/applicants"
+          d 44-voice-pension-form/fill_form.py fill --audio "$O/44/applicants" --out "$O/44/out"
+          d 45-call-anonymiser/anonymise_calls.py make-sample --out "$O/45/calls"
+          d 45-call-anonymiser/anonymise_calls.py anonymise --audio "$O/45/calls" --out "$O/45/out"
+
+      - name: Smoke-test cookbooks 46 to 57 (each has its own tests/test_smoke.py)
+        run: |
+          set -e
+          for t in 4[6-9]-*/tests/test_smoke.py 5[0-7]-*/tests/test_smoke.py; do echo "--- $t"; python3 "$t"; done
+
+      - name: Telegram bot compiles (it needs a live bot token to run)
+        run: python3 -m py_compile 07-indic-character-bot/indic_voice_bot.py
