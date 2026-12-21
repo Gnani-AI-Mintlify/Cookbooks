@@ -19,6 +19,7 @@ Each project (we call them "cookbooks" or "recipes") is a folder with a small pr
 11. [Good habits](#good-habits)
 12. [If you see "Retrying"](#if-you-see-retrying)
 13. [For maintainers](#for-maintainers)
+14. [License](#license)
 
 ## New here? Start with this
 
@@ -333,3 +334,9 @@ This is normal. It isn't stuck, and only that one line takes longer. If all 4 tr
 - `tools/client_block.py` also retries empty audio and temporary 429/5xx responses (`TRIES` at the top). Change it there and run `sync_tags.py`.
 - `sync_tags.py` refreshes the "Full script" block (folded at the bottom of each cookbook README) from the script, so edit the script, never the README copy.
 - Each cookbook README follows the same beginner-first layout: plain summary, folder map, one-time setup, step-by-step run, make it your own, troubleshooting, diagram explained, then developer notes. Keep new cookbooks to it.
+
+## License
+
+The cookbooks are released under the [Apache License 2.0](LICENSE). You can use, change and share the code, including in commercial products, as long as you keep the licence and copyright notices and say which files you changed.
+
+The licence covers the code and samples in this repository. Calling Gnani's Timbre, Prisma and Evon still needs your own Gnani API key, and that use follows Gnani's terms of service.
