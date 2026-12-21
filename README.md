@@ -1,4 +1,4 @@
-# Timbre 3 cookbooks
+# Gnani AI Cookbooks
 
 Fifty-seven ready-made projects that show what you can build with Gnani's voice AI: audiobooks, radio ads, quiz hosts, talking textbooks, live captions, meeting notes, phone booking lines and more.
 
