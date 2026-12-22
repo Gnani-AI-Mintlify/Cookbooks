@@ -1,6 +1,6 @@
 # Gnani AI Cookbooks
 
-Fifty-seven ready-made projects that show what you can build with Gnani's voice AI: audiobooks, radio ads, quiz hosts, talking textbooks, live captions, meeting notes, phone booking lines and more.
+Sixty-six ready-made projects that show what you can build with Gnani's voice AI: audiobooks, radio ads, quiz hosts, talking textbooks, live captions, meeting notes, phone booking lines and more.
 
 Each project (we call them "cookbooks" or "recipes") is a folder with a small program, sample files to try it on, and a step-by-step guide. You don't need to write any code to try one. If you can copy and paste a command, you can run it.
 
@@ -23,7 +23,7 @@ Each project (we call them "cookbooks" or "recipes") is a folder with a small pr
 
 ## New here? Start with this
 
-1. **Listen first.** Cookbooks 01 to 45 each have a `sample.mp3` showing what they make (31 has one in each of its two folders). Open a few and pick the one you like. Cookbooks 46 to 57 come with sample input recordings instead, and you hear the result when you run them.
+1. **See or hear the result first.** Cookbooks 01 to 45 and 65 to 67 each have a `sample.mp3` showing what they make (31 has one in each of its two folders). Cookbooks 58 to 60 and 62 to 64 work with text only, so they have a sample result file to read instead. Open a few and pick the one you like. Cookbooks 46 to 57 come with sample input recordings, and you hear the result when you run them.
 2. **Start with an easy one.** [01 Audiobook](01-audiobook-public-domain) or [03 Quiz host](03-quiz-host) take about 15 minutes and cost ₹1 to ₹2.
 3. **Open that folder's README** and follow "Run it, step by step". It walks you through installing Python, getting a key, and running the program, on Windows or Mac.
 4. **Test for free first.** Every cookbook has a "test it for free" step that pretends to call Gnani, so you see what will happen and what it will cost before you pay anything.
@@ -32,9 +32,9 @@ Each project (we call them "cookbooks" or "recipes") is a folder with a small pr
 
 | Word | What it means |
 |---|---|
-| **Timbre 3** | Gnani's **text-to-speech**: you send text, you get back spoken audio. Used by every cookbook. |
-| **Prisma** | Gnani's **speech-to-text**: you send audio, you get back the words that were said. Used by cookbooks 19 to 30, 33, 34 and 40 to 57. |
-| **Evon** | Gnani's **AI writing model** (like ChatGPT). Cookbooks use it to translate, rewrite or summarise text. It uses the same key as Timbre and Prisma. |
+| **Timbre 3** | Gnani's **text-to-speech**: you send text, you get back spoken audio. Used by most cookbooks. |
+| **Prisma** | Gnani's **speech-to-text**: you send audio, you get back the words that were said. Used by cookbooks 11, 19 to 30, 33, 34, 40 to 57 and 65 to 67. |
+| **Evon** | Gnani's **AI writing model** (like ChatGPT). Cookbooks use it to translate, rewrite or summarise text. It uses the same key as Timbre and Prisma. Cookbooks 58 to 60 and 62 to 64 use only Evon. |
 | **API key** | A private password that lets the programs use Gnani's services and bills your account. You get it at [app.gnani.ai](https://app.gnani.ai). It starts with `vach_`. |
 | **`.env` file** | A small text file where you paste your API key, so the program can read it. Each cookbook has a `.env.example` you copy to make one. |
 | **Terminal** | A window where you type commands. PowerShell on Windows, Terminal on a Mac. |
@@ -57,7 +57,7 @@ Cookbooks/
 │   ├── make_audiobook.py      <- the program you run
 │   ├── sample_chapter.txt     <- sample input (edit to use your own)
 │   ├── cast.json              <- sample settings (edit to change voices)
-│   ├── sample.mp3             <- what the result sounds like (cookbooks 01 to 45)
+│   ├── sample.mp3             <- what the result sounds like (cookbooks 01 to 45 and 65 to 67)
 │   ├── .env.example           <- key template for just this cookbook
 │   └── requirements.txt       <- add-ons for just this cookbook
 ├── 02-audio-microdrama/       <- every cookbook folder follows the same pattern
@@ -80,6 +80,12 @@ Cookbooks/
 ├── 46-realtime-voice-agent/    <- 46 to 57 have a tests/ folder and preview with --dry-run (see each README)
 ├── ...
 ├── 57-accessibility-widget/
+├── 58-support-ticket-router/  <- 58 to 60 and 62 to 64 work with text only, so they have no sample.mp3
+├── ...
+├── 64-bot-safety-tests/
+├── 65-live-voice-translator/
+├── 66-livekit-hotel-agent/    <- 66 and 67 need their own .venv (see each README)
+├── 67-pipecat-plan-advisor/
 ├── tools/                     <- shared helpers (you only ever run dry_run.py)
 └── .github/                   <- automatic checks for maintainers. Ignore it.
 ```
@@ -90,7 +96,7 @@ The `tools` folder holds files the cookbooks share:
 
 | File | What it's for | Will you use it? |
 |---|---|---|
-| [tools/dry_run.py](tools/dry_run.py) | Runs cookbooks 01 to 45 for free against a pretend Gnani service (46 to 57 have a `--dry-run` option built in) | Yes, in the "test it for free" step |
+| [tools/dry_run.py](tools/dry_run.py) | Runs cookbooks 01 to 45 for free against a pretend Gnani service (46 to 57 have a `--dry-run` option built in, and 58 onwards have their own `dry_run.py`) | Yes, in the "test it for free" step |
 | [tools/tags.json](tools/tags.json) | The official list of voices and audio tags | No (maintainers only) |
 | [tools/sync_tags.py](tools/sync_tags.py) | Copies that list and the shared code into every program | No (maintainers only) |
 | [tools/client_block.py](tools/client_block.py) | The shared code every program uses to talk to Timbre 3 | No (maintainers only) |
@@ -136,6 +142,19 @@ The `tools` folder holds files the cookbooks share:
 | 37 | [Live Hindi cricket commentary](37-live-cricket-commentary) | Spoken Hindi commentary for every ball of a match from a scoring app's feed, with excited calls for fours, sixes and wickets and the exact score after each over | Nothing extra | Intermediate |
 | 38 | [Product catalogue audio for online stores](38-catalogue-audio) | Each product's name and description spoken in Hindi, English, Marathi and Tamil, made again only when a product changes | Nothing extra | Intermediate |
 
+### Work with written text (Evon only)
+
+These cookbooks have no audio. Each one has a sample result file to read instead of a `sample.mp3`.
+
+| # | Cookbook | What you get | Needs | Level |
+|---|---|---|---|---|
+| 58 | [Support ticket router for Indian languages](58-support-ticket-router) | Chats and emails sorted into queues and priorities as JSON, with an accuracy report on your own labelled tickets | Nothing extra | Beginner |
+| 59 | [Bank complaint triage with reasoning](59-bank-complaint-triage) | Each complaint sorted into an RBI Ombudsman category, with the AI's reasoning, the date the customer may go to the Ombudsman, and a draft reply in the customer's language | Nothing extra | Beginner |
+| 60 | [Circular and notice digest](60-circular-digest) | A pile of circulars, policies or notices, as PDFs or links, turned into a one-page digest in the reader's language: what changed, who it affects, what to do, with the page and exact words behind each point | Nothing extra | Beginner |
+| 62 | [Credit memo from relationship manager notes](62-credit-memo) | A draft credit memo from Hindi-English visit notes, with the source sentence beside every fact and a list of what is still missing | Nothing extra | Beginner |
+| 63 | [Swap OpenAI for Gnani Evon](63-swap-openai-for-evon) | The few-line change that moves an OpenAI app to Evon, and a side-by-side report of both apps' answers to your own Indian-language questions | Nothing extra (your own OpenAI key is optional) | Beginner |
+| 64 | [Safety test suite for Indian-language bots](64-bot-safety-tests) | 30 tricky messages in 10 Indian languages sent to your bot, and a report of every one that got through: leaked secrets, rude replies and off-topic answers | Nothing extra | Beginner |
+
 ### Turn speech into text (Prisma, often with Evon)
 
 | # | Cookbook | What you get | Needs | Level |
@@ -177,6 +196,9 @@ The `tools` folder holds files the cookbooks share:
 | 46 | [Realtime voice agent with interruption handling](46-realtime-voice-agent) | A voice agent that stops talking the moment the caller does, with latency per turn and a browser playground | A web browser (optional) | Advanced |
 | 51 | [Live agent assist](51-live-agent-assist) | Live captions and playbook suggestions on a call-centre agent's screen during the call | Nothing extra | Advanced |
 | 57 | [Voice accessibility widget for any website](57-accessibility-widget) | One script tag that gives a website "Listen in Hindi, Tamil or English" and spoken navigation | A web browser | Advanced |
+| 65 | [Live translator in your own voice](65-live-voice-translator) | You speak Tamil and the other person hears Hindi, about two seconds later in a stock voice or about three in your own cloned voice, with the delay of every sentence | A web browser and microphone (optional) | Advanced |
+| 66 | [LiveKit phone agent for hotel bookings](66-livekit-hotel-agent) | A LiveKit Hindi voice agent that answers calls in Hindi or English, reads the booking back and saves it after a yes | Nothing extra for the sample calls; a LiveKit project and a phone number for real calls | Advanced |
+| 67 | [Telecom plan advisor with Pipecat](67-pipecat-plan-advisor) | A Pipecat voice bot that hears a caller's usage in Hindi, picks the cheapest recharge plan that covers it and says the exact price | About 300 MB of free disk space | Advanced |
 
 ## How to run any cookbook
 
@@ -189,7 +211,7 @@ Every cookbook's README has a section called **Run it, step by step** with exact
 5. Test for free with the dry run.
 6. Run it for real and open the result in the `out` folder.
 
-Direct links: [01](01-audiobook-public-domain/README.md#run-it-step-by-step) · [02](02-audio-microdrama/README.md#run-it-step-by-step) · [03](03-quiz-host/README.md#run-it-step-by-step) · [04](04-srt-to-voiceover/README.md#run-it-step-by-step) · [05](05-game-localisation/README.md#run-it-step-by-step) · [06](06-ad-variants/README.md#run-it-step-by-step) · [07](07-indic-character-bot/README.md#run-it-step-by-step) · [08](08-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [09](09-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#step-1-get-your-free-gnani-api-key) · [47](47-docs-support-agent/README.md#step-1-get-your-free-gnani-api-key) · [48](48-post-call-qa-scorecards/README.md#step-1-get-your-free-gnani-api-key) · [49](49-mock-interview-coach/README.md#step-1-get-your-free-gnani-api-key) · [50](50-cross-language-dubbing/README.md#step-1-get-your-free-gnani-api-key) · [51](51-live-agent-assist/README.md#step-1-get-your-free-gnani-api-key) · [52](52-voice-crm-logger/README.md#step-1-get-your-free-gnani-api-key) · [53](53-standup-action-items/README.md#step-1-get-your-free-gnani-api-key) · [54](54-voice-sql-runner/README.md#step-1-get-your-free-gnani-api-key) · [55](55-pronunciation-coach/README.md#step-1-get-your-free-gnani-api-key) · [56](56-delivery-pod-logger/README.md#step-1-get-your-free-gnani-api-key) · [57](57-accessibility-widget/README.md#step-1-get-your-free-gnani-api-key)
+Direct links: [01](01-audiobook-public-domain/README.md#run-it-step-by-step) · [02](02-audio-microdrama/README.md#run-it-step-by-step) · [03](03-quiz-host/README.md#run-it-step-by-step) · [04](04-srt-to-voiceover/README.md#run-it-step-by-step) · [05](05-game-localisation/README.md#run-it-step-by-step) · [06](06-ad-variants/README.md#run-it-step-by-step) · [07](07-indic-character-bot/README.md#run-it-step-by-step) · [08](08-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [09](09-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#step-1-get-your-free-gnani-api-key) · [47](47-docs-support-agent/README.md#step-1-get-your-free-gnani-api-key) · [48](48-post-call-qa-scorecards/README.md#step-1-get-your-free-gnani-api-key) · [49](49-mock-interview-coach/README.md#step-1-get-your-free-gnani-api-key) · [50](50-cross-language-dubbing/README.md#step-1-get-your-free-gnani-api-key) · [51](51-live-agent-assist/README.md#step-1-get-your-free-gnani-api-key) · [52](52-voice-crm-logger/README.md#step-1-get-your-free-gnani-api-key) · [53](53-standup-action-items/README.md#step-1-get-your-free-gnani-api-key) · [54](54-voice-sql-runner/README.md#step-1-get-your-free-gnani-api-key) · [55](55-pronunciation-coach/README.md#step-1-get-your-free-gnani-api-key) · [56](56-delivery-pod-logger/README.md#step-1-get-your-free-gnani-api-key) · [57](57-accessibility-widget/README.md#step-1-get-your-free-gnani-api-key) · [58](58-support-ticket-router/README.md#run-it-step-by-step) · [59](59-bank-complaint-triage/README.md#run-it-step-by-step) · [60](60-circular-digest/README.md#run-it-step-by-step) · [62](62-credit-memo/README.md#run-it-step-by-step) · [63](63-swap-openai-for-evon/README.md#run-it-step-by-step) · [64](64-bot-safety-tests/README.md#run-it-step-by-step) · [65](65-live-voice-translator/README.md#run-it-step-by-step) · [66](66-livekit-hotel-agent/README.md#run-it-step-by-step) · [67](67-pipecat-plan-advisor/README.md#run-it-step-by-step)
 
 ### Want to try many cookbooks? Set up once in this main folder
 
@@ -264,9 +286,9 @@ For cookbooks 01 to 45, `tools/dry_run.py` runs a program against a pretend Gnan
 python ../tools/dry_run.py ad_variants.py
 ```
 
-Cookbooks 46 to 57 have this built in: add `--dry-run` to the command, as their READMEs show.
+Cookbooks 46 to 57 have this built in: add `--dry-run` to the command, as their READMEs show. Cookbooks 58 onwards each have their own `dry_run.py`, so their folder works on its own.
 
-In cookbooks 01 to 45, Evon (the AI writing model) is not pretended, so each README shows the flag or sample file to use instead during a dry run.
+In cookbooks 01 to 45 and 58 to 65, Evon (the AI writing model) is not pretended, so each README shows the flag or sample file to use instead during a dry run.
 
 ## Pricing
 
@@ -279,7 +301,7 @@ Pay-as-you-go rates from [app.gnani.ai](https://app.gnani.ai), as of 25 Nov 2026
 | Prisma realtime (`prisma-v3.0`, `prisma-v2.5`) | Live speech to text | ₹20 per hour of audio | 20 at the same time |
 | Evon (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input | 1 request a second, 60 a minute; 64K input tokens; 20 tool calls per request |
 
-A **token** is roughly a short word or part of a word. Every cookbook's Cost section gives the real characters, audio seconds and tokens of its sample run, so you can work out your own cost. Voice cloning (cookbook 11) is not on this rate card, so ask Gnani for its price.
+A **token** is roughly a short word or part of a word. Every cookbook's Cost section gives the real characters, audio seconds and tokens of its sample run, so you can work out your own cost. Speaking in a cloned voice (cookbooks 11 and 65) costs the same as Timbre, ₹18 per 10,000 characters. The price of making the clone itself is not published yet, so ask Gnani. See [voice cloning limits](https://docs.gnani.ai/api/VC/limits).
 
 ## Use another AI model instead of Evon
 

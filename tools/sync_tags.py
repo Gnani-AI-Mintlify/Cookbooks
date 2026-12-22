@@ -56,10 +56,10 @@ def main() -> int:
     # A cookbook can also be split into sub-folders (31-payment-soundbox/online/), one level deep.
     for path in sorted([*ROOT.glob("[0-9][0-9]-*/*.py"), *ROOT.glob("[0-9][0-9]-*/*/*.py")]):
         source = path.read_text(encoding="utf-8")
-        if START not in source:
-            continue
-        updated = BLOCK_RE.sub(block, source)
-        updated = CLIENT_RE.sub(lambda _: client, updated)
+        updated = source
+        if START in source:  # text-only cookbooks (58, 59, ...) have no shared blocks, only a README copy to refresh
+            updated = BLOCK_RE.sub(block, source)
+            updated = CLIENT_RE.sub(lambda _: client, updated)
         if args.check and updated != source:
             print(f"OUT OF SYNC  {path.relative_to(ROOT)}")
             problems += 1

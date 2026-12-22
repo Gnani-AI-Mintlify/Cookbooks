@@ -1,0 +1,17 @@
+id,channel,language,text,queue,priority
+F01,chat,Hinglish,"Maine ek baar hi pay kiya tha, bank statement mein do entry dikh rahi hai.",payments,urgent
+F02,chat,Hinglish,Wallet se 899 nikal gaye lekin app bol raha hai payment failed.,payments,urgent
+F03,chat,Hinglish,"Order aaj aana tha, tracking kal se update nahi hua.",orders_delivery,normal
+F04,email,Hinglish,Invoice pe company ka naam kaise add karte hain?,payments,low
+F05,chat,Hinglish,"Kal shaam ko engagement hai, sherwani abhi tak nahi aayi, please help.",orders_delivery,urgent
+F06,chat,Hinglish,"Jo jeans aayi hai uski zip kharab hai, replace kar do.",returns_refunds,normal
+F07,chat,Hinglish,Ye bedsheet king size bed pe fit hogi kya?,product_question,low
+F08,chat,Hinglish,Password badalne ka tarika bata do.,account_login,low
+F09,chat,Hindi,"गलती से दो साड़ियाँ ऑर्डर हो गईं, एक रद्द कर दीजिए।",orders_delivery,normal
+F10,chat,Hindi,"मिक्सर चालू करते ही उसमें से चिंगारी निकली, बच्चा पास ही खड़ा था।",returns_refunds,urgent
+F11,chat,Hindi,मेरे खाते में किसी और का मोबाइल नंबर जुड़ गया है और मुझे ऑर्डर के संदेश आना बंद हो गए।,account_login,urgent
+F12,email,Hindi,"पिकअप वाला कूरियर ले गया, पर वापसी की रसीद नहीं मिली।",returns_refunds,normal
+F13,chat,Marathi,एकाच ऑर्डरचे पैसे माझ्या कार्डवरून परत परत कापले जात आहेत.,payments,urgent
+F14,email,Bengali,"রিফান্ড দেওয়ার কথা ছিল সোমবার, এখনও পাইনি।",returns_refunds,normal
+F15,chat,Tamil,இந்தச் சட்டையை இயந்திரத்தில் துவைக்கலாமா?,product_question,low
+F16,email,English,Your delivery partner called me thrice and was very polite. Please thank him.,other,low

@@ -1,0 +1,12 @@
+{
+  "_note": "What the made-up caller Farhan says. make-sample voices it with Timbre 3. He is not a real person.",
+  "voice": "Devansh",
+  "language": "hi-IN",
+  "turns": [
+    {"id": "t1", "text": "मैं रोज़ करीब दो घंटे वीडियो देखता हूँ, और बाकी बस मैसेज भेजता हूँ।"},
+    {"id": "t2", "text": "अट्ठाईस दिन का चाहिए, और बजट साढ़े तीन सौ रुपये तक है।"},
+    {"id": "t3", "text": "अच्छा, और अगर चौरासी दिन का लूँ तो कितने का पड़ेगा?"},
+    {"id": "t4", "text": "नहीं नहीं, अट्ठाईस दिन वाला ही ठीक है, वही चाहिए।"}
+  ],
+  "expect": {"plan": "video_28", "price_rupees": 319}
+}

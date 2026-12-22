@@ -1,0 +1,276 @@
+{
+  "lender": "Tulsi Vikas Finance, Nashik",
+  "notes_file": "visit_2_godavari_dairy.txt",
+  "status": "incomplete",
+  "notice": "Draft for a credit officer to check. It makes no lending decision and gives no opinion on the loan.",
+  "warning": null,
+  "required_found": 10,
+  "required_total": 17,
+  "missing_fields": [
+    {
+      "field": "registration",
+      "label": "Udyam or other registration",
+      "reason": "Evon's answer is not in the notes, so it was left out",
+      "notes_say": null,
+      "ask": "Is the business registered on Udyam? Ask for the certificate."
+    },
+    {
+      "field": "promoter_contribution",
+      "label": "Owner's own contribution",
+      "reason": "Evon's answer is not in the notes, so it was left out",
+      "notes_say": null,
+      "ask": "How much of their own money will the owner put in?"
+    },
+    {
+      "field": "annual_turnover",
+      "label": "Yearly turnover (stated)",
+      "reason": "the amount is not for a full year",
+      "notes_say": "Turnover abhi mahine ka 22 lakh bata rahe hain, saal ka figure CA se lekar denge.",
+      "ask": "What was last year's turnover, for the full year?"
+    },
+    {
+      "field": "net_profit",
+      "label": "Yearly net profit",
+      "reason": "the notes say this is not known yet",
+      "notes_say": "Profit theek thaak hai bole, number nahi diya.",
+      "ask": "What was last year's net profit, in rupees?"
+    },
+    {
+      "field": "statutory_dues",
+      "label": "Tax returns and dues",
+      "reason": "Evon's answer is not in the notes, so it was left out",
+      "notes_say": null,
+      "ask": "Are GST and income tax returns filed, and is any tax due?"
+    },
+    {
+      "field": "collateral_value",
+      "label": "Collateral value",
+      "reason": "Evon's answer is not in the notes, so it was left out",
+      "notes_say": "Valuation abhi nahi hua.",
+      "ask": "What is the collateral worth, and who valued it?"
+    },
+    {
+      "field": "credit_score",
+      "label": "Credit score",
+      "reason": "Evon's answer is not in the notes, so it was left out",
+      "notes_say": "CIBIL check karna baaki hai.",
+      "ask": "What is the credit bureau score?"
+    }
+  ],
+  "fields": {
+    "visit_date": {
+      "label": "Visit date",
+      "type": "text",
+      "required": true,
+      "status": "found",
+      "value": "15 Dec 2026",
+      "quote": "15 Dec 2026, Kolhapur"
+    },
+    "borrower_name": {
+      "label": "Borrower",
+      "type": "text",
+      "required": true,
+      "status": "found",
+      "value": "Godavari Dairy Foods",
+      "quote": "Firm ka naam Godavari Dairy Foods, partnership hai, Sunita Jadhav aur unke bhai."
+    },
+    "contact_person": {
+      "label": "Person met",
+      "type": "text",
+      "required": false,
+      "status": "found",
+      "value": "Sunita Jadhav",
+      "quote": "Firm ka naam Godavari Dairy Foods, partnership hai, Sunita Jadhav aur unke bhai."
+    },
+    "constitution": {
+      "label": "Constitution",
+      "type": "text",
+      "required": true,
+      "status": "found",
+      "value": "partnership",
+      "quote": "Firm ka naam Godavari Dairy Foods, partnership hai, Sunita Jadhav aur unke bhai."
+    },
+    "registration": {
+      "label": "Udyam or other registration",
+      "type": "text",
+      "required": true,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "Evon's answer is not in the notes, so it was left out"
+    },
+    "business_activity": {
+      "label": "Business activity",
+      "type": "text",
+      "required": true,
+      "status": "found",
+      "value": "Paneer, dahi aur ghee banate hain",
+      "quote": "Paneer, dahi aur ghee banate hain, 8 saal se."
+    },
+    "premises": {
+      "label": "Premises",
+      "type": "text",
+      "required": false,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "Evon's answer is not in the notes, so it was left out"
+    },
+    "years_in_business": {
+      "label": "Years in business",
+      "type": "years",
+      "required": true,
+      "status": "found",
+      "value": 8,
+      "quote": "Paneer, dahi aur ghee banate hain, 8 saal se."
+    },
+    "promoter_experience": {
+      "label": "Owner's experience",
+      "type": "text",
+      "required": false,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "Evon's answer is not in the notes, so it was left out"
+    },
+    "facility_type": {
+      "label": "Type of loan",
+      "type": "text",
+      "required": true,
+      "status": "found",
+      "value": "term loan",
+      "quote": "Requirement: term loan 35 lakh, naya chilling plant lagana hai."
+    },
+    "amount_requested": {
+      "label": "Amount requested",
+      "type": "money",
+      "required": true,
+      "status": "found",
+      "value": 3500000,
+      "quote": "Requirement: term loan 35 lakh, naya chilling plant lagana hai.",
+      "as_written": "35 lakh"
+    },
+    "purpose": {
+      "label": "Purpose of the loan",
+      "type": "text",
+      "required": true,
+      "status": "found",
+      "value": "naya chilling plant lagana hai",
+      "quote": "Requirement: term loan 35 lakh, naya chilling plant lagana hai."
+    },
+    "promoter_contribution": {
+      "label": "Owner's own contribution",
+      "type": "money",
+      "required": true,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "Evon's answer is not in the notes, so it was left out"
+    },
+    "annual_turnover": {
+      "label": "Yearly turnover (stated)",
+      "type": "money",
+      "required": true,
+      "status": "unclear",
+      "value": null,
+      "quote": "Turnover abhi mahine ka 22 lakh bata rahe hain, saal ka figure CA se lekar denge.",
+      "reason": "the amount is not for a full year"
+    },
+    "gst_turnover": {
+      "label": "Yearly turnover (GST returns)",
+      "type": "money",
+      "required": false,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "the words Evon chose don't mention GST"
+    },
+    "net_profit": {
+      "label": "Yearly net profit",
+      "type": "money",
+      "required": true,
+      "status": "unclear",
+      "value": null,
+      "quote": "Profit theek thaak hai bole, number nahi diya.",
+      "reason": "the notes say this is not known yet"
+    },
+    "statutory_dues": {
+      "label": "Tax returns and dues",
+      "type": "text",
+      "required": true,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "Evon's answer is not in the notes, so it was left out"
+    },
+    "existing_loans": {
+      "label": "Existing loans outstanding",
+      "type": "money",
+      "required": true,
+      "status": "found",
+      "value": 0,
+      "quote": "Existing loan koi nahi hai."
+    },
+    "existing_emi": {
+      "label": "Existing EMI per month",
+      "type": "money",
+      "required": false,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "the words Evon chose don't mention EMI"
+    },
+    "collateral": {
+      "label": "Collateral offered",
+      "type": "text",
+      "required": true,
+      "status": "found",
+      "value": "Kagal road wali zameen",
+      "quote": "Collateral mein Kagal road wali zameen denge, papers baad mein dikhayenge."
+    },
+    "collateral_value": {
+      "label": "Collateral value",
+      "type": "money",
+      "required": true,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "Evon's answer is not in the notes, so it was left out"
+    },
+    "guarantor": {
+      "label": "Guarantor",
+      "type": "text",
+      "required": false,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "Evon's answer is not in the notes, so it was left out"
+    },
+    "credit_score": {
+      "label": "Credit score",
+      "type": "score",
+      "required": true,
+      "status": "missing",
+      "value": null,
+      "quote": null,
+      "reason": "Evon's answer is not in the notes, so it was left out"
+    },
+    "site_observations": {
+      "label": "Seen at the site",
+      "type": "text",
+      "required": false,
+      "status": "found",
+      "value": "Plant saaf tha, 6 log kaam kar rahe the",
+      "quote": "Plant saaf tha, 6 log kaam kar rahe the."
+    },
+    "concerns": {
+      "label": "Concerns noted",
+      "type": "text",
+      "required": false,
+      "status": "found",
+      "value": "garmi mein milk supply kam ho jaati hai",
+      "quote": "Concern: garmi mein milk supply kam ho jaati hai."
+    }
+  },
+  "worked_out": []
+}

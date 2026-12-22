@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$heading</title>
+<style>
+  body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1c1c1c; background: #fff;
+         font: 1.05rem/1.6 system-ui, "Nirmala UI", "Noto Sans Devanagari", sans-serif; }
+  h1 { margin-bottom: 0; }
+  .date { color: #555; margin-top: 0; }
+  .warning, .flag { background: #fff3cd; border-left: 4px solid #b36b00; padding: .5rem .8rem; }
+  .doc, .skipped { border-top: 1px solid #ccc; margin-top: 2rem; }
+  .title { font-size: 1.3rem; }
+  .part { font-size: 1.05rem; margin-bottom: .2rem; }
+  .items { margin-top: 0; }
+  .item { margin-bottom: .6rem; }
+  .proof, .item .flag { display: block; font-size: .85rem; }
+  .proof, .source { color: #555; overflow-wrap: anywhere; }
+  @media print { body { margin: 0; font-size: 11pt; } .doc { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>$heading</h1>
+<p class="date">$date</p>
+<p class="warning">$warning</p>
+$body
+</body>
+</html>

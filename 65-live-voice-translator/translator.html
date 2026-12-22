@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live voice translator</title>
+<style>
+  :root { --bg: #f6f7f5; --fg: #17211c; --muted: #5d6b63; --card: #fff; --line: #dce2dd; --accent: #0b6b4f; --on-accent: #fff; --warn: #9a3412; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121815; --fg: #eef3f0; --muted: #9dada4; --card: #1b2420; --line: #33403a; --accent: #6fd3ae; --on-accent: #0c1a14; --warn: #fdba74; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  .muted { color: var(--muted); font-size: .92rem; margin: 4px 0 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  button { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  button.main { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #status { margin: 14px 0; padding: 10px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+  #status.error { color: var(--warn); }
+  #level { height: 6px; border-radius: 3px; background: var(--accent); width: 0; margin-top: 8px; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .said { color: var(--muted); }
+  .told { font-size: 1.35rem; line-height: 1.5; }
+  .told.no { font-size: 1rem; color: var(--warn); }
+  .delay { color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Live voice translator</h1>
+  <p class="muted" id="voice">Connecting…</p>
+  <div class="controls">
+    <button class="main" id="mic" disabled>Use my microphone</button>
+    <button id="sample" disabled>Play the sample</button>
+    <button id="stop" disabled>Stop</button>
+    <label><input type="checkbox" id="headphones"> I'm wearing headphones</label>
+  </div>
+  <p class="muted">Without headphones, the microphone is switched off while the translation plays, so the translator doesn't hear itself.</p>
+  <div id="status" role="status"><span id="message">Ready.</span><div id="level"></div></div>
+  <ol id="list" aria-live="polite"></ol>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let config, socket, context, stream, playEnd = 0, nodes = [];
+
+function say(text, isError) { $("message").textContent = text; $("status").classList.toggle("error", !!isError); }
+function running(on) { $("mic").disabled = $("sample").disabled = on; $("stop").disabled = !on; }
+
+function connect() {   // one connection per run; the server sends its settings first
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(`ws://${location.host}/ws`);
+    ws.binaryType = "arraybuffer";
+    ws.onmessage = (e) => {
+      config = JSON.parse(e.data).data;
+      $("title").textContent = `${config.speak} to ${config.hear}, live`;
+      $("voice").textContent = `You speak ${config.speak}. The other person hears ${config.hear} in ${config.voice}.`;
+      resolve(ws);
+    };
+    ws.onerror = () => reject(new Error("The program isn't running. Start it again in the terminal."));
+  });
+}
+
+function play(buffer) {   // each piece starts when the one before it ends
+  const pcm = new Int16Array(buffer), audio = context.createBuffer(1, pcm.length, config.rate), out = audio.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) out[i] = pcm[i] / 32768;
+  const node = context.createBufferSource();
+  node.buffer = audio; node.connect(context.destination);
+  const at = Math.max(playEnd, context.currentTime + 0.1);
+  node.start(at);
+  playEnd = at + audio.duration;
+  nodes.push(node); node.onended = () => { nodes = nodes.filter((n) => n !== node); };
+}
+
+function row(item) {
+  let li = $("s" + item.n);
+  if (!li) {
+    li = document.createElement("li"); li.id = "s" + item.n;
+    for (const [name, lang] of [["said", config.speak_code], ["told", config.hear_code], ["delay", "en"]]) {
+      const div = document.createElement("div"); div.className = name; div.lang = lang; li.append(div);
+    }
+    $("list").prepend(li);   // newest first, so nobody has to scroll during a conversation
+  }
+  return li.children;
+}
+
+function handle(event, data) {
+  if (event === "heard") { const r = row(data); r[0].textContent = data.heard; r[1].textContent = "…"; }
+  if (event === "spoken") {
+    const r = row(data), d = data.delay;
+    r[1].textContent = data.translation;
+    r[2].textContent = `Heard ${d.total.toFixed(1)} s after you stopped (words ${d.words.toFixed(1)}, translation ${d.translation.toFixed(1)}, first sound ${d.first_sound.toFixed(1)}, queue ${d.queue.toFixed(1)})`;
+  }
+  if (event === "refused") { const r = row(data); r[1].className = "told no"; r[1].textContent = `Not spoken: ${data.problem}. Please say it again.`; }
+  if (event === "done") finish(data.summary + ".");
+  if (event === "error") finish(data.message || data, true);
+}
+
+function finish(text, isError) {
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  $("level").style.width = 0;
+  say(text, isError);
+  running(false);
+}
+
+const WORKLET = `registerProcessor("mic", class extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Int16Array(1024); this.n = 0; }
+  process([input]) {
+    for (const x of input[0] || []) {
+      this.buf[this.n++] = Math.max(-1, Math.min(1, x)) * 32767;
+      if (this.n === 1024) { this.port.postMessage(this.buf.slice()); this.n = 0; }
+    }
+    return true;
+  }
+});`;
+
+async function start(source) {
+  running(true);
+  $("list").textContent = "";
+  try {
+    context = context || new AudioContext();   // made on a click, so the browser lets it play
+    await context.resume();
+    playEnd = 0;
+    if (source === "mic") {
+      say("Allow the microphone when your browser asks.");
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    }
+    socket = await connect();
+    socket.onmessage = (e) => {
+      if (typeof e.data !== "string") return play(e.data);
+      const m = JSON.parse(e.data); handle(m.event, m.data);
+    };
+    socket.onclose = () => { if (!$("stop").disabled) finish("The connection to the program closed.", true); };
+    socket.send(JSON.stringify({ source, rate: context.sampleRate }));
+    if (source === "mic") {
+      if (!context.micReady) { await context.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }))); context.micReady = true; }
+      const ws = socket, worklet = new AudioWorkletNode(context, "mic", { numberOfOutputs: 1 });
+      worklet.port.onmessage = (e) => {
+        const off = !$("headphones").checked && context.currentTime < playEnd + 0.2;
+        const pcm = off ? new Int16Array(e.data.length) : e.data;   // silence keeps the stream at real speed
+        let peak = 0; for (const s of pcm) peak = Math.max(peak, Math.abs(s));
+        if (stream) $("level").style.width = Math.min(100, peak / 200) + "%";
+        if (ws.readyState === 1 && stream) ws.send(pcm.buffer);
+      };
+      context.createMediaStreamSource(stream).connect(worklet);
+      worklet.connect(context.destination);   // keeps it running; it outputs silence
+    }
+    say(source === "mic" ? `Listening. Say one sentence in ${config.speak}, then pause.` : "Playing the sample, silently, into the translator. You hear only the translation.");
+  } catch (err) {
+    if (socket) socket.close();
+    finish(err.name === "NotAllowedError" ? "The browser was not allowed to use the microphone. Click the icon beside the address to allow it." :
+           err.name === "NotFoundError" ? "No microphone was found." : err.message, true);
+  }
+}
+
+$("mic").onclick = () => start("mic");
+$("sample").onclick = () => start("sample");
+$("stop").onclick = () => {
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }   // the microphone goes off at once
+  nodes.forEach((n) => n.stop()); nodes = []; playEnd = 0;
+  say("Stopping…"); $("stop").disabled = true;
+  if (socket && socket.readyState === 1) socket.send(JSON.stringify({ stop: true }));
+};
+connect().then((ws) => { ws.close(); running(false); }).catch((err) => say(err.message, true));
+</script>
+</body>
+</html>

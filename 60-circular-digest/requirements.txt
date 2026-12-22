@@ -1,0 +1,9 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+# Opens the links you give it
+requests~=2.34.2
+python-dotenv~=1.2.4
+# Reads the text in PDF files
+pypdf~=7.4.2
+# Talks to Evon, Gnani's AI writing model
+openai~=3.45.0

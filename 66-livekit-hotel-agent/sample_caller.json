@@ -1,0 +1,27 @@
+{
+  "_note": "Two made-up callers, voiced by Timbre 3 with make-sample. phone stands in for the caller ID that a real phone line gives. turns are what the caller says, in order.",
+  "calls": [
+    {
+      "id": "hindi",
+      "phone": "+91 00000 00001",
+      "language": "hi-IN",
+      "voice": "Harshad",
+      "turns": [
+        "नमस्ते, मुझे पच्चीस दिसंबर से दो रातों के लिए कमरा चाहिए। हम दो लोग हैं।",
+        "डीलक्स कमरा दे दीजिए। नाम रोहन मेहता।",
+        "जी हाँ, पक्का कर दीजिए।"
+      ]
+    },
+    {
+      "id": "english",
+      "phone": "+91 00000 00002",
+      "language": "en-IN",
+      "voice": "Tarika",
+      "turns": [
+        "Hello, I need a room for four people from the twenty ninth of December, for one night.",
+        "The family suite, please. My name is Anita Desai.",
+        "Yes, please confirm it."
+      ]
+    }
+  ]
+}

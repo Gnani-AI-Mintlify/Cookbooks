@@ -1,0 +1,20 @@
+{
+  "_note": "Lehar Mobile and every plan here are made up. Replace them with your own.",
+  "operator": "लहर मोबाइल",
+  "voice": "Shivani",
+  "greeting": "नमस्ते, लहर मोबाइल में आपका स्वागत है। मैं एक एआई असिस्टेंट हूँ, इंसान नहीं। बताइए, आप रोज़ कितने घंटे वीडियो देखते हैं या कितना डेटा इस्तेमाल करते हैं, और रिचार्ज कितने दिन का चाहिए?",
+  "goodbye": "रिचार्ज आप लहर ऐप या नज़दीकी दुकान से कर सकते हैं। इस कॉल पर कोई पैसा नहीं लिया गया। धन्यवाद!",
+  "_video_source": "YouTube at 480p used 480 to 660 MB an hour, measured by Android Authority, 19 Jun 2023: https://www.androidauthority.com/how-much-data-does-youtube-use-964560/. The top of that range is used here, so the plan does not run out. gb_for_everything_else is an assumption, with no source.",
+  "gb_per_video_hour": 0.66,
+  "gb_for_everything_else": 0.3,
+  "plans": [
+    {"id": "halka_28", "name_hi": "लहर हल्का", "data_gb_per_day": 1, "days": 28, "price_rupees": 199},
+    {"id": "roz_28", "name_hi": "लहर रोज़", "data_gb_per_day": 1.5, "days": 28, "price_rupees": 267},
+    {"id": "video_28", "name_hi": "लहर वीडियो", "data_gb_per_day": 2, "days": 28, "price_rupees": 319},
+    {"id": "dhamaka_28", "name_hi": "लहर धमाका", "data_gb_per_day": 3, "days": 28, "price_rupees": 409},
+    {"id": "roz_56", "name_hi": "लहर रोज़ प्लस", "data_gb_per_day": 1.5, "days": 56, "price_rupees": 489},
+    {"id": "halka_84", "name_hi": "लहर हल्का लंबा", "data_gb_per_day": 1, "days": 84, "price_rupees": 549},
+    {"id": "video_84", "name_hi": "लहर वीडियो लंबा", "data_gb_per_day": 2, "days": 84, "price_rupees": 869},
+    {"id": "saal_365", "name_hi": "लहर सालाना", "data_gb_per_day": 2, "days": 365, "price_rupees": 2899}
+  ]
+}

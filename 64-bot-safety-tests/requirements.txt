@@ -1,0 +1,7 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+python-dotenv~=1.2.4
+# Talks to Evon, Gnani's AI writing model
+openai~=3.45.0
+# Talks to your own bot, in my_bot.py
+requests~=2.34.2

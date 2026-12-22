@@ -1,0 +1,6 @@
+[
+  {"heard": "मैं रोज़ करीब 2 घंटे video देखता हूँ और बाकी बस message भेजता हूँ।", "noted": {"action": "usage", "video_hours_per_day": 2}},
+  {"heard": "28 दिन का चाहिए और बजट 350 रुपये तक है।", "noted": {"action": "usage", "days": 28, "budget_rupees": 350}},
+  {"heard": "अच्छा, और अगर 84 दिन का लूँ तो कितने का पड़ेगा?", "noted": {"action": "repeat", "data_gb_per_day": 2, "video_hours_per_day": 2, "days": 84, "budget_rupees": 350}},
+  {"heard": "नहीं नहीं 28 दिन वाला ही ठीक है वही चाहिए", "noted": {"action": "accept", "data_gb_per_day": 2, "video_hours_per_day": 2, "days": 28, "budget_rupees": 350}}
+]

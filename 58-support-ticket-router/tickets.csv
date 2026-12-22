@@ -1,0 +1,41 @@
+id,channel,language,text,queue,priority
+T01,chat,Hindi,"मेरा ऑर्डर पाँच दिन से ""रास्ते में"" दिखा रहा है, अभी तक नहीं आया। कब मिलेगा?",orders_delivery,normal
+T02,chat,Hindi,एक ही कुर्ते के लिए खाते से दो बार पैसे कट गए। एक बार का पैसा वापस कीजिए।,payments,urgent
+T03,email,Hindi,"नमस्ते, साड़ी का रंग फ़ोटो से बिल्कुल अलग निकला। मुझे इसे लौटाना है, प्रक्रिया बता दीजिए।",returns_refunds,normal
+T04,chat,Hindi,"OTP नहीं आ रहा, लॉगिन नहीं हो पा रहा। तीन बार कोशिश कर चुका हूँ।",account_login,normal
+T05,chat,Hindi,यह चादर धोने पर रंग छोड़ती है क्या? ख़रीदने से पहले जानना था।,product_question,low
+T06,email,Hindi,परसों बहन की शादी है और लहंगा अब तक नहीं पहुँचा। कृपया आज ही भिजवाइए।,orders_delivery,urgent
+T07,chat,Hindi,किसी ने मेरे अकाउंट से ऑर्डर कर दिया है और पता भी बदल दिया है। मैंने कुछ नहीं मँगवाया!,account_login,urgent
+T08,email,Hindi,"आपकी पैकिंग बहुत सुंदर थी, माँ को दुपट्टा बहुत पसंद आया। धन्यवाद!",other,low
+T09,chat,Hindi,"जो इलेक्ट्रिक इस्त्री आपसे ली थी, उससे धुआँ निकला और झटका लगा। बदलकर दीजिए।",returns_refunds,urgent
+T10,chat,Hindi,"ऑर्डर अभी निकला नहीं है तो पता बदल दीजिए, मैंने ग़लती से पुराना घर लिख दिया।",orders_delivery,normal
+T11,email,Hindi,"पिछले महीने लौटाए गए जूतों का रिफ़ंड अब तक नहीं आया, जबकि आपने सात दिन कहा था।",returns_refunds,normal
+T12,chat,Hindi,दफ़्तर के लिए GST वाला बिल चाहिए। कहाँ से डाउनलोड करूँ?,payments,low
+T13,chat,Hinglish,Bhai parcel delivered dikha raha hai par mujhe mila hi nahi. Guard ke paas bhi nahi hai.,orders_delivery,normal
+T14,chat,Hinglish,"UPI se payment kiya, paise kat gaye par order confirm nahi hua. Screenshot bhej sakta hoon.",payments,urgent
+T15,chat,Hinglish,Is kurte ka XL size wapas kab aayega stock mein?,product_question,low
+T16,email,Hinglish,"Size chhota aa gaya, L bheja hai maine XL manga tha. Exchange karwa do please.",returns_refunds,normal
+T17,chat,Hinglish,App mein apna naya mobile number kaise daalu? Purana wala ab bhi chal raha hai.,account_login,low
+T18,email,Hinglish,Aap logon ke Jaipur warehouse mein koi job vacancy hai kya?,other,low
+T19,chat,Tamil,என் ஆர்டர் எங்கே இருக்கிறது? மூன்று நாட்களாக எந்தத் தகவலும் இல்லை.,orders_delivery,normal
+T20,chat,Tamil,ஒரே ஆர்டருக்கு இரண்டு முறை பணம் எடுக்கப்பட்டது. உடனே திருப்பித் தாருங்கள்.,payments,urgent
+T21,email,Tamil,வந்த புடவை கிழிந்திருக்கிறது. இதை மாற்றித் தர முடியுமா?,returns_refunds,normal
+T22,chat,Tamil,இந்தப் போர்வை பருத்தியா அல்லது பாலியஸ்டரா?,product_question,low
+T23,chat,Telugu,"నా పాస్‌వర్డ్ మర్చిపోయాను, రీసెట్ లింక్ కూడా రావడం లేదు.",account_login,normal
+T24,chat,Telugu,"రేపు ఉదయం పూజ ఉంది, ఆర్డర్ చేసిన పట్టు చీర ఇంకా రాలేదు.",orders_delivery,urgent
+T25,email,Telugu,తిరిగి పంపిన చెప్పుల డబ్బులు ఇంకా నా ఖాతాలో పడలేదు.,returns_refunds,normal
+T26,chat,Kannada,"ನನ್ನ ಆರ್ಡರ್ ರದ್ದು ಮಾಡಿ, ಇನ್ನೂ ಕಳುಹಿಸಿಲ್ಲ ಅಂತ ತೋರಿಸುತ್ತಿದೆ.",orders_delivery,normal
+T27,chat,Kannada,ಈ ಕುರ್ತಾ ಯಾವ ಬಣ್ಣಗಳಲ್ಲಿ ಸಿಗುತ್ತದೆ?,product_question,low
+T28,email,Kannada,ಕೂಪನ್ ಕೋಡ್ ಹಾಕಿದರೂ ರಿಯಾಯಿತಿ ಸಿಗುತ್ತಿಲ್ಲ.,payments,normal
+T29,chat,Marathi,माझ्या खात्यातून कोणीतरी ऑर्डर केली आहे. कृपया खाते लगेच बंद करा.,account_login,urgent
+T30,chat,Marathi,निळ्याऐवजी हिरवी चादर आली आहे. बदलून मिळेल का?,returns_refunds,normal
+T31,email,Marathi,डिलिव्हरी बॉय खूप उद्धटपणे बोलला. मला तक्रार नोंदवायची आहे.,other,normal
+T32,chat,Marathi,पॅकेट दोन आठवडे झाले तरी आले नाही.,orders_delivery,normal
+T33,chat,Bengali,টাকা কেটে নিয়েছে কিন্তু অর্ডার হয়নি। এখন কী করব?,payments,urgent
+T34,chat,Bengali,শাড়িটা কি হাতে বোনা? কেনার আগে জানতে চাই।,product_question,low
+T35,email,Bengali,"ভুল মাপের জুতো পাঠিয়েছেন, ফেরত দিতে চাই।",returns_refunds,normal
+T36,chat,Gujarati,મારો ઓર્ડર ક્યારે આવશે? ગઈકાલે આવવાનો હતો.,orders_delivery,normal
+T37,email,Gujarati,મારે મારું એકાઉન્ટ કાયમ માટે ડિલીટ કરવું છે.,account_login,normal
+T38,email,English,We run a boutique in Surat and would like to sell your cushion covers. Whom should we speak to?,other,low
+T39,chat,English,The pressure cooker lid flew off while cooking and nearly hit my son. What should I do?,returns_refunds,urgent
+T40,email,English,"I returned a bedsheet and got the refund, and now you have charged my card for it again.",payments,urgent

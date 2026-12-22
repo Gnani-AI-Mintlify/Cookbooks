@@ -1,0 +1,5 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+python-dotenv~=1.2.4
+# OpenAI's own Python library. It talks to Evon too
+openai~=3.45.0

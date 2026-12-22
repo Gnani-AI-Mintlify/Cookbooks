@@ -10,3 +10,5 @@ _overnight/
 # Local only: an old working copy of cookbook 01 (its fixes are in 01 now) and video scripts and references
 /cook1/
 /videos/
+# On hold: Evon's Odia has mistakes. Bring it back once the Odia is better and a native speaker has checked it
+/61-odia-translation/
