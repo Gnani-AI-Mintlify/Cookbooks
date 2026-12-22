@@ -7,11 +7,12 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      O: ${{ runner.temp }}/out
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,6 +23,9 @@ jobs:
 
       - name: Scripts, READMEs and tags are in sync
         run: python3 tools/sync_tags.py --check
+
+      - name: Choose the output folder
+        run: echo "O=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
 
       - name: Dry-run every cookbook
         run: |

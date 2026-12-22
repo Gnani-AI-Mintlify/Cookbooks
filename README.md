@@ -23,7 +23,7 @@ Each project (we call them "cookbooks" or "recipes") is a folder with a small pr
 
 ## New here? Start with this
 
-1. **Listen first.** Every cookbook folder has a `sample.mp3` showing what it makes. Open a few and pick the one you like.
+1. **Listen first.** Cookbooks 01 to 45 each have a `sample.mp3` showing what they make (31 has one in each of its two folders). Open a few and pick the one you like. Cookbooks 46 to 57 come with sample input recordings instead, and you hear the result when you run them.
 2. **Start with an easy one.** [01 Audiobook](01-audiobook-public-domain) or [03 Quiz host](03-quiz-host) take about 15 minutes and cost ₹1 to ₹2.
 3. **Open that folder's README** and follow "Run it, step by step". It walks you through installing Python, getting a key, and running the program, on Windows or Mac.
 4. **Test for free first.** Every cookbook has a "test it for free" step that pretends to call Gnani, so you see what will happen and what it will cost before you pay anything.
@@ -48,7 +48,7 @@ Each project (we call them "cookbooks" or "recipes") is a folder with a small pr
 ## What's in this folder
 
 ```text
-begf cook/
+Cookbooks/
 ├── README.md                  <- you are here
 ├── .env.example               <- key template, if you want one key file for ALL cookbooks
 ├── requirements.txt           <- add-ons for ALL cookbooks at once
@@ -57,7 +57,7 @@ begf cook/
 │   ├── make_audiobook.py      <- the program you run
 │   ├── sample_chapter.txt     <- sample input (edit to use your own)
 │   ├── cast.json              <- sample settings (edit to change voices)
-│   ├── sample.mp3             <- what the result sounds like
+│   ├── sample.mp3             <- what the result sounds like (cookbooks 01 to 45)
 │   ├── .env.example           <- key template for just this cookbook
 │   └── requirements.txt       <- add-ons for just this cookbook
 ├── 02-audio-microdrama/       <- every cookbook folder follows the same pattern
@@ -90,7 +90,7 @@ The `tools` folder holds files the cookbooks share:
 
 | File | What it's for | Will you use it? |
 |---|---|---|
-| [tools/dry_run.py](tools/dry_run.py) | Runs any cookbook for free against a pretend Gnani service | Yes, in every cookbook's "test it for free" step |
+| [tools/dry_run.py](tools/dry_run.py) | Runs cookbooks 01 to 45 for free against a pretend Gnani service (46 to 57 have a `--dry-run` option built in) | Yes, in the "test it for free" step |
 | [tools/tags.json](tools/tags.json) | The official list of voices and audio tags | No (maintainers only) |
 | [tools/sync_tags.py](tools/sync_tags.py) | Copies that list and the shared code into every program | No (maintainers only) |
 | [tools/client_block.py](tools/client_block.py) | The shared code every program uses to talk to Timbre 3 | No (maintainers only) |
@@ -258,13 +258,15 @@ Full list and rules: [Audio tags docs](https://docs.gnani.ai/api/TTS/tts-audio-t
 
 ## Try any cookbook without spending money
 
-`tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would bill. Each cookbook's README gives the exact command in its "test it for free" step. From inside a cookbook folder it looks like this:
+For cookbooks 01 to 45, `tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would bill. Each cookbook's README gives the exact command in its "test it for free" step. From inside a cookbook folder it looks like this:
 
 ```bash
 python ../tools/dry_run.py ad_variants.py
 ```
 
-Evon (the AI writing model) is not pretended, so each README shows the flag or sample file to use instead during a dry run.
+Cookbooks 46 to 57 have this built in: add `--dry-run` to the command, as their READMEs show.
+
+In cookbooks 01 to 45, Evon (the AI writing model) is not pretended, so each README shows the flag or sample file to use instead during a dry run.
 
 ## Pricing
 
@@ -328,6 +330,7 @@ This is normal. It isn't stuck, and only that one line takes longer. If all 4 tr
 
 ## For maintainers
 
+- To report a security problem, see [SECURITY.md](SECURITY.md).
 - To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook on each push, with no API key or credits.
 - The root `requirements.txt` pins the versions last tested. Each cookbook's own `requirements.txt` uses the same versions, so bump them together and re-run every cookbook.
 - `tools/tags.json` holds the Timbre 3 model ID, the 12 tags and the 13 voices, and `tools/client_block.py` holds the API client every script uses. Edit either, then run `python3 tools/sync_tags.py` to update every script. `--check` fails if anything is out of sync or a sample uses an unknown tag.
@@ -338,5 +341,7 @@ This is normal. It isn't stuck, and only that one line takes longer. If all 4 tr
 ## License
 
 The cookbooks are released under the [Apache License 2.0](LICENSE). You can use, change and share the code, including in commercial products, as long as you keep the licence and copyright notices and say which files you changed.
+
+The people, phone numbers, addresses and businesses in the sample files are made up. Any match with real ones is a coincidence, so please don't call or message them.
 
 The licence covers the code and samples in this repository. Calling Gnani's Timbre, Prisma and Evon still needs your own Gnani API key, and that use follows Gnani's terms of service.

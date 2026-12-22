@@ -329,7 +329,7 @@ On a Mac, type `python3` wherever this section says `python`.
 
 Exported help centres (Zendesk, Freshdesk, Notion) usually export to Markdown or HTML; convert HTML to Markdown first.
 
-**Answer WhatsApp voice notes.** Run `python whatsapp.py` to answer the sample Tamil voice note. To go live, add `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_VERIFY_TOKEN` to `.env`, run `python whatsapp.py --serve --send`, expose port 8795 with a tunnel such as ngrok, and set that address as the webhook in Meta's developer console.
+**Answer WhatsApp voice notes.** Run `python whatsapp.py` to answer the sample Tamil voice note. To go live, add `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN` (any long random text you choose) and `WHATSAPP_APP_SECRET` (Meta's developer console, **App settings > Basic**) to `.env`, run `python whatsapp.py --serve --send`, expose port 8795 with a tunnel such as ngrok, and set that address as the webhook in Meta's developer console. The program checks Meta's signature on every message with the app secret and ignores anything WhatsApp didn't send.
 
 ## Troubleshooting
 
@@ -377,7 +377,7 @@ Run `python support_agent.py --help` for the same list.
 | `questions` | required | a spoken question (WAV) or a folder of them |
 | `--ask` | - | type a question instead of speaking it |
 | `--mic` | off | ask one question through the microphone |
-| `--docs` | `/home/claude/repo/47-docs-support-agent/samples/docs` | folder of Markdown help articles |
+| `--docs` | `samples/docs` | folder of Markdown help articles |
 | `--language` | `hi-IN` | language to answer in |
 | `--voice` | `Kalpana` | Timbre voice |
 | `--min-score` | `1.5` | search score below which it says it doesn't know |

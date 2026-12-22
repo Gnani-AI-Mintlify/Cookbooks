@@ -244,7 +244,7 @@ OTP_WORDS = {norm(w) for w in ("ओटीपी", "otp", "पिन", "pin", "cv
 PINCODE_WORDS = {norm(w) for w in ("कोड", "code", "pincode", "पिनकोड")}  # "पिन कोड" is an address, not an OTP
 ACCOUNT_WORDS = {norm(w) for w in ("अकाउंट", "खाता", "खाते", "account", "कार्ड", "card", "लोन", "loan")}
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-# Transcripts often space an email out or spell it: "sunita @ gmail.com", "sunita at the rate gmail dot com".
+# Transcripts often space an email out or spell it: "sunita @ example.com", "sunita at the rate example dot com".
 SPACED_EMAIL_RE = re.compile(r"([\w.+-]+) ?(?:@|at the rate|at) ?([\w-]+)((?: ?(?:\.|dot) ?(?:com|in|co|org|net|edu|gov|io))+)(?![\w])",
                              re.IGNORECASE)
 PAN_RE = re.compile(r"^[a-z]{5}\d{4}[a-z]$")

@@ -6,9 +6,11 @@ Thanks for helping improve the Timbre 3 cookbooks. Fixes, clearer explanations a
 
 Open an issue with the bug template. Include the cookbook number, the command you ran, and the full error or `Retrying` lines. Never paste your API key or bot token.
 
+Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md).
+
 ## Fix or improve a cookbook
 
-1. Set up as in the main [README](README.md#quick-start), with `pip install -r requirements.txt`.
+1. Set up as in the main [README](README.md#how-to-run-any-cookbook), with `pip install -r requirements.txt`.
 2. Edit the script, never the "Full script" copy in its README. Then run:
 
    ```bash
@@ -33,7 +35,7 @@ Everything goes through GitHub: an issue to agree on the idea, then a pull reque
 
 1. **Propose it first.** Open an issue with the **New cookbook idea** template. Say what people would build, who it's for, and which Timbre 3 features it shows. This saves you building something that overlaps an existing cookbook.
 2. **Wait for a maintainer to reply.** They'll say yes, suggest changes, or point you to a cookbook that already covers it. Once it's agreed, they'll confirm the number your cookbook will use.
-3. **Fork the repo and make a branch**, for example `cookbook/46-short-name`.
+3. **Fork the repo and make a branch**, for example `cookbook/58-short-name`.
 4. **Build the cookbook** following the checklist below.
 5. **Open a pull request** to `main`. Link the issue (`Closes #123`) and fill in every box in the pull request template.
 6. **Pass CI and review.** CI checks that the script and README are in sync and dry-runs every cookbook. A maintainer will listen to your `sample.mp3`, run it, and may ask for changes. Push fixes to the same branch.
@@ -43,7 +45,7 @@ Built a project with Timbre 3 that isn't a cookbook (an app, a demo, a product)?
 
 ### What a cookbook needs
 
-- Use the next free number after the last folder (for example `46-short-name/`), with one runnable script, sample input, a `README.md` and a short `sample.mp3`.
+- Use the next free number after the last folder (for example `58-short-name/`), with one runnable script, sample input, a `README.md` and a short `sample.mp3`.
 - Follow the README layout the others use: What you need, Setup, How it works, numbered steps, Full script, Run it, tips, Cost, Next steps.
 - Paste the API client block between the `timbre-client:start` and `timbre-client:end` markers (copy it from any script), then run `sync_tags.py`.
 - Use only the tags and voices in [tools/tags.json](tools/tags.json).

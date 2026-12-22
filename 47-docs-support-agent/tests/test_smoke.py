@@ -49,5 +49,20 @@ def test_preview():
     run(live=False)
 
 
+def test_webhook_signature():
+    """The live webhook must only accept bodies signed with the app secret."""
+    import hashlib
+    import hmac
+    sys.path.insert(0, str(FOLDER))
+    from whatsapp import signature_ok
+    good = "sha256=" + hmac.new(b"secret", b"{}", hashlib.sha256).hexdigest()
+    assert signature_ok("secret", b"{}", good)
+    assert not signature_ok("secret", b"{ }", good)
+    assert not signature_ok("other", b"{}", good)
+    assert not signature_ok("secret", b"{}", None)
+    print("PASS  webhook signature check")
+
+
 if __name__ == "__main__":
+    test_webhook_signature()
     run(live="--live" in sys.argv)

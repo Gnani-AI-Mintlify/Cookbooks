@@ -411,7 +411,7 @@ Run `python voice_agent.py --help` for the same list.
 |---|---|---|
 | `--caller` | - | WAV of a caller to simulate a call (16 kHz mono works best) |
 | `--mic` | off | talk to the agent through your microphone and speakers |
-| `--prompt` | `/home/claude/repo/46-realtime-voice-agent/samples/agent_prompt.txt` | system prompt file for the agent |
+| `--prompt` | `samples/agent_prompt.txt` | system prompt file for the agent |
 | `--language` | `hi-IN` | agent's speaking language |
 | `--voice` | `Shivani` | agent's Timbre voice |
 | `--greeting` | `नमस्ते, मैं मीरा हूँ, सुरक्षा स्टोर की AI असिस्टेंट। मैं आपकी क्या मदद कर सकती हूँ?` | first thing the agent says (keep the AI disclosure) |

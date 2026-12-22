@@ -362,9 +362,9 @@ Run `python app.py --help` for the same list.
 
 | Option | Default | What it does |
 |---|---|---|
-| `memo` | `/home/claude/repo/52-voice-crm-logger/public/sample.wav` | voice memo |
+| `memo` | `public/sample.wav` | voice memo |
 | `--mic` | off | record a memo with your microphone instead |
-| `--contacts` | `/home/claude/repo/52-voice-crm-logger/data/contacts.csv` | your contacts CSV (name, company, email, ...) |
+| `--contacts` | `data/contacts.csv` | your contacts CSV (name, company, email, ...) |
 | `--me` | `Me` | your name, to sign the email draft |
 | `--today` | - | pretend today is this date, YYYY-MM-DD (for testing) |
 | `--out` | `out` | output folder |

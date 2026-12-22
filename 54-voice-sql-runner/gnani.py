@@ -34,6 +34,7 @@ import wave
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterable, Iterator
+from urllib.parse import urlsplit
 
 import numpy as np
 
@@ -1493,11 +1494,32 @@ class TimbreRealtime:
 # --------------------------------------------------------------------------------------
 # LLM: Gnani Evon v3.5 by default, any OpenAI-compatible provider via .env
 # --------------------------------------------------------------------------------------
+def is_gnani_url(url: str) -> bool:
+    """True for Gnani's own addresses (and GNANI_API_BASE, if you set one)."""
+    host = urlsplit(url).hostname or ""
+    return host == urlsplit(http_base()).hostname or any(
+        host == d or host.endswith("." + d) for d in ("vachana.ai", "gnani.ai"))
+
+
+def llm_api_key(base_url: str) -> str:
+    """LLM_API_KEY if set. Otherwise your Gnani key, but only for a Gnani address, so it never goes to another provider."""
+    key = os.environ.get("LLM_API_KEY", "").strip()
+    if key:
+        return key
+    if is_gnani_url(base_url):
+        return os.environ.get("GNANI_API_KEY", "").strip()
+    host = urlsplit(base_url).hostname or base_url
+    if host in ("localhost", "127.0.0.1", "::1"):
+        return "not-needed"  # a local server such as Ollama takes no key
+    raise GnaniError(f"Error: set LLM_API_KEY in your .env file to your key for {host}. "
+                     "Your Gnani key is only ever sent to Gnani.")
+
+
 class LLM:
     """Chat with Gnani Evon v3.5, or any OpenAI-compatible model set in .env:
 
         LLM_BASE_URL=https://api.vachana.ai/v1   (default)
-        LLM_API_KEY=                               (defaults to GNANI_API_KEY)
+        LLM_API_KEY=                               (Evon uses GNANI_API_KEY; other providers need their own key)
         LLM_MODEL=evon-v3.5                        (default)
 
     In a dry run, `mock` (a function of the messages) supplies the reply.
@@ -1511,7 +1533,7 @@ class LLM:
         self.mock = mock or (lambda messages: "This is a dry-run reply.")
         self.base_url = os.environ.get("LLM_BASE_URL", http_base() + "/v1")
         self.model = os.environ.get("LLM_MODEL", EVON_MODEL)
-        self.key = os.environ.get("LLM_API_KEY") or os.environ.get("GNANI_API_KEY", "")
+        self.key = "" if dry_run else llm_api_key(self.base_url)
         self._client = None
         if not dry_run and not self.key:
             self.key = setup_key()
@@ -1521,7 +1543,7 @@ class LLM:
         if self._client is None:
             from openai import OpenAI
             self._client = OpenAI(base_url=self.base_url, api_key=self.key, max_retries=4, timeout=60,
-                                  default_headers={"X-API-Key-ID": self.key} if self.base_url.startswith(http_base()) else None)
+                                  default_headers={"X-API-Key-ID": self.key} if is_gnani_url(self.base_url) else None)
         return self._client
 
     def _extra(self) -> dict:

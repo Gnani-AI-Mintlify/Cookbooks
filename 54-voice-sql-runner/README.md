@@ -370,10 +370,10 @@ Run `python app.py --help` for the same list.
 
 | Option | Default | What it does |
 |---|---|---|
-| `audio` | `/home/claude/repo/54-voice-sql-runner/public/sample.wav` | spoken question |
+| `audio` | `public/sample.wav` | spoken question |
 | `--ask` | - | type the question instead of speaking it |
 | `--mic` | off | ask with your microphone |
-| `--db` | `/home/claude/repo/54-voice-sql-runner/data/shop.db` | SQLite database (the demo one is built if missing) |
+| `--db` | `data/shop.db` | SQLite database (the demo one is built if missing) |
 | `--voice` | `Kalpana` | Timbre voice for the answer |
 | `--out` | `out` | output folder |
 | `--dry-run` | off | simulate Prisma, Evon and Timbre; spend nothing |

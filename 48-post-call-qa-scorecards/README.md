@@ -377,7 +377,7 @@ Run `python qa_scorecards.py --help` for the same list.
 |---|---|---|
 | `calls` | required | a call recording, or a folder of them (each under 10 MB) |
 | `--pass-mark` | `70` | percent needed to pass, with no critical miss |
-| `--rubric` | `/home/claude/repo/48-post-call-qa-scorecards/samples/rubric.json` | QA rubric JSON |
+| `--rubric` | `samples/rubric.json` | QA rubric JSON |
 | `--names` | - | text file of customer names to mask before scoring |
 | `--mono` | off | recordings are mono (both speakers on one channel) |
 | `--manager-language` | `hi-IN` | language of the spoken digest |

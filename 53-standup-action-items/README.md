@@ -371,9 +371,9 @@ Run `python app.py --help` for the same list.
 
 | Option | Default | What it does |
 |---|---|---|
-| `audio` | `/home/claude/repo/53-standup-action-items/public/sample.wav` | standup recording |
+| `audio` | `public/sample.wav` | standup recording |
 | `--names` | - | comma-separated names of up to 4 speakers, e.g. "Rahul,Priya,Arjun" |
-| `--glossary` | `/home/claude/repo/53-standup-action-items/data/glossary.txt` | team jargon, one term per line (used when --names is not given) |
+| `--glossary` | `data/glossary.txt` | team jargon, one term per line (used when --names is not given) |
 | `--speakers` | `4` | most people in the meeting |
 | `--title` | `Engineering standup` | title for the Slack digest |
 | `--today` | - | pretend today is this date, YYYY-MM-DD (for testing) |

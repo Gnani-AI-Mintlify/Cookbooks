@@ -661,7 +661,7 @@ return "account" if before & ACCOUNT_WORDS else "number"
 
 `before` holds the ten words before the number, **including the end of the previous turn**. The agent asks "अपना लोन अकाउंट नंबर बताइए", and the customer answers with only the digits.
 
-Names come from `known_names` and from `names_said()`, which reads "मेरा नाम X Y है" and "मैं X बोल रहा/रही हूँ" (and takes the gender from रहा or रही). Each part of a name is replaced on its own, so a first name said alone later in the call is caught too. `name_key()` turns a name into a rough sound-alike key (`सुनीता` and `Sunita` both become `sunit`), so a name Prisma writes in English letters is caught too. Emails are joined into one word first, so "sunita @ gmail.com" and "sunita at the rate gmail dot com" are replaced like "sunita@gmail.com". Six digits after "पिन कोड" or "pin code" count as a PIN code, not an OTP.
+Names come from `known_names` and from `names_said()`, which reads "मेरा नाम X Y है" and "मैं X बोल रहा/रही हूँ" (and takes the gender from रहा or रही). Each part of a name is replaced on its own, so a first name said alone later in the call is caught too. `name_key()` turns a name into a rough sound-alike key (`सुनीता` and `Sunita` both become `sunit`), so a name Prisma writes in English letters is caught too. Emails are joined into one word first, so "sunita @ example.com" and "sunita at the rate example dot com" are replaced like "sunita@example.com". Six digits after "पिन कोड" or "pin code" count as a PIN code, not an OTP.
 
 ### Replace and re-voice
 
@@ -990,7 +990,7 @@ OTP_WORDS = {norm(w) for w in ("ओटीपी", "otp", "पिन", "pin", "cv
 PINCODE_WORDS = {norm(w) for w in ("कोड", "code", "pincode", "पिनकोड")}  # "पिन कोड" is an address, not an OTP
 ACCOUNT_WORDS = {norm(w) for w in ("अकाउंट", "खाता", "खाते", "account", "कार्ड", "card", "लोन", "loan")}
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-# Transcripts often space an email out or spell it: "sunita @ gmail.com", "sunita at the rate gmail dot com".
+# Transcripts often space an email out or spell it: "sunita @ example.com", "sunita at the rate example dot com".
 SPACED_EMAIL_RE = re.compile(r"([\w.+-]+) ?(?:@|at the rate|at) ?([\w-]+)((?: ?(?:\.|dot) ?(?:com|in|co|org|net|edu|gov|io))+)(?![\w])",
                              re.IGNORECASE)
 PAN_RE = re.compile(r"^[a-z]{5}\d{4}[a-z]$")

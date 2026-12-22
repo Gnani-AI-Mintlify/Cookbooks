@@ -368,9 +368,9 @@ Run `python app.py --help` for the same list.
 
 | Option | Default | What it does |
 |---|---|---|
-| `updates` | `/home/claude/repo/56-delivery-pod-logger/public` | an update recording, or a folder of them |
+| `updates` | `public` | an update recording, or a folder of them |
 | `--mic` | off | speak one update into the microphone |
-| `--manifest` | `/home/claude/repo/56-delivery-pod-logger/data/manifest.csv` | today's orders CSV |
+| `--manifest` | `data/manifest.csv` | today's orders CSV |
 | `--driver` | `DRV-01` | driver ID to stamp on events |
 | `--webhook` | - | POST each event here (or set DISPATCH_WEBHOOK_URL) |
 | `--no-confirm` | off | don't make the spoken confirmation for the driver |

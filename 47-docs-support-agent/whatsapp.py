@@ -17,8 +17,11 @@ or run as your live webhook (--serve).
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
 import json
 import os
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,6 +32,13 @@ from support_agent import Docs, answer
 HERE = Path(__file__).resolve().parent
 GRAPH = "https://graph.facebook.com/v21.0"
 VOICE = {"en-IN": "Tarika"}
+MAX_WEBHOOK_BYTES = 1_000_000
+
+
+def signature_ok(secret: str, body: bytes, header: str | None) -> bool:
+    """True if Meta signed this exact body with your app secret (the X-Hub-Signature-256 header)."""
+    expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected.encode(), (header or "").encode())
 
 
 def voice_notes(payload: dict):
@@ -42,6 +52,8 @@ def voice_notes(payload: dict):
 
 def fetch_media(media_id: str, args) -> Path:
     """Download from WhatsApp when WHATSAPP_TOKEN is set; otherwise use <media_id>.ogg from --media-dir."""
+    if not re.fullmatch(r"[\w-]+", media_id):     # it becomes a file name and part of a web address
+        raise gnani.GnaniError("Error: the webhook has a voice note ID that is not valid.")
     local = Path(args.media_dir) / f"{media_id}.ogg"
     token = os.environ.get("WHATSAPP_TOKEN")
     if local.is_file() or not token or args.dry_run:
@@ -100,7 +112,8 @@ def handle(payload: dict, ctx: dict, args) -> list[dict]:
         else:
             result = answer(question, lang, docs, llm, args.min_score)
             reply_text = result["answer"]
-        ogg = out_dir / f"reply_{msg_id.split('.')[-1]}.ogg"
+        name = "reply_" + re.sub(r"[^\w=-]", "_", msg_id.split(".")[-1])
+        ogg = out_dir / f"{name}.ogg"
         ogg.write_bytes(client.tts(reply_text, VOICE.get(lang, "Lakshmi"), lang, 1.0, "ogg", 24000))
         record = {"message_id": msg_id, "from": sender, "language": lang, "question": question,
                   "question_romanised": gnani.romanise(question), "reply_text": reply_text,
@@ -111,7 +124,7 @@ def handle(payload: dict, ctx: dict, args) -> list[dict]:
                       {"messaging_product": "whatsapp", "to": sender, "type": "audio", "audio": {"id": "(media id returned when the voice note is uploaded)"}}]}
         if args.send and not args.dry_run:
             record["sent"] = send(sender, reply_text, ogg)
-        (out_dir / f"reply_{msg_id.split('.')[-1]}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        (out_dir / f"{name}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"  from {sender} ({lang}): {question}")
         print(f"     ({record['question_romanised']})")
         print(f"  reply: {reply_text}")
@@ -123,7 +136,11 @@ def handle(payload: dict, ctx: dict, args) -> list[dict]:
 
 
 def serve(ctx: dict, args) -> None:
-    verify = os.environ.get("WHATSAPP_VERIFY_TOKEN", "gnani-cookbook")
+    verify, secret = os.environ.get("WHATSAPP_VERIFY_TOKEN"), os.environ.get("WHATSAPP_APP_SECRET")
+    if not verify or not secret:
+        raise gnani.GnaniError("Error: --serve needs WHATSAPP_VERIFY_TOKEN (any long random text you choose) and "
+                               "WHATSAPP_APP_SECRET (Meta's developer console: App settings > Basic) in .env, "
+                               "so that only WhatsApp can use your webhook.")
 
     class Hook(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -132,13 +149,19 @@ def serve(ctx: dict, args) -> None:
         def do_GET(self):                        # Meta's one-time webhook verification
             from urllib.parse import parse_qs, urlparse
             q = parse_qs(urlparse(self.path).query)
-            ok = q.get("hub.verify_token", [""])[0] == verify
+            ok = hmac.compare_digest(q.get("hub.verify_token", [""])[0].encode(), verify.encode())
             self.send_response(200 if ok else 403)
             self.end_headers()
             self.wfile.write((q.get("hub.challenge", [""])[0] if ok else "forbidden").encode())
 
         def do_POST(self):
-            body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            length = self.headers.get("Content-Length") or "0"
+            size = int(length) if length.isdecimal() else MAX_WEBHOOK_BYTES + 1
+            body = self.rfile.read(size) if size <= MAX_WEBHOOK_BYTES else b""
+            if size > MAX_WEBHOOK_BYTES or not signature_ok(secret, body, self.headers.get("X-Hub-Signature-256")):
+                self.send_response(403)          # not from WhatsApp: ignore it
+                self.end_headers()
+                return
             self.send_response(200)              # answer WhatsApp at once; work in the background
             self.end_headers()
             try:
@@ -147,8 +170,8 @@ def serve(ctx: dict, args) -> None:
                 return
             threading.Thread(target=lambda: _safe(handle, payload, ctx, args), daemon=True).start()
 
-    server = ThreadingHTTPServer(("0.0.0.0", args.port), Hook)
-    print(f"Webhook listening on http://localhost:{args.port}/webhook (verify token: {verify}). Ctrl+C to stop.")
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Hook)   # the tunnel runs on this computer
+    print(f"Webhook listening on http://localhost:{args.port}/webhook. Ctrl+C to stop.")
     print("WhatsApp needs a public HTTPS address: expose this port with a tunnel (for example ngrok or cloudflared).")
     try:
         server.serve_forever()

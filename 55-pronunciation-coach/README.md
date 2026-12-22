@@ -369,7 +369,7 @@ Run `python app.py --help` for the same list.
 
 | Option | Default | What it does |
 |---|---|---|
-| `attempt` | `/home/claude/repo/55-pronunciation-coach/public/sample.wav` | your recorded attempt |
+| `attempt` | `public/sample.wav` | your recorded attempt |
 | `--phrase` | `hi-01` | phrase id from data/phrases.json |
 | `--list` | off | list the practice phrases and stop |
 | `--mic` | off | say the phrase into your microphone |

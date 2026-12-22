@@ -392,7 +392,7 @@ Run `python agent_assist.py --help` for the same list.
 | Option | Default | What it does |
 |---|---|---|
 | `call` | required | stereo call recording to play as if live (agent left, customer right) |
-| `--playbook` | `/home/claude/repo/51-live-agent-assist/samples/playbook` | folder of Markdown playbook articles |
+| `--playbook` | `samples/playbook` | folder of Markdown playbook articles |
 | `--agent-channel` | `0` | channel of the agent, 0 = left |
 | `--language` | `hi-IN` | language for suggestions |
 | `--web` | off | show captions and suggestions on a local web page |
