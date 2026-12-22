@@ -1,0 +1,58 @@
+{
+  "hindi": {
+    "language": "hi-IN",
+    "heard": [
+      "नमस्ते। मुझे 25 December से दो रातों के लिए कमरा चाहिए। हम दो लोग हैं।",
+      "डीलक्स कमरा दे दीजिए। नाम रोहन मेहता।",
+      "जी हाँ। पक्का कर दीजिए।"
+    ],
+    "evon": [
+      {
+        "text": "",
+        "tools": [
+          {
+            "name": "check_rooms",
+            "arguments": "{\"check_in\": \"2026-12-25\", \"nights\": 2, \"guests\": 2}"
+          }
+        ]
+      },
+      {
+        "text": "",
+        "tools": [
+          {
+            "name": "read_back_booking",
+            "arguments": "{\"room_id\": \"deluxe\", \"check_in\": \"2026-12-25\", \"nights\": 2, \"guests\": 2, \"guest_name\": \"Rohan Mehta\"}"
+          }
+        ]
+      }
+    ]
+  },
+  "english": {
+    "language": "en-IN",
+    "heard": [
+      "Hello! I need a room for four people from the 29 December for one night.",
+      "The family suite? Please My name is Anita Desai.",
+      "Yes Please confirm it."
+    ],
+    "evon": [
+      {
+        "text": "",
+        "tools": [
+          {
+            "name": "check_rooms",
+            "arguments": "{\"check_in\": \"2026-12-29\", \"nights\": 1, \"guests\": 4}"
+          }
+        ]
+      },
+      {
+        "text": "",
+        "tools": [
+          {
+            "name": "read_back_booking",
+            "arguments": "{\"room_id\": \"family\", \"check_in\": \"2026-12-29\", \"nights\": 1, \"guests\": 4, \"guest_name\": \"Anita Desai\"}"
+          }
+        ]
+      }
+    ]
+  }
+}

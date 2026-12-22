@@ -1,0 +1,17 @@
+{
+  "shop": "Dhaaga Bazaar, an online shop in Jaipur that sells clothes, shoes and home goods",
+  "queues": {
+    "orders_delivery": "where an order is, late or missing parcels, changing the address, cancelling before it is sent",
+    "returns_refunds": "returns, exchanges, wrong, damaged, faulty or unsafe items, refunds for items sent back",
+    "payments": "wrong or double charges, failed payments, coupons, bills and invoices",
+    "account_login": "login, OTP, password, phone number, deleting an account, or someone else using or changing the customer's account",
+    "product_question": "questions before buying: size, fabric, colour, stock",
+    "other": "anything else: complaints about staff, jobs, business offers, thanks, spam"
+  },
+  "fallback_queue": "other",
+  "priorities": {
+    "urgent": "money was debited twice, debited without an order, or charged by mistake (for example \"paise kat gaye par order nahi hua\"), even if the customer is calm; someone else is using or changing the account; someone could be hurt; or the item is needed today, tomorrow or the day after, such as for a wedding",
+    "normal": "something else went wrong or the customer is waiting for us to act, such as a late parcel, a return or a failed login",
+    "low": "a question about how to do something or where to find it, a question before buying, a suggestion or thanks"
+  }
+}

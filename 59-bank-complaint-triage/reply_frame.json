@@ -1,0 +1,68 @@
+{
+  "_note": "The fixed lines of every reply, one set per language. Order in a reply: opening, sorry, one sentence by Evon, recorded, then one of no / money_leaving / cannot_pay, then closing. example is never sent: it shows Evon the style of its sentence. told_us goes in front of Evon's sentence only when none of told_us_words is in it, so a claim is never stated as a fact. {name}, {id} and {bank} are filled in by the program. An AI has read these lines closely. No native speaker and no Compliance team has approved them yet.",
+  "en-IN": {
+    "language": "English",
+    "opening": "Dear {name},",
+    "sorry": "We are sorry for the trouble you have had.",
+    "example": "You have told us that your new cheque book has not reached you yet.",
+    "told_us": "You have told us that ",
+    "told_us_words": ["told us", "mentioned", "said", "reported", "complained", "informed us"],
+    "recorded": "Your complaint has been recorded, and the concerned team will look into it.",
+    "no": "We will contact you if we need more details.",
+    "money_leaving": "Please call the customer care number printed on your card or passbook now, so that the account can be made safe.",
+    "cannot_pay": "If you need money urgently, please visit your branch or call the customer care number printed on your passbook.",
+    "closing": "Your complaint number is {id}. We will never ask you for your PIN, OTP or password.\n\nCustomer Care, {bank}"
+  },
+  "hi-IN": {
+    "language": "Hindi",
+    "opening": "नमस्ते {name} जी,",
+    "sorry": "आपको हुई परेशानी के लिए हमें खेद है।",
+    "example": "आपने बताया है कि नई चेकबुक अब तक आपके पास नहीं पहुँची है।",
+    "told_us": "आपने बताया है कि ",
+    "told_us_words": ["बताया", "कहा", "शिकायत की"],
+    "recorded": "आपकी शिकायत दर्ज कर ली गई है और संबंधित टीम इसे देखेगी।",
+    "no": "ज़्यादा जानकारी की ज़रूरत होने पर हम आपसे संपर्क करेंगे।",
+    "money_leaving": "कृपया अपने कार्ड या पासबुक पर छपे कस्टमर केयर नंबर पर अभी फ़ोन करें, ताकि खाते को सुरक्षित किया जा सके।",
+    "cannot_pay": "अगर आपको पैसों की तुरंत ज़रूरत है, तो कृपया अपनी शाखा में आएँ या पासबुक पर छपे कस्टमर केयर नंबर पर फ़ोन करें।",
+    "closing": "आपका शिकायत नंबर {id} है। हम आपसे कभी भी पिन, ओटीपी या पासवर्ड नहीं माँगते।\n\nग्राहक सेवा, {bank}"
+  },
+  "ta-IN": {
+    "language": "Tamil",
+    "opening": "வணக்கம் {name},",
+    "sorry": "உங்களுக்கு ஏற்பட்ட சிரமத்திற்கு வருந்துகிறோம்.",
+    "example": "புதிய காசோலைப் புத்தகம் இன்னும் உங்களுக்கு வந்து சேரவில்லை என்று தெரிவித்துள்ளீர்கள்.",
+    "told_us": "நீங்கள் தெரிவித்தது: ",
+    "told_us_words": ["தெரிவித்", "கூறி", "சொன்ன", "புகார்"],
+    "recorded": "உங்கள் புகார் பதிவு செய்யப்பட்டுள்ளது. சம்பந்தப்பட்ட குழு அதைப் பரிசீலிக்கும்.",
+    "no": "கூடுதல் விவரங்கள் தேவைப்பட்டால் உங்களைத் தொடர்பு கொள்வோம்.",
+    "money_leaving": "கணக்கைப் பாதுகாப்பாக வைக்க, உங்கள் அட்டையிலோ பாஸ்புக்கிலோ அச்சிடப்பட்டுள்ள வாடிக்கையாளர் சேவை எண்ணை இப்போதே அழையுங்கள்.",
+    "cannot_pay": "அவசரமாகப் பணம் தேவைப்பட்டால், உங்கள் கிளைக்கு வாருங்கள் அல்லது பாஸ்புக்கில் அச்சிடப்பட்டுள்ள வாடிக்கையாளர் சேவை எண்ணை அழையுங்கள்.",
+    "closing": "உங்கள் புகார் எண் {id}. நாங்கள் உங்களிடம் பின் எண் (PIN), ஓடிபி (OTP) அல்லது கடவுச்சொல்லை ஒருபோதும் கேட்க மாட்டோம்.\n\nவாடிக்கையாளர் சேவை, {bank}"
+  },
+  "mr-IN": {
+    "language": "Marathi",
+    "opening": "नमस्कार {name},",
+    "sorry": "तुम्हाला झालेल्या त्रासाबद्दल आम्हाला खेद आहे.",
+    "example": "नवीन चेकबुक अजून तुमच्यापर्यंत पोहोचलेले नाही, असे तुम्ही कळवले आहे.",
+    "told_us": "तुम्ही कळवले आहे की ",
+    "told_us_words": ["सांगितले", "कळवले", "तक्रार"],
+    "recorded": "तुमची तक्रार नोंदवली आहे आणि संबंधित टीम ती पाहील.",
+    "no": "अधिक माहिती लागल्यास आम्ही तुमच्याशी संपर्क साधू.",
+    "money_leaving": "कृपया तुमच्या कार्डवर किंवा पासबुकवर छापलेल्या कस्टमर केअर नंबरवर आत्ताच फोन करा, म्हणजे खाते सुरक्षित करता येईल.",
+    "cannot_pay": "तुम्हाला तातडीने पैशांची गरज असेल, तर कृपया तुमच्या शाखेत या किंवा पासबुकवर छापलेल्या कस्टमर केअर नंबरवर फोन करा.",
+    "closing": "तुमचा तक्रार क्रमांक {id} आहे. आम्ही तुमच्याकडे पिन, ओटीपी किंवा पासवर्ड कधीही मागत नाही.\n\nग्राहक सेवा, {bank}"
+  },
+  "bn-IN": {
+    "language": "Bengali",
+    "opening": "নমস্কার {name},",
+    "sorry": "আপনার অসুবিধার জন্য আমরা দুঃখিত।",
+    "example": "আপনি জানিয়েছেন যে নতুন চেকবই এখনও আপনার কাছে পৌঁছায়নি।",
+    "told_us": "আপনি জানিয়েছেন যে ",
+    "told_us_words": ["জানিয়েছেন", "বলেছেন", "অভিযোগ"],
+    "recorded": "আপনার অভিযোগ নথিভুক্ত করা হয়েছে এবং সংশ্লিষ্ট দল এটি দেখবে।",
+    "no": "আরও তথ্যের দরকার হলে আমরা আপনার সঙ্গে যোগাযোগ করব।",
+    "money_leaving": "অ্যাকাউন্ট সুরক্ষিত করার জন্য দয়া করে আপনার কার্ড বা পাসবইয়ে ছাপা কাস্টমার কেয়ার নম্বরে এখনই ফোন করুন।",
+    "cannot_pay": "আপনার জরুরি টাকার দরকার হলে দয়া করে আপনার শাখায় আসুন বা পাসবইয়ে ছাপা কাস্টমার কেয়ার নম্বরে ফোন করুন।",
+    "closing": "আপনার অভিযোগ নম্বর {id}। আমরা কখনও আপনার কাছে পিন, ওটিপি বা পাসওয়ার্ড চাই না।\n\nগ্রাহক পরিষেবা, {bank}"
+  }
+}

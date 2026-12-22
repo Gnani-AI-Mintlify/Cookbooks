@@ -1,0 +1,49 @@
+{
+  "_note": "A made-up hotel. The program reads the rooms, prices, dates and sentences from here, so the AI never has to remember or work out any of them. Prices are in rupees per night, tax included.",
+  "name": {"hi-IN": "होटल चाँदनी वाटिका, उदयपुर", "en-IN": "Hotel Chandni Vatika, Udaipur"},
+  "today": "2026-12-22",
+  "voice": "Shivani",
+  "max_nights": 14,
+  "book_ahead_days": 180,
+  "rooms": [
+    {"id": "standard", "name": {"hi-IN": "स्टैंडर्ड कमरा", "en-IN": "Standard room"}, "sleeps": 2, "count": 6, "price": 2800},
+    {"id": "deluxe", "name": {"hi-IN": "डीलक्स कमरा", "en-IN": "Deluxe room"}, "sleeps": 3, "count": 3, "price": 4500},
+    {"id": "family", "name": {"hi-IN": "फ़ैमिली सुइट", "en-IN": "Family suite"}, "sleeps": 5, "count": 2, "price": 7200}
+  ],
+  "busy_season": [
+    {"from": "2026-12-24", "to": "2027-01-02", "add_percent": 20}
+  ],
+  "already_booked": [
+    {"room": "standard", "check_in": "2026-12-24", "nights": 4, "rooms": 6},
+    {"room": "deluxe", "check_in": "2026-12-25", "nights": 2, "rooms": 1},
+    {"room": "family", "check_in": "2026-12-30", "nights": 3, "rooms": 2}
+  ],
+  "listen_for": ["चाँदनी वाटिका", "Chandni Vatika", "डीलक्स", "Deluxe", "स्टैंडर्ड", "Standard", "फ़ैमिली सुइट", "Family suite", "चेक-इन"],
+  "greeting": "नमस्ते, होटल चाँदनी वाटिका, उदयपुर में आपका स्वागत है। मैं इस होटल की एआई असिस्टेंट हूँ, इंसान नहीं। I am an AI assistant, and you can also speak in English. बताइए, आप कब आना चाहते हैं, कितनी रातों के लिए, और कितने लोग हैं?",
+  "say": {
+    "hi-IN": {
+      "night": ["1 रात", "{n} रातें"],
+      "guest": ["1 मेहमान", "{n} मेहमान"],
+      "room": "{room}, कुल {total} रुपये",
+      "or": "। या ",
+      "offer": "{check_in} से, {nights}, {guests}। ये कमरे खाली हैं: {rooms}। आप कौन सा कमरा लेंगे, और बुकिंग किस नाम से करूँ?",
+      "sold_out": "माफ़ कीजिए, {check_in} से, {nights}: कोई कमरा खाली नहीं है। अगली खाली तारीख {next_date} है। क्या वह ठीक रहेगी?",
+      "read_back": "मैं बुकिंग दोहराती हूँ। {name} जी के नाम से, {room}, {check_in} से {check_out} तक, {nights}, {guests}। कुल {total} रुपये। क्या मैं इसे पक्का कर दूँ?",
+      "ask_again": "माफ़ कीजिए, मैं ठीक से समझ नहीं पाई। क्या यह बुकिंग पक्की कर दूँ? कृपया हाँ या नहीं कहिए।",
+      "ask_change": "ठीक है, मैंने अभी बुकिंग नहीं की है। आप क्या बदलना चाहते हैं?",
+      "booked": "धन्यवाद! आपकी बुकिंग पक्की हो गई है। बुकिंग नंबर है {number}। चेक-इन दोपहर दो बजे से है, और भुगतान होटल में करना है।"
+    },
+    "en-IN": {
+      "night": ["1 night", "{n} nights"],
+      "guest": ["1 guest", "{n} guests"],
+      "room": "the {room}, {total} rupees in total",
+      "or": ", or ",
+      "offer": "From {check_in}, for {nights} and {guests}, these rooms are free: {rooms}. Which one would you like, and what name should I book it under?",
+      "sold_out": "Sorry, there is no room free from {check_in} for {nights}. The next free date is {next_date}. Would that work?",
+      "read_back": "Let me read that back. A booking for {name}: the {room}, from {check_in} to {check_out}, {nights}, {guests}. The total is {total} rupees. Shall I confirm it?",
+      "ask_again": "Sorry, I didn't catch that. Shall I confirm this booking? Please say yes or no.",
+      "ask_change": "All right, I haven't booked it. What would you like to change?",
+      "booked": "Thank you! Your booking is confirmed. Your booking number is {number}. Check-in is from two in the afternoon, and you pay at the hotel."
+    }
+  }
+}

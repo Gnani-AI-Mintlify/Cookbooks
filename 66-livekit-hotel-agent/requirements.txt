@@ -1,0 +1,9 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+# Use this folder's own .venv. The Gnani plugin needs an older "websockets" than some other cookbooks do.
+requests~=2.34.2
+python-dotenv~=1.2.4
+# LiveKit Agents: the framework that runs the call. [openai] is its add-on for Evon, Gnani's AI writing model
+livekit-agents[openai]~=1.9.6
+# Gnani's official LiveKit add-on: Prisma (hearing) and Timbre (speaking)
+livekit-plugins-gnani~=1.9.6

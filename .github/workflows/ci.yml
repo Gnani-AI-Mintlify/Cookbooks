@@ -107,6 +107,38 @@ jobs:
           d 44-voice-pension-form/fill_form.py fill --audio "$O/44/applicants" --out "$O/44/out"
           d 45-call-anonymiser/anonymise_calls.py make-sample --out "$O/45/calls"
           d 45-call-anonymiser/anonymise_calls.py anonymise --audio "$O/45/calls" --out "$O/45/out"
+          d 58-support-ticket-router/route_tickets.py --no-llm --out "$O/58"
+          d 58-support-ticket-router/route_tickets.py --no-llm --tickets 58-support-ticket-router/tickets_fresh.csv --out "$O/58fresh"
+          d 59-bank-complaint-triage/triage_complaints.py --no-llm --out "$O/59"
+          d 60-circular-digest/digest_circulars.py check
+          d 60-circular-digest/digest_circulars.py digest --no-llm --out "$O/60"
+          d 62-credit-memo/make_credit_memo.py --no-llm --out "$O/62cm"
+          d 63-swap-openai-for-evon/compare_answers.py --no-llm --out "$O/63se"
+          d 64-bot-safety-tests/test_bot.py --no-llm --out "$O/64"
+          d 65-live-voice-translator/translate_live.py make-sample --out "$O/65/speaker"
+          d 65-live-voice-translator/translate_live.py translate --audio "$O/65/speaker/speech.wav" --no-llm --out "$O/65"
+          d 65-live-voice-translator/translate_live.py clone --out "$O/65/my_voice.json"
+          d 67-pipecat-plan-advisor/advise_plan.py pick --hours 2 --days 28 --budget 350
+          d 67-pipecat-plan-advisor/advise_plan.py make-sample --out "$O/67/caller"
+
+      - name: Dry-run cookbook 66 (own environment, LiveKit's Gnani plugin needs an older websockets)
+        run: |
+          set -e
+          python3 -m venv "$RUNNER_TEMP/v66"
+          P="$RUNNER_TEMP/v66/bin/python"
+          "$P" -m pip install -q -r 66-livekit-hotel-agent/requirements.txt
+          cd 66-livekit-hotel-agent
+          "$P" dry_run.py hotel_agent.py make-sample --out "$O/66/caller"
+          "$P" dry_run.py hotel_agent.py call --audio "$O/66/caller" --out "$O/66"
+
+      - name: Dry-run cookbook 67 (own environment, Pipecat's Gnani plugin needs an older websockets)
+        run: |
+          set -e
+          python3 -m venv "$RUNNER_TEMP/v67"
+          P="$RUNNER_TEMP/v67/bin/python"
+          "$P" -m pip install -q -r 67-pipecat-plan-advisor/requirements.txt
+          cd 67-pipecat-plan-advisor
+          "$P" dry_run.py advise_plan.py call --out "$O/67call"
 
       - name: Smoke-test cookbooks 46 to 57 (each has its own tests/test_smoke.py)
         run: |

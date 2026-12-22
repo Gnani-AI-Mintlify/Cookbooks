@@ -1,0 +1,10 @@
+{
+  "speaker": "Karthik (a sample speaker: the Timbre 3 voice Prakash, not a real person)",
+  "recorded_on": "2026-12-22",
+  "reference_file": "sample_speaker/consent.wav",
+  "allowed_use": "Speaking the speaker's own words in another language, live, in this translator",
+  "allowed_languages": ["hi-IN"],
+  "expires_on": "2030-12-31",
+  "statement_language": "ta-IN",
+  "statement_must_include": ["கார்த்திக்", "அனுமதி"]
+}

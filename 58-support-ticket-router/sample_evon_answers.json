@@ -1,0 +1,394 @@
+{
+  "T01": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "late parcel delivery tracking",
+    "model": "evon-v3.5",
+    "key": "eae9d63f58ef"
+  },
+  "T02": {
+    "queue": "payments",
+    "priority": "urgent",
+    "reason": "duplicate payment refund",
+    "model": "evon-v3.5",
+    "key": "2969444d1590"
+  },
+  "T03": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "return damaged item process",
+    "model": "evon-v3.5",
+    "key": "ba48c428118d"
+  },
+  "T04": {
+    "queue": "account_login",
+    "priority": "normal",
+    "reason": "login OTP not received",
+    "model": "evon-v3.5",
+    "key": "8557a1d29514"
+  },
+  "T05": {
+    "queue": "product_question",
+    "priority": "low",
+    "reason": "fabric color bleeding question",
+    "model": "evon-v3.5",
+    "key": "75ef61d5ad59"
+  },
+  "T06": {
+    "queue": "orders_delivery",
+    "priority": "urgent",
+    "reason": "wedding order delay urgent delivery",
+    "model": "evon-v3.5",
+    "key": "21059767928e"
+  },
+  "T07": {
+    "queue": "account_login",
+    "priority": "urgent",
+    "reason": "account unauthorized order address change",
+    "model": "evon-v3.5",
+    "key": "d2b3780b560f"
+  },
+  "T08": {
+    "queue": "other",
+    "priority": "low",
+    "reason": "packaging compliment",
+    "model": "evon-v3.5",
+    "key": "83e667f1f01f"
+  },
+  "T09": {
+    "queue": "returns_refunds",
+    "priority": "urgent",
+    "reason": "Electric iron caused shock and smoke",
+    "model": "evon-v3.5",
+    "key": "25f4897e44d5"
+  },
+  "T10": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "Address changed before dispatch",
+    "model": "evon-v3.5",
+    "key": "d3ca2cd5e8e2"
+  },
+  "T11": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "Refund not received after return",
+    "model": "evon-v3.5",
+    "key": "e23d66c44858"
+  },
+  "T12": {
+    "queue": "payments",
+    "priority": "normal",
+    "reason": "GST bill download request",
+    "model": "evon-v3.5",
+    "key": "a671b0988499"
+  },
+  "T13": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "Parcel marked delivered but not received",
+    "model": "evon-v3.5",
+    "key": "dbf5764b4bc0"
+  },
+  "T14": {
+    "queue": "payments",
+    "priority": "urgent",
+    "reason": "Payment debited without order confirmation",
+    "model": "evon-v3.5",
+    "key": "896c99a33bfb"
+  },
+  "T15": {
+    "queue": "product_question",
+    "priority": "low",
+    "reason": "XL size kurta stock availability",
+    "model": "evon-v3.5",
+    "key": "32728bd3b08f"
+  },
+  "T16": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "Size mismatch exchange request",
+    "model": "evon-v3.5",
+    "key": "d53c828c88b3"
+  },
+  "T17": {
+    "queue": "account_login",
+    "priority": "normal",
+    "reason": "Update mobile number in app",
+    "model": "evon-v3.5",
+    "key": "ba2a1808c199"
+  },
+  "T18": {
+    "queue": "other",
+    "priority": "low",
+    "reason": "Job vacancy inquiry at Jaipur warehouse",
+    "model": "evon-v3.5",
+    "key": "74044e9e6cb4"
+  },
+  "T19": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "Order location unknown for three days",
+    "model": "evon-v3.5",
+    "key": "11834d260607"
+  },
+  "T20": {
+    "queue": "payments",
+    "priority": "urgent",
+    "reason": "Double payment for single order",
+    "model": "evon-v3.5",
+    "key": "8b49e207b05c"
+  },
+  "T21": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "Damaged saree needs replacement",
+    "model": "evon-v3.5",
+    "key": "0c9610f0e66b"
+  },
+  "T22": {
+    "queue": "product_question",
+    "priority": "low",
+    "reason": "Fabric type of blanket query",
+    "model": "evon-v3.5",
+    "key": "8e71c21b87d1"
+  },
+  "T23": {
+    "queue": "account_login",
+    "priority": "normal",
+    "reason": "Password reset link not received",
+    "model": "evon-v3.5",
+    "key": "93eaab453d24"
+  },
+  "T24": {
+    "queue": "orders_delivery",
+    "priority": "urgent",
+    "reason": "Silk saree not delivered for tomorrow's puja",
+    "model": "evon-v3.5",
+    "key": "0a526a5fe7c9"
+  },
+  "T25": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "returns_refunds pending refund",
+    "model": "evon-v3.5",
+    "key": "6f516851b645"
+  },
+  "T26": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "order cancellation pending",
+    "model": "evon-v3.5",
+    "key": "c988b10e99fe"
+  },
+  "T27": {
+    "queue": "product_question",
+    "priority": "low",
+    "reason": "product question about color",
+    "model": "evon-v3.5",
+    "key": "e962a8472dec"
+  },
+  "T28": {
+    "queue": "payments",
+    "priority": "normal",
+    "reason": "coupon code not applying discount",
+    "model": "evon-v3.5",
+    "key": "4fb15b61954f"
+  },
+  "T29": {
+    "queue": "account_login",
+    "priority": "urgent",
+    "reason": "account security unauthorized order",
+    "model": "evon-v3.5",
+    "key": "669209f1e8db"
+  },
+  "T30": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "wrong item received color mismatch",
+    "model": "evon-v3.5",
+    "key": "f2d44faa6e2b"
+  },
+  "T31": {
+    "queue": "other",
+    "priority": "normal",
+    "reason": "staff complaint rude delivery boy",
+    "model": "evon-v3.5",
+    "key": "7cbc63675034"
+  },
+  "T32": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "parcel delayed two weeks",
+    "model": "evon-v3.5",
+    "key": "90a9d4a5738b"
+  },
+  "T33": {
+    "queue": "payments",
+    "priority": "urgent",
+    "reason": "money debited without order",
+    "model": "evon-v3.5",
+    "key": "adc0b36700f6"
+  },
+  "T34": {
+    "queue": "product_question",
+    "priority": "low",
+    "reason": "asking about handloom fabric",
+    "model": "evon-v3.5",
+    "key": "1e1b4baa2c56"
+  },
+  "T35": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "returning wrong size shoes",
+    "model": "evon-v3.5",
+    "key": "aeba48f75542"
+  },
+  "T36": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "order delivery delay",
+    "model": "evon-v3.5",
+    "key": "c0c067e87c4f"
+  },
+  "T37": {
+    "queue": "account_login",
+    "priority": "normal",
+    "reason": "deleting account permanently",
+    "model": "evon-v3.5",
+    "key": "2b8487370d87"
+  },
+  "T38": {
+    "queue": "other",
+    "priority": "low",
+    "reason": "business partnership inquiry",
+    "model": "evon-v3.5",
+    "key": "bf84c4006063"
+  },
+  "T39": {
+    "queue": "other",
+    "priority": "urgent",
+    "reason": "pressure cooker safety incident",
+    "model": "evon-v3.5",
+    "key": "a69dced88339"
+  },
+  "T40": {
+    "queue": "payments",
+    "priority": "urgent",
+    "reason": "refund charged again after return",
+    "model": "evon-v3.5",
+    "key": "512d21838d4b"
+  },
+  "F01": {
+    "queue": "payments",
+    "priority": "urgent",
+    "reason": "Double payment detected",
+    "model": "evon-v3.5",
+    "key": "70217b7ea0f5"
+  },
+  "F02": {
+    "queue": "payments",
+    "priority": "urgent",
+    "reason": "Payment failed but amount deducted",
+    "model": "evon-v3.5",
+    "key": "fb484dfbda77"
+  },
+  "F03": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "Order tracking not updating",
+    "model": "evon-v3.5",
+    "key": "a7551ff90ef9"
+  },
+  "F04": {
+    "queue": "payments",
+    "priority": "low",
+    "reason": "Invoice company name addition",
+    "model": "evon-v3.5",
+    "key": "9dff873aed90"
+  },
+  "F05": {
+    "queue": "orders_delivery",
+    "priority": "urgent",
+    "reason": "Sherwani not delivered for engagement",
+    "model": "evon-v3.5",
+    "key": "3a8f86cad53e"
+  },
+  "F06": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "Faulty jeans zip needs replacement",
+    "model": "evon-v3.5",
+    "key": "450b1fd9e72d"
+  },
+  "F07": {
+    "queue": "product_question",
+    "priority": "low",
+    "reason": "Bedsheet size compatibility query",
+    "model": "evon-v3.5",
+    "key": "9694be235298"
+  },
+  "F08": {
+    "queue": "account_login",
+    "priority": "low",
+    "reason": "Password change instructions",
+    "model": "evon-v3.5",
+    "key": "7efca1f51c11"
+  },
+  "F09": {
+    "queue": "orders_delivery",
+    "priority": "normal",
+    "reason": "Duplicate order, one to cancel",
+    "model": "evon-v3.5",
+    "key": "d53964c79ee4"
+  },
+  "F10": {
+    "queue": "other",
+    "priority": "urgent",
+    "reason": "Mixer spark caused safety risk",
+    "model": "evon-v3.5",
+    "key": "63556a9c8440"
+  },
+  "F11": {
+    "queue": "account_login",
+    "priority": "normal",
+    "reason": "Unauthorized number linked, messages stopped",
+    "model": "evon-v3.5",
+    "key": "268cedbaa67d"
+  },
+  "F12": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "Return receipt missing after pickup",
+    "model": "evon-v3.5",
+    "key": "c992561551f1"
+  },
+  "F13": {
+    "queue": "payments",
+    "priority": "urgent",
+    "reason": "Duplicate charges on card for same order",
+    "model": "evon-v3.5",
+    "key": "8e0c60044da7"
+  },
+  "F14": {
+    "queue": "returns_refunds",
+    "priority": "normal",
+    "reason": "Refund promised Monday, not received",
+    "model": "evon-v3.5",
+    "key": "516553e6bb40"
+  },
+  "F15": {
+    "queue": "product_question",
+    "priority": "low",
+    "reason": "Machine washable inquiry for shirt",
+    "model": "evon-v3.5",
+    "key": "92ab1793131a"
+  },
+  "F16": {
+    "queue": "other",
+    "priority": "low",
+    "reason": "Delivery partner praised, request to thank",
+    "model": "evon-v3.5",
+    "key": "0a5d87787cc1"
+  }
+}

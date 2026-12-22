@@ -1,0 +1,308 @@
+{
+  "visit_1_saanvi_fabrics.txt": {
+    "visit_date": {
+      "value": "14 Dec 2026",
+      "quote": "Visit date: 14 Dec 2026"
+    },
+    "borrower_name": {
+      "value": "Saanvi Fabrics",
+      "quote": "Met Rakesh Patil at the Saanvi Fabrics unit, Ichalkaranji."
+    },
+    "contact_person": {
+      "value": "Rakesh Patil",
+      "quote": "Met Rakesh Patil at the Saanvi Fabrics unit, Ichalkaranji."
+    },
+    "constitution": {
+      "value": "Proprietorship",
+      "quote": "Proprietorship hai"
+    },
+    "registration": {
+      "value": "Udyam registration hai",
+      "quote": "Udyam registration hai"
+    },
+    "business_activity": {
+      "value": "power loom par grey cotton fabric banate hain",
+      "quote": "power loom par grey cotton fabric banate hain"
+    },
+    "premises": {
+      "value": "shed apna hai",
+      "quote": "shed apna hai"
+    },
+    "years_in_business": {
+      "value": "2011 se chal raha hai",
+      "quote": "Business 2011 se chal raha hai"
+    },
+    "promoter_experience": {
+      "value": "18 saal ka experience hai",
+      "quote": "Rakesh ji ko line mein 18 saal ka experience hai"
+    },
+    "facility_type": {
+      "value": "CC limit chahiye 60 lakh ki",
+      "quote": "Usko CC limit chahiye 60 lakh ki"
+    },
+    "amount_requested": {
+      "value": "60 lakh",
+      "quote": "60 lakh ki"
+    },
+    "purpose": {
+      "value": "season se pehle yarn stock khareedne ke liye",
+      "quote": "season se pehle yarn stock khareedne ke liye"
+    },
+    "promoter_contribution": {
+      "value": "15 lakh",
+      "quote": "Khud ka margin 15 lakh lagayenge"
+    },
+    "annual_turnover": {
+      "value": "4.2 crore",
+      "quote": "Turnover last year 4.2 crore bataya"
+    },
+    "gst_turnover": {
+      "value": "3.85 crore",
+      "quote": "GST returns mein 3.85 crore dikh raha hai"
+    },
+    "net_profit": {
+      "value": "31 lakh",
+      "quote": "Net profit approx 31 lakh"
+    },
+    "statutory_dues": {
+      "value": "GST aur income tax returns time par file hue hain, koi dues nahi",
+      "quote": "GST aur income tax returns time par file hue hain, koi dues nahi"
+    },
+    "existing_loans": {
+      "value": "18.5 lakh",
+      "quote": "Abhi ek term loan chal raha hai, outstanding 18.5 lakh"
+    },
+    "existing_emi": {
+      "value": "42,000 per month",
+      "quote": "EMI 42,000 per month, koi delay nahi"
+    },
+    "collateral": {
+      "value": "unit ki factory building",
+      "quote": "Collateral: unit ki factory building"
+    },
+    "collateral_value": {
+      "value": "1 crore 10 lakh",
+      "quote": "valuation 1 crore 10 lakh (valuer report dekhi)"
+    },
+    "guarantor": {
+      "value": "Smita Patil",
+      "quote": "Guarantor patni Smita Patil hongi"
+    },
+    "credit_score": {
+      "value": "764",
+      "quote": "CIBIL 764"
+    },
+    "site_observations": {
+      "value": "24 looms the, sab chal rahe the, godown full tha",
+      "quote": "Site par 24 looms the, sab chal rahe the, godown full tha"
+    },
+    "concerns": {
+      "value": "40% sales ek hi buyer ko jaati hai",
+      "quote": "Concern: 40% sales ek hi buyer ko jaati hai"
+    }
+  },
+  "visit_2_godavari_dairy.txt": {
+    "visit_date": {
+      "value": "15 Dec 2026",
+      "quote": "15 Dec 2026, Kolhapur"
+    },
+    "borrower_name": {
+      "value": "Godavari Dairy Foods",
+      "quote": "Firm ka naam Godavari Dairy Foods, partnership hai, Sunita Jadhav aur unke bhai."
+    },
+    "contact_person": {
+      "value": "Sunita Jadhav",
+      "quote": "Firm ka naam Godavari Dairy Foods, partnership hai, Sunita Jadhav aur unke bhai."
+    },
+    "constitution": {
+      "value": "partnership",
+      "quote": "Firm ka naam Godavari Dairy Foods, partnership hai, Sunita Jadhav aur unke bhai."
+    },
+    "registration": {
+      "value": "Udyam, GST ya any other registration ka reference nahi mila",
+      "quote": "Requirement: term loan 35 lakh, naya chilling plant lagana hai. Turnover abhi mahine ka 22 lakh bata rahe hain, saal ka figure CA se lekar denge. Profit theek thaak hai bole, number nahi diya."
+    },
+    "business_activity": {
+      "value": "paneer, dahi aur ghee banate hain",
+      "quote": "Paneer, dahi aur ghee banate hain, 8 saal se."
+    },
+    "premises": {
+      "value": "rented",
+      "quote": "Collateral mein Kagal road wali zameen denge, papers baad mein dikhayenge."
+    },
+    "years_in_business": {
+      "value": "8 saal",
+      "quote": "Paneer, dahi aur ghee banate hain, 8 saal se."
+    },
+    "promoter_experience": {
+      "value": "not given",
+      "quote": "Sunita Jadhav aur unke bhai, jo partnership mein hain, unka experience dairy business mein kitna hai, yeh nahi bataaya."
+    },
+    "facility_type": {
+      "value": "term loan",
+      "quote": "Requirement: term loan 35 lakh, naya chilling plant lagana hai."
+    },
+    "amount_requested": {
+      "value": "35 lakh",
+      "quote": "Requirement: term loan 35 lakh, naya chilling plant lagana hai."
+    },
+    "purpose": {
+      "value": "naya chilling plant lagana hai",
+      "quote": "Requirement: term loan 35 lakh, naya chilling plant lagana hai."
+    },
+    "promoter_contribution": {
+      "value": "not given",
+      "quote": "Sunita Jadhav aur unke bhai, jo partnership mein hain, unka contribution kitna hoga, yeh nahi bataaya."
+    },
+    "annual_turnover": {
+      "value": "mahine ka 22 lakh",
+      "quote": "Turnover abhi mahine ka 22 lakh bata rahe hain, saal ka figure CA se lekar denge."
+    },
+    "gst_turnover": {
+      "value": "mahine ka 22 lakh",
+      "quote": "Turnover abhi mahine ka 22 lakh bata rahe hain, saal ka figure CA se lekar denge."
+    },
+    "net_profit": {
+      "value": "number nahi diya",
+      "quote": "Profit theek thaak hai bole, number nahi diya."
+    },
+    "statutory_dues": {
+      "value": "GST aur income tax returns ke baare mein koi jankari nahi di",
+      "quote": "CIBIL check karna baaki hai."
+    },
+    "existing_loans": {
+      "value": "koyi nahi hai",
+      "quote": "Existing loan koi nahi hai."
+    },
+    "existing_emi": {
+      "value": "koyi nahi hai",
+      "quote": "Existing loan koi nahi hai."
+    },
+    "collateral": {
+      "value": "Kagal road wali zameen",
+      "quote": "Collateral mein Kagal road wali zameen denge, papers baad mein dikhayenge."
+    },
+    "collateral_value": {
+      "value": "valuation nahi hua",
+      "quote": "Valuation abhi nahi hua."
+    },
+    "guarantor": {
+      "value": "not given",
+      "quote": "Sunita Jadhav aur unke bhai, jo partnership mein hain, unka naam guarantee ke liye nahi aaya."
+    },
+    "credit_score": {
+      "value": "CIBIL check baaki hai",
+      "quote": "CIBIL check karna baaki hai."
+    },
+    "site_observations": {
+      "value": "Plant saaf tha, 6 log kaam kar rahe the",
+      "quote": "Plant saaf tha, 6 log kaam kar rahe the."
+    },
+    "concerns": {
+      "value": "garmi mein milk supply kam ho jaati hai",
+      "quote": "Concern: garmi mein milk supply kam ho jaati hai."
+    }
+  },
+  "visit_3_deepjyoti_auto.txt": {
+    "visit_date": {
+      "value": "16 दिसंबर 2026",
+      "quote": "16 दिसंबर 2026 को visit किया"
+    },
+    "borrower_name": {
+      "value": "Deepjyoti Auto Parts Pvt Ltd.",
+      "quote": "Firm: Deepjyoti Auto Parts Pvt Ltd."
+    },
+    "contact_person": {
+      "value": "Imran Shaikh",
+      "quote": "Director Imran Shaikh से मिले"
+    },
+    "constitution": {
+      "value": "Pvt Ltd",
+      "quote": "Pvt Ltd"
+    },
+    "registration": {
+      "value": "Udyam, GST",
+      "quote": "Udyam, GST"
+    },
+    "business_activity": {
+      "value": "Two-wheeler spare parts की trading करते हैं",
+      "quote": "Two-wheeler spare parts की trading करते हैं"
+    },
+    "premises": {
+      "value": "दुकान और godown",
+      "quote": "दुकान और godown"
+    },
+    "years_in_business": {
+      "value": "2016 से",
+      "quote": "2016 से"
+    },
+    "promoter_experience": {
+      "value": "नहीं बताया",
+      "quote": "नहीं बताया"
+    },
+    "facility_type": {
+      "value": "working capital loan",
+      "quote": "working capital loan"
+    },
+    "amount_requested": {
+      "value": "ढाई करोड़",
+      "quote": "ढाई करोड़"
+    },
+    "purpose": {
+      "value": "ये साफ़ नहीं बताया",
+      "quote": "ये साफ़ नहीं बताया"
+    },
+    "promoter_contribution": {
+      "value": "नहीं बताया",
+      "quote": "नहीं बताया"
+    },
+    "annual_turnover": {
+      "value": "सवा नौ करोड़",
+      "quote": "सवा नौ करोड़"
+    },
+    "gst_turnover": {
+      "value": "9.1 crore",
+      "quote": "9.1 crore"
+    },
+    "net_profit": {
+      "value": "48 lakh",
+      "quote": "48 lakh"
+    },
+    "statutory_dues": {
+      "value": "GST और income tax returns की स्थिति नहीं बताई गई",
+      "quote": "GST और income tax returns की स्थिति नहीं बताई गई"
+    },
+    "existing_loans": {
+      "value": "72 lakh",
+      "quote": "90 lakh की है, उसमें outstanding 72 lakh"
+    },
+    "existing_emi": {
+      "value": "कोई EMI नहीं",
+      "quote": "कोई EMI नहीं"
+    },
+    "collateral": {
+      "value": "दुकान और godown",
+      "quote": "दुकान और godown"
+    },
+    "collateral_value": {
+      "value": "साढ़े तीन करोड़",
+      "quote": "साढ़े तीन करोड़"
+    },
+    "guarantor": {
+      "value": "नहीं बताया",
+      "quote": "नहीं बताया"
+    },
+    "credit_score": {
+      "value": "698",
+      "quote": "CIBIL score 698"
+    },
+    "site_observations": {
+      "value": "Stock register updated था",
+      "quote": "Stock register updated था"
+    },
+    "concerns": {
+      "value": "दो बड़े customers का payment 90 दिन से late है",
+      "quote": "दो बड़े customers का payment 90 दिन से late है"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_note": "Made-up customers, bank and events. Any likeness to a real person or bank is a coincidence.",
+  "bank": "Tarangini Bank",
+  "as_of": "2026-12-22",
+  "complaints": [
+    {
+      "id": "TB-1042",
+      "name": "मीना",
+      "language": "hi-IN",
+      "received_on": "2026-11-16",
+      "text": "14 नवंबर को मैंने आपके एटीएम से 10000 रुपये निकालने की कोशिश की। पैसे मशीन से नहीं निकले, लेकिन खाते से कट गए। मैंने शाखा में शिकायत की, पर एक महीने से ज़्यादा हो गया और किसी ने जवाब नहीं दिया। मेरा खाता नंबर 402915778310 है।"
+    },
+    {
+      "id": "TB-1043",
+      "name": "Arvind",
+      "language": "en-IN",
+      "received_on": "2026-12-08",
+      "text": "I missed one EMI on my two-wheeler loan in October and paid it with the late fee in November. Your recovery agent still calls me after 10 at night and has now called my manager at work as well. I have already filed a case about this in the district consumer commission."
+    },
+    {
+      "id": "TB-1044",
+      "name": "செல்வி",
+      "language": "ta-IN",
+      "received_on": "2026-12-14",
+      "text": "என் அப்பாவுக்கு 68 வயது. அவர் 200000 ரூபாயை நிலையான வைப்பில் போட உங்கள் கிளைக்குச் சென்றார். ஊழியர் அது நிலையான வைப்பு என்று சொல்லி கையெழுத்து வாங்கினார். வீட்டுக்கு வந்த பிறகுதான் அது காப்பீட்டுத் திட்டம் என்று தெரிந்தது. இப்போது ஒவ்வொரு ஆண்டும் பணம் கட்ட வேண்டும் என்கிறார்கள்."
+    },
+    {
+      "id": "TB-1045",
+      "name": "सुनंदा",
+      "language": "mr-IN",
+      "received_on": "2026-12-10",
+      "text": "केवायसीची कागदपत्रे मी सप्टेंबरमध्येच शाखेत दिली होती, तरीही तुम्ही माझे खाते गोठवले आहे. त्यामुळे माझी डिसेंबरची पेन्शन मला काढता येत नाही. औषधांसाठी पैसे लागतात. शाखेत गेले की पुन्हा कागदपत्रे द्या एवढेच सांगतात."
+    },
+    {
+      "id": "TB-1046",
+      "name": "রিনা",
+      "language": "bn-IN",
+      "received_on": "2026-12-21",
+      "text": "গতকাল রাতে আমার অ্যাকাউন্ট থেকে ইউপিআই দিয়ে 24500 টাকা চলে গেছে। আমি এই লেনদেন করিনি, কাউকে ওটিপিও দিইনি। আজ সকালে আরও একটা টাকা চাওয়ার অনুরোধ এসেছে। দয়া করে এখনই ব্যবস্থা নিন। আমার ফোন নম্বর 9000012345।"
+    }
+  ]
+}

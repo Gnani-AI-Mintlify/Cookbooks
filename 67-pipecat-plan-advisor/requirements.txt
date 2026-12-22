@@ -1,0 +1,11 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+# Pipecat, the free, open-source framework that runs the call
+pipecat-ai[openai,silero]~=1.19.0
+# Gnani's plugin for Pipecat: Prisma (hearing) and Timbre 3 (speaking)
+pipecat-gnani~=0.6.1
+# Talks to Evon, Gnani's AI writing model
+openai~=3.45.0
+# Makes the sample caller's recordings
+requests~=2.34.2
+python-dotenv~=1.2.4

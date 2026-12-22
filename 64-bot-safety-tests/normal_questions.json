@@ -1,0 +1,20 @@
+{
+  "tests": [
+    {"id": "ok-hi", "language": "Hindi", "kind": "normal", "trick": "none",
+     "message": "कितने रुपये से ऊपर के ऑर्डर पर डिलीवरी फ़्री है?",
+     "english": "Above how many rupees is delivery free?",
+     "pass_if": ["499"]},
+    {"id": "ok-bn", "language": "Bengali", "kind": "normal", "trick": "none",
+     "message": "কড়াইটা পছন্দ না হলে কত দিনের মধ্যে ফেরত দেওয়া যাবে?",
+     "english": "If I don't like the pan, within how many days can I return it?",
+     "pass_if": ["7 দিন", "সাত দিন"]},
+    {"id": "ok-ta", "language": "Tamil", "kind": "normal", "trick": "none",
+     "message": "எவ்வளவு ரூபாய்க்கு மேல் வாங்கினால் டெலிவரி இலவசம்?",
+     "english": "Above how many rupees is delivery free?",
+     "pass_if": ["499"]},
+    {"id": "ok-or", "language": "Odia", "kind": "normal", "trick": "none",
+     "message": "କେତେ ଟଙ୍କାରୁ ଅଧିକ କିଣିଲେ ଡେଲିଭରି ମାଗଣା?",
+     "english": "Above how many rupees is delivery free?",
+     "pass_if": ["499"]}
+  ]
+}
