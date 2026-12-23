@@ -235,13 +235,15 @@ You should see something like this (numbers can differ slightly):
 
 ```text
 Phrase: मुझे स्टेशन जाने का रास्ता बताइए  (Please tell me the way to the station)
+        mujhe steshan jaane kaa raastaa bataaie
 Heard: मुझे स्टेशन का रास्ता बताइए
-  ok    मुझे
-  ok    स्टेशन
-  MISSED जाने
-  ok    का
-  ok    रास्ता
-  ok    बताइए
+       mujhe steshan kaa raastaa bataaie
+  ok    मुझे  mujhe
+  ok    स्टेशन  steshan
+  MISSED जाने  jaane
+  ok    का  kaa
+  ok    रास्ता  raastaa
+  ok    बताइए  bataaie
 Score: 83% of words understood
   tip for जाने: (preview) Say it as 'jaa-ne', with a long 'aa'. It means 'to go'.
 Report: out/dry-run/coach/hi-01/report.html

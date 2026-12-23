@@ -55,7 +55,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -155,7 +155,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -210,7 +213,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -234,7 +237,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 def load_json(path: Path) -> dict:
@@ -571,7 +574,7 @@ def speech_end_before(loud: list[bool], at_s: float, frame_s: float) -> float:
 async def stream_side(label: str, pcm: bytes, rate: int, headers: dict, ready: asyncio.Future,
                       start: asyncio.Future, mon: Monitor, silence_ms: int) -> float:
     """Stream one side of the call at real-time pace and check each transcript as it arrives."""
-    import websockets
+    import websockets.exceptions
 
     try:
         ws = await websockets.connect(STT_STREAM_URL, additional_headers=headers, open_timeout=15,

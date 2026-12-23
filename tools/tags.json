@@ -1,5 +1,5 @@
 {
-  "_note": "Source of truth for every cookbook. 'model' is the Timbre 3 model ID and 'groups' the 12 audio tags Timbre 3 supports. Any other tag is silently dropped by the API. Edit this file, then run: python tools/sync_tags.py 'voices' is the list of the 13 Timbre 3 voices.",
+  "_note": "Source of truth for every cookbook. 'model' is the Timbre 3 model ID and 'groups' the 13 audio tags Timbre 3 supports. Any other tag is silently dropped by the API. Edit this file, then run: python tools/sync_tags.py 'voices' is the list of the 13 voices the cookbooks use, out of Timbre 3's 34.",
   "model": "timbre-v3.0",
   "groups": {
     "Laughter": [
@@ -11,7 +11,8 @@
       "exhales",
       "sniffles",
       "yawns",
-      "coughs"
+      "coughs",
+      "clears throat"
     ],
     "Vocal": [
       "whispers",

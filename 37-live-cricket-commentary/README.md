@@ -385,7 +385,7 @@ The file has four parts: **the settings at the top**, **the checks for Evon** (`
 |---|---|---|
 | `match` | The match's name. Shown on screen and given to Evon. Optional. | `"Malwa T20 League final, Holkar ground, Indore"` |
 | `language` | The language of the commentary. See [Which languages does this work with?](#which-languages-does-this-work-with) | `"hi-IN"` |
-| `voices` > `commentator` | The voice for every ball. One of [the 13 voices](#the-13-timbre-3-voices). | `"Harshad"` |
+| `voices` > `commentator` | The voice for every ball. One of [the 13 voices](#the-13-voices). | `"Harshad"` |
 | `voices` > `scorer` | The voice for the score updates. Pick one that sounds different from the commentator. | `"Shivani"` |
 | `batting_team`, `bowling_team` | The team names, as they should be spoken. The batting team is the one chasing. | `"इंदौर टाइगर्स"` |
 | `overs` | Overs in the innings, 6 legal balls each. | `20` |
@@ -394,7 +394,7 @@ The file has four parts: **the settings at the top**, **the checks for Evon** (`
 | `ball_gap_seconds` | About how long between balls. A ball whose audio isn't ready and finished within this time is listed as too slow. | `30` |
 | `max_line_chars` | The longest line Evon may write, in characters. 140 is about 10 seconds of Hindi. | `140` |
 | `evon_for` | Which kinds of ball go to Evon. Any of `dot`, `runs`, `wide`, `no_ball`, `four`, `six`, `wicket`, `win`. Each one adds an Evon request and about 2 seconds. | `["four", "six", "wicket", "win"]` |
-| `evon_tags` | The audio tags Evon may use. Only from [the 12 tags](#add-feelings-with-timbre-3-audio-tags). | `["excited", "shouting", "pauses", "sigh", "laugh"]` |
+| `evon_tags` | The audio tags Evon may use. Only from [the 13 tags](#add-feelings-with-timbre-3-audio-tags). | `["excited", "shouting", "pauses", "sigh", "laugh"]` |
 
 #### The checks for Evon (`facts`)
 
@@ -500,7 +500,7 @@ python commentate_match.py --match my_match.json --balls my_balls.json --out out
 python3 commentate_match.py --match my_match.json --balls my_balls.json --out out/my_match
 ```
 
-#### The 13 Timbre 3 voices
+#### The 13 voices
 
 Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
 
@@ -520,12 +520,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Evon starts each big-moment line with a tag from `evon_tags`, like `<shouting> आउट!`, and you can put tags in your fixed lines too, like `<sigh> {batter} का बल्ला चूका, डॉट बॉल।`. The effect lasts until the next tag or the end of the line.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -613,11 +613,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Missing field 'X' in an input file. Check that file for a missing or misspelled name.` | A field a ball needs (`id`, `bowler`, `batter`, `runs`, or `how` in `out`) is missing, or a fixed line has a word in curly brackets the program doesn't know, such as `{Batter}` instead of `{batter}`. | Compare your file with [Write the ball-by-ball feed](#write-the-ball-by-ball-feed) or [The fixed lines](#the-fixed-lines-say). |
 | `Error: match.json needs a 'target' field.` | A setting is missing from [match.json](match.json). | Add the field it names. See [The settings at the top](#the-settings-at-the-top). |
 | `Error: match.json needs a voice for the scorer in "voices".` | One of the two voices is missing. | Add both `commentator` and `scorer` under `voices`. |
-| `Error: 'Harshed' (commentator) is not a Timbre 3 voice. Choose one of: ...` | A voice name is misspelled. | Use a name from [the 13 voices](#the-13-timbre-3-voices), exactly as written. |
+| `Error: 'Harshed' (commentator) is not a voice this cookbook uses. Choose one of: ...` | A voice name is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: "start" > "runs" in match.json must be a whole number, 0 or more.` (or `wickets`, `balls`) | The starting score has a missing or wrong value. | Use whole numbers without quotes, like `"runs": 150`. |
 | `Error: "start" in match.json is already the end of the match. ...` | The starting score has already reached the target, 10 wickets or the last ball. | Check `start`, `target` and `overs`. |
 | `Error: "evon_for" in match.json has [...]. ...` | A kind of ball in `evon_for` is misspelled. | Use only `dot`, `runs`, `wide`, `no_ball`, `four`, `six`, `wicket`, `win`. |
-| `Error: "evon_tags" in match.json must list tags from: ...` | `evon_tags` is empty or has a tag that doesn't exist. | Use only [the 12 tags](#add-feelings-with-timbre-3-audio-tags), without angle brackets. |
+| `Error: "evon_tags" in match.json must list tags from: ...` | `evon_tags` is empty or has a tag that doesn't exist. | Use only [the 13 tags](#add-feelings-with-timbre-3-audio-tags), without angle brackets. |
 | `Error: "facts" in match.json needs a "four" list of words, like ["..."].` | One of the five `facts` lists is missing or empty. | See [The checks for Evon](#the-checks-for-evon-facts). |
 | `Error: match.json needs at least one "dot" line in "say", as a list: ["..."].` | A list of fixed lines is missing, empty, or written as plain text instead of a list. | Put the line in square brackets: `"dot": ["..."]`. |
 | `Error: match.json has no 'score' line in "say".` | One of the single fixed lines is missing. | Add it under `say`. See [The fixed lines](#the-fixed-lines-say). |
@@ -634,7 +634,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: balls.json has deliveries after the match ended at ball 20.5. Remove them.` | The feed goes on after the result. | Remove the balls after the one named, or check `target` and `start`. |
 | `Error: File not found: ...` | A file named in the command isn't there. | Check the file name and that it is in this folder. |
 | `Error: Expecting ',' delimiter: line 9 column 3 ...` (or another `Expecting ...` message) | [match.json](match.json) or [balls.json](balls.json) has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with the examples in [Write your own match](#write-your-own-match). |
-| `Error: Unknown audio tag(s) [...]` | A tag in a fixed line, or in a saved Evon line, is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-timbre-3-audio-tags). |
+| `Error: Unknown audio tag(s) [...]` | A tag in a fixed line, or in a saved Evon line, is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-timbre-3-audio-tags). |
 | `Error: clips/05_19.4.wav is not 24000 Hz 16-bit mono. Delete out and run again.` | A clip came back in a different format from the one the program asked for (`RATE`, 24 kHz by default), so the clips can't be joined. The clips were already charged. | Run again with a new `--out` folder. If you changed `RATE`, set it back to `24000` or `16000`. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -682,7 +682,7 @@ The main pieces:
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text. Runs `commentate_match.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm`. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `NUMBERS`, `say_number()` | Hindi number words for 0 to 999, used for every number that is spoken. |
 | `load_match()`, `load_balls()`, `check_feed()` | Read and check both files, fill every fixed line with dummy values to catch unknown `{fields}`, and play the feed through `Score` to catch balls after the result. |
 | `Score`, `kind_of()` | The chase state, and the kind of each ball: `dot`, `runs`, `wide`, `no_ball`, `four`, `six`, `wicket` or `win`. |
@@ -885,7 +885,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -985,7 +985,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1052,7 +1055,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1076,7 +1079,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------

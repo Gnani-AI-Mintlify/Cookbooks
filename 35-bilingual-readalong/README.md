@@ -314,7 +314,7 @@ Saved 4 page(s) in 2 language(s), timings.json and readalong.html to out\book (5
 
 Each line shows the page's `id` from [story.json](story.json), the language, how many sentences (each voiced on its own) and words it has, the length of its audio, and the start of its text.
 
-The story is read at speed 0.9, a little slower than normal, so a young reader can keep up. The English pages are about as long as the Hindi ones, so a child switching languages hears the same pace. If you run it again without changing the story, it costs nothing: every sentence already voiced is kept and reused.
+The story is read at normal speed. For a child who is just starting to read, try `0.8` ([how](#change-the-voice-or-speed)). The English pages are about as long as the Hindi ones, so a child switching languages hears the same pace. If you run it again without changing the story, it costs nothing: every sentence already voiced is kept and reused.
 
 ### Step 6: Read along in your browser
 
@@ -364,7 +364,7 @@ Open [story.json](story.json) in any text editor (Notepad, TextEdit, VS Code) an
 | `languages` | **Needed.** The languages of the book, in the order of the buttons. The first one is shown first. | `["hi-IN", "en-IN"]` |
 | `labels` | Optional. What the language buttons say. Leave it out to show the codes. | `"hi-IN": "हिंदी"` |
 | `voices` | **Needed.** The storyteller's voice for each language. One of the [13 voices](#the-13-voices). | `"hi-IN": "Shivani"` |
-| `speed` | Optional. How fast the story is read, from `0.85` (slowest) to `1.15`. Leave it out for normal speed. | `0.9` |
+| `speed` | Optional. How fast the story is read: `0.8` (slower), `1.0` (normal) or `1.2` (faster). Leave it out for normal speed. | `1.0` |
 | `pages` | **Needed.** The pages, inside `[` and `]`. | One `{ ... }` block per page |
 
 Each page block has:
@@ -401,7 +401,7 @@ Copy this into a new file, then replace each part in capitals.
   "languages": ["hi-IN", "en-IN"],
   "labels": {"hi-IN": "हिंदी", "en-IN": "English"},
   "voices": {"hi-IN": "Shivani", "en-IN": "Shivani"},
-  "speed": 0.9,
+  "speed": 1.0,
   "pages": [
     {
       "id": "p1",
@@ -477,7 +477,7 @@ Change `voices` in [story.json](story.json) to another name from this list. You 
 
 #### The 13 voices
 
-Timbre 3 has 13 voices: 7 female (Shivani, Lakshmi, Kalpana, Chetana, Vasudha, Riyaa, Tarika) and 6 male (Avinash, Shubham, Prakash, Yashraj, Harshad, Devansh). Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
+This cookbook uses 13 of Timbre 3's 34 voices: 7 female (Shivani, Lakshmi, Kalpana, Chetana, Vasudha, Riyaa, Tarika) and 6 male (Avinash, Shubham, Prakash, Yashraj, Harshad, Devansh). Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
 
 | Voice | | Voice | |
 |---|---|---|---|
@@ -489,20 +489,20 @@ Timbre 3 has 13 voices: 7 female (Shivani, Lakshmi, Kalpana, Chetana, Vasudha, R
 | Prakash | male | Devansh | male |
 | Yashraj | male | | |
 
-You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). For young children, pick a warm voice and try one page at `0.9` before you voice a whole book.
+You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). For young children, pick a warm voice and try one page at `0.8` before you voice a whole book.
 
-`speed` goes from `0.85` to `1.15`. For children just starting to read, `0.85` or `0.9`. For confident readers, leave it out. A new speed voices every sentence again, so it is paid for again.
+`speed` can be `0.8`, `1.0` or `1.2`; Timbre 3 has nothing in between. For children just starting to read, use `0.8`. For confident readers, leave it out. A new speed voices every sentence again, so it is paid for again.
 
 ### Add feelings with audio tags
 
 Put a tag just before the words it belongs to, like `<sigh> मीरा उदास हो गई।` (Meera felt sad). Tags are heard but never shown on screen, and never lit up. The effect lasts until the next tag or the end of the sentence.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -554,17 +554,17 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Expecting ',' delimiter: line 23 column 7` | Your story has a missing or extra comma, or a missing quote. The message gives the line number. | Compare that line with [the template](#a-blank-template-to-start-from): a comma between fields and between page blocks, none after the last one. |
 | `Error: 'utf-8' codec can't decode byte` | The file was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
 | `Error: File not found: my_story.json` | The program can't find your story file. | Check the file is in this folder and the name after `--story` matches it exactly. |
-| `Error: 'Shivanii' (voices, en-IN) is not a Timbre 3 voice.` | A voice name is misspelled. Nothing was charged. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: 'Shivanii' (voices, en-IN) is not a voice this cookbook uses.` | A voice name is misspelled. Nothing was charged. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: "voices" in story.json has no voice for en-IN.` | A language in `languages` has no voice. | Add a line like `"en-IN": "Shivani"` inside `voices`. |
 | `Error: "title" in story.json has no title in en-IN.` | The title is missing in one language. | Add it inside `title`. |
 | `Error: 'hindi' in "languages" is not a language code.` | Languages must be written as codes. | Write `"hi-IN"`, `"en-IN"`, `"mr-IN"` and so on. |
 | `Error: "languages" in story.json lists the same language twice.` | A language appears twice. | Remove the second one. |
 | `Error: Page p3 has no en-IN text. Every page needs text in every language listed in "languages".` | A page is missing one of its languages, or its text is empty. Nothing was charged. | Write that page in every language listed in `languages`. |
 | `Error: story.json has no pages.` | The `pages` list is empty. Nothing was charged. | Add at least one page block inside `[` and `]`. See [the template](#a-blank-template-to-start-from). |
-| `Error: Unknown audio tag(s) ['sad']` | A tag is misspelled or not supported. Nothing was charged. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['sad']` | A tag is misspelled or not supported. Nothing was charged. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: Page p3 (hi-IN) has a sentence with only a tag in it: '<laugh>'.` | A tag is after the last full stop of a page, so it has no words of its own. | Put the tag just before the words it belongs to: `<laugh> मीरा हँस पड़ी।` |
 | `Error: Page p1 (hi-IN) has a sentence of 450 characters.` | A sentence is too long for one request, usually because a full stop is missing. | Split it into shorter sentences, each ending with `.` `!` `?` `।` or `॥`. |
-| `Error: "speed" in story.json must be a number from 0.85 to 1.15` | `speed` is out of range or in quotes. | Use a number like `0.9`, without quotes, or remove the line. |
+| `Error: "speed" in story.json must be 0.8, 1.0 or 1.2` | `speed` is another number or in quotes. | Use one of the three, without quotes, or remove the line. |
 | `Error: Two pages have the id 'p3'.` | Two pages share an `id`. Nothing was charged. | Give every page a different `id`. |
 | `Error: --pages p9 is not in story.json. Choose from: p1, p2, p3, p4.` or the same for `--languages` | The page or language after `--pages` or `--languages` isn't in your story. | Use one the message lists, separated by commas, like `--pages p1,p2`. |
 | `Error: File not found: ...readalong_template.html` | The preview's template was moved or deleted. | Put [readalong_template.html](readalong_template.html) back in this folder. |
@@ -602,7 +602,7 @@ Everything is in one file, [make_readalong.py](make_readalong.py). The main piec
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the sentence's text, runs `make_readalong.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `AUDIO`, `LEAD`, `GAP`, `TAIL`, `EDGE` | 24 kHz WAV, and the silences added locally around and between sentences (free, because they aren't sent to Timbre). |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `load_story()` | Reads `story.json` and checks languages, voices, titles, speed, page ids, every page's text and every sentence. |
 | `sentences_of()`, `display_words()` | Splits a page at `.` `!` `?` `।` `॥`, and gives the words a child sees (no tags). |
 | `quiet_windows()`, `speech_bounds()`, `pauses_in()` | Energy in 10 ms windows, relative to the clip's own peak: where the speech starts and ends, and the silences of 0.1 s or more inside it. |
@@ -620,7 +620,7 @@ Everything is in one file, [make_readalong.py](make_readalong.py). The main piec
   "languages": ["hi-IN", "en-IN"],
   "labels": {"hi-IN": "हिंदी", "en-IN": "English"},
   "voices": {"hi-IN": "Shivani", "en-IN": "Shivani"},
-  "speed": 0.9,
+  "speed": 1.0,
   "pages": [
     {"id": "p1",
      "hi-IN": "मीरा के पास एक लाल पतंग थी। वह हर शाम छत पर पतंग उड़ाती थी।",
@@ -646,7 +646,7 @@ response = requests.post(
         "model": "timbre-v3.0",
         "voice": "Shivani",
         "language": "hi-IN",
-        "speed": 0.9,  # optional, 0.85 to 1.15
+        "speed": 1.0,  # optional: 0.8, 1.0 or 1.2
         "audio_config": {"sample_rate": 24000, "encoding": "linear_pcm", "num_channels": 1,
                          "sample_width": 2, "container": "wav"},
     },
@@ -785,7 +785,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -885,7 +885,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -945,7 +948,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -958,7 +961,7 @@ TAG_RE = re.compile(r"<([^<>\n]+)>")
 
 # How long a tag takes, in the same units as a word's letters (see word_times). Sounds and pauses take
 # time but have no word to highlight; voice and pace tags change how the next words sound, not how long.
-TAG_WEIGHT = {"giggle": 6, "laugh": 8, "sigh": 6, "exhales": 6, "sniffles": 6, "yawns": 8, "coughs": 6,
+TAG_WEIGHT = {"giggle": 6, "laugh": 8, "sigh": 6, "exhales": 6, "sniffles": 6, "yawns": 8, "coughs": 6, "clears throat": 8,
               "pauses": 6, "whispers": 0, "shouting": 0, "excited": 0, "slow": 0}
 WORD_EXTRA = 2  # every word costs a little time on top of its letters (the start and end of the word)
 COMMA_PAUSE = 4  # a comma, semicolon or colon after a word is a short breath
@@ -982,7 +985,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -1016,8 +1019,8 @@ def load_story(path: Path, only_languages: list[str] | None, only_pages: list[st
             raise ValueError(f'"title" in {path.name} has no title in {lang}.')
     speed = story.get("speed")
     if speed is not None and (isinstance(speed, bool) or not isinstance(speed, (int, float))
-                              or not MIN_SPEED <= speed <= MAX_SPEED):
-        raise ValueError(f'"speed" in {path.name} must be a number from {MIN_SPEED} to {MAX_SPEED}, like 0.9, '
+                              or speed not in SPEEDS):
+        raise ValueError(f'"speed" in {path.name} must be 0.8, 1.0 or 1.2, without quotes, '
                          "or left out for normal speed.")
 
     pages = story["pages"]

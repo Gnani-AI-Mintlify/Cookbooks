@@ -410,7 +410,7 @@ Open [strings.json](strings.json) in any text editor (Notepad, TextEdit, VS Code
 | `lines` | The list of lines, between `[` and `]`. | One `{...}` per line of dialogue, with a comma after every one except the last. |
 | `key` | A short, unique name for the line. | No spaces, like `guard_halt`. It becomes the audio file's name (`guard_halt.ogg`), so your game can find it. Every key must be different. |
 | `character` | Who says it. | Must match a name in [characters.json](characters.json) **exactly**, small letters included. |
-| `text` | The line in English. | Put any [audio tags](#add-feelings-with-audio-tags) here, in angle brackets. Only the 12 listed tags work. |
+| `text` | The line in English. | Put any [audio tags](#add-feelings-with-audio-tags) here, in angle brackets. Only the 13 listed tags work. |
 
 #### Example: what the sample file means
 
@@ -658,12 +658,12 @@ Some voices may suit some languages better than others. The `FEMALE` and `MALE` 
 
 Put a tag in angle brackets where the voice should change: `<whispers> Come closer.` The effect lasts until the next tag or the end of the line.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -719,12 +719,12 @@ The program checks your English lines for bad tags before it sends anything. Fin
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --translations to reuse saved translations.` | The Evon settings are missing from `.env`. | Copy the `LLM_BASE_URL` and `LLM_MODEL` lines from [.env.example](.env.example) into `.env`. Or use your own translations with `--translations` ([Step 5](#step-5-run-it-for-real-with-the-sample-translations)). |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, so your Gnani key won't be sent there. | Put that provider's key after `LLM_API_KEY=` in `.env`, or set `LLM_BASE_URL` back to Evon's address. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your lines or translations is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your lines or translations is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: Missing field 'wizard' in an input file.` | A line's `character` isn't in [characters.json](characters.json), or a language code isn't one the program knows. | Add the character to [characters.json](characters.json), or use a code from [the language table](#which-languages-does-this-work-with). |
 | `Error: Missing field 'gender' in an input file.` (or `'key'`, `'text'`, `'lines'`) | A part is missing or misspelled in [strings.json](strings.json) or [characters.json](characters.json). | Add the part named in the message. See [The parts of strings.json](#the-parts-of-stringsjson) and [Describe your characters](#describe-your-characters). |
 | `Error: Expecting ',' delimiter: line 5 column 3 ...`, `Illegal trailing comma ...` or `Expecting property name enclosed in double quotes` | A JSON file has a missing or extra comma, quote or bracket. The line number tells you where to look. | Check that line and the one before it. Every `{...}` except the last needs a comma after it, and every name and text needs straight double quotes (`"`). |
 | `Error: File not found: my_translations.json` | The file name after `--translations`, `--strings` or `--characters` is wrong, or the file isn't in this folder. | Check the spelling, and that the file is saved in this folder (not as `my_translations.json.txt`). |
-| `'Kalpana ' is not a Timbre 3 voice` | A voice in [characters.json](characters.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `'Kalpana ' is not a voice this cookbook uses` | A voice in [characters.json](characters.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `missing translation` in the report | That line has no translation for that language. | See [Bring your own translations](#bring-your-own-translations). |
 | `tags changed in translation, needs review` in the report | The translation's tags don't match the English line, even after one retry. | Fix the line in `translations.json` and voice it again ([how](#fix-a-translation-and-voice-it-again)). |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
@@ -760,7 +760,7 @@ Everything is in one file, [localise_and_voice.py](localise_and_voice.py). The m
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns placeholder bytes instead of OGG audio, runs `localise_and_voice.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so pass `--translations` during a dry run. |
 | `AUDIO` | The output format: 48 kHz OGG Opus, which keeps game builds small. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `LANGUAGE_NAMES` | The language codes the program knows, and the name used in the prompt. |
 | `FEMALE`, `MALE`, `VOICE_POOL` | The voices by gender, per language. Remove a voice from a list if it doesn't suit a language. |
 | `PROMPT`, `translate()` | The instruction to Evon, and the call that translates one line. It names the line's tags so Evon keeps them. |
@@ -807,7 +807,7 @@ if TAG_RE.findall(text) != TAG_RE.findall(source):  # tags lost or moved: retry 
     text = translate(llm, source, language)
 ```
 
-Translations are cached in `translations.json`, so a re-run only translates new lines. To skip the LLM entirely, pass your own file with `--translations`.
+Translations are cached in `translations.json`, so a re-run only translates new lines and lines whose English changed (`translated_from.json` remembers the English). A translation you corrected by hand is never replaced: if its English changes later, the report asks you to check it. To skip the LLM entirely, pass your own file with `--translations`.
 
 ### Step 4: Voice each line
 
@@ -842,7 +842,7 @@ There are two costs: Evon for translating, and Timbre 3 for speaking.
 - **Speaking:** tags count as characters, angle brackets included. The six Hindi sample lines are 339 characters, so voicing them costs about ₹1.
 - **Translating:** a **token** is roughly a short word or part of a word. Six short lines are a tiny fraction of a million tokens. If you use `--translations`, there is no Evon cost at all.
 
-Saved translations mean re-runs only pay for new or changed lines. [Step 4](#step-4-test-it-for-free) tells you the exact speaking cost before you spend anything.
+Saved translations mean re-runs only pay **Evon** for new or changed lines. The speech is made again on every run, so all lines are charged for speaking each time. [Step 4](#step-4-test-it-for-free) tells you the exact speaking cost before you spend anything.
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
@@ -907,7 +907,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1007,7 +1007,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1064,7 +1067,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1187,6 +1190,17 @@ def main() -> None:
     characters = json.loads(args.characters.read_text(encoding="utf-8"))
     for line in lines:
         check_tags(line["text"])
+        if line["character"] not in characters:
+            raise ValueError(f"{line['key']}: character {line['character']!r} is not in {args.characters.name}.")
+    unknown = [language for language in args.languages if language not in VOICE_POOL]
+    if unknown:
+        raise ValueError(f"--languages {' '.join(unknown)}: choose from {', '.join(VOICE_POOL)}.")
+    voices_for = {language: assign_voices(characters, language) for language in args.languages}
+    for language, voices in voices_for.items():  # checked now, so a typo doesn't show up after other lines are billed
+        for name, (voice, _) in voices.items():
+            if voice not in VOICES:
+                raise ValueError(f"'{voice}' ({name}, {language} in {args.characters.name}) is not a voice this cookbook uses. "
+                                 f"Choose one of: {', '.join(VOICES)}.")
 
     cache_path = args.out / "translations.json"
     if args.translations:
@@ -1194,6 +1208,7 @@ def main() -> None:
         llm = None
     else:
         translations = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+        TimbreClient()  # if GNANI_API_KEY is missing, say so first: every step needs it
         llm_key = llm_api_key()
         missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()] + ([] if llm_key else ["LLM_API_KEY"])
         if missing:
@@ -1202,19 +1217,32 @@ def main() -> None:
 
         llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
+    # The English each saved translation was made from, so a line whose English changed is translated again.
+    source_path = args.out / "translated_from.json"
+    made_from = json.loads(source_path.read_text(encoding="utf-8")) if llm and source_path.exists() else {}
     tts = TimbreClient()
     report, billable = [], 0
     for language in args.languages:
-        voices = assign_voices(characters, language)
+        voices = voices_for[language]
         for line in lines:
             key, source = line["key"], line["text"]
             text = translations.get(language, {}).get(key)
             status = "ok"
+            made, note = made_from.get(language, {}).get(key), ""
+            if llm is not None and text and made and made["english"] != source:  # the English was edited since
+                if text == made["evon"]:
+                    text = None
+                else:
+                    note = "ok, but the English changed after you corrected this: check it"
+                    print(f"  {language} {key}: kept your corrected translation, though the English changed. Check it.")
             if text is None and llm is not None:
                 text = translate(llm, source, language)
                 if TAG_RE.findall(text) != TAG_RE.findall(source):  # tags lost or moved: retry once
                     text = translate(llm, source, language)
                 translations.setdefault(language, {})[key] = text
+                made = {"evon": text}
+            if llm is not None and made:
+                made_from.setdefault(language, {})[key] = {"english": source, "evon": made["evon"]}
             if text is None:
                 status = "missing translation"
             elif TAG_RE.findall(text) != TAG_RE.findall(source):
@@ -1232,12 +1260,16 @@ def main() -> None:
                 file = str(path.relative_to(args.out))
                 if fallback:
                     status = "ok, fallback voice (no voice of this gender for this language)"
+                status = note or status
             report.append({"language": language, "key": key, "character": line["character"],
                            "voice": voice, "status": status, "file": file, "text": text or ""})
             print(f"  {language} {key:<18} {voice:<8} {status}")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    cache_path.write_text(json.dumps(translations, ensure_ascii=False, indent=2), encoding="utf-8")
+    if llm is not None or not cache_path.exists():  # with --translations, never replace translations saved earlier
+        cache_path.write_text(json.dumps(translations, ensure_ascii=False, indent=2), encoding="utf-8")
+    if llm is not None:
+        source_path.write_text(json.dumps(made_from, ensure_ascii=False, indent=2), encoding="utf-8")
     with open(args.out / "report.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(report[0]))
         writer.writeheader()

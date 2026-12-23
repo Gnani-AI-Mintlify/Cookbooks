@@ -55,7 +55,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -155,7 +155,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -206,7 +209,7 @@ class TimbreClient:
 # --- timbre-client:end ---
 
 AUDIO = AudioConfig(sample_rate=24000)  # speech only, small files for a phone link
-SPEED = 0.9  # slower than normal for every line; medicines and warnings also get <slow>
+SPEED = 1.0  # 0.8, 1.0 or 1.2; medicines and warnings are also slowed with <slow>
 GAP_MS = {"line": 700, "section": 1400}
 
 # --- timbre-tags:start ---
@@ -214,7 +217,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -361,10 +364,20 @@ def problems(line: dict) -> str:
 
 
 def approval_hash(draft: dict) -> str:
-    """Fingerprint of everything the patient will hear or read. Any edit changes it."""
-    payload = {"language": draft["language"], "medicines": draft["notes"]["medicines"],
-               "lines": [[line["id"], line["text"]] for line in draft["lines"]]}
+    """Fingerprint of the whole draft and who approved it, and when. Any edit changes it."""
+    payload = {key: value for key, value in draft.items() if key != "approval"}
+    payload["lines"] = [{k: v for k, v in line.items() if k != "check"} for line in draft["lines"]]
+    payload["approved"] = [draft["approval"]["by"], draft["approval"]["at"]]
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def check_folder(out: Path, patient_ref: str) -> None:
+    """Stop before one patient's files are mixed with another's."""
+    for name in ("draft.json", "manifest.json"):
+        path = out / name
+        if path.exists() and json.loads(path.read_text(encoding="utf-8")).get("patient_ref") != patient_ref:
+            raise ValueError(f"{out} already holds another patient's files. Give this patient their own folder, "
+                             "for example --out out/patient_2.")
 
 
 # ---------- draft ----------
@@ -374,6 +387,11 @@ def cmd_draft(args) -> None:
     language = notes["language"]
     if language not in LANGUAGE_NAMES:
         raise ValueError(f"Language {language} is not in LANGUAGE_NAMES at the top of the script.")
+    check_folder(args.out, notes["patient_ref"])
+    old = args.out / "draft.json"
+    if old.exists() and json.loads(old.read_text(encoding="utf-8")).get("approval"):
+        raise ValueError(f"{old} has been approved, so it is the record of what was approved and is not replaced. "
+                         "Save the new draft in another folder, for example --out out/version_2.")
     lines = build_lines(notes)
 
     llm_key = llm_api_key()
@@ -420,8 +438,8 @@ def cmd_approve(args) -> None:
             raise ValueError(f"{line['id']}: {issue}. Fix its text in {args.draft} and approve again.")
     if not args.by.strip():
         raise ValueError("Give the approving clinician's name with --by.")
-    draft["approval"] = {"by": args.by.strip(), "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                         "sha256": approval_hash(draft)}
+    draft["approval"] = {"by": args.by.strip(), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    draft["approval"]["sha256"] = approval_hash(draft)
     args.draft.write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Approved by {draft['approval']['by']}. Fingerprint {draft['approval']['sha256'][:12]}. "
           f"Any later edit to {args.draft.name} needs a new approval.")
@@ -504,10 +522,11 @@ def write_sheet(path: Path, template: Path, draft: dict, url: str) -> None:
 def cmd_render(args) -> None:
     draft = json.loads(args.draft.read_text(encoding="utf-8"))
     approval = draft.get("approval")
-    if not approval:
+    if not approval or not all(approval.get(k) for k in ("by", "at", "sha256")):
         raise ValueError(f"{args.draft.name} has not been approved. A clinician must run: approve --by \"Name\"")
     if approval["sha256"] != approval_hash(draft):
         raise ValueError(f"{args.draft.name} was edited after {approval['by']} approved it. Approve it again before rendering.")
+    check_folder(args.out, draft["patient_ref"])
 
     again = next(line["text"] for line in draft["lines"] if line["id"] == "label_again")
     spoken = [line for line in draft["lines"] if line["kind"] != "label"]
@@ -532,6 +551,10 @@ def cmd_render(args) -> None:
                        "seconds": round(seconds(params, frames), 1), "text": line["text"]})
         print(f"  {line['id']:<18} {tracks[-1]['seconds']:>5.1f}s  {line['text'][:44]}")
 
+    new = {args.out / track["file"] for track in tracks}
+    for old in (args.out / "audio").glob("[0-9][0-9]_*.wav"):  # tracks of an earlier version, once the new ones are all made
+        if old not in new:
+            old.unlink()
     joined = b"".join(frames_all)
     write_wav(args.out / "discharge_audio.wav", params, joined)
     token = secrets.token_urlsafe(9)  # the QR link carries no name or record number
@@ -560,12 +583,12 @@ def main() -> None:
     p = sub.add_parser("render", help="voice the approved text and print the sheet")
     p.add_argument("--draft", type=Path, default=HERE / "out/discharge/draft.json")
     p.add_argument("--out", type=Path, default=HERE / "out/discharge")
-    p.add_argument("--speed", type=float, default=SPEED, help=f"{MIN_SPEED} to {MAX_SPEED}")
+    p.add_argument("--speed", type=float, default=SPEED, help="0.8, 1.0 or 1.2")
     p.add_argument("--template", type=Path, default=HERE / "sheet_template.html")
     p.add_argument("--audio-url", help="where you will host discharge_audio; the QR code links here")
     args = parser.parse_args()
-    if args.command == "render" and not MIN_SPEED <= args.speed <= MAX_SPEED:
-        raise ValueError(f"--speed must be between {MIN_SPEED} and {MAX_SPEED}.")
+    if args.command == "render" and args.speed not in SPEEDS:
+        raise ValueError("--speed must be 0.8, 1.0 or 1.2.")
     {"draft": cmd_draft, "approve": cmd_approve, "render": cmd_render}[args.command](args)
 
 

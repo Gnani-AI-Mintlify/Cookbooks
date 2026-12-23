@@ -449,6 +449,8 @@ The two prerender runs together billed 739 characters for the 14 clips (203 + 53
 
 ### Step 7: Start the server
 
+**The server has no login.** Anyone on the same Wi-Fi can play your announcements and make it say new things, which uses your credits (up to the [limits](#change-the-servers-limits)). Only run it on a home network you trust, not on office, café or hotel Wi-Fi, and never open port 8765 to the internet.
+
 Same terminal, line starts with `(.venv)`:
 
 **Windows:**
@@ -669,12 +671,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the way of speaking should change: `<slow> दादी जी, शाम की दवाई का समय हो गया है।`. The effect lasts until the next tag or the end of the sentence.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -689,7 +691,7 @@ The program checks every tag before anything is sent. If you make a typo like `<
 
 ### Change the server's limits
 
-The `/say.wav` address (any text) has two safety limits, so a looping automation can't use up your credits:
+The `/say.wav` address (any text) has two safety limits, so a looping automation can't use up your credits. The hourly one also holds when many requests arrive at the same moment:
 
 | Limit | Default | Change it with |
 |---|---|---|
@@ -738,10 +740,10 @@ The program checks your announcements before it sends anything, so most mistakes
 | `Retrying (1 of 3): the API returned 429` | You sent many requests quickly and the service asked you to slow down. | Nothing. The program waits and tries again by itself. |
 | `The API returned 429 on all 4 tries` | The service is still asking you to slow down. | Wait a minute and run the same command again. Clips already made are kept and not paid for again. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your announcements is misspelled or not supported. | Fix it using the [list of 12 tags](#audio-tag-tips-for-home-announcements). |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your announcements is misspelled or not supported. | Fix it using the [list of 13 tags](#audio-tag-tips-for-home-announcements). |
 | `Announcement name 'Door Bell' should use only a-z, 0-9 and _` | An announcement name has capitals, spaces or other characters. | Rename it, for example to `door_bell`. |
 | `doorbell: no voice set for kn-IN in 'voices'.` | You wrote a line in a language that has no voice. | Add the language and a voice to `voices` in [announcements.json](announcements.json). |
-| `'Shivani ' is not a Timbre 3 voice` | A voice name is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `'Shivani ' is not a voice this cookbook uses` | A voice name is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Expecting ',' delimiter` or `Expecting property name enclosed in double quotes` | [announcements.json](announcements.json) has a missing comma or quote, or an extra comma after the last entry. | Compare it with [the example](#example-part-of-the-sample-file). The message says the line and column. |
 | `Error: Missing field 'announcements' in an input file.` (or `'voices'`) | The file is missing one of its two main parts. | Use the [blank template](#a-blank-template-to-start-from) as a starting point. |
 | `Error: File not found: ...` | The file name after `--announcements` is wrong, or the file isn't in this folder. | Check the spelling, including `.json` at the end. |
@@ -788,7 +790,7 @@ Everything is in one file, [announce_proxy.py](announce_proxy.py). The main piec
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API (a plain web request per clip), shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `announce_proxy.py` unchanged (including its local server for `selftest`), logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `cache_key()`, `Cache` | Names each clip by a hash of model, voice, language and text, and renders only what is missing. |
 | `load_announcements()` | Reads and checks `announcements.json`. |
 | `ha_scripts()` | Writes `home_assistant_scripts.yaml`. |
@@ -974,7 +976,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1074,7 +1076,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1131,7 +1136,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1198,6 +1203,9 @@ class Cache:
 
 def load_announcements(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
+    for language, voice in config["voices"].items():
+        if voice not in VOICES:  # otherwise a typo only shows up after earlier announcements are paid for
+            raise ValueError(f"'{voice}' ({language} in {path.name}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for name, by_language in config["announcements"].items():
         if not re.fullmatch(r"[a-z0-9_]+", name):
             raise ValueError(f"Announcement name {name!r} should use only a-z, 0-9 and _ (it becomes a URL).")
@@ -1265,7 +1273,28 @@ class Proxy(ThreadingHTTPServer):
         super().__init__(address, Handler)
         self.cache, self.index = cache, index
         self.max_chars, self.max_new_per_hour = max_chars, max_new_per_hour
-        self.recent_renders: list[float] = []
+        self.recent_renders: dict[str, float] = {}  # phrase key: when it was made
+        self.limit_lock = threading.Lock()
+
+    def take_slot(self, key: str) -> bool:
+        """Reserve one of this hour's new phrases before it is made, so requests arriving together can't pass the limit.
+        The same phrase asked for several times at once (one per speaker) is made once, so it takes one slot."""
+        with self.limit_lock:
+            now = time.time()
+            self.recent_renders = {k: t for k, t in self.recent_renders.items() if t > now - 3600}
+            if key not in self.recent_renders:
+                if len(self.recent_renders) >= self.max_new_per_hour:
+                    return False
+                self.recent_renders[key] = now
+            return True
+
+    def finish(self, key: str, made: bool) -> None:
+        """Count a phrase that was made; give the slot back if it wasn't."""
+        with self.limit_lock:
+            if made:
+                self.recent_renders[key] = time.time()
+            else:
+                self.recent_renders.pop(key, None)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1332,18 +1361,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(400, str(err))
 
         key = cache_key(text, voice, language)
-        if not cache.path(key).exists():
-            hour_ago = time.time() - 3600
-            recent = [t for t in self.server.recent_renders if t > hour_ago]
-            self.server.recent_renders = recent
-            if len(recent) >= self.server.max_new_per_hour:
-                return self.fallback(language, f"over {self.server.max_new_per_hour} new phrases this hour")
+        if not cache.path(key).exists() and not self.server.take_slot(key):
+            return self.fallback(language, f"over {self.server.max_new_per_hour} new phrases this hour")
         try:
             path, was_cached = cache.get(text, voice, language)
         except TimbreError as err:  # no internet, API down, or cache-only: say the generic line instead
+            self.server.finish(key, made=False)
             return self.fallback(language, str(err))
+        except Exception:  # anything else, such as a full disk
+            self.server.finish(key, made=False)
+            raise
         if not was_cached:
-            self.server.recent_renders.append(time.time())
+            self.server.finish(key, made=True)
         status = "hit" if was_cached else "miss"
         print(f"  {status:<8}  {language}  {len(text):3d} chars  {text[:44]}")
         self.send_clip(path, status)

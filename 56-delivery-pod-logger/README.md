@@ -359,7 +359,7 @@ To change a rule, edit `route()` in `app.py`; each rule is a few plain lines.
 1. Each update goes to `POST /stt/v3` (`model: prisma-v3.0`, `format: codemix`) with the manifest's area names and words like COD and UPI as `keyterms`.
 2. Evon (`evon-v3.5`) returns the order ID, status, payment mode, amount, reason and a confidence.
 3. Values are cleaned in code (only known statuses and modes, digits-only order IDs), then `route()` checks the event against the manifest and adds exceptions with the team to send each to.
-4. The event is appended to `dispatch_events.jsonl`, exceptions to `exceptions.csv`, and with a webhook the event is POSTed.
+4. The event is appended to `dispatch_events.jsonl`, exceptions are added to `exceptions.csv`, and with a webhook the event is POSTed.
 5. A short confirmation is spoken by Timbre (`timbre-v3.0`, speed 1.2) for the driver.
 
 ### Options

@@ -466,7 +466,7 @@ It runs the sample in preview mode for free. Add `--live` to run it for real wit
 When Prisma detects the caller speaking while the agent talks, playback stops and the agent's unfinished reply is cancelled.
 
 **How fast does it answer?**
-It logs the time to first audio for every turn in `latency.csv`; the run prints the median.
+It logs the time to first audio for every turn in `latency.csv`; the run prints the median. Both also happen when you end a `--mic` call with **Ctrl+C**.
 
 **Which languages can it speak?**
 All 10 Timbre languages. Prisma hears Indian languages and code-mixed speech.

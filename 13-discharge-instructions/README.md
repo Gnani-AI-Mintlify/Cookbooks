@@ -88,7 +88,7 @@ Patients often go home with instructions in a language or handwriting they can't
 |---|---|---|
 | [make_discharge_pack.py](make_discharge_pack.py) | **The program itself.** You run this. | No |
 | [dry_run.py](dry_run.py) | **The free tester.** Runs the render stage against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
-| [discharge.json](discharge.json) | **The doctor's notes in English**, written as separate fields. Demo content, not medical advice. | **Yes, for each patient** ([how](#write-the-notes-for-a-patient)) |
+| [discharge.json](discharge.json) | **The doctor's notes in English**, written as separate fields. Demo content, not medical advice. | **Yes, for each patient**, with a new `--out` folder each time ([how](#write-the-notes-for-a-patient)) |
 | [sample_approved.json](sample_approved.json) | **A translated and approved example**, so you can try the render stage without Evon. Its approver is marked `DEMO ONLY`. | No |
 | [sheet_template.html](sheet_template.html) | **The design of the printed sheet.** | Only to change how the sheet looks ([how](#change-the-printed-sheet)) |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -384,10 +384,10 @@ This is free: nothing is sent anywhere. **You should see** every line, English a
   intro              These are your discharge instructions.  ये आपके डिस्चार्ज निर्देश हैं। कृपया ध्यान से 
   medicines_header   Your medicines.                         आपकी दवाएं।
   ...
-Approved by Dr. A. Sharma. Fingerprint 685910809820. Any later edit to draft.json needs a new approval.
+Approved by Dr. A. Sharma. Fingerprint 1a164c45e836. Any later edit to draft.json needs a new approval.
 ```
 
-The **fingerprint** is a short code made from the exact approved text, so yours will differ.
+The **fingerprint** is a short code made from the whole approved draft, so yours will differ.
 
 | What `approve` refuses | Why |
 |---|---|
@@ -635,18 +635,18 @@ python3 dry_run.py make_discharge_pack.py render --draft out/patient_2/draft.jso
 
 ### Change the reading speed
 
-Every line is read at speed `0.9`, a little slower than normal. To change it, add `--speed` to the render command, with a number from `0.85` (slowest) to `1.15` (fastest):
+Every line is read at normal speed, and the medicines, warning signs and next visit are slowed down with `<slow>`. To read everything slower, add `--speed 0.8` to the render command. Timbre 3 supports `0.8`, `1.0` and `1.2`, nothing in between:
 
 **Windows:**
 
 ```powershell
-python make_discharge_pack.py render --speed 0.85
+python make_discharge_pack.py render --speed 0.8
 ```
 
 **Mac:**
 
 ```bash
-python3 make_discharge_pack.py render --speed 0.85
+python3 make_discharge_pack.py render --speed 0.8
 ```
 
 ### Change the printed sheet
@@ -686,11 +686,11 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 ### Audio tag tips for patient instructions
 
-**The program adds the audio tags itself, after translation, so you don't type any.** (`approve` refuses a line that has one.) It uses two of Timbre 3's 12 tags:
+**The program adds the audio tags itself, after translation, so you don't type any.** (`approve` refuses a line that has one.) It uses two of Timbre 3's 13 tags:
 
 | Tag | Where the program adds it | Why |
 |---|---|---|
-| `<slow>` | Before every medicine, warning sign and the next visit | These are the lines people mishear. Headings and care steps stay at speed 0.9 so the whole file doesn't drag. |
+| `<slow>` | Before every medicine, warning sign and the next visit | These are the lines people mishear. Headings and care steps stay at normal speed so the whole file doesn't drag. |
 | `<pauses>` | Before the second reading of each medicine, which starts with the translation of "Once more:" ("एक बार फिर:") | It gives the listener a beat to take in the first reading. |
 
 - **Repeat, don't reword.** Saying the same approved sentence twice is safer than a second phrasing the clinician didn't approve.
@@ -747,8 +747,10 @@ The program checks everything before it sends anything for voicing, so most mist
 | `the following arguments are required: --by` | `approve` needs the clinician's name. | Add `--by "Your Name"`. |
 | `Error: draft.json has not been approved. A clinician must run: approve --by "Name"` | You ran `render` before `approve`. | Do [Step 7](#step-7-approve-the-text) first. |
 | `Error: draft.json was edited after Dr. A. Sharma approved it. Approve it again before rendering.` | Someone changed the text after approval. | The clinician checks the change and runs [Step 7](#step-7-approve-the-text) again. |
-| `Error: --speed must be between 0.85 and 1.15.` | The speed is out of range. | Use a number from 0.85 to 1.15. |
-| `'Kalpana ' is not a Timbre 3 voice` | The voice name in your notes is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: --speed must be 0.8, 1.0 or 1.2.` | Timbre 3 has only these three speeds. | Use one of them. |
+| `Error: ... already holds another patient's files.` | The output folder was used for a different patient. | Give each patient their own folder, for example `--out out/patient_2`. |
+| `Error: ... has been approved, so it is the record of what was approved and is not replaced.` | You ran `draft` again in a folder with an approved draft. | Save the new draft in another folder with `--out`. |
+| `'Kalpana ' is not a voice this cookbook uses` | The voice name in your notes is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Missing field 'rows' in an input file.` (or another `$` word) after editing the sheet | A `$` word in [sheet_template.html](sheet_template.html) was changed or misspelled. | Put the `$` word back exactly ([list](#change-the-printed-sheet)). |
 | `Error: Invalid placeholder in string` after editing the sheet | A lone `$` was added to [sheet_template.html](sheet_template.html), for example in a price. | Write `$$` for a real dollar sign. |
 
@@ -790,7 +792,7 @@ Everything is in one file, [make_discharge_pack.py](make_discharge_pack.py). The
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API (a plain web request per clip), shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line (longer at a slower `speed`), runs `make_discharge_pack.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It covers `render` only: Evon is not faked, so `draft` can't be dry-run. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `LANGUAGE_NAMES`, `SPOKEN`, `LABELS`, `PROMPT` | Supported languages, the fixed English phrases and sheet labels, and the instructions given to Evon. |
 | `medicine_sentence()`, `build_lines()` | Build every English line from the structured notes. |
 | `thinking_off()`, `llm_api_key()`, `ask_evon()` | Call Evon through the OpenAI-compatible chat API, without sending the Gnani key to any other provider. |
@@ -849,7 +851,7 @@ python make_discharge_pack.py approve --by "Dr. A. Sharma"
 
 In the live test, Evon translated "medicine OPD" (the internal medicine clinic) as "दवा ओपीडी", which means "drugs OPD". Its own number check can't catch that kind of mistake, so a person has to. We changed it to "मेडिसिन ओपीडी" before approving. The included [sample_approved.json](sample_approved.json) is that edited draft. Its approver is marked `DEMO ONLY`.
 
-`approve` stores a SHA-256 fingerprint of every line, the language and the medicine table. If anyone edits `draft.json` afterwards, even one digit, `render` stops:
+`approve` stores a SHA-256 fingerprint of the whole draft: the patient, every line, the language, the medicine table and who approved it, and when. If anyone edits `draft.json` afterwards, even one digit, `render` stops:
 
 ```text
 Error: draft.json was edited after Dr. A. Sharma approved it. Approve it again before rendering.
@@ -857,7 +859,7 @@ Error: draft.json was edited after Dr. A. Sharma approved it. Approve it again b
 
 ### Step 4: Read it slowly, and say each medicine twice
 
-Every line is rendered at `speed=0.9`. Medicines, warning signs and the next visit also get `<slow>`, and each medicine is repeated after a pause, introduced by the approved translation of "Once more:".
+Every line is rendered at `speed=1.0`. Medicines, warning signs and the next visit also get `<slow>`, and each medicine is repeated after a pause, introduced by the approved translation of "Once more:".
 
 ```python
 def to_speech(line: dict, again: str) -> str:
@@ -889,7 +891,7 @@ The script has three subcommands: `draft`, `approve` and `render`.
 | `approve` | `--by` | (required) | Name of the approving clinician |
 | `render` | `--draft` | `out/discharge/draft.json` | The approved draft |
 | `render` | `--out` | `out/discharge` | Where the audio, sheet and manifest go |
-| `render` | `--speed` | `0.9` | Reading speed, 0.85 to 1.15 |
+| `render` | `--speed` | `1.0` | Reading speed: 0.8, 1.0 or 1.2 |
 | `render` | `--template` | `sheet_template.html` | The sheet design |
 | `render` | `--audio-url` | none | Where you will host `discharge_audio`; the QR code links here |
 
@@ -993,7 +995,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1093,7 +1095,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1144,7 +1149,7 @@ class TimbreClient:
 # --- timbre-client:end ---
 
 AUDIO = AudioConfig(sample_rate=24000)  # speech only, small files for a phone link
-SPEED = 0.9  # slower than normal for every line; medicines and warnings also get <slow>
+SPEED = 1.0  # 0.8, 1.0 or 1.2; medicines and warnings are also slowed with <slow>
 GAP_MS = {"line": 700, "section": 1400}
 
 # --- timbre-tags:start ---
@@ -1152,7 +1157,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1299,10 +1304,20 @@ def problems(line: dict) -> str:
 
 
 def approval_hash(draft: dict) -> str:
-    """Fingerprint of everything the patient will hear or read. Any edit changes it."""
-    payload = {"language": draft["language"], "medicines": draft["notes"]["medicines"],
-               "lines": [[line["id"], line["text"]] for line in draft["lines"]]}
+    """Fingerprint of the whole draft and who approved it, and when. Any edit changes it."""
+    payload = {key: value for key, value in draft.items() if key != "approval"}
+    payload["lines"] = [{k: v for k, v in line.items() if k != "check"} for line in draft["lines"]]
+    payload["approved"] = [draft["approval"]["by"], draft["approval"]["at"]]
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def check_folder(out: Path, patient_ref: str) -> None:
+    """Stop before one patient's files are mixed with another's."""
+    for name in ("draft.json", "manifest.json"):
+        path = out / name
+        if path.exists() and json.loads(path.read_text(encoding="utf-8")).get("patient_ref") != patient_ref:
+            raise ValueError(f"{out} already holds another patient's files. Give this patient their own folder, "
+                             "for example --out out/patient_2.")
 
 
 # ---------- draft ----------
@@ -1312,6 +1327,11 @@ def cmd_draft(args) -> None:
     language = notes["language"]
     if language not in LANGUAGE_NAMES:
         raise ValueError(f"Language {language} is not in LANGUAGE_NAMES at the top of the script.")
+    check_folder(args.out, notes["patient_ref"])
+    old = args.out / "draft.json"
+    if old.exists() and json.loads(old.read_text(encoding="utf-8")).get("approval"):
+        raise ValueError(f"{old} has been approved, so it is the record of what was approved and is not replaced. "
+                         "Save the new draft in another folder, for example --out out/version_2.")
     lines = build_lines(notes)
 
     llm_key = llm_api_key()
@@ -1358,8 +1378,8 @@ def cmd_approve(args) -> None:
             raise ValueError(f"{line['id']}: {issue}. Fix its text in {args.draft} and approve again.")
     if not args.by.strip():
         raise ValueError("Give the approving clinician's name with --by.")
-    draft["approval"] = {"by": args.by.strip(), "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                         "sha256": approval_hash(draft)}
+    draft["approval"] = {"by": args.by.strip(), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    draft["approval"]["sha256"] = approval_hash(draft)
     args.draft.write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Approved by {draft['approval']['by']}. Fingerprint {draft['approval']['sha256'][:12]}. "
           f"Any later edit to {args.draft.name} needs a new approval.")
@@ -1442,10 +1462,11 @@ def write_sheet(path: Path, template: Path, draft: dict, url: str) -> None:
 def cmd_render(args) -> None:
     draft = json.loads(args.draft.read_text(encoding="utf-8"))
     approval = draft.get("approval")
-    if not approval:
+    if not approval or not all(approval.get(k) for k in ("by", "at", "sha256")):
         raise ValueError(f"{args.draft.name} has not been approved. A clinician must run: approve --by \"Name\"")
     if approval["sha256"] != approval_hash(draft):
         raise ValueError(f"{args.draft.name} was edited after {approval['by']} approved it. Approve it again before rendering.")
+    check_folder(args.out, draft["patient_ref"])
 
     again = next(line["text"] for line in draft["lines"] if line["id"] == "label_again")
     spoken = [line for line in draft["lines"] if line["kind"] != "label"]
@@ -1470,6 +1491,10 @@ def cmd_render(args) -> None:
                        "seconds": round(seconds(params, frames), 1), "text": line["text"]})
         print(f"  {line['id']:<18} {tracks[-1]['seconds']:>5.1f}s  {line['text'][:44]}")
 
+    new = {args.out / track["file"] for track in tracks}
+    for old in (args.out / "audio").glob("[0-9][0-9]_*.wav"):  # tracks of an earlier version, once the new ones are all made
+        if old not in new:
+            old.unlink()
     joined = b"".join(frames_all)
     write_wav(args.out / "discharge_audio.wav", params, joined)
     token = secrets.token_urlsafe(9)  # the QR link carries no name or record number
@@ -1498,12 +1523,12 @@ def main() -> None:
     p = sub.add_parser("render", help="voice the approved text and print the sheet")
     p.add_argument("--draft", type=Path, default=HERE / "out/discharge/draft.json")
     p.add_argument("--out", type=Path, default=HERE / "out/discharge")
-    p.add_argument("--speed", type=float, default=SPEED, help=f"{MIN_SPEED} to {MAX_SPEED}")
+    p.add_argument("--speed", type=float, default=SPEED, help="0.8, 1.0 or 1.2")
     p.add_argument("--template", type=Path, default=HERE / "sheet_template.html")
     p.add_argument("--audio-url", help="where you will host discharge_audio; the QR code links here")
     args = parser.parse_args()
-    if args.command == "render" and not MIN_SPEED <= args.speed <= MAX_SPEED:
-        raise ValueError(f"--speed must be between {MIN_SPEED} and {MAX_SPEED}.")
+    if args.command == "render" and args.speed not in SPEEDS:
+        raise ValueError("--speed must be 0.8, 1.0 or 1.2.")
     {"draft": cmd_draft, "approve": cmd_approve, "render": cmd_render}[args.command](args)
 
 

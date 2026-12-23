@@ -53,7 +53,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -153,7 +153,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -211,7 +214,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -255,7 +258,7 @@ def load_form(path: Path) -> dict:
             raise ValueError(f"Field {fid!r} needs 'label_hi': the read-back says it aloud.")
         check_tags(field["prompt"])
     if form["prompt_voice"] not in VOICES:
-        raise ValueError(f"'{form['prompt_voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{form['prompt_voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     return form
 
 
@@ -290,7 +293,7 @@ def make_sample(form_path: Path, out: Path, noise_db: float) -> None:
     form = load_form(form_path)
     sample = form["sample_answers"]
     if sample["voice"] not in VOICES:
-        raise ValueError(f"'{sample['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{sample['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for text in sample["answers"].values():
         check_tags(text)
 
@@ -366,7 +369,7 @@ def field_settings(field: dict) -> dict:
 
 async def listen_form(form: dict, answers: dict[str, bytes], key: str) -> tuple[dict[str, dict], float]:
     """Stream every answer through one session and return what Prisma heard for each field."""
-    import websockets
+    import websockets.exceptions
 
     try:
         ws = await websockets.connect(STT_STREAM_URL, additional_headers=stream_headers(form, key),
@@ -635,6 +638,11 @@ def readback_text(form: dict, rows: list[dict]) -> str:
     return text
 
 
+def csv_header(path: Path) -> list[str]:
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        return next(csv.reader(f), [])
+
+
 def write_record(form: dict, rows: list[dict], out: Path) -> tuple[Path, Path]:
     out.mkdir(parents=True, exist_ok=True)
     record = {
@@ -646,8 +654,11 @@ def write_record(form: dict, rows: list[dict], out: Path) -> tuple[Path, Path]:
     }
     record_path = out / "record.json"
     record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    csv_path = out / f"{form['form']}.csv"  # one row per filled form; the back office imports this
     columns = ["filled_at", "complete"] + [f["id"] for f in form["fields"]]
+    csv_path, n = out / f"{form['form']}.csv", 1  # one row per filled form; the back office imports this
+    while csv_path.exists() and csv_header(csv_path) != columns:  # the form's fields changed: start a new file
+        n += 1
+        csv_path = out / f"{form['form']}_{n}.csv"
     new = not csv_path.exists()
     with csv_path.open("a", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Indian scripts
         writer = csv.DictWriter(f, fieldnames=columns)
@@ -695,7 +706,11 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
 
     today, rows = dt.date.today(), []
     for field in form["fields"]:
-        if field["id"] not in heard:
+        if field["id"] not in heard:  # still a field on the form, so the form isn't complete without it
+            rows.append({"id": field["id"], "label": field["label"], "transcript": "", "value": None,
+                         "status": "no recording", "note": f"{field['id']}.wav is not in the answers folder",
+                         "keyterms_sent": 0, "keyterms_confirmed": 0, "prisma_latency_ms": None})
+            print(f"  {field['id']:<15} {'(no ' + field['id'] + '.wav)':<36} -> {'':<20} no recording")
             continue
         h = heard[field["id"]]
         transcript = " ".join(h["texts"])
@@ -715,7 +730,8 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
 
     # What the agent heard, end to end: question, answer, question, answer, ... read-back. For demos and QA.
     gap = bytes(int(0.4 * RATE) * 2)
-    session = b"".join(read_pcm(out / "prompts" / f"{r['id']}.wav") + gap + answers[r["id"]] + gap for r in rows)
+    session = b"".join(read_pcm(out / "prompts" / f"{r['id']}.wav") + gap + answers[r["id"]] + gap
+                       for r in rows if r["id"] in answers)
     write_wav(out / "session.wav", session + read_pcm(readback))
 
     record_path, csv_path = write_record(form, rows, out)

@@ -56,7 +56,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -156,7 +156,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -213,7 +216,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -237,7 +240,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 BATCH_URL = "https://api.vachana.ai/stt/v3/batch/jobs"
@@ -296,7 +299,8 @@ MULTIPLIERS = {fold(w): m for w, m in [("सौ", 100), ("हज़ार", 1000
                                         ("hundred", 100), ("thousand", 1000), ("lakh", 100_000), ("lakhs", 100_000),
                                         ("lac", 100_000), ("crore", 10_000_000), ("crores", 10_000_000)]}
 FRACTIONS = {fold("डेढ़"): 1.5, fold("ढाई"): 2.5}
-PLUS_HALF = {fold("साढ़े"), fold("साढे")}  # साढ़े सात हज़ार = 7,500
+PLUS_PART = {fold("साढ़े"): 0.5, fold("साढे"): 0.5, fold("सवा"): 0.25, fold("पौने"): -0.25}  # साढ़े सात हज़ार = 7,500
+NEGATIVES = {fold(w) for w in ("नहीं", "नही", "बिना", "not", "no", "without")}
 REPEAT = {"double": 2, "triple": 3, fold("डबल"): 2, fold("ट्रिपल"): 3}
 CURRENCY = {fold(w) for w in ("रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए", "rupees", "rupee", "rs", "inr")}
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -317,8 +321,8 @@ def word_kind(core: str) -> tuple[str, float] | None:
         return "mult", MULTIPLIERS[key]
     if key in FRACTIONS:
         return "frac", FRACTIONS[key]
-    if key in PLUS_HALF:
-        return "half", 0.5
+    if key in PLUS_PART:
+        return "half", PLUS_PART[key]
     if key in REPEAT:
         return "repeat", REPEAT[key]
     if key == "and":
@@ -334,20 +338,21 @@ def is_compound(prev: tuple, word: tuple) -> bool:
 def piece_value(words: list[tuple]) -> str:
     """Digits for one number: added up if it has a सौ/हज़ार-type word, else digits said one after another."""
     if any(w[0] in ("mult", "frac", "half") for w in words):
-        total, current, half = 0.0, 0.0, False
+        total, current, part = 0.0, 0.0, 0.0
         for kind, value, *_ in words:
             if kind in ("unit", "digits"):
-                current += value + (0.5 if half else 0)
-                half = False
+                current += value + part
+                part = 0.0
             elif kind == "frac":
                 current += value
             elif kind == "half":
-                half = True
+                part = value
             elif kind == "mult" and value == 100:
-                current = (current or 1) * 100
+                current = ((current or 1) + part) * 100
+                part = 0.0
             elif kind == "mult":
-                total += (current or 1) * value
-                current = 0
+                total += ((current or 1) + part) * value
+                current = part = 0.0
         return str(int(round(total + current)))
     out, i = "", 0  # no multiplier: a phone number read digit by digit
     while i < len(words):
@@ -377,10 +382,43 @@ def ends_run(word: dict, nxt: dict) -> bool:
     return not all(single)
 
 
+NONE_RE = re.compile("|".join(fold(w) for w in ("एक भी नहीं", "एक भी नही", "कोई नहीं", "कोई नही")))  # 'not even one' is 0
+SPLIT_HYPHEN_RE = re.compile(r"(?<=[^\s/])-(?=[^\s-])")
+
+
+NOTHING_ELSE_RE = re.compile("|".join(fold(w) for w in ("और कुछ नहीं", "कुछ और नहीं", "nothing else")))
+
+
+def number_doubt(text: str) -> str | None:
+    """Why a number that was found may not be what the household meant, or None."""
+    tokens = SPLIT_HYPHEN_RE.sub(" ", text).split()
+    keys = [fold(t.strip(PUNCT)) for t in tokens]
+    kinds = [word_kind(k) if k else None for k in keys]
+    for t in text.split():
+        parts = [word_kind(fold(p.strip(PUNCT))) for p in t.split("-") if p.strip(PUNCT)]
+        if len(parts) > 1 and all(parts):
+            return "heard a range, like 'two-three'"
+    if NEGATIVES & set(keys):
+        return "heard a 'no' or 'not' with the number"
+    for i in range(1, len(keys)):  # 'दो तीन' is "two or three", not 23
+        a, b = kinds[i - 1], kinds[i]
+        if a and b and a[0] in ("unit", "digits") and b[0] in ("unit", "digits") and not is_compound((*a, keys[i - 1]), (*b, keys[i])):
+            return "heard two numbers together, like 'two three'"
+        if a and b and (a[0] in ("unit", "digits") and b[0] in ("half", "frac")  # 'दो सवा दो सौ' is 200 to 225
+                        or a[0] == "frac" and b[0] in ("unit", "digits")):  # 'ढाई तीन हज़ार'
+            return "heard two numbers together, like 'two three'"
+    sizes = [k[1] for k in kinds if k and k[0] == "mult"]
+    if len(sizes) != len(set(sizes)):  # 'सौ दो सौ', 'हज़ार दो हज़ार'
+        return "heard two numbers together, like 'two three'"
+    if any(k and k[0] in ("half", "frac") for k in kinds) and not any(k and k[0] == "mult" for k in kinds):
+        return "heard a fraction, like 'two and a half'"
+    return None
+
+
 def numbers_in(text: str) -> list[str]:
     """Every number in a sentence, as digits: 'साढ़े सात हज़ार रुपये' -> ['7500'], 'नौ आठ दो छह, ...' -> ['9826...']."""
     parsed = []
-    for tok in text.split():
+    for tok in SPLIT_HYPHEN_RE.sub(" ", text).split():  # 'दो-तीन हज़ार' is two numbers
         core = tok.strip(PUNCT)
         trail = tok[len(tok.rstrip(PUNCT)):]
         parsed.append({"key": fold(core), "trail": trail, "kind": word_kind(core) if core else None})
@@ -546,33 +584,65 @@ def prisma_config(survey: dict) -> dict:
     }
 
 
-def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float) -> None:
-    """Upload and start every recording, then poll until each job finishes. Adds 'doc' to each job."""
+def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float, finished, remember) -> list[str]:
+    """Upload and start every recording, then poll until each job finishes.
+
+    finished(job) runs as each transcript arrives (in job['doc']), so one bad recording never throws away the others.
+    remember(job) keeps the job's id, so a run that stops early collects it next time instead of paying again.
+    A job that already has a 'job_id' was started by an earlier run. Returns what went wrong, one line per problem."""
+    problems, waiting = [], []
     for job in jobs:
-        with open(job["path"], "rb") as f:
-            made = prisma("post", BATCH_URL, key, files=[
-                ("config", (None, json.dumps(job["config"], ensure_ascii=False), "application/json")),
-                ("files", (job["path"].name, f)),  # the extension tells Prisma the format
-            ])
-        job["job_id"] = made["job_id"]
-        prisma("post", f"{BATCH_URL}/{job['job_id']}/start", key)  # a job does nothing until it is started
-    print(f"  Waiting for {len(jobs)} Prisma job(s)...")
-    began, waiting = time.monotonic(), list(jobs)
+        if job.get("job_id"):
+            waiting.append(job)
+            continue
+        try:
+            with open(job["path"], "rb") as f:
+                made = prisma("post", BATCH_URL, key, files=[
+                    ("config", (None, json.dumps(job["config"], ensure_ascii=False), "application/json")),
+                    ("files", (job["path"].name, f.read())),  # the extension tells Prisma the format
+                ])
+            job["job_id"] = made["job_id"]
+            prisma("post", f"{BATCH_URL}/{job['job_id']}/start", key)  # a job does nothing until it is started
+            remember(job)
+        except ValueError as err:
+            problems.append(f"{job['path'].name}: {err}")
+            if "GNANI_API_KEY" in str(err) or "Could not reach" in str(err):  # the rest would fail the same way
+                if not waiting:
+                    raise
+                problems += [f"{later['path'].name}: not sent" for later in jobs[jobs.index(job) + 1:]]
+                break
+            continue
+        waiting.append(job)
+    print(f"  Waiting for {len(waiting)} Prisma job(s)...")
+    began, started = time.monotonic(), len(waiting)
     while waiting:
         for job in list(waiting):
-            status = prisma("get", f"{BATCH_URL}/{job['job_id']}", key)["status"]
-            if status in DONE:
+            try:
+                status = prisma("get", f"{BATCH_URL}/{job['job_id']}", key)["status"]
+                if status not in DONE:
+                    continue
                 files = prisma("get", f"{BATCH_URL}/{job['job_id']}/files", key)["data"]
                 if not files or files[0]["status"] != "COMPLETED":
                     detail = files[0].get("error_message") if files else "no files in the job"
-                    raise ValueError(f"Prisma could not transcribe {job['path'].name} ({status}): {detail}")
+                    raise ValueError(f"Prisma could not transcribe it ({status}): {detail}")
                 job["doc"] = prisma("get", files[0]["transcript_url"], None)  # the link works for 1 hour
-                waiting.remove(job)
+            except ValueError as err:
+                if "Could not reach" in str(err) or " tries" in str(err):  # the job is still running at Gnani: ask again
+                    print(f"  {err} Still waiting for {job['path'].name}.")
+                    continue
+                job["job_id"] = None  # this job is no use: send the recording again next time
+                remember(job)
+                problems.append(f"{job['path'].name}: {err}")
+            else:
+                finished(job)
+            waiting.remove(job)
         if waiting:
             if time.monotonic() - began > timeout:
-                raise ValueError(f"{len(waiting)} Prisma job(s) still running after {timeout:.0f}s. Run it again later.")
+                problems += [f"{job['path'].name}: still running after {timeout:.0f}s" for job in waiting]
+                break
             time.sleep(poll)  # the docs ask for 10 s or more between polls
-    print(f"  {len(jobs)} job(s) finished in {time.monotonic() - began:.0f}s")
+    print(f"  {started - len(waiting)} job(s) finished in {time.monotonic() - began:.0f}s")
+    return problems
 
 
 # ---------------------------------------------------------------------------
@@ -614,7 +684,8 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
         why = None if value else "nothing left after the dropped words"
     elif q["type"] == "number":
         corrected = after_last(survey.get("correction_words", []), heard)
-        numbers = numbers_in(corrected) if corrected is not None and numbers_in(corrected) else numbers_in(heard)
+        used = corrected if corrected is not None and numbers_in(corrected) else heard
+        numbers = numbers_in(NONE_RE.sub(" ", fold(used))) or (["0"] if NONE_RE.search(fold(used)) else [])
         distinct = list(dict.fromkeys(int(n) for n in numbers))
         if not distinct:
             why = "no number heard"
@@ -624,10 +695,16 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
                 why = "heard more than one number: " + ", ".join(str(n) for n in distinct)
             elif not q.get("min", 0) <= value <= q.get("max", 10**9):
                 why = f"{value} is outside {q.get('min', 0)} to {q.get('max', 10**9)}"
+            else:
+                why = number_doubt(used)
     elif q["type"] == "choice":
         found = [o["value"] for o in q["options"] if any(norm(s) in norm(heard) for s in o["say"])]
         if len(found) == 1:
             value = found[0]
+            said = next(o["say"] for o in q["options"] if o["value"] == value)
+            in_option = any(norm(s) in norm(heard) and NEGATIVES & set(norm(s).split()) for s in said)
+            if NEGATIVES & set(NOTHING_ELSE_RE.sub(" ", norm(heard)).split()) and not in_option:
+                why = "heard a 'no' or 'not' with the option"
         else:
             why = "heard more than one option: " + ", ".join(found) if found else "none of the options heard"
     elif q["type"] == "yes_no":
@@ -643,7 +720,7 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
             why = "no phone number heard"
         elif len(whole) != 10 or whole[0] not in "6789":
             why = f"heard {len(whole)} digits, not a 10-digit mobile number"
-    if why is None and has_phrase(survey.get("unsure_words", []), heard):
+    if (why is None or why.startswith("heard a 'no'")) and has_phrase(survey.get("unsure_words", []), heard):
         why = "the answer sounds unsure"
     return value, ("ok" if why is None else f"check: {why}")
 
@@ -696,20 +773,81 @@ def shown(value) -> str:
 # fill: new recordings in, one filled questionnaire per household out
 # ---------------------------------------------------------------------------
 
+NOT_ASKED = {"value": None, "status": "not asked", "heard": "", "at": None}
+
+
+def saved_value(item: dict, qid: str) -> str:
+    value = item["answers"].get(qid, NOT_ASKED)["value"]
+    return "" if value is None else str(value)
+
+
+def read_corrections(survey: dict, interviews: list[dict], out: Path) -> dict:
+    """What the supervisor changed in answers.csv, so rebuilding the file never loses it.
+
+    A cell that differs from what this program last wrote there was changed by hand. Kept in corrections.json."""
+    table, kept = out / "answers.csv", out / "corrections.json"
+    corrections = load_json(kept) if kept.exists() else {}
+    rows, readable = [], True
+    if table.exists():
+        try:
+            with open(table, newline="", encoding="utf-8-sig") as f:
+                reader = csv.DictReader(f)
+                rows, readable = list(reader), "household" in (reader.fieldnames or [])
+        except UnicodeDecodeError:
+            readable = False
+    if not readable:
+        raise ValueError(f"Can't read your corrections in {table}, so it was not replaced. In Excel, save it as "
+                         "'CSV UTF-8 (Comma delimited)', then run again.")
+    saved = out / "answers_saved.json"
+    before = load_json(saved) if saved.exists() else {
+        i["id"]: {q["id"]: saved_value(i, q["id"]) for q in survey["questions"]} for i in interviews}
+    heard = {i["id"]: {q["id"]: saved_value(i, q["id"]) for q in survey["questions"]} for i in interviews}
+    for row in rows:
+        for qid, was in before.get(row["household"], {}).items():
+            now = (row.get(qid) or "").strip()
+            if qid not in row or now == was.strip():
+                continue
+            if "??" in now and "??" not in was:  # Excel's plain CSV turns Hindi into ?????
+                raise ValueError(f"The Hindi in {table} was lost when it was saved, so nothing was changed. In Excel, save it "
+                                 "as 'CSV UTF-8 (Comma delimited)'. To start again from the recordings, delete answers.csv; "
+                                 "corrections from earlier runs are kept.")
+            if re.fullmatch(r"\d(?:\.\d+)?E\+\d+", now):
+                print(f"  {row['household']} {qid}: Excel shortened the number to {now}, so it was not kept. Widen the column "
+                      "in Excel until every digit shows, type it again and save.")
+                continue
+            fixed = corrections.setdefault(row["household"], {})
+            fixed[qid] = {"value": now, "instead_of": fixed[qid]["instead_of"] if qid in fixed else was}
+    for hh, fixed in corrections.items():
+        for qid, fix in list(fixed.items()):
+            if hh in heard and heard[hh].get(qid) != fix["instead_of"]:  # filled again, and the answer came out different
+                print(f"  {hh} {qid}: the recording now gives {shown(heard[hh].get(qid) or None)}, so your earlier correction "
+                      f"{fix['value']!r} was dropped. Check it again.")
+                del fixed[qid]
+            elif fix["value"] == fix["instead_of"]:  # changed back by hand
+                del fixed[qid]
+    corrections = {hh: fixed for hh, fixed in corrections.items() if fixed}
+    if corrections or kept.exists():
+        kept.write_text(json.dumps(corrections, ensure_ascii=False, indent=2), encoding="utf-8")
+    if corrections:
+        print(f"  Kept {sum(map(len, corrections.values()))} answer(s) corrected by hand in answers.csv.")
+    return corrections
+
+
 def write_tables(survey: dict, out: Path) -> tuple[int, int]:
     """answers.csv and review.md from every interview filled so far. Returns (interviews, answers to check)."""
     interviews = [load_json(p) for p in sorted((out / "interviews").glob("*.json"))]
     questions = survey["questions"]
+    corrections = read_corrections(survey, interviews, out)
     rows, review, to_check = [], [f"# Answers to check: {survey.get('survey', '')}", "",
                                   "Each row is an answer the program was not sure about. Listen to the recording "
                                   "at the time shown, then correct answers.csv by hand.", ""], 0
     for item in interviews:
-        flagged = [(q, item["answers"][q["id"]]) for q in questions
-                   if item["answers"].get(q["id"], {}).get("status", "not asked") != "ok"]
+        fixed = {qid: fix["value"] for qid, fix in corrections.get(item["id"], {}).items()}
+        flagged = [(q, item["answers"].get(q["id"], NOT_ASKED)) for q in questions
+                   if item["answers"].get(q["id"], NOT_ASKED)["status"] != "ok" and q["id"] not in fixed]
         to_check += len(flagged)
         row = {"household": item["id"], "recording": item["recording"], "seconds": item["seconds"]}
-        row.update({q["id"]: "" if item["answers"].get(q["id"], {}).get("value") is None
-                    else item["answers"][q["id"]]["value"] for q in questions})
+        row.update({q["id"]: fixed.get(q["id"], saved_value(item, q["id"])) for q in questions})
         row["to_check"] = " ".join(q["id"] for q, _ in flagged)
         rows.append(row)
         if flagged:
@@ -727,6 +865,8 @@ def write_tables(survey: dict, out: Path) -> tuple[int, int]:
                                                *[q["id"] for q in questions], "to_check"])
         writer.writeheader()
         writer.writerows(rows)
+    written = {row["household"]: {q["id"]: str(row[q["id"]]) for q in questions} for row in rows}
+    (out / "answers_saved.json").write_text(json.dumps(written, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "review.md").write_text("\n".join(review), encoding="utf-8")
     return len(interviews), to_check
 
@@ -743,14 +883,30 @@ def fill(args) -> None:
     for r in recordings:
         state = "new" if r in new else "already filled"
         print(f"  {r['path'].name:<14} {r['seconds']:5.1f} s  {state}")
-    seconds = 0.0
+    seconds, problems = 0.0, []
     if new:
         key = TimbreClient().api_key  # same GNANI_API_KEY and the same checks as Timbre
         config = prisma_config(survey)
         jobs = [{"path": r["path"], "config": config, "rec": r} for r in new]
-        run_jobs(jobs, key, args.poll, args.timeout)
         (args.out / "interviews").mkdir(parents=True, exist_ok=True)
+        jobs_file = args.out / "jobs.json"  # jobs that an earlier run started and never collected
+        started = load_json(jobs_file) if jobs_file.exists() and not args.again else {}
+        settings = hashlib.sha1(json.dumps(config, sort_keys=True).encode()).hexdigest()
         for job in jobs:
+            saved = started.get(job["rec"]["id"], {})
+            if saved.get("sha1") == job["rec"]["sha1"] and saved.get("settings") == settings:
+                job["job_id"] = saved["job_id"]
+                print(f"  {job['path'].name:<14} already sent: collecting it, not paying again")
+
+        def remember(job: dict) -> None:
+            r = job["rec"]
+            started[r["id"]] = {"job_id": job["job_id"], "sha1": r["sha1"], "settings": settings}
+            if not job["job_id"]:
+                del started[r["id"]]
+            jobs_file.write_text(json.dumps(started, indent=2), encoding="utf-8")
+
+        def finished(job: dict) -> None:  # saved one by one, so a later problem never costs a finished interview
+            nonlocal seconds
             r = job["rec"]
             r["seconds"] = r["seconds"] or float(job["doc"].get("duration_seconds") or 0)  # non-WAV: Prisma's measure
             seconds += r["seconds"]
@@ -763,13 +919,22 @@ def fill(args) -> None:
                 a = answers[q["id"]]
                 print(f"  {r['id']}  {q['id']:<16} {shown(a['value'])[:24]:<24}  {a['status']}")
             synced[r["id"]] = r["sha1"]
-        synced_file.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
+            synced_file.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
+            job["job_id"] = None  # collected
+            remember(job)
+
+        problems = run_jobs(jobs, key, args.poll, args.timeout, finished, remember)
     else:
         args.out.mkdir(parents=True, exist_ok=True)
         print("  Nothing new to send. Add --again to send every recording again.")
     count, to_check = write_tables(survey, args.out) if (args.out / "interviews").exists() else (0, 0)
     print(f"Saved {count} questionnaire(s) to answers.csv, and {to_check} answer(s) to check to review.md, "
           f"in {args.out}. Prisma audio: {seconds:.1f} s. Billable characters: 0")
+    if problems:
+        for problem in problems:
+            print(f"  NOT FILLED  {problem}")
+        raise ValueError(f"{len(problems)} recording(s) were not filled (listed above). The others are saved. "
+                         "Run the same command again: it picks up only the ones that are missing.")
 
 
 # ---------------------------------------------------------------------------

@@ -50,7 +50,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -150,7 +150,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -207,7 +210,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -235,7 +238,7 @@ LANGUAGE_NAMES = {
     "gu-IN": "Gujarati", "pa-IN": "Punjabi",
 }
 SOURCE_LANGUAGE = "en-IN"  # templates are written in English; every other language comes from Evon
-BODY_SPEED = 0.9  # a little slower than normal speech, so it carries over platform noise
+BODY_SPEED = 1.0  # 0.8, 1.0 or 1.2; try 0.8 if the platform is noisy
 GAP_AFTER_CHIME, GAP_BETWEEN_LANGUAGES, GAP_BETWEEN_ANNOUNCEMENTS = 0.4, 0.8, 5.0  # seconds
 
 PROMPT = (
@@ -431,6 +434,7 @@ def main() -> None:
         translations = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
         missing_text = any(body not in translations.get(lang, {}) for lang in needs_llm for _, body in jobs)
         if missing_text:
+            TimbreClient()  # if GNANI_API_KEY is missing, say so first: every step needs it
             llm_key = llm_api_key()
             missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()] + ([] if llm_key else ["LLM_API_KEY"])
             if missing:

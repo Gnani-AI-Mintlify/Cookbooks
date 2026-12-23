@@ -548,12 +548,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change: `<slow> याद रखिए, ...`. Here, the effect lasts until the end of that sentence.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -584,8 +584,8 @@ The program checks your text before it sends anything, so most mistakes cost not
 | `Error: Could not open the Timbre WebSocket: ...` | The WebSocket connection was refused: a wrong key, no internet, or a network that blocks it. | Check your key and internet. Add `--modes rest sse` to the `bench` command to skip the WebSocket. |
 | `Error: No audio on all 4 tries for: ...` | The service sent back empty audio several times. | Wait a minute and run it again. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your text is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
-| `'Kalpana ' is not a Timbre 3 voice` | The voice name after `--voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your text is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
+| `'Kalpana ' is not a voice this cookbook uses` | The voice name after `--voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: File not found: my_text.txt` | There is no file with that name in this folder. | Check the spelling, and that the file is saved in this folder (not in Downloads). Windows may have hidden a `.txt` on the end, so `my_text.txt` could really be `my_text.txt.txt`. |
 | `Error: my_text.txt has no text to read.` | The text file is empty. | Put some text in it and save. |
 | `Error: --words-per-sec must be more than 0.` | The speed is 0 or less. | Use a number above 0, like 8. |
@@ -627,7 +627,7 @@ Everything is in one file, [narration_server.py](narration_server.py), plus the 
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` (REST and SSE) and the WebSocket connection for fakes that return a beep as long as the text, runs `narration_server.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Works with `bench` and `serve`. |
 | `SSE_URL`, `WS_URL`, `AUDIO`, `MODES` | The streaming endpoints, the raw 24 kHz PCM format, and the four modes. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `feed_sentences()` | Releases the text word by word in a thread and queues each finished sentence. |
 | `Upstream` | Sends one sentence to Timbre over REST, SSE or WebSocket and yields raw PCM chunks. |
 | `narrate()` | Runs one narration, records when audio arrives and counts stalls. |
@@ -831,7 +831,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -931,7 +931,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1000,7 +1003,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1363,7 +1366,7 @@ def main() -> None:
         raise ValueError("--words-per-sec must be more than 0.")
     client = TimbreClient()
     if args.voice not in VOICES:
-        raise TimbreError(f"'{args.voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise TimbreError(f"'{args.voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     if args.command == "serve":
         serve(args, client, text)

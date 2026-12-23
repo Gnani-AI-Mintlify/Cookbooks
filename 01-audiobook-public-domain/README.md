@@ -436,7 +436,7 @@ For the English template above, `voices` would list `NARRATOR`, `POTTER` and `KI
 
 #### The 13 voices
 
-Timbre 3 has 13 voices: 6 male and 7 female. Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
+This cookbook uses 13 of Timbre 3's 34 voices: 6 male and 7 female. Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
 
 | Voice | Gender | Voice | Gender |
 |---|---|---|---|
@@ -454,12 +454,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change: `DADI: <whispers> आज उस राजा की कहानी...`. The effect lasts until the next tag or the end of the paragraph.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -500,10 +500,10 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Set GNANI_API_KEY in your environment or in a .env file.` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your story is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your story is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: MEERA is not in cast.json. Speaker names in the script and cast file must match exactly, in CAPITALS.` | A speaker in the story is missing from the cast list. | Add them to [cast.json](cast.json), with the same spelling in CAPITALS. |
 | `Error: Line has no SPEAKER: prefix` | A line in the story doesn't start with `NAME:`. Common causes: a lowercase name (`Meera:`), a space in the name (`OLD MAN:`), a space before the colon (`MEERA :`), a name with nothing after the colon, or one paragraph broken over two lines. | See [the rules for every line](#the-rules-for-every-line). Join a broken paragraph back into one line, or put `#` in front if it's a note. |
-| `Error: 'Lakshmi ' (MEERA in cast.json) is not a Timbre 3 voice` | A voice name in [cast.json](cast.json) is misspelled. Nothing was charged. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: 'Lakshmi ' (MEERA in cast.json) is not a voice this cookbook uses` | A voice name in [cast.json](cast.json) is misspelled. Nothing was charged. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: Missing field 'language' in an input file` (or `'voices'`) | [cast.json](cast.json) is missing one of its two settings. | Put back `"language"` and `"voices"`, exactly as in [the example](#change-the-voices-and-the-language). |
 | `Error: Expecting ',' delimiter` or `Error: Expecting property name enclosed in double quotes` | [cast.json](cast.json) has a missing or extra comma, or a missing quote. | Compare it with [the example](#change-the-voices-and-the-language): a comma after every line in `voices` except the last, and quotes around every name. |
 | `Error: 'utf-8' codec can't decode byte` | The story was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
@@ -553,7 +553,7 @@ The main pieces:
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and temporary 429/5xx errors (4 tries, waiting 2, 4 and 6 s) and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the paragraph, runs `make_audiobook.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `split_long()` | Splits paragraphs over 800 characters at sentence ends. |
 | `parse_chapter()` | Reads the story file into speaker lines and scene breaks. Files are read as `utf-8-sig`, so a file saved with a BOM (Windows PowerShell adds one) works too. |
 | `read_wav()`, `silence()`, `write_wav()`, `seconds()` | Small WAV helpers built on Python's `wave` module, for joining clips. |
@@ -643,7 +643,7 @@ Other Timbre cookbooks that build on this one:
 - **Does it work on a Mac?** Yes. Every step has a Mac box; install Python 3.10 or newer from python.org first, because the Mac's built-in Python is too old.
 - **How much does a Timbre 3 audiobook cost?** ₹18 per 10,000 characters, tags included, so the 604-character sample costs about ₹1. The pauses between paragraphs are free.
 - **Can I test it without paying?** Yes. [Step 4](#step-4-test-it-for-free) runs everything against a pretend service and prints the characters a real run would bill.
-- **Which voices and tags can I use?** Timbre 3 has [13 voices](#the-13-voices) (6 male, 7 female) and [12 audio tags](#add-feelings-with-audio-tags), such as `<whispers>`, `<giggle>` and `<pauses>`.
+- **Which voices and tags can I use?** This cookbook uses [13 of Timbre 3's 34 voices](#the-13-voices) (6 male, 7 female) and [13 audio tags](#add-feelings-with-audio-tags), such as `<whispers>`, `<giggle>` and `<pauses>`.
 - **Can I narrate Premchand or Tagore?** Yes, in the original language: in India a book is public domain 60 years after the author's death. A modern translation may still be under copyright ([more](#choose-a-story-youre-allowed-to-use)).
 
 <details>
@@ -696,7 +696,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -796,7 +796,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -857,7 +860,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -976,7 +979,7 @@ def main() -> None:
     # Validate the whole chapter before spending any credits.
     for speaker, voice in voices.items():
         if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are billed
-            raise ValueError(f"'{voice}' ({speaker} in {args.cast.name}) is not a Timbre 3 voice. "
+            raise ValueError(f"'{voice}' ({speaker} in {args.cast.name}) is not a voice this cookbook uses. "
                              f"Choose one of: {', '.join(VOICES)}.")
     for kind, speaker, text in items:
         if kind == "line":

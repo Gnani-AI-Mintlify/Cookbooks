@@ -46,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -146,7 +146,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -203,7 +206,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -326,6 +329,17 @@ def main() -> None:
     characters = json.loads(args.characters.read_text(encoding="utf-8"))
     for line in lines:
         check_tags(line["text"])
+        if line["character"] not in characters:
+            raise ValueError(f"{line['key']}: character {line['character']!r} is not in {args.characters.name}.")
+    unknown = [language for language in args.languages if language not in VOICE_POOL]
+    if unknown:
+        raise ValueError(f"--languages {' '.join(unknown)}: choose from {', '.join(VOICE_POOL)}.")
+    voices_for = {language: assign_voices(characters, language) for language in args.languages}
+    for language, voices in voices_for.items():  # checked now, so a typo doesn't show up after other lines are billed
+        for name, (voice, _) in voices.items():
+            if voice not in VOICES:
+                raise ValueError(f"'{voice}' ({name}, {language} in {args.characters.name}) is not a voice this cookbook uses. "
+                                 f"Choose one of: {', '.join(VOICES)}.")
 
     cache_path = args.out / "translations.json"
     if args.translations:
@@ -333,6 +347,7 @@ def main() -> None:
         llm = None
     else:
         translations = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+        TimbreClient()  # if GNANI_API_KEY is missing, say so first: every step needs it
         llm_key = llm_api_key()
         missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()] + ([] if llm_key else ["LLM_API_KEY"])
         if missing:
@@ -341,19 +356,32 @@ def main() -> None:
 
         llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
+    # The English each saved translation was made from, so a line whose English changed is translated again.
+    source_path = args.out / "translated_from.json"
+    made_from = json.loads(source_path.read_text(encoding="utf-8")) if llm and source_path.exists() else {}
     tts = TimbreClient()
     report, billable = [], 0
     for language in args.languages:
-        voices = assign_voices(characters, language)
+        voices = voices_for[language]
         for line in lines:
             key, source = line["key"], line["text"]
             text = translations.get(language, {}).get(key)
             status = "ok"
+            made, note = made_from.get(language, {}).get(key), ""
+            if llm is not None and text and made and made["english"] != source:  # the English was edited since
+                if text == made["evon"]:
+                    text = None
+                else:
+                    note = "ok, but the English changed after you corrected this: check it"
+                    print(f"  {language} {key}: kept your corrected translation, though the English changed. Check it.")
             if text is None and llm is not None:
                 text = translate(llm, source, language)
                 if TAG_RE.findall(text) != TAG_RE.findall(source):  # tags lost or moved: retry once
                     text = translate(llm, source, language)
                 translations.setdefault(language, {})[key] = text
+                made = {"evon": text}
+            if llm is not None and made:
+                made_from.setdefault(language, {})[key] = {"english": source, "evon": made["evon"]}
             if text is None:
                 status = "missing translation"
             elif TAG_RE.findall(text) != TAG_RE.findall(source):
@@ -371,12 +399,16 @@ def main() -> None:
                 file = str(path.relative_to(args.out))
                 if fallback:
                     status = "ok, fallback voice (no voice of this gender for this language)"
+                status = note or status
             report.append({"language": language, "key": key, "character": line["character"],
                            "voice": voice, "status": status, "file": file, "text": text or ""})
             print(f"  {language} {key:<18} {voice:<8} {status}")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    cache_path.write_text(json.dumps(translations, ensure_ascii=False, indent=2), encoding="utf-8")
+    if llm is not None or not cache_path.exists():  # with --translations, never replace translations saved earlier
+        cache_path.write_text(json.dumps(translations, ensure_ascii=False, indent=2), encoding="utf-8")
+    if llm is not None:
+        source_path.write_text(json.dumps(made_from, ensure_ascii=False, indent=2), encoding="utf-8")
     with open(args.out / "report.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(report[0]))
         writer.writeheader()

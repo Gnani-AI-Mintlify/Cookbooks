@@ -721,12 +721,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change: `IMRAN: <sigh> हाँ, inventory sync हर घंटे चलता है।`. The effect lasts until the next tag or the end of the line.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -781,7 +781,7 @@ The program checks your files before it uploads anything, so most mistakes cost 
 | `Error: review_script.txt line 3: ROHIT is not in the team file.` (sample maker) | A speaker in the script isn't in team.json. | Add them to [team.json](team.json) with a `voice`. |
 | `Error: Missing field 'voice' in an input file.` (sample maker) | Someone in team.json has no `voice`. | Add a `voice` from [the 13 voices](#the-13-voices) for every person in team.json. |
 | `Error: Unknown audio tag(s) ['sign']` (sample maker) | A tag in the script is misspelled or not supported. | Fix it using the [list of audio tags](#audio-tags-for-the-sample-meeting). |
-| `Error: 'Riya' is not a Timbre 3 voice` (sample maker) | A `voice` in team.json is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: 'Riya' is not a voice this cookbook uses` (sample maker) | A `voice` in team.json is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: review.wav is the sample that comes with this cookbook, so it was not replaced.` (sample maker) | You ran `make_sample_meeting.py` without `--out`. The program stopped before sending anything, so nothing was charged. | Add `--out out/my_review.wav`, as in [Step 8](#step-8-optional-rebuild-the-sample-recording). Add `--force` only if you really want to replace the sample. |
 
 ## How it works, in one picture
@@ -1038,7 +1038,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1138,7 +1138,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1195,7 +1198,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1292,7 +1295,7 @@ def transcribe_meeting(audio: Path, config: dict, key: str, poll: float, timeout
     with open(audio, "rb") as f:
         job = prisma("post", BATCH_URL, key, files=[
             ("config", (None, json.dumps(config), "application/json")),
-            ("files", (audio.name, f)),  # the extension tells Prisma the format
+            ("files", (audio.name, f.read())),  # the extension tells Prisma the format
         ])
     job_id = job["job_id"]
     prisma("post", f"{BATCH_URL}/{job_id}/start", key)  # a job does nothing until it is started

@@ -52,7 +52,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -152,7 +152,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -207,7 +210,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -231,12 +234,18 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
 # Finding personal details with plain rules: long numbers and names
 # ---------------------------------------------------------------------------
+
+PLUS_91_RE = re.compile(r"\+91[ -]?(?=[\d(])")  # "+919876543210" and "9876543210" are the same phone number
+
+
+NAME_END_RE = re.compile(r"(?:['’]s|जी|ji)?[।,.?!]*$", re.I)  # what can follow a name in one word: "Neha's", "राजेशजी"
+
 
 def norm(text: str) -> str:
     """Spelling-proof form of a word: no nukta, one kind of nasal mark, no punctuation, lowercase."""
@@ -303,6 +312,32 @@ def name_key(word: str) -> str:
     # Spellings differ mostly in 'a', 'h', long vowels and w/v: leave those out of the key.
     word = word.replace("w", "v").replace("ee", "i").replace("oo", "u").replace("f", "ph")
     return re.sub(r"(.)\1+", r"\1", re.sub(r"[ah]|[^a-z]", "", word))
+
+
+def short_name_key(word: str) -> str:
+    """For names whose rough key is too short to be safe ('नेहा'/'Neha', 'खान'/'Khan'): every sound but the last 'a'."""
+    word = norm(word)
+    if re.search(r"[\u0900-\u097f]", word):
+        out = ""
+        for i, ch in enumerate(word):
+            nxt = word[i + 1] if i + 1 < len(word) else ""
+            if ch in _CONSONANTS:  # the last consonant has no 'a' after it: 'अमन' is Aman
+                out += _CONSONANTS[ch] + ("" if not nxt or nxt in _VOWEL_SIGNS or nxt == "्" else "a")
+            else:
+                out += _VOWEL_SIGNS.get(ch) or _VOWELS.get(ch) or ("n" if ch == "ं" else "")
+        word = out
+    word = word.replace("w", "v").replace("ee", "i").replace("oo", "u").replace("f", "ph").replace("ngh", "nh")
+    return re.sub(r"[^a-z]", "", re.sub(r"(.)\1+", r"\1", word))
+
+
+# Names whose usual English spelling doesn't follow the sounds. Add more here if your calls need them.
+ENGLISH_SPELLINGS = {norm(hindi): english.split() for hindi, english in {
+    "वर्मा": "verma", "जय": "jai", "राव": "rao", "रॉय": "roy", "राय": "rai roy", "नायर": "nair", "अय्यर": "iyer", "दुबे": "dubey",
+    "ज़ैनब": "zainab", "सोनिया": "sonia", "सौरभ": "sourabh saurabh", "चौधरी": "chaudhary choudhary chowdhury",
+    "मुखर्जी": "mukherjee", "बनर्जी": "banerjee", "चटर्जी": "chatterjee"}.items()}
+ENGLISH_WORDS = {"man", "may", "sun", "ran", "tan", "main", "hum", "are"}  # everyday words that sound like a short name
+
+
 NOT_NAMES = {norm(w) for w in ("से", "की", "का", "के", "ही", "भी", "तो", "अभी", "यहाँ", "वहाँ", "आपकी", "आपका",
                                 "आपके", "बैंक", "कंपनी", "ऑफिस", "जी", "है", "हूँ", "और", "the", "from", "bank")}
 
@@ -376,6 +411,7 @@ class Redactor:
         self.rng = random.Random(call["id"])  # the same call always gets the same fakes
         self.lang = settings["language"].split("-")[0]  # no digit words for it: digits are written as numerals
         self.name_keys: dict[str, str] = {}  # sound-alike key -> name part, for names written in English letters
+        self.short_keys: dict[str, str] = {}  # the same for short names, where only a full match is safe
         self.keep_amounts, self.fakes_from = settings["keep_amounts"], settings["fake_names"]
         self.name_parts: dict[str, tuple[str, str]] = {}  # spelling-proof name part -> (role, gender)
         self.fake: dict[tuple[str, str], str] = {}  # (kind, real value) -> fake value
@@ -391,14 +427,31 @@ class Redactor:
                 self.name_parts[part] = (role, gender or (old[1] if old else ""))
                 if len(name_key(part)) >= 3:  # very short keys would match ordinary words
                     self.name_keys.setdefault(name_key(part), part)
+                for spelling in [part, *ENGLISH_SPELLINGS.get(part, [])]:
+                    self.short_keys.setdefault(short_name_key(spelling), part)
 
     def name_part(self, core: str) -> str | None:
         """The listed name part this word is, in either script, or None."""
         if core in self.name_parts:
             return core
-        if re.fullmatch(r"[a-z]+", core) and len(name_key(core)) >= 3:
-            return self.name_keys.get(name_key(core))
+        if not re.fullmatch(r"[a-z]+", core) or len(core) < 3 or core in ENGLISH_WORDS:
+            return None
+        found = self.name_keys.get(name_key(core)) if len(name_key(core)) >= 3 else None
+        return found or self.short_keys.get(short_name_key(core))
+
+    def name_in(self, token: str) -> tuple[str, str] | None:
+        """(listed name part, what follows it) for 'Neha', 'Neha's,' or 'राजेशजी', or None."""
+        for end in (re.search(r"[।,.?!]*$", token), NAME_END_RE.search(token)):  # as it is first: Balaji is a whole name
+            if part := self.name_part(norm(token[:end.start()])):
+                return part, token[end.start():]
         return None
+
+    def split_names(self, text: str) -> str:
+        """'Neha/Rajesh' and 'Rajesh-ji' become separate words, but 'km/h' and 'follow-up' stay as they are."""
+        def split(token: str) -> str:
+            parts = re.split(r"([/,-])(?=\S)", token)
+            return " ".join(parts) if len(parts) > 1 and any(self.name_in(p) for p in parts[::2]) else token
+        return " ".join(split(t) for t in text.split())
 
     def fake_for(self, kind: str, real: str) -> str:
         key = (kind if kind in ("first", "last", "email", "pan") else "digits", real)  # one fake per number, however it's called
@@ -433,6 +486,7 @@ class Redactor:
 
     def redact(self, text: str, turn: int, asked: str = "") -> tuple[str, str]:
         """(transcript line with [fakes] marked, the same line as Timbre should say it). asked: the turn before."""
+        text = self.split_names(PLUS_91_RE.sub("", text))
         text = SPACED_EMAIL_RE.sub(lambda m: f"{m[1]}@{m[2]}" + re.sub(r" ?(?:\.|dot) ?", ".", m[3], flags=re.I), text)
         tokens, written, spoken, i = text.split(), [], [], 0
         while i < len(tokens):
@@ -461,12 +515,10 @@ class Redactor:
                 written.append(f"[{fake}]")
                 spoken.append(fake)
                 self.found.append({"kind": kind, "turn": turn, "fake": fake, "real": real})
-            elif self.name_part(core):
-                core = self.name_part(core)
+            elif self.name_in(token):
+                core, tail = self.name_in(token)
                 role = self.name_parts[core][0]
                 fake = self.fake_for(role, core)
-                tail = re.search(r"[।,.?!]+$", token)
-                tail = tail.group() if tail else ""
                 written.append(f"[{fake}]{tail}")
                 spoken.append(f"{fake}{tail}")
                 self.found.append({"kind": "name", "turn": turn, "fake": fake, "real": core})
@@ -478,8 +530,8 @@ class Redactor:
 
     def leaks(self, heard: str) -> set[str]:
         """Real details that can still be heard in a re-voiced turn: the measurement that makes a call shareable."""
+        heard = self.split_names(heard)
         tokens, found, i = heard.split(), set(), 0
-        cores = {norm(t) for t in tokens}
         while i < len(tokens):
             digits, end = number_run(tokens, i)
             if end > i:
@@ -488,7 +540,7 @@ class Redactor:
             else:
                 i += 1
         lowered = heard.lower()
-        heard_names = {self.name_part(c) for c in cores} - {None}
+        heard_names = {self.name_in(t)[0] for t in tokens if self.name_in(t)}
         found |= {f["real"] for f in self.found if f["kind"] == "name" and f["real"] in heard_names}
         found |= {f["real"] for f in self.found if f["kind"] in ("email", "pan") and f["real"] in lowered}
         return found
@@ -702,6 +754,9 @@ def anonymise_call(settings: dict, call: dict, args, client: TimbreClient, total
     for f in details.values():
         kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
     shareable = not leaked
+    for place in ("shareable", "held_back"):  # an earlier run's copy may still hold a detail this run caught
+        for name in ("anonymised.wav", "transcript.txt", "replacements.json"):
+            (args.out / place / call["id"] / name).unlink(missing_ok=True)
     folder = args.out / ("shareable" if shareable else "held_back") / call["id"]
     write_wav(folder / "anonymised.wav", stereo, rate, channels=2)
     (folder / "transcript.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

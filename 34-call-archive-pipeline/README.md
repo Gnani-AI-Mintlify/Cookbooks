@@ -742,12 +742,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Tags only matter in [sample_calls.json](sample_calls.json), where they change how Timbre 3 speaks a line, like `<slow> रुकिए, OTP किसी को भी मत बताइए`. The effect lasts until the next tag or the end of the line. The accuracy check removes tags before scoring.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -764,14 +764,14 @@ Masking uses plain rules, so you can predict exactly what it does:
 | 15 or 16 digits | `[CARD ending 1234]` | |
 | 10 digits starting with 6, 7, 8 or 9 | `[PHONE]` | |
 | 6 digits just after "पिन कोड" or "pin code" | `[PINCODE]` | |
-| 4 to 8 digits soon after "OTP" or "ओटीपी" | `[OTP]` | |
+| 4 to 8 digits soon after "OTP" or "ओटीपी" | `[OTP]` | Also when one speaker asks for the OTP and the other only says the digits. |
 | 12 digits, not after "account" | `[AADHAAR]` | |
 | A PAN like `ABCDE1234F`, or an email address | `[PAN]`, `[EMAIL]` | Spaced-out or spoken emails count too: "sunita @ gmail.com", "sunita at the rate gmail dot com". |
 | Any other number of 6 or more digits | `[NUMBER]` | Better masked than guessed. |
 | A word listed in the call's `names` | `[NAME]` | Only the names you list. |
 | An amount (a number followed by रुपये or rupees, or with हज़ार, लाख or thousand in it) | Kept as digits | Amounts are what auditors search for. |
 
-**What it can't do:** mask a name you didn't list, a name spelled differently from your list, or a number said in a language other than Hindi or English. **Spot-check the transcripts** before you share the archive, and keep the raw recordings locked away.
+**What it can't do:** mask every way a number can be split across a call, a name you didn't list, a name spelled differently from your list, or a number said in a language other than Hindi or English. **Spot-check the transcripts** before you share the archive, and keep the raw recordings locked away.
 
 ### Prisma tips for call recordings
 
@@ -837,13 +837,13 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: ...archive.jsonl is missing. Run archive first.` | `search` has no archive to read yet. | Run [Step 5](#step-5-archive-the-sample-calls-for-real) first, or give the right file with `--archive`. |
 | `Error: Give at least one word to search for, or --min-amount.` | `search` was run with nothing to look for. | Add a word, like `search NEFT`. |
 | `Error: sample_calls is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent or charged. | Add `--out out/sample_calls` ([Step 8](#step-8-optional-make-the-sample-calls-again)). To replace the sample on purpose, add `--force`. |
-| `Error: 'Shivanee' (call_01 agent) is not a Timbre 3 voice. Choose one of: ...` | A voice in [sample_calls.json](sample_calls.json) is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: 'Shivanee' (call_01 agent) is not a voice this cookbook uses. Choose one of: ...` | A voice in [sample_calls.json](sample_calls.json) is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: call_01: 'layout' must be "stereo" or "mono".` | `layout` in [sample_calls.json](sample_calls.json) is misspelled. | Use `stereo` or `mono`. |
 | `Error: call_01: 'voices' needs exactly two people, like agent and customer.` | A sample call has one or three voices. | List exactly two. |
 | `Error: call_01: 'noise' needs kind hiss, street or office, snr_db from 0 to 40, ...` | The `noise` setting of a sample call is wrong. | See [Change the sample calls](#change-the-sample-calls). |
 | `Error: call_01: speaker 'Agent' is not in 'voices'.` | A turn's `speaker` doesn't match a name in `voices` (capitals matter). | Use the same spelling, like `agent`. |
 | `Error: Expecting ',' delimiter: line 12 column 5 ...` (or another `Expecting ...` message) | [calls.json](calls.json) or [sample_calls.json](sample_calls.json) has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with the [blank template](#a-blank-template-to-start-from). |
-| `Error: Unknown audio tag(s) [...]` | A tag in [sample_calls.json](sample_calls.json) is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) [...]` | A tag in [sample_calls.json](sample_calls.json) is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end while making sample calls. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | A name or account number is not masked | The name isn't in `names`, Prisma spelled it differently, or the number was said in a language other than Hindi or English. | Add the spelling Prisma used to `names` (look in the transcript), and see [What gets masked](#what-gets-masked-and-what-doesnt). |
@@ -889,7 +889,7 @@ Everything is in one file, [archive_calls.py](archive_calls.py). The main pieces
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. Here it voices the sample calls, and its `run()` and key checks are reused for Prisma. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes: Timbre requests get a beep as long as the text, and Prisma Batch jobs finish at once with a fixed three-speaker transcript. Runs `archive_calls.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `fold()`, `HINDI_0_99`, `word_kind()`, `piece_value()`, `ends_run()`, `to_digits()` | Number words (Hindi and English) to digits. |
 | `mask_kind()`, `process_turn()` | Amounts, account endings and masking for one turn. |
 | `load_calls()`, `split_channels()` | Read and check `calls.json` and every recording; split stereo WAVs into one file per side. |
@@ -1118,7 +1118,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1218,7 +1218,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1275,7 +1278,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1299,7 +1302,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 BATCH_URL = "https://api.vachana.ai/stt/v3/batch/jobs"
@@ -1363,7 +1366,7 @@ MULTIPLIERS = {fold(w): m for w, m in [("सौ", 100), ("हज़ार", 1000
                                         ("hundred", 100), ("thousand", 1000), ("lakh", 100_000), ("lakhs", 100_000),
                                         ("lac", 100_000), ("crore", 10_000_000), ("crores", 10_000_000)]}
 FRACTIONS = {fold("डेढ़"): 1.5, fold("ढाई"): 2.5}
-PLUS_HALF = {fold("साढ़े"), fold("साढे")}  # साढ़े तीन हज़ार = 3,500
+PLUS_PART = {fold("साढ़े"): 0.5, fold("साढे"): 0.5, fold("सवा"): 0.25, fold("पौने"): -0.25}  # साढ़े तीन हज़ार = 3,500
 REPEAT = {"double": 2, "triple": 3, fold("डबल"): 2, fold("ट्रिपल"): 3}
 CURRENCY = {fold(w) for w in ("रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए", "रुपीज़", "rupees", "rupee", "rs", "inr")}
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -1384,8 +1387,8 @@ def word_kind(core: str) -> tuple[str, float] | None:
         return "mult", MULTIPLIERS[key]
     if key in FRACTIONS:
         return "frac", FRACTIONS[key]
-    if key in PLUS_HALF:
-        return "half", 0.5
+    if key in PLUS_PART:
+        return "half", PLUS_PART[key]
     if key in REPEAT:
         return "repeat", REPEAT[key]
     if key == "and":
@@ -1401,20 +1404,21 @@ def is_compound(prev: tuple, word: tuple) -> bool:
 def piece_value(words: list[tuple]) -> tuple[str, bool]:
     """Digits for one number, and whether it has a हज़ार/lakh-sized multiplier (so it is probably money)."""
     if any(w[0] in ("mult", "frac", "half") for w in words):
-        total, current, half = 0.0, 0.0, False
+        total, current, part = 0.0, 0.0, 0.0
         for kind, value, *_ in words:
             if kind in ("unit", "digits"):
-                current += value + (0.5 if half else 0)
-                half = False
+                current += value + part
+                part = 0.0
             elif kind == "frac":
                 current += value
             elif kind == "half":
-                half = True
+                part = value
             elif kind == "mult" and value == 100:
-                current = (current or 1) * 100
+                current = ((current or 1) + part) * 100
+                part = 0.0
             elif kind == "mult":
-                total += (current or 1) * value
-                current = 0
+                total += ((current or 1) + part) * value
+                current = part = 0.0
         big = any(w[0] in ("frac", "half") or (w[0] == "mult" and w[1] >= 1000) for w in words)
         return str(int(round(total + current))), big  # "दो सौ" alone could be anything; "दो हज़ार" is money
     # No multiplier: digits said one after another, like an account or phone number.
@@ -1429,7 +1433,9 @@ def piece_value(words: list[tuple]) -> tuple[str, bool]:
             out += str(int(value + words[i + 1][1]))
             i += 2
             continue
-        if kind in ("unit", "digits"):
+        if kind == "digits":  # as written, so an OTP keeps its leading 0
+            out += re.sub(r"\D", "", words[i][2].translate(DEVANAGARI_DIGITS))
+        elif kind == "unit":
             out += str(int(value))
         i += 1
     return out, False
@@ -1444,6 +1450,31 @@ def ends_run(word: dict, nxt: dict) -> bool:
     single = [bool(w["kind"]) and (w["kind"][0] == "repeat" or (w["kind"][0] == "unit" and w["kind"][1] < 10))
               for w in (word, nxt)]
     return not all(single)
+
+
+PLUS_91_RE = re.compile(r"\+91[ -]?(?=[\d(])")
+SPLIT_DIGITS_RE = re.compile(r"(?<![\d,.])\d+(?:(?: ?- ?|[.।,]{1,3} | [.।] | )\d+)+(?![\d,]|\.\d)")
+DATE_RE = re.compile(r"\b\d{1,2}-\d{1,2}-\d{2,4}\b|\b(?:19|20)\d{2}-(?:19|20)?\d{2}\b")
+MONEY_NEXT_RE = re.compile(r" ?(?:rupee|rs\b|रुप|रूप|/-|हज़ार|हजार|लाख|thousand|lakh)", re.I)
+GROUPED_RE = re.compile(r"₹?\d{1,3}(?:,\d{2,3})+(?:/-)?")  # 1,20,000: commas like these are only written in amounts
+
+
+def join_split_digits(text: str) -> str:
+    """'98220-14567' and '982201। 4567' become one number, so a mobile, Aadhaar or card number is still recognised.
+
+    Only lengths those numbers have are joined, so two amounts said one after the other stay apart."""
+    def join(match) -> str:
+        digits, sizes = re.sub(r"\D", "", match[0]), [len(g) for g in re.findall(r"\d+", match[0])]
+        if DATE_RE.search(match[0]) or MONEY_NEXT_RE.match(text, match.end()):
+            return match[0]
+        if re.search(r"[.।,]", match[0]) and all(g.endswith("00") for g in re.findall(r"\d+", match[0])):
+            return match[0]  # "60000, 50000" is two amounts
+        whole = ((len(digits) == 10 and digits[0] in "6789" and min(sizes) >= (4 if re.search(r"[.।,]", match[0]) else 2))
+                 or (len(digits) in (12, 16) and min(sizes) >= 4) or ("-" in match[0] and len(digits) >= 9)
+                 or ("-" in match[0] and 4 <= len(digits) <= 8 and re.search(r"otp|ओटीपी", text[:match.start()], re.I)))
+        return digits if whole else match[0]
+    text = PLUS_91_RE.sub("", text.translate(DEVANAGARI_DIGITS))
+    return SPLIT_DIGITS_RE.sub(join, text)
 
 
 def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[dict]]:
@@ -1484,7 +1515,9 @@ def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[di
         pieces, current = [], []
         for w in run:  # 'दो पच्चीस हज़ार' is two numbers: a unit straight after a unit starts a new one
             if (has_mult and current and w[0] in ("unit", "digits") and current[-1][0] in ("unit", "digits")
-                    and not is_compound(current[-1], w)):
+                    and not is_compound(current[-1], w)
+                    # 'पाँच हज़ार 9822014567': an amount, then a phone number
+                    or has_mult and current and w[0] == "digits" and len(re.sub(r"\D", "", w[3])) >= 9):
                 pieces.append(current)
                 current = []
             current.append(w)
@@ -1492,12 +1525,17 @@ def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[di
         before = parsed[i - 1]["key"] if i > 0 else ""
         after = parsed[j + 1]["key"] if j + 1 < len(parsed) else ""
         for n, piece in enumerate(pieces):
+            if any(w[0] in ("half", "frac") for w in piece) and not any(w[0] == "mult" for w in piece):
+                words_out.extend(w[3] for w in piece)  # 'पौने बारह बजे' is a time: leave it as it was said
+                continue
             digits, multiplied = piece_value(piece)
             if not digits:
                 words_out.extend(w[3] for w in piece)
                 continue
             money = ((n == len(pieces) - 1 and after in CURRENCY)
                      or (n == 0 and (before in CURRENCY or before == "₹" or parsed[i]["core"].startswith("₹"))))
+            if money and not multiplied and len(digits) >= 9 and not GROUPED_RE.fullmatch(piece[0][3]):
+                money = False  # nobody says a nine-digit amount digit by digit: "5000 रुपये 98220..." is a phone number
             single_small = len(piece) == 1 and piece[0][0] == "unit" and piece[0][1] < 10
             if single_small and not money and not every_number:
                 words_out.append(piece[0][3])
@@ -1533,8 +1571,15 @@ def near(words: list[str], index: int, vocabulary: set[str], span: int = 8) -> b
     return any(fold(w.strip(PUNCT)) in vocabulary for w in words[max(0, index - span):index])
 
 
-def mask_kind(digits: str, words: list[str], index: int) -> str | None:
-    """Which kind of personal number this is, or None for a number that can stay."""
+def mask_kind(digits: str, words: list[str], index: int, asked: str = "") -> str | None:
+    """Which kind of personal number this is, or None for a number that can stay.
+
+    asked is the turn before, so after "OTP बताइए" a bare "4821" is still an OTP."""
+    after = words[index + 1] if index + 1 < len(words) else ""
+    year = re.fullmatch(r"(?:19|20)\d\d", digits) and after in ("में", "से", "साल", "के")
+    if not digits.endswith("000") and not year:  # "मुझे 5000 भेजने हैं" doesn't answer "OTP बताइए"
+        before = asked.split()[-12:]
+        words, index = before + words, index + len(before)
     if len(digits) == 6 and near(words, index, PINCODE_WORDS, 3):
         return "PINCODE"
     if near(words, index, OTP_WORDS, 6) and 4 <= len(digits) <= 8:
@@ -1552,16 +1597,16 @@ def mask_kind(digits: str, words: list[str], index: int) -> str | None:
     return None
 
 
-def process_turn(text: str, names: set[str]) -> dict:
+def process_turn(text: str, names: set[str], asked: str = "") -> dict:
     """Digits for numbers, then amounts, account numbers and masking. Nothing leaves your computer."""
-    words, numbers = to_digits(join_emails(text))
+    words, numbers = to_digits(join_split_digits(join_emails(text)))
     amounts, accounts, masked = [], [], []
     for num in numbers:
         i, digits = num["index"], num["digits"]
         if num["amount"]:
             amounts.append(int(digits))
             continue
-        kind = mask_kind(digits, words, i)
+        kind = mask_kind(digits, words, i, asked)
         if not kind:
             continue
         trail = words[i][len(digits):]
@@ -1704,7 +1749,7 @@ def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float) -> None:
         with open(job["path"], "rb") as f:
             made = prisma("post", BATCH_URL, key, files=[
                 ("config", (None, json.dumps(job["config"], ensure_ascii=False), "application/json")),
-                ("files", (job["path"].name, f)),  # the extension tells Prisma the format
+                ("files", (job["path"].name, f.read())),  # the extension tells Prisma the format
             ])
         job["job_id"] = made["job_id"]
         prisma("post", f"{BATCH_URL}/{job['job_id']}/start", key)  # a job does nothing until it is started
@@ -1816,8 +1861,9 @@ def archive(args) -> None:
         md = [f"# {call['id']}", "", f"{settings.get('bank', '')}. Transcribed by Prisma; personal details masked. "
               "Check against the recording before you rely on it.", ""]
         found = {"amounts": [], "account_last4": [], "masked": []}
-        for n, turn in enumerate(results["both"][call["id"]], 1):
-            done = process_turn(turn["text"], names)
+        turns = results["both"][call["id"]]
+        for n, turn in enumerate(turns, 1):
+            done = process_turn(turn["text"], names, turns[n - 2]["text"] if n > 1 else "")
             line = {"call_id": call["id"], "turn": n, "start": round(turn["start"], 2), "end": round(turn["end"], 2),
                     "speaker": turn["speaker"], "language": turn["language"] or call["language_code"], **done}
             lines.append(line)
@@ -1896,7 +1942,8 @@ def evaluate(args) -> None:
                 if t.strip() and t in ref_flat:
                     terms += 1
                     hits += t in hyp_flat
-            done = [process_turn(t["text"], name_set(call)) for t in results[name][call["id"]]]
+            said = [t["text"] for t in results[name][call["id"]]]
+            done = [process_turn(text, name_set(call), before) for text, before in zip(said, ["", *said])]
             found_amounts = {a for d in done for a in d["amounts"]}
             found_accounts = {a for d in done for a in d["account_last4"]}
             found_masked = {m for d in done for m in d["masked"]}

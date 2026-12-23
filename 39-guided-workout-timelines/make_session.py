@@ -45,7 +45,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -145,7 +145,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -200,7 +203,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -226,7 +229,7 @@ AUDIO = AudioConfig(sample_rate=RATE)
 SECONDS_PER_CHAR = 0.08  # Hindi speech, about; used to catch a cue that can't fit before anything is paid
 PAUSE_SECONDS = 0.5  # what one <pauses> adds to that estimate
 ESTIMATE_SLACK = 0.5  # stop before paying only if the estimate runs this many seconds past the gap
-SPEED_MARGIN = 1.03  # a faster take asks for 3% more speed than the exact ratio, since takes vary in length
+SPEED_MARGIN = 1.03  # a faster take must be 3% faster than the exact ratio, since takes vary in length
 GUARD = 0.2  # seconds of quiet a cue leaves before the next one starts
 EDGE = 0.03  # seconds of quiet kept before and after the speech, so no sound is clipped
 
@@ -251,7 +254,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -329,8 +332,8 @@ def load_session(path: Path) -> dict:
     length = to_seconds(session["length"], f'"length" in {path.name}')
     speed = session.get("speed")
     if speed is not None and (isinstance(speed, bool) or not isinstance(speed, (int, float))
-                              or not MIN_SPEED <= speed <= MAX_SPEED):
-        raise ValueError(f'"speed" in {path.name} must be a number from {MIN_SPEED} to {MAX_SPEED}, like 0.95, '
+                              or speed not in SPEEDS):
+        raise ValueError(f'"speed" in {path.name} must be 0.8, 1.0 or 1.2, without quotes, '
                          "or left out for normal speed.")
     say = session["say"]
     if not isinstance(say["numbers"], list) or not say["numbers"] or \
@@ -367,7 +370,7 @@ def load_session(path: Path) -> dict:
         check_tags(line["text"])
         # Always > 0: the order, countdown, breathing and length checks above rule out two lines at once.
         line["slot"] = (lines[i + 1]["at"] if i + 1 < len(lines) else length) - line["at"]
-        need = spoken_seconds(line["text"]) / MAX_SPEED
+        need = spoken_seconds(line["text"]) / SPEEDS[-1]
         if need > line["slot"] + ESTIMATE_SLACK:
             raise ValueError(f"The line at {clock(line['at'])} ({TAG_RE.sub('', line['text']).strip()[:40]!r}) "
                              f"needs about {need:.1f} s even at the fastest speed, but the next line starts "
@@ -478,8 +481,9 @@ def fit_phrases(session: dict, out: Path) -> tuple[dict, int]:
             billable += chars
             samples, speed = level(trim(read_samples(path), short)), base
             room = slot - GUARD
-            if len(samples) / RATE > room and (base or 1.0) < MAX_SPEED:
-                faster = round(min(MAX_SPEED, (base or 1.0) * len(samples) / RATE / room * SPEED_MARGIN), 2)
+            if len(samples) / RATE > room and (base or 1.0) < SPEEDS[-1]:
+                need = (base or 1.0) * len(samples) / RATE / room * SPEED_MARGIN
+                faster = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
                 new_path, chars, client = voice_phrase(client, manifest, clips, text, session, faster)
                 billable += chars  # the faster take is billed too
                 new = level(trim(read_samples(new_path), short))

@@ -51,7 +51,7 @@ This cookbook uses **Gnani Timbre 3**, a text-to-speech service for Indian langu
 | 4 | It writes captions, a few words at a time, timed to the speech. | None |
 | 5 | It makes a vertical video (1080 × 1920, the shape of a phone screen) with the voiceover and the captions burned in. | None. A free tool called **ffmpeg** does this on your computer. |
 
-**"Exactly" means to the hundredth of a second.** The voice is never cut off and never stretched. Speech is made faster only through Timbre 3's own speed setting (up to 1.15 times normal), and the rest of the fitting is done with silence between sentences.
+**"Exactly" means to the hundredth of a second.** The voice is never cut off and never stretched. Speech is made faster only through Timbre 3's own speed setting (1.2 is the fastest), and the rest of the fitting is done with silence between sentences.
 
 **You get, for each video:**
 
@@ -311,8 +311,8 @@ python3 dry_run.py make_shorts.py --out out/test_shorts
 It takes about half a minute. **You should see** one line per video, then a summary:
 
 ```text
-  upi-fraud         30s  speed 1.08  speech  27.0s  fits                         upi-fraud/upi-fraud.mp4
-  sip-basics        60s  speed 1.14  speech  55.1s  fits                         sip-basics/sip-basics.mp4
+  upi-fraud         30s  speed 1.2   speech  24.3s  fits                         upi-fraud/upi-fraud.mp4
+  sip-basics        60s  speed 1.2   speech  52.3s  fits                         sip-basics/sip-basics.mp4
 Saved 2 of 2 video(s) and summary.csv to out\test_shorts. Billable characters: 2300
 [dry run] 40 request(s), 2300 billable characters
 ```
@@ -394,7 +394,7 @@ The captions show four words at a time, in big white letters with a black outlin
 |---|---|---|
 | `fits` | The video is exactly the slot length, with less than 3 seconds of quiet at the end. | Post it. |
 | `fits, 8.1 s quiet at the end: add about 105 characters` | It fits, but the speech is short for the slot, so the video ends with a long silence. | Add about that many characters to the script, or use a shorter slot (like 30 instead of 60). Or keep it and add music at the end. |
-| `too long by 1.5 s at speed 1.15: cut about 19 characters` | Too long even read faster. No files are made for this video. | Cut about that many characters, or use a longer slot. Then run again: the other videos are not paid for twice. |
+| `too long by 1.5 s at speed 1.2: cut about 19 characters` | Too long even read faster. No files are made for this video. | Cut about that many characters, or use a longer slot. Then run again: the other videos are not paid for twice. |
 
 **Captions are timed by estimate.** Timbre 3 tells the program when each sentence starts and ends, but not each word. Inside a sentence, each caption gets a share of the time by how many letters it has. Captions change on time at every sentence, and within a sentence they can be a fraction of a second early or late.
 
@@ -412,7 +412,7 @@ Open [scripts.json](scripts.json) in any text editor (Notepad, TextEdit, VS Code
 |---|---|---|
 | `voice` | **Needed.** The voice that reads every video. One of the [13 voices](#the-13-voices). | `"Shubham"` |
 | `language` | **Needed.** The language of the scripts. See [Which languages does this work with?](#which-languages-does-this-work-with) | `"hi-IN"` |
-| `speed` | Optional. How fast to read, from `0.85` to `1.15`. `1.0` is normal. A script that's too long is read faster than this, up to `1.15`. | `1.0` |
+| `speed` | Optional. How fast to read: `0.8`, `1.0` (normal) or `1.2`. A script that's too long is read again at the next faster speed. | `1.0` |
 | `caption_words` | Optional. How many words each caption shows, from 1 to 8. `3` or `4` suits a phone screen. | `4` |
 | `background` | Optional. The video's background colour, as a `#` and six letters or digits (a "hex colour"; search for "colour picker" to find one). | `"#14213d"` (dark blue) |
 | `caption_font` | Optional. The font for the captions. Leave it out to use one that comes with your computer and has Hindi letters. | not set |
@@ -552,12 +552,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 The sample uses `<excited>` at the start of the UPI video, so the opening "रुकिए!" ("Wait!") grabs attention, and `<slow>` before the closing line of the SIP video. The effect lasts until the next tag or the end of the sentence.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -600,16 +600,16 @@ The program checks your file before it sends anything, so most mistakes cost not
 | `Error: Expecting ',' delimiter: line 4 column 3 ...`, `Illegal trailing comma ...` or `Expecting property name enclosed in double quotes` | Your file has a missing or extra comma, quote or bracket. The line number tells you where to look. Nothing was charged. | Check that line and the one before it. See [the template](#a-blank-template-to-start-from). |
 | `Error: 'utf-8' codec can't decode byte ...` | The file wasn't saved as plain UTF-8 text. | Save it again as UTF-8. In TextEdit, choose **Format > Make Plain Text** first. |
 | `Error: File not found: my_scripts.json` | The file name after `--scripts` is wrong, or the file isn't in this folder. | Check the spelling, and that the file is saved in this folder (not as `my_scripts.json.txt`). |
-| `Error: 'Shubam' (voice in scripts.json) is not a Timbre 3 voice. ...` | The voice name is misspelled. Nothing was charged. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['excite'] ...` | A tag is misspelled or not supported. Nothing was charged. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
+| `Error: 'Shubam' (voice in scripts.json) is not a voice this cookbook uses. ...` | The voice name is misspelled. Nothing was charged. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['excite'] ...` | A tag is misspelled or not supported. Nothing was charged. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: "length" of upi-fraud must be a whole number of seconds from 10 to 180, like 30 or 60.` | `length` is written with quotes, has a decimal point, or is out of range. | Write a whole number like `30`, without quotes. |
-| `Error: sip-basics is about 797 characters, which takes about 48 s to say even at the fastest speed. ...` | The script is far too long for its slot. Nothing was charged. | Shorten it to about the number of characters in the message, or use a longer `length`. See [How much script fits](#how-much-script-fits). |
-| `too long by 1.5 s at speed 1.15: cut about 19 characters` in a line, then `Error: Some scripts are too long for their slot, even spoken faster. ...` | That script didn't fit, even read faster. The other videos were made. | Cut about that many characters and run again. Finished videos are not paid for twice. |
+| `Error: sip-basics is about 797 characters, which takes about 46 s to say even at the fastest speed. ...` | The script is far too long for its slot. Nothing was charged. | Shorten it to about the number of characters in the message, or use a longer `length`. See [How much script fits](#how-much-script-fits). |
+| `too long by 1.5 s at speed 1.2: cut about 19 characters` in a line, then `Error: Some scripts are too long for their slot, even spoken faster. ...` | That script didn't fit, even read faster. The other videos were made. | Cut about that many characters and run again. Finished videos are not paid for twice. |
 | `fits, 8.1 s quiet at the end: add about 105 characters` | Not an error. The video is made, but ends with a long silence. | Add about that many characters, or use a shorter slot. |
 | `Error: Two videos have the id 'upi-fraud'. ...` | Two videos share an id. | Give every video a different `id`. |
 | `Error: The id 'SIP basics' can't be used as a file name. ...` | The id has spaces, capital letters or other characters. | Use small letters, digits and hyphens, like `sip-basics`. |
 | `Error: "background" in scripts.json must be a colour like "#14213d" ...` | The colour isn't a hex colour. | Write it as `#` plus six letters or digits, in quotes. |
-| `Error: "speed" in scripts.json must be a number from 0.85 to 1.15, like 1.0.` or `"caption_words" ... must be a whole number from 1 to 8` | A setting is out of range or written with quotes. | Use a number in the range, without quotes. |
+| `Error: "speed" in scripts.json must be 0.8, 1.0 or 1.2, without quotes.` or `"caption_words" ... must be a whole number from 1 to 8` | A setting is out of range or written with quotes. | Use an allowed number, without quotes. |
 | `Error: --videos upi, sip is not in scripts.json. Choose from: upi-fraud, sip-basics.` | An id after `--videos` doesn't match any video. | Copy the ids exactly from your file. |
 | `Error: ... has a sentence with only a tag in it ...` | A tag stands alone between two full stops. | Put each tag just before the words it belongs to. |
 | The captions show empty boxes instead of letters | The caption font has no letters for your language. | Set `caption_font` to a font that does ([how](#change-the-look-of-the-video)). |
@@ -636,7 +636,7 @@ Reading it left to right:
 1. **scripts.json** holds the voice, the look, and one script per video with its length.
 2. **Timbre 3 reads each sentence** as its own request, so the program can measure when each sentence starts and ends.
 3. **Fits the slot?** The program adds up the speech and the shortest pauses and compares it with the slot.
-4. **Read it again, a little faster.** If it's too long, the whole script is read again at a faster speed, by just enough, up to 1.15 times normal. This is billed again.
+4. **Read it again, faster.** If it's too long, the whole script is read again at the next speed that should fit (`1.0` or `1.2`). This is billed again.
 5. **Spread spare time between sentences.** Any time left over goes into the pauses (up to 0.8 seconds each), and the rest to the end. This is free.
 6. **voiceover.wav** is cut to exactly the slot length.
 7. **captions.srt** shows a few words at a time, timed to each sentence's speech.
@@ -648,9 +648,9 @@ Everything is in one file, [make_shorts.py](make_shorts.py). The main pieces:
 
 | Part of the file | What it does |
 |---|---|
-| `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. `MIN_SPEED` and `MAX_SPEED` (0.85 and 1.15) are set here. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
+| `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. `SPEEDS` (0.8, 1.0 and 1.2, the only speeds Timbre 3 supports) is set here. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep of 0.08 s per character divided by `speed`. Runs `make_shorts.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. ffmpeg is not faked. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `load_scripts()` | Reads and validates `scripts.json`: settings, ids, lengths, tags, sentence lengths, and a rough length guard. |
 | `voice_sentences()` | One Timbre request per sentence, cached in `manifest.json` by text, voice, language and speed. Trims each clip to its speech with `speech_bounds()`. |
 | `spare_time()`, `lay_out()` | Work out the time left in the slot, spread it into the gaps, and cut the result to the exact sample count. |
@@ -685,18 +685,19 @@ def spare_time(parts, rate, length):
     return length - speech - LEAD - TAIL - GAP * (len(parts) - 1)
 ```
 
-If `spare` is negative, the whole script is voiced again with a proportional speed bump plus 2 %, at most twice:
+If `spare` is negative, the whole script is voiced again at the next supported speed that should fit, with 2 % to spare:
 
 ```python
-for _ in range(2):  # speech doesn't shrink exactly in step with speed, so allow a second, smaller nudge
-    if spare >= 0 or speed >= MAX_SPEED:
+for _ in range(2):  # from 0.8, 1.0 may not be enough, so allow a second step to 1.2
+    if spare >= 0 or speed >= SPEEDS[-1]:
         break
     speech = sum(len(s) for _, s in parts) / rate
-    speed = round(min(MAX_SPEED, speed * speech / (speech + spare) * 1.02), 2)
+    need = speed * speech / max(0.1, speech + spare) * 1.02
+    speed = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
     parts, rate, more = voice_sentences(client, manifest, folder, video, batch, speed)
 ```
 
-- Timbre 3 shortens speech roughly but not exactly in proportion to `speed`, hence the 2 % margin and the second pass.
+- Timbre 3 shortens speech roughly but not exactly in proportion to `speed`, hence the 2 % margin.
 - On the live run, Shubham read the Hindi sample at about 15.3 characters a second (0.065 s per character). The dry run's fake voice uses 0.08, so it needs the faster pass where the real voice doesn't.
 - `lay_out()` gives each gap up to `MAX_GAP` (0.8 s), puts the rest at the end, and slices the array to `round(length * rate)` samples, so the WAV is exact to the sample. ffprobe then reports the MP4 at exactly 30.00 and 60.00 s.
 
@@ -727,7 +728,7 @@ You get, in `out/shorts`:
 - `<id>/voiceover.wav`: 24 kHz mono, exactly the slot length
 - `<id>/captions.srt` and `<id>/captions.ass`
 - `<id>/<id>.mp4`: 1080 × 1920, 30 fps, H.264 + AAC 48 kHz (not made with `--no-video`)
-- `<id>/sentences/NN.wav`: one clip per sentence, reused by re-runs
+- `<id>/sentences/NN_xSPEED.wav`, such as `01_x1.0.wav`: one clip per sentence and speed, reused by re-runs
 - `manifest.json`: what each sentence clip was made from
 - `summary.csv`: `id, length, speed, speech_seconds, audio_seconds, video_seconds, status, voiceover, captions, video`
 
@@ -826,7 +827,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -926,7 +927,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -991,7 +995,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1020,7 +1024,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -1053,8 +1057,8 @@ def load_scripts(path: Path, only: list[str] | None) -> dict:
     if not isinstance(batch["language"], str) or not LANGUAGE_RE.match(batch["language"]):
         raise ValueError(f'"language" in {path.name} is not a language code. Write it like "hi-IN" or "en-IN".')
     speed = batch.get("speed", 1.0)
-    if isinstance(speed, bool) or not isinstance(speed, (int, float)) or not MIN_SPEED <= speed <= MAX_SPEED:
-        raise ValueError(f'"speed" in {path.name} must be a number from {MIN_SPEED} to {MAX_SPEED}, like 1.0.')
+    if isinstance(speed, bool) or not isinstance(speed, (int, float)) or speed not in SPEEDS:
+        raise ValueError(f'"speed" in {path.name} must be 0.8, 1.0 or 1.2, without quotes.')
     batch["speed"] = float(speed)
     words = batch.get("caption_words", 4)
     if isinstance(words, bool) or not isinstance(words, int) or not 1 <= words <= 8:
@@ -1093,7 +1097,7 @@ def load_scripts(path: Path, only: list[str] | None) -> dict:
                 raise ValueError(f"{vid} has a sentence of {len(sentence)} characters. Split it into shorter "
                                  f"sentences (up to {MAX_SENTENCE}).")
         # A rough guard so a script that can never fit isn't paid for. The real check is measured later.
-        spoken = len(TAG_RE.sub("", script)) * SECONDS_PER_CHAR / MAX_SPEED
+        spoken = len(TAG_RE.sub("", script)) * SECONDS_PER_CHAR / SPEEDS[-1]
         if spoken > length * 1.25:
             fits = int(length / SECONDS_PER_CHAR)
             raise ValueError(f"{vid} is about {len(script)} characters, which takes about {spoken:.0f} s to say even "
@@ -1156,9 +1160,9 @@ def voice_sentences(client: TimbreClient, manifest: dict, folder: Path, video: d
     """Voice every sentence of one script at one speed. Returns (sentence, trimmed speech), rate, billable."""
     parts, rate, billable = [], None, 0
     for n, sentence in enumerate(sentences_of(video["script"]), start=1):
-        path = folder / "sentences" / f"{n:02d}.wav"
+        path = folder / "sentences" / f"{n:02d}_x{speed}.wav"  # each speed has its own clip, so both are kept for a re-run
         entry = {"text": sentence, "voice": batch["voice"], "language": batch["language"], "speed": speed}
-        key = f"{video['id']}/{n:02d}"
+        key = f"{video['id']}/{path.name}"
         if manifest.get(key) != entry or not path.exists():  # only new or changed text is paid for
             client.synthesize(sentence, voice=batch["voice"], model=MODEL, language=batch["language"],
                               speed=speed, audio_config=AUDIO, output_file=path)
@@ -1297,12 +1301,13 @@ def make_short(video: dict, batch: dict, client: TimbreClient, manifest: dict, o
     speed = batch["speed"]
     parts, rate, billable = voice_sentences(client, manifest, folder, video, batch, speed)
     spare = spare_time(parts, rate, length)
-    for _ in range(2):  # speech doesn't shrink exactly in step with speed, so allow a second, smaller nudge
-        if spare >= 0 or speed >= MAX_SPEED:
+    for _ in range(2):  # from 0.8, 1.0 may not be enough, so allow a second step to 1.2
+        if spare >= 0 or speed >= SPEEDS[-1]:
             break
-        # Over the slot: voice it again, faster, by just enough (plus 2% so it lands inside).
+        # Over the slot: voice it again at the next speed that should fit (with 2% to spare).
         speech = sum(len(s) for _, s in parts) / rate
-        speed = round(min(MAX_SPEED, speed * speech / (speech + spare) * 1.02), 2)
+        need = speed * speech / max(0.1, speech + spare) * 1.02
+        speed = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
         parts, rate, more = voice_sentences(client, manifest, folder, video, batch, speed)
         billable += more
         spare = spare_time(parts, rate, length)

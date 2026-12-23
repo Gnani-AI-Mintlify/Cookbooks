@@ -615,12 +615,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change: `<yawns> मुझे तो नींद आ रही है।`. The effect lasts until the next tag or the end of the phrase.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -646,8 +646,8 @@ The program checks your phrases before it sends anything, so most mistakes cost 
 | `Error: Set GNANI_API_KEY in your environment or in a .env file.` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in [phrases.json](phrases.json) is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
-| `'Tarika ' is not a Timbre 3 voice` | The voice name in [phrases.json](phrases.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in [phrases.json](phrases.json) is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
+| `'Tarika ' is not a voice this cookbook uses` | The voice name in [phrases.json](phrases.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: Expecting ',' delimiter` (or another message starting `Expecting`) | [phrases.json](phrases.json) has a typing slip, often a missing comma or quote mark. | Compare your line with the ones around it. Every phrase needs double quotes, and phrases are separated by commas. See [the example](#example-the-sample-file-explained). |
 | `Error: Missing field 'voice' in an input file.` (or `'language'`, `'buttons'`, `'phrases'`) | One of the four settings is missing from your phrases file, or misspelled. | Add it back, spelled exactly as in [the settings table](#the-settings-in-phrasesjson). |
 | `Error: File not found: ...my_phrases.json` | There's no phrases file with that name in this folder. | Check the spelling after `--phrases`, and that the file is saved in this folder. |
@@ -698,7 +698,7 @@ Everything is in one file, [talking_toy.py](talking_toy.py). The main pieces:
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. It imports `requests` only when called, so the Pi doesn't need it. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the phrase, runs `talking_toy.py render` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Laptop only. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `render()` | Laptop side: checks tags, synthesises every phrase at 22.05 kHz, writes `toy_audio/<group>/NN.wav` and `index.json`. |
 | `play_clip()` | Plays a random clip with `aplay`, or prints it when `aplay` isn't there or `--dry-run` is set. |
 | `play()` | Pi side: reads `index.json`, then either a keyboard loop or `gpiozero` buttons. |
@@ -848,7 +848,7 @@ def load_key() -> None:
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -948,7 +948,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1004,7 +1007,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing

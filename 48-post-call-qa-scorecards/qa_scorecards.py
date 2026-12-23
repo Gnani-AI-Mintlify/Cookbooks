@@ -109,7 +109,7 @@ def main() -> None:
     rubric_path = Path(args.rubric)
     if not rubric_path.is_file():
         raise gnani.GnaniError(f"Error: rubric not found: {rubric_path}")
-    rubric = json.loads(rubric_path.read_text(encoding="utf-8"))
+    rubric = gnani.load_json(rubric_path)
     if args.names and not Path(args.names).is_file():
         raise gnani.GnaniError(f"Error: names file not found: {args.names}")
     names = [n.strip() for n in Path(args.names).read_text(encoding="utf-8").splitlines() if n.strip()] if args.names else []

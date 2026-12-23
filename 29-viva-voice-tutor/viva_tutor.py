@@ -50,7 +50,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -150,7 +150,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -208,7 +211,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -240,7 +243,7 @@ def load_viva(path: Path) -> dict:
         if key not in viva:
             raise ValueError(f"{path.name} needs a {key!r} field.")
     if viva["examiner_voice"] not in VOICES:
-        raise ValueError(f"'{viva['examiner_voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{viva['examiner_voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     missing = [s for s in SAYINGS if not viva["say"].get(s, "").strip()]
     if missing:  # a student must never get silence because one template is missing
         raise ValueError(f"{path.name} has no {', '.join(missing)} template in \"say\".")
@@ -299,10 +302,11 @@ def silence(seconds: float) -> bytes:
 def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str, path: Path,
                       voice: str, language: str) -> int:
     """Render only new or changed text, so the same questions don't cost anything on the next practice."""
-    if manifest.get(key) == text and path.exists():
+    entry = {"text": text, "voice": voice, "language": language}  # a new voice needs a new clip too
+    if manifest.get(key) == entry and path.exists():
         return 0
     client.synthesize(text, voice=voice, model=MODEL, language=language, audio_config=AUDIO, output_file=path)
-    manifest[key] = text
+    manifest[key] = entry
     return len(text)
 
 
@@ -549,7 +553,7 @@ def make_sample(viva_path: Path, answers_path: Path, out: Path) -> None:
     viva = load_viva(viva_path)
     sample = json.loads(answers_path.read_text(encoding="utf-8"))
     if sample["voice"] not in VOICES:
-        raise ValueError(f"'{sample['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{sample['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for text in sample["answers"].values():
         check_tags(text)
     client, billable = TimbreClient(), 0

@@ -27,21 +27,30 @@ DIGIT_WORDS = {
 _DIGIT_WORD_RE = re.compile(r"(?<!\w)(" + "|".join(sorted(map(re.escape, DIGIT_WORDS), key=len, reverse=True)) + r")(?!\w)", re.I)
 _NATIVE_DIGITS = str.maketrans("०१२३४५६७८९௦௧௨௩௪௫௬௭௮௯০১২৩৪৫৬৭৮৯", "0123456789" * 3)
 
+_ACCOUNT = r"(?:account|a/c|अकाउंट|अकाउण्ट|खाता|खाते)"
+_MONEY_NEXT = r"(?! ?(?:rupee|rs\b|रुप|रूप|/-|₹|lakh|लाख|thousand|हज़ार|हजार))"
+_DATE = r"(?:\d{1,2}[-/ ]\d{1,2}[-/ ]\d{4}|(?:19|20)\d{2}-(?:19|20)?\d{2}(?:-\d{2})?)(?!\d)"
+
 PATTERNS = [
     # Prisma can write an address with spaces around "@" and ".": "anita.sharma @ example.com"
-    ("EMAIL", re.compile(r"[\w.+-]+ ?@ ?[\w-]+(?: ?\. ?[a-z]{2,})+(?![\w])")),
+    ("EMAIL", re.compile(r"[\w.+-]+ ?@ ?[\w-]+(?:\.[A-Za-z]{2,}| ?\. ?[a-z]{2,}| ?\. ?[A-Z]{2,}(?![a-z]))+(?![\w])")),
     ("EMAIL", re.compile(r"\b[\w]+(?:\s+(?:dot|डॉट)\s+[\w]+)*\s+(?:at|एट|ऐट)\s+[\w]+(?:\s+(?:dot|डॉट)\s+[\w]+)+", re.I)),
-    ("PAN", re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")),
+    ("PAN", re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.I)),
+    ("PAN", re.compile(r"(?:\bpan\b|पैन)\D{0,25}?\b([A-Z]{5}[ -]?\d{4}[ -]?[A-Z])\b", re.I)),
     ("CARD", re.compile(r"(?<!\d)(?:\d[ -]?){15,18}\d(?!\d)")),
+    # Ten digits however they are split: "987 654 3210", "(98765) 43210", and "982201। 4567" across a pause
+    ("PHONE", re.compile(r"(?<!\d)(?<!\d\.)(?:\+?91[ .-]*|0)?\(?[6-9](?:(?:(?<=\d{3})(?:[ -]{1,3}|\) ?)(?=\d{3})|(?<=\d{5})(?:\.| ?/ ?)(?=\d{5}))?\d){9}(?!\d)")),
+    ("PHONE", re.compile(r"(?<!\d)(?<!\d\.)(?!\d+00[।.,])[6-9](?:(?:(?<=\d{4})[।.,]+ +(?=\d{4}))?\d){9}(?!\d)" + _MONEY_NEXT)),
+    ("ACCOUNT", re.compile(_ACCOUNT + r"(?:(?!debit|credit|balance|जमा|रुप|\brs\b|₹)\D){0,25}(?!" + _DATE + r")"
+                           r"(\d(?:[ -]?\d){7,17})(?!\d)" + _MONEY_NEXT, re.I)),
     ("AADHAAR", re.compile(r"(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)")),
-    ("PHONE", re.compile(r"(?<!\d)(?:\+?91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?!\d)")),
     ("ACCOUNT", re.compile(r"(?<!\d)\d{9,18}(?!\d)")),
     ("PINCODE", re.compile(r"(?:pin ?code|पिन ?कोड)\D{0,15}(\d{6})(?!\d)", re.I)),
     ("OTP", re.compile(r"(?:otp|ओटीपी|pin(?! ?code)|पिन(?! ?कोड))\D{0,15}(\d{4,6})(?!\d)", re.I)),
 ]
 
 # A 12-digit number right after "account" is an account number, not Aadhaar.
-_ACCOUNT_CONTEXT = re.compile(r"(?:account|a/c|अकाउंट|अकाउण्ट|खाता|खाते)\D*$", re.I)
+_ACCOUNT_CONTEXT = re.compile(_ACCOUNT + r"\D*$", re.I)
 
 
 def join_spoken_digits(text: str) -> str:
@@ -63,7 +72,7 @@ def find(text: str, names: list[str] | None = None) -> list[dict]:
     hits, taken = [], []
     for kind, rx in PATTERNS:
         for m in rx.finditer(t):
-            a, b = (m.start(1), m.end(1)) if kind in ("OTP", "PINCODE") else (m.start(), m.end())
+            a, b = (m.start(1), m.end(1)) if rx.groups else (m.start(), m.end())
             if any(a < y and b > x for x, y in taken):
                 continue
             label = "ACCOUNT" if kind == "AADHAAR" and _ACCOUNT_CONTEXT.search(t[max(0, a - 40):a]) else kind

@@ -44,7 +44,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -144,7 +144,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -201,7 +204,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -252,7 +255,7 @@ def transcribe_meeting(audio: Path, config: dict, key: str, poll: float, timeout
     with open(audio, "rb") as f:
         job = prisma("post", BATCH_URL, key, files=[
             ("config", (None, json.dumps(config), "application/json")),
-            ("files", (audio.name, f)),  # the extension tells Prisma the format
+            ("files", (audio.name, f.read())),  # the extension tells Prisma the format
         ])
     job_id = job["job_id"]
     prisma("post", f"{BATCH_URL}/{job_id}/start", key)  # a job does nothing until it is started
@@ -359,8 +362,32 @@ MINUTES_PROMPT = (
     '"due": "when, as said, or empty", "said_at": "the [mm:ss] time where it was agreed"}}]}}\n'
     "A decision is a choice the team made. Every task someone takes on, including 'I will fix X by Thursday', "
     "is an action item for the person who said it; don't repeat action items under decisions. "
-    "Owners must be one of: {names}."
+    "When someone gives a task to another person ('you will write it'), the owner is the person it is given to, "
+    "never the speaker. If the transcript doesn't show who that is, write 'not clear' as the owner; don't guess. "
+    "Otherwise owners must be one of: {names}."
 )
+
+
+MYSELF_RE = re.compile(r"\b(?:i|we)(?:['’]ll| will| can)\b|\blet me\b|[ूऊ][ँं]ग", re.I)  # "I'll do it", "कर दूँगा"
+# "you" as the one doing it. Not "I'll send you", "thank you" or "आपको भेजता हूँ".
+YOU_RE = re.compile(r"(?<!\S)(?:तुम|तू|आप|tum|aap)(?!\S)|(?:तुम्हारा|आपका) काम|\byour (?:job|task)\b|"
+                    r"(?<!thank )(?<!as )(?<!send )(?<!give )(?<!tell )(?<!show )(?<!help )(?<!call )(?<!to )(?<!for )(?<!with )"
+                    r"\byou\b(?! know)", re.I)
+
+
+def owner_in_doubt(item: dict, turns: list[dict], speaker) -> bool:
+    """True if the task may belong to someone else: its owner is the one who said "you do it" where it was agreed.
+
+    When Prisma misses the name in "Rohit, you write the notes", Evon tends to give the task to the speaker."""
+    at = next((i for i, t in enumerate(turns) if stamp(t["start"]) == item["said_at"]), None)
+    if at is None:
+        return False
+    near = turns[max(0, at - 1):at + 1]  # the time given can be the turn that agreed, just after the one that asked
+    for t in near:
+        for sentence in re.split(r"[।.?!]", t["text"].replace(",", " ")):
+            if speaker(t) == item.get("owner") and YOU_RE.search(sentence) and not MYSELF_RE.search(sentence):
+                return True
+    return False
 
 
 def thinking_off() -> dict:
@@ -508,6 +535,9 @@ def main() -> None:
         print(f"  Reusing {args.prisma_json.name}, no Prisma request")
     else:
         doc = transcribe_meeting(args.audio, config, key, args.poll, args.timeout)
+    # Saved at once: if a later step fails, --prisma-json uses this file and Prisma isn't paid for twice.
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "prisma_transcript.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     turns = to_turns(doc.get("segments", []))
     if not turns:
         raise ValueError("Prisma found no speech in the recording.")
@@ -527,12 +557,10 @@ def main() -> None:
         minutes = ask_evon(llm, usage, system, transcript)
         for item in minutes.get("action_items", []):
             item["said_at"] = str(item.get("said_at", "")).strip("[] ")
-            if item.get("owner") not in speaker_names:
+            if item.get("owner") not in speaker_names or owner_in_doubt(item, turns, lambda t: names.get(t["speaker_id"])):
                 item["owner"] = f"{item.get('owner', '')} (check)".strip()
 
     # 4. Write the files.
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "prisma_transcript.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     for spk, label in labels.items():
         print(f"  {label} = {names.get(spk, 'not named')} ({why.get(spk, 'no evidence')})")
     for t in turns:

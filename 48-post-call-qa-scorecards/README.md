@@ -33,7 +33,7 @@ Score every recorded call against your QA rubric, with the transcript line that 
 Managers can audit only a tiny share of calls, so coaching misses most problems. This cookbook scores every call:
 
 - Prisma Batch transcribes a folder of calls with agent and customer labelled.
-- Personal data is masked before anything goes to the LLM.
+- Common formats of personal data (phone, account, card, Aadhaar, PAN, email, OTP) are masked before anything goes to the LLM.
 - Evon scores the agent on each point of your rubric (0 not done, 1 partly, 2 fully), **quoting the transcript line and its `[mm:ss]` timestamp** behind each score, with a romanised copy for reviewers who don't read the script, and suggests one coaching tip per call.
 - Critical points (like the recording disclosure) flag the whole call when missed.
 - `scorecards.csv` has one row per call, ready for Excel or a dashboard.
@@ -334,7 +334,7 @@ In the window that opens, paste your key straight after `GNANI_API_KEY=` with no
 On a Mac, type `python3` wherever this section says `python`.
 
 1. Copy `samples/rubric.json` and write your own criteria. Each needs an `id`, a `weight`, and a `description` written the way you'd explain it to a new QA analyst. Mark must-haves with `"critical": true`. `look_for` phrases are optional examples.
-2. Put a day's calls in a folder (each under 10 MB) and run `python qa_scorecards.py my-calls --rubric my-rubric.json --names customer-names.txt`. Put one name per line in `customer-names.txt`, and list each name in both scripts (`रमेश` and `Ramesh`), because Prisma can write a name either way.
+2. Put a day's calls in a folder (each under 10 MB; for a bigger one, make a smaller copy with [ffmpeg](https://ffmpeg.org/download.html): `ffmpeg -i call.wav -ar 16000 -b:a 32k call.mp3`, then move the big file out of the folder) and run `python qa_scorecards.py my-calls --rubric my-rubric.json --names customer-names.txt`. Put one name per line in `customer-names.txt`, and list each name in both scripts (`रमेश` and `Ramesh`), because Prisma can write a name either way.
 3. Before trusting the scores, have a QA analyst score 10 calls by hand and compare. Adjust descriptions where Evon and the analyst disagree.
 
 ## Troubleshooting
@@ -405,7 +405,7 @@ Run `python qa_scorecards.py --help` for the same list.
 
 - **Evidence.** Every score comes with a quoted line in `scorecards.json`, so an agent can see why they lost a point.
 - **Consistency.** Scoring runs at temperature 0. Re-scoring the same call should give the same result.
-- **Data.** Only masked text goes to the LLM. Keep `scorecards.json` under the same access controls as the recordings.
+- **Data.** Only masked text goes to the LLM, but masking is by patterns and can miss an unusual format. Keep `scorecards.json` under the same access controls as the recordings.
 
 The shared client `gnani.py` paces requests to the plan limit, retries 429 and 5xx responses with backoff, and turns API errors into one-line messages. The same file is copied into cookbooks 46 to 57: if you fix it in one, copy the fix to the others.
 
@@ -433,7 +433,7 @@ It runs the sample in preview mode for free. Add `--live` to run it for real wit
 Evon scores the agent 0, 1 or 2 on each rubric point and quotes the transcript line behind the score.
 
 **Is personal data sent to the LLM?**
-No. Phone, account, card and other numbers and listed names are masked first.
+No. Phone, account, card and other numbers in their common formats, and the names you list, are masked first. No pattern catches everything, so check a few masked transcripts yourself.
 
 **What is a critical miss?**
 A rubric point marked critical that scored 0. It flags the whole call.

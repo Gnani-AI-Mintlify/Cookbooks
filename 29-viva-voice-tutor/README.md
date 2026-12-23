@@ -407,7 +407,7 @@ Open the `out` folder inside this folder. You'll find:
 | **questions** (folder) | The examiner asking each question, like `q1_ohms_law.wav`. | Double-click a file. |
 | **feedback** (folder) | The spoken feedback for each answer, like `q1_ohms_law.wav`, and `total.wav`, the closing total. | Double-click a file. |
 | **evon_judgements.json** | How Evon marked this run, in the same form as [sample_judgements.json](sample_judgements.json). | Any text editor. |
-| **audio_manifest.json** | A note of which text each question clip was made from, so unchanged questions are not paid for again. | You don't need to open it. |
+| **audio_manifest.json** | A note of the text and voice each question clip was made from, so unchanged questions are not paid for again. | You don't need to open it. |
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
@@ -627,12 +627,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change, like `<slow> {hints}` in the `missed` sentence. The effect lasts until the next tag or the end of the text.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -746,11 +746,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: q2_meter_bridge.use needs a 'point' (for marking) and a 'hint' (spoken when missed).` | A rubric point is missing its `point` or `hint`. | Add both. |
 | `Error: q2_meter_bridge.use: marks must be a whole number of 1 or more.` | A rubric point's `marks` is 0, a fraction or text (for example `"1"` in quotes). | Use a whole number like `1` or `2`, with no quotes. |
 | `Error: Question ids in viva.json must be unique.` or `Rubric point ids in ... must be unique.` | Two questions, or two points in one question, have the same `id`. | Give each a different `id`. |
-| `Error: 'Prakas' is not a Timbre 3 voice. Choose one of: ...` | `examiner_voice`, or the voice in [sample_answers.json](sample_answers.json), is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: 'Prakas' is not a voice this cookbook uses. Choose one of: ...` | `examiner_voice`, or the voice in [sample_answers.json](sample_answers.json), is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: Missing field 'q4_...' in an input file.` (during `make-sample`) | A question in [viva.json](viva.json) has no answer in [sample_answers.json](sample_answers.json). | Add an answer for it, or record the answers yourself instead. |
 | `Error: Missing field 'Name' in an input file.` (during `practise`) | A sentence in `say` has a word in curly brackets the program doesn't know, such as `{Name}` instead of `{name}`. | Use only the words listed in [The examiner's sentences](#the-examiners-sentences-say), spelled exactly. |
 | `Error: Expecting ',' delimiter: line 12 column 5 ...` (or another `Expecting ...` message) | [viva.json](viva.json) or [sample_answers.json](sample_answers.json) has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with the [blank template](#a-blank-template-to-start-from). |
-| `Error: Unknown audio tag(s) [...]` | A tag in [viva.json](viva.json) or [sample_answers.json](sample_answers.json) is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) [...]` | A tag in [viva.json](viva.json) or [sample_answers.json](sample_answers.json) is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | The examiner reads Hindi words like English | The text is Hindi typed in English letters, or `language` doesn't match the text. | Write Hindi in Hindi script and check `language` in [viva.json](viva.json). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
@@ -774,7 +774,7 @@ flowchart LR
 Reading it left to right:
 
 1. **viva.json** is the file you give it: the questions and the rubric.
-2. **Timbre 3 asks.** The examiner's voice reads each question. Each question clip is made once and kept, so the next practice with the same questions costs nothing for them.
+2. **Timbre 3 asks.** The examiner's voice reads each question. Each question clip is made once and kept, so the next practice with the same questions and examiner voice costs nothing for them.
 3. **Student answers.** One recording per question.
 4. **Prisma, codemix, with keyterms.** Prisma writes down the answer, keeping English textbook words in English letters. The `keyterms` in `viva.json` help it hear the words that carry the marks.
 5. **Evon: each rubric point covered, plus a quote.** Evon reads the question, the rubric, the model answer and what the student said. For each point it says whether it was made, quotes the words that earn it, and adds a one-line note.
@@ -792,7 +792,7 @@ Everything is in one file, [viva_tutor.py](viva_tutor.py). The main pieces:
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi placeholder transcript. Runs `viva_tutor.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm`. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `load_viva()` | Reads `viva.json` and checks every voice, template and rubric point before anything is sent. |
 | `render_if_changed()` | Makes a question clip only when its text is new or changed. |
 | `transcribe()` | Sends one answer to Prisma in `codemix` format with the topic and key terms. |
@@ -814,7 +814,7 @@ Write each `point` in English, as one idea a student either states or doesn't. I
 
 ### Ask, and hear the answer
 
-The examiner's question clips are rendered once and cached in `out/audio_manifest.json`, so the next practice with the same questions costs nothing for them. Each answer goes to Prisma in one REST request. `codemix` keeps English terms in Latin script, and `keyterms` from `viva.json` help with the words that carry the marks:
+The examiner's question clips are rendered once and cached in `out/audio_manifest.json`, so the next practice with the same questions and examiner voice costs nothing for them. Each answer goes to Prisma in one REST request. `codemix` keeps English terms in Latin script, and `keyterms` from `viva.json` help with the words that carry the marks:
 
 ```python
 form = {
@@ -976,7 +976,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1076,7 +1076,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1134,7 +1137,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1166,7 +1169,7 @@ def load_viva(path: Path) -> dict:
         if key not in viva:
             raise ValueError(f"{path.name} needs a {key!r} field.")
     if viva["examiner_voice"] not in VOICES:
-        raise ValueError(f"'{viva['examiner_voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{viva['examiner_voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     missing = [s for s in SAYINGS if not viva["say"].get(s, "").strip()]
     if missing:  # a student must never get silence because one template is missing
         raise ValueError(f"{path.name} has no {', '.join(missing)} template in \"say\".")
@@ -1225,10 +1228,11 @@ def silence(seconds: float) -> bytes:
 def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str, path: Path,
                       voice: str, language: str) -> int:
     """Render only new or changed text, so the same questions don't cost anything on the next practice."""
-    if manifest.get(key) == text and path.exists():
+    entry = {"text": text, "voice": voice, "language": language}  # a new voice needs a new clip too
+    if manifest.get(key) == entry and path.exists():
         return 0
     client.synthesize(text, voice=voice, model=MODEL, language=language, audio_config=AUDIO, output_file=path)
-    manifest[key] = text
+    manifest[key] = entry
     return len(text)
 
 
@@ -1475,7 +1479,7 @@ def make_sample(viva_path: Path, answers_path: Path, out: Path) -> None:
     viva = load_viva(viva_path)
     sample = json.loads(answers_path.read_text(encoding="utf-8"))
     if sample["voice"] not in VOICES:
-        raise ValueError(f"'{sample['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{sample['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for text in sample["answers"].values():
         check_tags(text)
     client, billable = TimbreClient(), 0

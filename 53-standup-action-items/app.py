@@ -133,6 +133,8 @@ def main() -> None:
     audio = Path(args.audio)
     if not audio.is_file():
         raise gnani.GnaniError(f"Error: recording not found: {audio}")
+    if not Path(args.glossary).is_file() and args.glossary != build_parser().get_default("glossary"):
+        raise gnani.GnaniError(f"Error: glossary file not found: {args.glossary}")
     today = date.fromisoformat(args.today) if args.today else date.today()
     names = [n.strip() for n in (args.names or "").split(",") if n.strip()][:4]
     glossary = [g.strip() for g in Path(args.glossary).read_text(encoding="utf-8").splitlines() if g.strip()] \

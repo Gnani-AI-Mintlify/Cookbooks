@@ -722,12 +722,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change. The sample's welcome pauses before explaining how to answer: `... आपकी मदद करूँगी। <pauses> हर जवाब के बाद ...`. The effect lasts until the next tag or the end of the sentence.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -778,8 +778,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: turn_1.wav must be 16-bit mono WAV.` | A recording is stereo or in another WAV format. | Convert it with ffmpeg ([how](#add-your-own-applicants)). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#add-your-own-applicants)). |
 | `Error: turn_1.wav is 34 s; one request takes up to 30 s. Split the answer at a pause.` | A single answer is too long. | Cut it into two at a pause. |
-| `Error: 'Vasudhaa' (voice) is not a Timbre 3 voice. Choose one of: ...` | A voice in the form or the applicants file is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['pause'] in ...` | A tag is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). Here, `<pauses>`. |
+| `Error: 'Vasudhaa' (voice) is not a voice this cookbook uses. Choose one of: ...` | A voice in the form or the applicants file is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['pause'] in ...` | A tag is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). Here, `<pauses>`. |
 | `Error: "say" has no staff sentence.` | One of the sentences under `say` is missing or empty. | Add it. See [The sentences under `say`](#the-sentences-under-say). |
 | `Error: "say" -> confirm has an unknown placeholder 'answer'. It can use: {value}.` | A sentence uses a word in curly brackets that the program doesn't fill in. | Use only the placeholders in [the table](#the-sentences-under-say). |
 | `Error: The form has no fields. ...` | There are no questions under `fields`. | Add at least one ([fields](#the-fields-of-one-question)). |
@@ -839,7 +839,7 @@ Everything is in one file, [fill_form.py](fill_form.py). The main pieces:
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get the `.txt` script next to the recording (or a fixed Hindi sentence if there is none). Runs `fill_form.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `norm()`, `NUMBERS`, `parse_number()`, `parse_phone()`, `parse_yes_no()`, `parse_name()`, `parse_choice()`, `parse()` | The rules that turn a Hindi answer into a value. |
 | `spoken_value()` | How a value is said back: a phone number digit by digit in Hindi words, a choice by its Hindi name, a number with its unit. |
 | `load_form()`, `load_applicants()` | Read the form and applicants files and check every question, option, rule, voice, tag and sentence before anything is sent. |
@@ -1024,7 +1024,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1124,7 +1124,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1182,7 +1185,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1206,7 +1209,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------

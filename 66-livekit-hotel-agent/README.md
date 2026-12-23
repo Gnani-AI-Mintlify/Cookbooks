@@ -541,12 +541,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets in `greeting` or in a `say` sentence, where the voice should change: `<slow> {name} जी के नाम से, ...`. The effect lasts until the next tag or the end of the sentence. The sample uses none.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -764,8 +764,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: hotel.json is not valid JSON: Expecting ',' delimiter: line 12 column 5 ...` | A comma, quote or bracket is missing or extra near that line. | Compare it with the [blank room](#a-blank-room-to-start-from). |
 | `'utf-8' codec can't decode byte` | A file was saved in another format. | Save it again as plain text, UTF-8. |
 | `Error: Missing field 'X' in an input file. ...` | A field is missing or misspelled in `hotel.json` or your calls file. | Compare it with [Describe your hotel](#describe-your-hotel). |
-| `Error: 'Shivni' (hotel.json) is not a Timbre 3 voice. ...` | The voice name is misspelled. | Copy it from [the 13 voices](#the-13-voices). |
-| `Error: Unknown audio tag(s) ['wisper'] in ...` | A tag is misspelled. | Use one of [the 12 tags](#add-feelings-with-audio-tags). |
+| `Error: 'Shivni' (hotel.json) is not a voice this cookbook uses. ...` | The voice name is misspelled. | Copy it from [the 13 voices](#the-13-voices). |
+| `Error: Unknown audio tag(s) ['wisper'] in ...` | A tag is misspelled. | Use one of [the 13 tags](#add-feelings-with-audio-tags). |
 | `Error: The 'offer' sentence in hi-IN has a {word} it can't use. ...` | A word in curly brackets is misspelled or belongs to another sentence. | Use the words the message lists ([table](#change-what-the-agent-says)). |
 | `Error: 'night' in hi-IN needs two wordings: ...` | `night` or `guest` has only one wording. | Write two, like the sample: `["1 night", "{n} nights"]`. |
 | `Error: today in hotel.json is '22-12-2026'. Write dates as YYYY-MM-DD, ...` | A date is in the wrong order. | Write the year first: `2026-12-22`. |
@@ -1083,7 +1083,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1183,7 +1183,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1238,7 +1241,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1285,7 +1288,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 def read_json(path: Path) -> dict:
@@ -1672,7 +1675,7 @@ class HotelAgent(Agent):
             guests: Number of people
         """
         facts = {"check_in": check_in, "nights": nights, "guests": guests}
-        self.booked = False  # a new enquiry
+        self.booked, self.draft = False, None  # a new enquiry: a yes must never book the details read back before it
         if problem := self.books.problem(check_in, nights, guests):
             return self._note("check_rooms", problem, **facts)
         day = dt.date.fromisoformat(check_in)

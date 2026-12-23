@@ -379,9 +379,9 @@ Open the `out` folder inside this folder. You'll find:
 | **report.csv** | One row per child, for the register. Hindi shows correctly in Excel. | Double-click it to open in Excel, or open it in Google Sheets. |
 | **results.json** | Everything in the report, word by word, for an app or a dashboard. | Any text editor. |
 | **model_reading.wav** | The passage read slowly by the teacher's voice. Play it to the class before they read. | Double-click it. |
-| **practice** (folder) | One practice clip per child, like `s01.wav`: their missed words read slowly, or praise if they made no mistakes. | Double-click any file. |
+| **practice** (folder) | One practice clip per child, like `s01.wav`: their missed words read slowly, or praise if they read the whole story without a mistake. If a child stopped early, it has the next words of the story. | Double-click any file. |
 | **transcripts.json** | What Prisma heard for each child, kept so you can score again for free ([Step 8](#step-8-optional-score-again-for-free)). | Any text editor. |
-| **audio_manifest.json** | A note of which text each clip was made from, so unchanged clips are not paid for twice. | You don't need to open it. |
+| **audio_manifest.json** | A note of the text and voice each clip was made from, so unchanged clips are not paid for twice. | You don't need to open it. |
 
 You can also open the report from the terminal:
 
@@ -546,8 +546,8 @@ Each child's practice clip is one of two sentences, spoken in the teacher's voic
 
 | Sentence | When it's used | Built-in Hindi (`hi-IN`) | Built-in English (`en-IN`) |
 |---|---|---|---|
-| `praise` | The child made no mistakes. | `<excited> शाबाश {name}! तुमने पूरी कहानी सही पढ़ी।` | `<excited> Well done, {name}! You read the whole story correctly.` |
-| `retry` | The child missed some words. | `{name}, ये शब्द मेरे साथ फिर से पढ़ो। <slow> {words}। <pauses> बहुत अच्छे!` | `{name}, let's read these words again together. <slow> {words}. <pauses> Very good!` |
+| `praise` | The child read the whole story without a mistake. | `<excited> शाबाश {name}! तुमने पूरी कहानी सही पढ़ी।` | `<excited> Well done, {name}! You read the whole story correctly.` |
+| `retry` | The child missed some words, or didn't finish. | `{name}, ये शब्द मेरे साथ फिर से पढ़ो। <slow> {words}। <pauses> बहुत अच्छे!` | `{name}, let's read these words again together. <slow> {words}. <pauses> Very good!` |
 
 `{name}` is replaced by the child's name, and `{words}` by up to six of their missed words. Keep both, with the curly brackets.
 
@@ -631,15 +631,15 @@ ffmpeg -i s04.m4a -ac 1 -ar 16000 my_class/s04.wav
 | Field | What it means | Example |
 |---|---|---|
 | `voice` | The Timbre 3 voice that plays the child. | `"Riyaa"` |
-| `speed` | How fast they read. `1.0` is normal, `0.85` is the slowest allowed. | `0.9` |
+| `speed` | How fast they read. `1.0` is normal, `0.8` is slower, `1.2` is faster. | `0.8` |
 | `text` | Exactly what they say, with the planted mistakes. Audio tags work here: `<slow>` slows the voice and `<pauses>` adds a hesitation. | `"<slow> आज सुबह से ..."` |
 | `planted` | A note of the mistakes, printed when the recording is made. | `"skips 'ज़ोर से', ..."` |
 
 | Child | Voice | What they do |
 |---|---|---|
 | आरव | Devansh, speed 1.0 | reads every word |
-| प्रिया | Riyaa, `<slow>`, speed 0.9 | skips ज़ोर से, reads बनाई as बनाया, says नाव twice |
-| कबीर | Shubham, `<slow>`, speed 0.85, many `<pauses>` | skips a whole sentence, एक and धीरे धीरे, reads हँसने लगा as हँसा |
+| प्रिया | Riyaa, `<slow>`, speed 1.0 | skips ज़ोर से, reads बनाई as बनाया, says नाव twice |
+| कबीर | Shubham, `<slow>`, speed 0.8, many `<pauses>` | skips a whole sentence, एक and धीरे धीरे, reads हँसने लगा as हँसा |
 
 A tag lasts until the next tag, so in Kabir's text each `<pauses>` is followed by a fresh `<slow>` to keep him slow and hesitant:
 
@@ -651,12 +651,12 @@ A tag lasts until the next tag, so in Kabir's text each `<pauses>` is followed b
 
 ### Audio tags
 
-Tags only go in [sample_script.json](sample_script.json), never in the passage. **Only these 12 tags work:**
+Tags only go in [sample_script.json](sample_script.json), never in the passage. **Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -690,14 +690,14 @@ The program checks your files before it sends anything to Timbre, so most mistak
 | `Expecting ',' delimiter`, `Expecting property name enclosed in double quotes` or another `Expecting ...` message | Your class file has a missing or extra comma, quote or bracket. | Compare it with the [blank template](#a-blank-template-to-start-from). A comma goes after every child's line except the last. |
 | `Error: s04.wav must be 16-bit mono WAV.` | The recording is stereo or in another WAV format. | Convert it with ffmpeg ([how](#record-the-children)) and point your class file at the new file. |
 | `Error: s04.wav is 44100 Hz; record or convert it to 16000 Hz ...` | The recording is at the wrong sample rate. | Convert it with ffmpeg ([how](#record-the-children)). |
-| `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | The recording isn't a real WAV file, for example an M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#record-the-children)). |
+| `Error: s04.wav is not a WAV file this program can read. Convert it first: ...` | The recording isn't a real WAV file, for example an M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#record-the-children)). |
 | `Error: class.json needs a 'target_wcpm' field.` | A required field is missing from [class.json](class.json). | Add the field it names. Compare with [the fields](#the-fields). |
 | `Error: Missing field 'text' in an input file. ...` | A field inside `passage` or `students` is missing or misspelled. | Compare your file with [the fields](#the-fields). |
-| `Error: 'Kalpna' is not a Timbre 3 voice. Choose one of: ...` | `teacher_voice`, or a voice in [sample_script.json](sample_script.json), is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: 'Kalpna' is not a voice this cookbook uses. Choose one of: ...` | `teacher_voice`, or a voice in [sample_script.json](sample_script.json), is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: Keep audio tags out of the passage text: ...` | The passage in [class.json](class.json) has a tag like `<slow>`. | Remove it. The program adds the tags for the model reading itself. |
 | `Error: Student ids in class.json must be unique.` | Two children have the same `id`. | Give each child a different `id`. |
 | `Error: Could not split the passage into words consistently; remove unusual symbols from it.` | The passage has a symbol the program can't handle. | Remove unusual symbols from the passage text. |
-| `Error: Unknown audio tag(s) [...]` | A tag in [sample_script.json](sample_script.json) is misspelled or not supported. | Use only the [12 tags](#audio-tags). |
+| `Error: Unknown audio tag(s) [...]` | A tag in [sample_script.json](sample_script.json) is misspelled or not supported. | Use only the [13 tags](#audio-tags). |
 | `Error: Missing field 's04' in an input file.` (during `make-sample`) | A child in [class.json](class.json) has no entry in [sample_script.json](sample_script.json). | Use `--students s01 s02 s03` to make only the sample children, or add an entry for that child. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -728,7 +728,7 @@ Reading it left to right:
 6. **Align words with the passage.** The program lines up what the child said with the passage, word by word, and labels each word as read, skipped, misread or extra.
 7. **WCPM, skipped, misread, extra.** It counts the correct words and divides by the reading time to get words correct per minute, then puts the child in a band against your target.
 8. **report.html, report.csv and results.json** are written to the `out` folder.
-9. **Timbre 3: practice clip of missed words.** The teacher's voice reads each child's missed words back slowly, or praises a child who made no mistakes.
+9. **Timbre 3: practice clip of missed words.** The teacher's voice reads each child's missed words back slowly, or praises a child who read the whole story without a mistake.
 
 ## For developers: how the code works
 
@@ -738,7 +738,7 @@ Everything is in one file, [reading_fluency.py](reading_fluency.py). The main pi
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi transcript. Runs `reading_fluency.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `load_class()` | Reads and checks `class.json`: required fields, the teacher voice, no tags in the passage, unique student ids. |
 | `read_recording()`, `reading_span()`, `split_for_prisma()` | Read a 16 kHz recording, find where the reading starts and ends, and cut long readings into pieces under 30 s. |
 | `transcribe()` | Sends one piece to Prisma's REST endpoint with no hints, and retries on a busy or temporary error. |
@@ -765,7 +765,7 @@ def model_reading_text(passage: dict) -> str:
     return f"{passage['title']}। <pauses> <slow> {passage['text']}"
 ```
 
-It is rendered once and saved as `out/model_reading.wav`. `out/audio_manifest.json` remembers the text of every clip, so re-running the report only pays for a clip whose text changed.
+It is rendered once and saved as `out/model_reading.wav`. `out/audio_manifest.json` remembers the text, voice and language of every clip, so re-running the report only pays for a clip where one of them changed.
 
 ### Transcribe each reading with no hints
 
@@ -938,7 +938,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1038,7 +1038,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1097,7 +1100,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1125,7 +1128,7 @@ def load_class(path: Path) -> dict:
         if key not in data:
             raise ValueError(f"{path.name} needs a {key!r} field.")
     if data["teacher_voice"] not in VOICES:
-        raise ValueError(f"'{data['teacher_voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{data['teacher_voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     if TAG_RE.search(data["passage"]["text"]):
         raise ValueError("Keep audio tags out of the passage text: it is also the answer key the children are scored against.")
     ids = [s["id"] for s in data["students"]]
@@ -1139,7 +1142,12 @@ def load_class(path: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 def read_recording(path: Path) -> array:
-    with wave.open(str(path)) as w:
+    try:
+        w = wave.open(str(path))
+    except (wave.Error, EOFError):
+        raise ValueError(f"{path.name} is not a WAV file this program can read. Convert it first: "
+                         f"ffmpeg -i in.m4a -ac 1 -ar {REC_RATE} out.wav") from None
+    with w:
         if w.getsampwidth() != 2 or w.getnchannels() != 1:
             raise ValueError(f"{path.name} must be 16-bit mono WAV.")
         if w.getframerate() != REC_RATE:
@@ -1349,8 +1357,10 @@ PRACTICE_LINES = {  # what the teacher's voice says in each child's practice cli
 }
 
 
-def practice_text(name: str, missed: list[str], language: str, custom: dict | None = None) -> str:
-    """Praise, or the child's missed words read slowly. Short joining words (से, में) are left to reading practice.
+def practice_text(name: str, missed: list[str], language: str, custom: dict | None = None,
+                  unread: list[str] | None = None) -> str:
+    """Praise if the whole story was read without a mistake. Otherwise words to practise, read slowly: the longer
+    missed words, or the short ones (से, में) if only those were missed, or the next words if the child stopped early.
 
     The sentences come from "practice_lines" in class.json if set, otherwise PRACTICE_LINES for the language.
     """
@@ -1358,7 +1368,7 @@ def practice_text(name: str, missed: list[str], language: str, custom: dict | No
     if not lines:
         raise ValueError(f"No practice sentences for {language}. Add \"practice_lines\" to class.json "
                          "(see the README), or run with --no-audio.")
-    missed = [w for w in missed if len(w) > 3]
+    missed = [w for w in missed if len(w) > 3] or missed or unread
     if not missed:
         return lines["praise"].format(name=name)
     return lines["retry"].format(name=name, words=", ".join(missed[:6]))
@@ -1367,10 +1377,11 @@ def practice_text(name: str, missed: list[str], language: str, custom: dict | No
 def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str, path: Path,
                       voice: str, language: str) -> int:
     """Render only new or changed text, so re-running a report doesn't pay twice."""
-    if manifest.get(key) == text and path.exists():
+    entry = {"text": text, "voice": voice, "language": language}  # a new voice needs a new clip too
+    if manifest.get(key) == entry and path.exists():
         return 0
     client.synthesize(text, voice=voice, model=MODEL, language=language, audio_config=AUDIO, output_file=path)
-    manifest[key] = text
+    manifest[key] = entry
     return len(text)
 
 
@@ -1411,7 +1422,7 @@ def make_sample(cls_path: Path, script_path: Path, noise_db: float, only: list[s
     for item in readings.values():
         check_tags(item["text"])
         if item["voice"] not in VOICES:
-            raise ValueError(f"'{item['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{item['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     client, billable = TimbreClient(), 0
     rng, sigma = random.Random(50), 32768 * 10 ** (noise_db / 20)
     students = [s for s in cls["students"] if not only or s["id"] in only]
@@ -1444,6 +1455,12 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
     practice = {}  # filled after scoring; tags checked before any Timbre request
     if speak:  # check the practice sentences exist now, before any paid Prisma request
         practice_text("", [], language, cls.get("practice_lines"))
+    recordings = {}
+    for student in cls["students"]:  # every file is opened before the first paid request
+        rec_path = Path(student["recording"])
+        rec_path = rec_path if rec_path.is_absolute() else cls_path.parent / rec_path
+        read_recording(rec_path)
+        recordings[student["id"]] = rec_path
     out.mkdir(parents=True, exist_ok=True)
     cache_path = out / "transcripts.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if reuse and cache_path.exists() else {}
@@ -1451,8 +1468,7 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
     print(f"Passage '{cls['passage']['title']}': {len(passage_words)} words. Listening with {STT_MODEL}:")
     rows, prisma_seconds = [], 0.0
     for student in cls["students"]:
-        rec_path = Path(student["recording"])
-        rec_path = rec_path if rec_path.is_absolute() else cls_path.parent / rec_path
+        rec_path = recordings[student["id"]]
         samples = read_recording(rec_path)
         start, end = reading_span(samples)
         if student["id"] in cache:
@@ -1470,7 +1486,8 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
         result = score(shown, heard_shown, ops, end - start, target)
         if speak:
             practice[student["id"]] = practice_text(student["name"], result["missed_words"], language,
-                                                    cls.get("practice_lines"))
+                                                    cls.get("practice_lines"),
+                                                    [shown[p] for op, p, _ in ops if op == "unread"])
         rows.append({"student_id": student["id"], "name": student["name"], **result, "transcript": transcript,
                      "words": marked_passage(shown, heard_shown, ops),
                      "recording_rel": os.path.relpath(rec_path, out), "practice_rel": f"practice/{student['id']}.wav"})

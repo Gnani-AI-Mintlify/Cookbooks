@@ -47,7 +47,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -147,7 +147,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -204,7 +207,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -243,7 +246,7 @@ HOURS = ["बारह", "एक", "दो", "तीन", "चार", "पा�
 
 def spoken_time(hour: int) -> str:
     """18 -> 'शाम के छह बजे', the way a Hindi presenter says the hour."""
-    part = "सुबह" if 4 <= hour < 12 else "दोपहर" if hour < 16 else "शाम" if hour < 20 else "रात"
+    part = "रात" if hour < 4 else "सुबह" if hour < 12 else "दोपहर" if hour < 16 else "शाम" if hour < 20 else "रात"
     return f"{part} के {HOURS[hour % 12]} बजे"
 
 
@@ -425,6 +428,7 @@ def main() -> None:
                 raise ValueError(f"{story['id']} is not in {args.scripts}. Run without --scripts to write it.")
             return None
         if llm is None:
+            TimbreClient()  # if GNANI_API_KEY is missing, say so first: every step needs it
             llm_key = llm_api_key()
             missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()] + ([] if llm_key else ["LLM_API_KEY"])
             if missing:
@@ -525,13 +529,12 @@ def main() -> None:
     # 5. Over: speed up the longest pieces, then drop the lowest-priority story.
     while spoken() > slot:
         over = spoken() - slot
-        candidates = [p for p in pieces if p["story"] not in ("open", "close") and p["speed"] < MAX_SPEED]
+        candidates = [p for p in pieces if p["story"] not in ("open", "close") and p["speed"] < SPEEDS[-1]]
         if retakes < MAX_RETAKES and candidates:
             piece = max(candidates, key=lambda p: p["seconds"])
-            speed = round(min(MAX_SPEED, piece["speed"] * piece["seconds"] / max(0.1, piece["seconds"] - over) * 1.03), 2)
-            render(piece, speed)
+            render(piece, SPEEDS[-1])
             retakes += 1
-            print(f"     retake {piece['story']:<15} speed {speed:<4} -> {piece['seconds']:.1f}s")
+            print(f"     retake {piece['story']:<15} speed {piece['speed']:<4} -> {piece['seconds']:.1f}s")
         else:
             droppable = stories[3:]  # the top three are already in the headlines
             if not droppable:

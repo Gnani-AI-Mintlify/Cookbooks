@@ -9,13 +9,13 @@
     },
     "s02": {
       "voice": "Riyaa",
-      "speed": 0.9,
+      "speed": 1.0,
       "text": "<slow> आज सुबह से बादल छाए थे। मीना ने खिड़की से बाहर देखा। तभी बारिश होने लगी। <pauses> <slow> आँगन में पानी भर गया। मीना ने कागज़ की एक नाव बनाया। उसने नाव नाव को पानी में छोड़ दिया। <pauses> <slow> नाव धीरे धीरे तैरने लगी। छोटा भाई ताली बजाकर हँसने लगा। माँ ने दोनों को गरम पकौड़े दिए।",
       "planted": "skips 'ज़ोर से', reads 'बनाई' as 'बनाया', repeats 'नाव'"
     },
     "s03": {
       "voice": "Shubham",
-      "speed": 0.85,
+      "speed": 0.8,
       "text": "<slow> आज सुबह <pauses> <slow> से बादल छाए थे। <pauses> <slow> मीना ने खिड़की से <pauses> <slow> बाहर देखा। <pauses> <slow> तभी ज़ोर से <pauses> <slow> बारिश होने लगी। <pauses> <slow> मीना ने कागज़ की नाव बनाई। <pauses> <slow> उसने नाव को <pauses> <slow> पानी में छोड़ दिया। <pauses> <slow> नाव तैरने लगी। <pauses> <slow> छोटा भाई ताली बजाकर हँसा। <pauses> <slow> माँ ने दोनों को <pauses> <slow> गरम पकौड़े दिए।",
       "planted": "skips the sentence 'आँगन में पानी भर गया', skips 'एक' and 'धीरे धीरे', reads 'हँसने लगा' as 'हँसा', hesitates often"
     }

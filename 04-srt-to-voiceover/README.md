@@ -337,7 +337,7 @@ Each line means:
 | `cue 1` | The subtitle number. |
 | `slot 4.70s` | How long that subtitle is on screen. |
 | `audio 4.56s` | How long the spoken line is. |
-| `speed 1.0` | Normal speed. A higher number, like `1.12`, means the line was spoken faster to fit. |
+| `speed 1.0` | Normal speed. `1.2` means the line was spoken faster to fit. |
 | `OVER SLOT` | Appears at the end only if the line is still too long, even at the fastest speed. |
 
 ### Step 6: Listen to your result and read the report
@@ -356,7 +356,7 @@ The report's columns:
 | `cue` | The subtitle number |
 | `slot_s` | How long the subtitle is on screen, in seconds |
 | `audio_s` | How long the spoken line is, in seconds |
-| `speed` | The speed used. `1.0` is normal. The fastest allowed is `1.15`. |
+| `speed` | The speed used. `1.0` is normal. `1.2` is the faster take. |
 | `late_by_s` | How many seconds late the line started, because the line before it ran long. `0.0` means on time. |
 | `overruns_slot` | `True` if the line is still longer than its slot |
 | `text` | The words that were spoken |
@@ -410,7 +410,7 @@ Here are the first two subtitles of [explainer_hi.srt](explainer_hi.srt), with w
 ब्रश करते समय नल बंद रखें। <pauses> ...     -> spoken at 5.7 s, with a short pause in the middle
 ```
 
-If a spoken line is longer than its slot, it is spoken again a little faster (up to 1.15 times normal speed). If it is still too long, the next subtitle starts a little late and the report shows it.
+If a spoken line is longer than its slot, it is spoken again at speed 1.2. If it is still too long, the next subtitle starts a little late and the report shows it.
 
 #### A blank template to start from
 
@@ -511,12 +511,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change: `<slow> छोटी आदतें, बड़ा बदलाव।`. The effect lasts until the next tag or the end of the subtitle.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -545,10 +545,10 @@ The program checks your subtitles for bad tags before it sends anything, so most
 | `Error: File not found: my_video.srt` | The program can't find your subtitle file. | Check the file is in this folder and the name after `--srt` matches it exactly. |
 | `No subtitle cues found.` | The file has no subtitles in the SRT layout. | Check each subtitle has a time line like `00:00:05,700 --> 00:00:12,600` with text under it. See [the rules for every subtitle](#the-rules-for-every-subtitle). |
 | `Error: Two subtitles are joined together near '00:00:00,500 --> 00:00:05,200'.` | The blank line between two subtitles is missing. The program stops before anything is charged. | Put one empty line after every subtitle's text, near the time shown. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your subtitles is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your subtitles is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: Unknown audio tag(s) ['/s', 's']` (or another short name) | The file uses subtitle styling the program doesn't remove, such as `<s>` (strikethrough). Only `<i>`, `<b>`, `<u>`, `<font>` and `{\...}` are removed. | Delete that styling from the `.srt` file. |
 | `Error: 'utf-8' codec can't decode byte` | The file was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
-| `'Shivani ' is not a Timbre 3 voice` | The name after `--voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `'Shivani ' is not a voice this cookbook uses` | The name after `--voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `OVER SLOT` at the end of a cue line | Not an error. That line is still too long for its slot, even spoken faster. | Shorten that subtitle's text, or give it a longer time slot, and run again. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `ffmpeg is not recognized` (Windows) or `command not found: ffmpeg` (Mac) | ffmpeg isn't installed, or the terminal was open before you installed it. | Install it ([how](#4-optional-ffmpeg-to-put-the-voiceover-into-your-video)), then close and reopen the terminal. |
@@ -575,7 +575,7 @@ Reading it left to right:
 2. **Read each subtitle and remove styling.** The program reads each subtitle's time slot and text, takes out styling like `<i>`, and checks the audio tags before spending anything.
 3. **Speak it at normal speed.** Each subtitle goes to Timbre 3 on its own and comes back as a short audio clip. The program measures how long it is.
 4. **Fits its slot?** It compares the clip's length with the subtitle's time slot.
-5. **Speak it again a little faster.** If the clip is too long, it asks for the same line again at a faster speed, up to 1.15 times normal. This second request is billed too.
+5. **Speak it again, faster.** If the clip is too long, it asks for the same line again at speed 1.2. This second request is billed too.
 6. **Place it at its start time.** Each clip goes in at its subtitle's start time. If the line before is still playing, it waits, so lines never overlap.
 7. **The voiceover and the report** land in the `out` folder.
 
@@ -585,17 +585,17 @@ Everything is in one file, [srt_to_voiceover.py](srt_to_voiceover.py). The main 
 
 | Part of the file | What it does |
 |---|---|
-| `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. `MAX_SPEED` (1.15) is set here. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
+| `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. `SPEEDS` (0.8, 1.0 and 1.2, the only speeds Timbre 3 supports) is set here. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line (shorter when a faster `speed` is asked for), runs `srt_to_voiceover.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `AUDIO` | The output format: 48 kHz WAV, which matches most video projects. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `read_wav()`, `seconds()`, `write_wav()` | Small helpers to read a clip, measure its length and save a WAV. |
 | `TIME_RE`, `STYLE_RE`, `to_seconds()`, `parse_srt()` | Read the SRT file into cues with start, end and spoken text, without the styling. |
 | `main()` | Renders each cue, re-renders faster if it overruns, places clips on the timeline, and writes the WAV and the report. |
 
 ### How it fits each line
 
-Every subtitle has a time slot. The script renders each line at normal speed and measures it. If the clip is longer than its slot, it renders once more at a faster `speed` (capped at the API's 1.15 maximum). Each clip is placed at its subtitle's start time, and if the previous clip is still playing, it waits so lines never overlap.
+Every subtitle has a time slot. The script renders each line at normal speed and measures it. If the clip is longer than its slot, it renders once more at `speed` 1.2, the fastest Timbre 3 supports. Each clip is placed at its subtitle's start time, and if the previous clip is still playing, it waits so lines never overlap.
 
 ### Step 1: Parse the subtitles
 
@@ -617,8 +617,8 @@ STYLE_RE = re.compile(r"</?(?:i|b|u|font)(?:\s[^>]*)?>|\{\\[^}]*\}", re.I)
 Every request names the Timbre 3 model, set once as `MODEL` at the top of the script.
 
 ```python
-if length > slot and slot > 0:  # too long for its slot: speak faster, up to the API limit
-    speed = round(min(MAX_SPEED, length / slot * 1.03), 2)
+if length > slot and slot > 0:  # too long for its slot: speak it again at the fastest speed
+    speed = SPEEDS[-1]
     p, frames = render(cue["text"], speed)
     billable += len(cue["text"])  # the retry is billed too
     length = seconds(p, frames)
@@ -716,7 +716,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -816,7 +816,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -873,7 +876,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -929,11 +932,15 @@ def to_seconds(h: str, m: str, s: str, ms: str) -> float:
 def parse_srt(path: Path) -> list[dict]:
     cues = []
     text = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    text = re.sub("[\u200b-\u200d\ufeff](?=\\s|$)", "", text)  # invisible characters left by some editors
     for block in re.split(r"\n\s*\n", text.strip()):
         lines = block.strip().splitlines()
         timing = next((i for i, line in enumerate(lines) if TIME_RE.search(line)), None)
         if timing is None:
-            continue
+            if all(line.strip().isdigit() for line in lines) or lines[0].startswith(("WEBVTT", "NOTE", "STYLE", "REGION")):
+                continue  # a number with nothing after it, or a file header or comment: nothing to say
+            raise ValueError(f"Can't read the time of the subtitle near {' / '.join(lines)[:80]!r}. "
+                             "Its time line must look like 00:00:13,000 --> 00:00:16,000, with no blank line inside the subtitle.")
         if any(TIME_RE.search(line) for line in lines[timing + 1:]):
             raise ValueError(f"Two subtitles are joined together near {lines[timing].strip()!r}. "
                              "Put a blank line between every subtitle in the .srt file.")
@@ -974,8 +981,8 @@ def main() -> None:
         billable += len(cue["text"])
         length = seconds(p, frames)
 
-        if length > slot and slot > 0:  # too long for its slot: speak faster, up to the API limit
-            speed = round(min(MAX_SPEED, length / slot * 1.03), 2)
+        if length > slot and slot > 0:  # too long for its slot: speak it again at the fastest speed
+            speed = SPEEDS[-1]
             p, frames = render(cue["text"], speed)
             billable += len(cue["text"])  # the retry is billed too
             length = seconds(p, frames)

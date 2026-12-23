@@ -9,7 +9,7 @@ Turn one short ad script into five spoken versions, from warm to urgent, each ch
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹2 to run the sample (1,020 characters) |
+| **Cost** | About ₹1.54 to run the sample (855 characters) |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). English should work too, but was not tested. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 
@@ -271,11 +271,11 @@ python3 dry_run.py ad_variants.py --out out/test_ad_variants
 
 ```text
   warm             14.1s / 15s  speed 1.0   fits
-  energetic        14.0s / 15s  speed 1.05  fits
-  calm_premium     14.7s / 15s  speed 0.98  fits
+  energetic        14.7s / 15s  speed 1.0   fits
+  calm_premium     14.5s / 15s  speed 1.0   fits
   ...
-Saved 5 variants to out\test_ad_variants. Billable characters: 1027
-[dry run] 18 request(s), 1027 billable characters
+Saved 5 variants to out\test_ad_variants. Billable characters: 855
+[dry run] 15 request(s), 855 billable characters
 ```
 
 The files in `out/test_ad_variants` are just beeps, because nothing was really sent. That's expected. The lengths are a guess, so the real run can show different speeds and a slightly different character count. (On a Mac the folder is shown with `/` instead of `\`.)
@@ -296,18 +296,18 @@ python ad_variants.py
 python3 ad_variants.py
 ```
 
-This takes about a minute and costs about ₹2. **You should see** one line per version as it's made:
+This takes about a minute and costs about ₹1.54. **You should see** one line per version as it's made:
 
 ```text
-  warm             14.1s / 15s  speed 1.0   fits
-  energetic        13.3s / 15s  speed 1.05  fits
-  calm_premium     14.2s / 15s  speed 0.95  fits
-  conversational   14.1s / 15s  speed 1.03  fits
-  urgent_offer     13.0s / 15s  speed 1.1   fits
-Saved 5 variants to out/ad_variants. Billable characters: 1020
+  warm             13.2s / 15s  speed 1.0   fits
+  energetic        13.4s / 15s  speed 1.0   fits
+  calm_premium     14.2s / 15s  speed 1.0   fits
+  conversational   14.1s / 15s  speed 1.0   fits
+  urgent_offer     12.1s / 15s  speed 1.2   fits
+Saved 5 variants to out/ad_variants. Billable characters: 855
 ```
 
-Each line shows the version, its length against the slot, the speed it was spoken at (`1.0` is normal), and its status. Here `conversational` came out too long at first, so it was made again at speed 1.03 to fit.
+Each line shows the version, its length against the slot, the speed it was spoken at (`1.0` is normal), and its status. A version that comes out too long is made once more, faster, and that second take is billed too.
 
 ### Step 6: Listen to your result
 
@@ -446,29 +446,29 @@ The five deliveries live near the bottom of [ad_variants.py](ad_variants.py), in
 ```python
 DELIVERIES = {
     "warm":           {"hook": "<giggle>", "body": "<whispers>", "cta": "", "speed": 1.0},
-    "energetic":      {"hook": "<laugh>", "body": "<excited>", "cta": "<excited>", "speed": 1.05},
-    "calm_premium":   {"hook": "<slow>", "body": "<whispers>", "cta": "<slow>", "speed": 0.95},
+    "energetic":      {"hook": "<laugh>", "body": "<excited>", "cta": "<excited>", "speed": 1.0},
+    "calm_premium":   {"hook": "<slow>", "body": "<whispers>", "cta": "<slow>", "speed": 1.0},
     "conversational": {"hook": "<giggle>", "body": "", "cta": "<pauses>", "speed": 1.0},
-    "urgent_offer":   {"hook": "<excited>", "body": "<excited>", "cta": "<pauses>", "speed": 1.1},
+    "urgent_offer":   {"hook": "<excited>", "body": "<excited>", "cta": "<pauses>", "speed": 1.2},
 }
 ```
 
 | Part | What it means | Rules |
 |---|---|---|
 | The name (`"warm"`) | What you put in `deliveries` in [ad.json](ad.json). | Small letters and `_`, no spaces. |
-| `hook`, `body`, `cta` | The tag put in front of that part of the script. | One of the [12 tags](#add-feelings-with-audio-tags), or `""` for no tag. |
-| `speed` | How fast it is spoken. `1.0` is normal. | From `0.85` (slower) to `1.15` (faster). |
+| `hook`, `body`, `cta` | The tag put in front of that part of the script. | One of the [13 tags](#add-feelings-with-audio-tags), or `""` for no tag. |
+| `speed` | How fast it is spoken. `1.0` is normal. | `0.8` (slower), `1.0` or `1.2` (faster). Timbre 3 has no speeds in between. |
 
 To add one, copy a line, give it a new name, and change the tags and speed. Then add the new name to `deliveries` in your ad file. This means editing the program, so **make a copy of the file first**.
 
 ### Add feelings with audio tags
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -508,8 +508,8 @@ The program checks your file before it sends anything, so most mistakes cost not
 | `Error: could not convert string to float: 'fifteen'` | `slot_seconds` is not a number. | Write a number like `15`, with no words. |
 | `Error: Expecting ',' delimiter: line 5 column 3 ...`, `Illegal trailing comma ...` or `Expecting property name enclosed in double quotes` | The ad file has a missing or extra comma, quote or bracket. The line number tells you where to look. | Check that line and the one before it. Every line inside `{...}` except the last needs a comma, and every name and text needs straight double quotes (`"`). |
 | `Error: File not found: my_ad.json` | The file name after `--ad` is wrong, or the file isn't in this folder. | Check the spelling, and that the file is saved in this folder (not as `my_ad.json.txt`). |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your script or in a delivery is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
-| `'Avinash ' is not a Timbre 3 voice` | The voice name in your ad file is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your script or in a delivery is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
+| `'Avinash ' is not a voice this cookbook uses` | The voice name in your ad file is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `over slot` at the end of a line | Not an error. That version is still too long, even spoken at the fastest speed. | Cut words from the body, or use a longer slot. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -536,7 +536,7 @@ Reading it left to right:
 3. **Send each part to Timbre 3.** The hook, body and call to action go to Gnani's service as three separate requests, so a tag never spills into the next part.
 4. **Join the three parts with a short gap** of 0.35 seconds. This gap is added on your computer, so it's free.
 5. **Fits the slot?** The program measures the joined version against `slot_seconds`.
-6. **Make it once more, a little faster.** If it's too long, the whole version is made again at a faster speed, up to 1.15 times normal. This second take is billed too.
+6. **Make it once more, a little faster.** If it's too long, the whole version is made again at the next faster speed (`1.0` or `1.2`). This second take is billed too.
 7. **One WAV per delivery** lands in the `out/ad_variants` folder.
 8. **summary.csv** lists every version with its length, speed and status.
 
@@ -546,10 +546,10 @@ Everything is in one file, [ad_variants.py](ad_variants.py). The main pieces:
 
 | Part of the file | What it does |
 |---|---|
-| `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. `MAX_SPEED` (1.15) is set here. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
+| `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. `SPEEDS` (0.8, 1.0 and 1.2, the only speeds Timbre 3 supports) is set here. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (shorter at a faster speed), runs `ad_variants.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `AUDIO`, `PART_GAP_MS`, `PARTS` | The output format (44.1 kHz WAV), the 350 ms gap between parts, and the three part names. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `read_wav()`, `silence()`, `seconds()`, `write_wav()` | Small helpers to read a clip, make silence, measure length and save a WAV. |
 | `DELIVERIES` | The five deliveries: a tag per part plus a speed. |
 | `main()` | Checks tags, renders each delivery, retakes it faster if it overruns, and writes the WAVs and `summary.csv`. |
@@ -582,10 +582,10 @@ Sunehri Chai is a fictional brand used for this example.
 ```python
 DELIVERIES = {
     "warm":           {"hook": "<giggle>", "body": "<whispers>", "cta": "", "speed": 1.0},
-    "energetic":      {"hook": "<laugh>", "body": "<excited>", "cta": "<excited>", "speed": 1.05},
-    "calm_premium":   {"hook": "<slow>", "body": "<whispers>", "cta": "<slow>", "speed": 0.95},
+    "energetic":      {"hook": "<laugh>", "body": "<excited>", "cta": "<excited>", "speed": 1.0},
+    "calm_premium":   {"hook": "<slow>", "body": "<whispers>", "cta": "<slow>", "speed": 1.0},
     "conversational": {"hook": "<giggle>", "body": "", "cta": "<pauses>", "speed": 1.0},
-    "urgent_offer":   {"hook": "<excited>", "body": "<excited>", "cta": "<pauses>", "speed": 1.1},
+    "urgent_offer":   {"hook": "<excited>", "body": "<excited>", "cta": "<pauses>", "speed": 1.2},
 }
 ```
 
@@ -597,8 +597,9 @@ Every request names the Timbre 3 model, set once as `MODEL` at the top of the sc
 
 ```python
 params, frames, length = render(name, speed)
-if length > target:  # over the slot: one faster take, capped at the API's max speed
-    speed = round(min(MAX_SPEED, speed * length / target * 1.02), 2)
+if length > target and speed < SPEEDS[-1]:  # over the slot: one more take, at the next speed that should fit
+    need = speed * length / target * 1.02
+    speed = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
     params, frames, length = render(name, speed)
 ```
 
@@ -625,7 +626,7 @@ Ad claims such as "free with every pack" need sign-off from the brand and should
 
 ## Cost
 
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). Each version costs the script's length plus its tags, and a faster retake is billed again. The sample run was 1,020 characters, so it costs about ₹2. Five versions of a 15 second spot come to roughly 850 to 1,050 characters, depending on how many need a retake: about ₹1.53 to ₹1.89. [Step 4](#step-4-test-it-for-free) gives you a close count before you spend anything.
+Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). Each version costs the script's length plus its tags, and a faster retake is billed again. The sample run was 855 characters, so it costs about ₹1.54. Five versions of a 15 second spot come to roughly 850 to 1,050 characters, depending on how many need a retake: about ₹1.53 to ₹1.89. [Step 4](#step-4-test-it-for-free) gives you a close count before you spend anything.
 
 | Service | What it does here | Price |
 |---|---|---|
@@ -696,7 +697,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -796,7 +797,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -855,7 +859,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -907,10 +911,10 @@ def write_wav(path: Path, params, frames: bytes) -> None:
 # Each part is its own request, so a tag never leaks into the next part.
 DELIVERIES = {
     "warm":           {"hook": "<giggle>", "body": "<whispers>", "cta": "", "speed": 1.0},
-    "energetic":      {"hook": "<laugh>", "body": "<excited>", "cta": "<excited>", "speed": 1.05},
-    "calm_premium":   {"hook": "<slow>", "body": "<whispers>", "cta": "<slow>", "speed": 0.95},
+    "energetic":      {"hook": "<laugh>", "body": "<excited>", "cta": "<excited>", "speed": 1.0},
+    "calm_premium":   {"hook": "<slow>", "body": "<whispers>", "cta": "<slow>", "speed": 1.0},
     "conversational": {"hook": "<giggle>", "body": "", "cta": "<pauses>", "speed": 1.0},
-    "urgent_offer":   {"hook": "<excited>", "body": "<excited>", "cta": "<pauses>", "speed": 1.1},
+    "urgent_offer":   {"hook": "<excited>", "body": "<excited>", "cta": "<pauses>", "speed": 1.2},
 }
 
 
@@ -951,8 +955,9 @@ def main() -> None:
     for name in chosen:
         speed = DELIVERIES[name]["speed"]
         params, frames, length = render(name, speed)
-        if length > target:  # over the slot: one faster take, capped at the API's max speed
-            speed = round(min(MAX_SPEED, speed * length / target * 1.02), 2)
+        if length > target and speed < SPEEDS[-1]:  # over the slot: one more take, at the next speed that should fit
+            need = speed * length / target * 1.02
+            speed = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
             params, frames, length = render(name, speed)
         status = "over slot" if length > target else ("fits" if target - length <= 3 else "short, room for a music tail")
         path = args.out / f"{ad['id']}_{name}.wav"

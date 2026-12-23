@@ -52,7 +52,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -152,7 +152,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -210,7 +213,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -234,7 +237,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -320,8 +323,13 @@ def load_searches(path: Path, cat: dict) -> dict:
         expect = q.get("expect")
         wanted = expect if isinstance(expect, list) else [expect] if expect else []
         unknown = [e for e in wanted if e not in ids]
-        if unknown:
-            raise ValueError(f"Search {q['id']}: 'expect' names {unknown}, which is not a product id in the catalogue.")
+        if unknown:  # your own catalogue with the sample searches: there is no right answer to compare with
+            print(f"  Note: search {q['id']} expects {', '.join(unknown)}, which is not in the catalogue, "
+                  "so it won't be marked right or wrong.")
+            q["unchecked"] = True
+    if any(q.get("unchecked") for q in sample["searches"]):  # another shop may well sell what this one doesn't
+        for q in sample["searches"]:
+            q["unchecked"] = q.get("unchecked") or q.get("expect") is None
     if not -80 <= sample.get("noise_db", -46) <= -20:
         raise ValueError(f"'noise_db' in {path.name} must be from -80 (almost silent) to -20 (very noisy).")
     return sample
@@ -425,7 +433,7 @@ def last_speech_frame(pcm: bytes) -> int:
 
 async def listen(cat: dict, clips: dict[str, bytes], key: str, keyterms: bool) -> tuple[dict, float]:
     """Stream every search through one session, at real-time pace, and return what Prisma heard for each."""
-    import websockets
+    import websockets.exceptions
 
     try:
         ws = await websockets.connect(STT_STREAM_URL, additional_headers=stream_headers(cat, key, keyterms),
@@ -750,7 +758,8 @@ def search(catalogue_path: Path, audio_dir: Path, sample_path: Path, out: Path, 
     clips = {f.stem: read_pcm(f) for f in files}
     expect = {}
     if sample_path.exists():  # the right answers, for the sample's own searches
-        expect = {q["id"]: q.get("expect") for q in load_searches(sample_path, cat)["searches"]}
+        expect = {q["id"]: q.get("expect") for q in load_searches(sample_path, cat)["searches"]
+                  if not q.get("unchecked")}
     keys = product_keys(cat)
     heard_path = out / "heard.json"
     if reuse_heard and not heard_path.exists():

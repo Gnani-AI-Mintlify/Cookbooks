@@ -53,7 +53,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -153,7 +153,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -211,7 +214,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -242,7 +245,7 @@ def load_phrasebook(path: Path) -> dict:
     languages = book["languages"]
     for code, lang in languages.items():
         if lang["voice"] not in VOICES:
-            raise ValueError(f"'{lang['voice']}' ({code}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{lang['voice']}' ({code}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     if book["fallback_language"] not in languages:
         raise ValueError(f"fallback_language {book['fallback_language']!r} must be one of the phrasebook's languages.")
     ids = set()
@@ -272,7 +275,12 @@ def clip_name(phrase_id: str, code: str) -> str:
 
 
 def read_wav(path: Path) -> tuple[int, bytes]:
-    with wave.open(str(path)) as w:
+    try:
+        w = wave.open(str(path))
+    except (wave.Error, EOFError):
+        raise ValueError(f"{path.name} is not a WAV file this program can read. Convert it first: "
+                         "ffmpeg -i in.m4a -ac 1 -ar 24000 out.wav") from None
+    with w:
         if w.getsampwidth() != 2 or w.getnchannels() != 1:
             raise ValueError(f"{path.name} must be 16-bit mono WAV.")
         return w.getframerate(), w.readframes(w.getnframes())
@@ -304,11 +312,12 @@ def build_clips(book: dict, out: Path, client: TimbreClient) -> int:
     billable, rendered = 0, 0
     for phrase_id, code, text in replies(book):
         name = clip_name(phrase_id, code)
-        if manifest.get(name) == text and (clips / name).exists():
+        entry = {"text": text, "voice": book["languages"][code]["voice"]}  # a new voice needs a new clip too
+        if manifest.get(name) == entry and (clips / name).exists():
             continue
-        client.synthesize(text, voice=book["languages"][code]["voice"], model=MODEL, language=code,
+        client.synthesize(text, voice=entry["voice"], model=MODEL, language=code,
                           audio_config=AUDIO, output_file=clips / name)
-        manifest[name] = text
+        manifest[name] = entry
         billable += len(text)
         rendered += 1
         print(f"  {phrase_id:<10} {code:<6} {seconds_of(clips / name):4.1f}s  {text}")
@@ -351,7 +360,7 @@ def make_sample(book: dict, out: Path) -> None:
     for v in visitors:
         check_tags(v["text"])
         if v["voice"] not in VOICES:
-            raise ValueError(f"'{v['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{v['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     client, billable = TimbreClient(), 0
     for v in visitors:
         client.synthesize(v["text"], voice=v["voice"], model=MODEL, language=v["language"],
@@ -374,13 +383,16 @@ SCRIPTS = [(0x0900, 0x097F, "hi-IN"), (0x0980, 0x09FF, "bn-IN"), (0x0A00, 0x0A7F
            (0x0C00, 0x0C7F, "te-IN"), (0x0C80, 0x0CFF, "kn-IN"), (0x0D00, 0x0D7F, "ml-IN")]
 
 
+def check_recording(path: Path) -> None:
+    seconds = seconds_of(path)
+    if seconds > 30:
+        raise ValueError(f"{path.name} is {seconds:.0f} s; one request takes up to 30 s. Trim it to the question.")
+
+
 def transcribe(path: Path, book: dict, key: str) -> tuple[str, str]:
     """One REST request (clips up to 30 s). indic-auto detects the language for you."""
     import requests
 
-    seconds = seconds_of(path)
-    if seconds > 30:
-        raise ValueError(f"{path.name} is {seconds:.0f} s; one request takes up to 30 s. Trim it to the question.")
     form = {
         "model": STT_MODEL,
         "language_code": "indic-auto",  # the visitor could speak anything; Prisma tells us what it was
@@ -543,6 +555,8 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     files = sorted(audio.glob("*.wav")) if audio.is_dir() else [audio]
     if not files:
         raise ValueError(f"No WAV files in {audio}. Run make-sample first, or record a visitor.")
+    for path in files:  # every file is opened before the first paid request
+        check_recording(path)
     llm, usage = None, {"calls": 0, "tokens": 0}
     if use_llm:
         missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()]

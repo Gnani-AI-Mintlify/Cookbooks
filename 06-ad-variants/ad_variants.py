@@ -45,7 +45,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -145,7 +145,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -204,7 +207,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -256,10 +259,10 @@ def write_wav(path: Path, params, frames: bytes) -> None:
 # Each part is its own request, so a tag never leaks into the next part.
 DELIVERIES = {
     "warm":           {"hook": "<giggle>", "body": "<whispers>", "cta": "", "speed": 1.0},
-    "energetic":      {"hook": "<laugh>", "body": "<excited>", "cta": "<excited>", "speed": 1.05},
-    "calm_premium":   {"hook": "<slow>", "body": "<whispers>", "cta": "<slow>", "speed": 0.95},
+    "energetic":      {"hook": "<laugh>", "body": "<excited>", "cta": "<excited>", "speed": 1.0},
+    "calm_premium":   {"hook": "<slow>", "body": "<whispers>", "cta": "<slow>", "speed": 1.0},
     "conversational": {"hook": "<giggle>", "body": "", "cta": "<pauses>", "speed": 1.0},
-    "urgent_offer":   {"hook": "<excited>", "body": "<excited>", "cta": "<pauses>", "speed": 1.1},
+    "urgent_offer":   {"hook": "<excited>", "body": "<excited>", "cta": "<pauses>", "speed": 1.2},
 }
 
 
@@ -300,8 +303,9 @@ def main() -> None:
     for name in chosen:
         speed = DELIVERIES[name]["speed"]
         params, frames, length = render(name, speed)
-        if length > target:  # over the slot: one faster take, capped at the API's max speed
-            speed = round(min(MAX_SPEED, speed * length / target * 1.02), 2)
+        if length > target and speed < SPEEDS[-1]:  # over the slot: one more take, at the next speed that should fit
+            need = speed * length / target * 1.02
+            speed = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
             params, frames, length = render(name, speed)
         status = "over slot" if length > target else ("fits" if target - length <= 3 else "short, room for a music tail")
         path = args.out / f"{ad['id']}_{name}.wav"

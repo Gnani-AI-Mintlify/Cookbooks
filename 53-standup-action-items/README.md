@@ -325,7 +325,7 @@ In the window that opens, paste your key straight after `GNANI_API_KEY=` with no
 
 On a Mac, type `python3` wherever this section says `python`.
 
-1. Record the standup with any app and save it in this folder. Up to 4 hours per recording.
+1. Record the standup with any app and save it in this folder. The file must be under 10 MB. A phone recording can pass that in 10 minutes, so make a smaller copy first with the free tool [ffmpeg](https://ffmpeg.org/download.html): `ffmpeg -i standup.m4a -vn -ac 1 -ar 16000 -b:a 32k standup.mp3` fits about 40 minutes. Change `32k` to `16k` for up to 80 minutes.
 2. If you know who will speak (up to 4 people), pass their names: `python app.py standup.m4a --names "Rahul,Priya,Arjun"`. Otherwise, put your team's jargon and names in `data/glossary.txt`, one per line.
 3. **Post the results.** Add any of these to `.env`, then run with `--post`:
    - `SLACK_WEBHOOK_URL` (from a Slack incoming webhook)
@@ -438,7 +438,7 @@ Yes, with `--post` and the matching keys in `.env`.
 Yes. Each has the `[mm:ss]` timestamp where it was said.
 
 **How long can the recording be?**
-Up to 4 hours. Local files must be under 10 MB.
+The file must be under 10 MB: about 40 minutes at 32 kbps, or 80 minutes at 16 kbps. [Step 6](#step-6-use-your-own-standup) has the command that makes a smaller copy.
 
 ---
 

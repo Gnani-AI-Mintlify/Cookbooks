@@ -53,7 +53,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -153,7 +153,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -212,7 +215,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -240,7 +243,7 @@ def load_class(path: Path) -> dict:
         if key not in data:
             raise ValueError(f"{path.name} needs a {key!r} field.")
     if data["teacher_voice"] not in VOICES:
-        raise ValueError(f"'{data['teacher_voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{data['teacher_voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     if TAG_RE.search(data["passage"]["text"]):
         raise ValueError("Keep audio tags out of the passage text: it is also the answer key the children are scored against.")
     ids = [s["id"] for s in data["students"]]
@@ -254,7 +257,12 @@ def load_class(path: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 def read_recording(path: Path) -> array:
-    with wave.open(str(path)) as w:
+    try:
+        w = wave.open(str(path))
+    except (wave.Error, EOFError):
+        raise ValueError(f"{path.name} is not a WAV file this program can read. Convert it first: "
+                         f"ffmpeg -i in.m4a -ac 1 -ar {REC_RATE} out.wav") from None
+    with w:
         if w.getsampwidth() != 2 or w.getnchannels() != 1:
             raise ValueError(f"{path.name} must be 16-bit mono WAV.")
         if w.getframerate() != REC_RATE:
@@ -464,8 +472,10 @@ PRACTICE_LINES = {  # what the teacher's voice says in each child's practice cli
 }
 
 
-def practice_text(name: str, missed: list[str], language: str, custom: dict | None = None) -> str:
-    """Praise, or the child's missed words read slowly. Short joining words (से, में) are left to reading practice.
+def practice_text(name: str, missed: list[str], language: str, custom: dict | None = None,
+                  unread: list[str] | None = None) -> str:
+    """Praise if the whole story was read without a mistake. Otherwise words to practise, read slowly: the longer
+    missed words, or the short ones (से, में) if only those were missed, or the next words if the child stopped early.
 
     The sentences come from "practice_lines" in class.json if set, otherwise PRACTICE_LINES for the language.
     """
@@ -473,7 +483,7 @@ def practice_text(name: str, missed: list[str], language: str, custom: dict | No
     if not lines:
         raise ValueError(f"No practice sentences for {language}. Add \"practice_lines\" to class.json "
                          "(see the README), or run with --no-audio.")
-    missed = [w for w in missed if len(w) > 3]
+    missed = [w for w in missed if len(w) > 3] or missed or unread
     if not missed:
         return lines["praise"].format(name=name)
     return lines["retry"].format(name=name, words=", ".join(missed[:6]))
@@ -482,10 +492,11 @@ def practice_text(name: str, missed: list[str], language: str, custom: dict | No
 def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str, path: Path,
                       voice: str, language: str) -> int:
     """Render only new or changed text, so re-running a report doesn't pay twice."""
-    if manifest.get(key) == text and path.exists():
+    entry = {"text": text, "voice": voice, "language": language}  # a new voice needs a new clip too
+    if manifest.get(key) == entry and path.exists():
         return 0
     client.synthesize(text, voice=voice, model=MODEL, language=language, audio_config=AUDIO, output_file=path)
-    manifest[key] = text
+    manifest[key] = entry
     return len(text)
 
 
@@ -526,7 +537,7 @@ def make_sample(cls_path: Path, script_path: Path, noise_db: float, only: list[s
     for item in readings.values():
         check_tags(item["text"])
         if item["voice"] not in VOICES:
-            raise ValueError(f"'{item['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{item['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     client, billable = TimbreClient(), 0
     rng, sigma = random.Random(50), 32768 * 10 ** (noise_db / 20)
     students = [s for s in cls["students"] if not only or s["id"] in only]
@@ -559,6 +570,12 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
     practice = {}  # filled after scoring; tags checked before any Timbre request
     if speak:  # check the practice sentences exist now, before any paid Prisma request
         practice_text("", [], language, cls.get("practice_lines"))
+    recordings = {}
+    for student in cls["students"]:  # every file is opened before the first paid request
+        rec_path = Path(student["recording"])
+        rec_path = rec_path if rec_path.is_absolute() else cls_path.parent / rec_path
+        read_recording(rec_path)
+        recordings[student["id"]] = rec_path
     out.mkdir(parents=True, exist_ok=True)
     cache_path = out / "transcripts.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if reuse and cache_path.exists() else {}
@@ -566,8 +583,7 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
     print(f"Passage '{cls['passage']['title']}': {len(passage_words)} words. Listening with {STT_MODEL}:")
     rows, prisma_seconds = [], 0.0
     for student in cls["students"]:
-        rec_path = Path(student["recording"])
-        rec_path = rec_path if rec_path.is_absolute() else cls_path.parent / rec_path
+        rec_path = recordings[student["id"]]
         samples = read_recording(rec_path)
         start, end = reading_span(samples)
         if student["id"] in cache:
@@ -585,7 +601,8 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
         result = score(shown, heard_shown, ops, end - start, target)
         if speak:
             practice[student["id"]] = practice_text(student["name"], result["missed_words"], language,
-                                                    cls.get("practice_lines"))
+                                                    cls.get("practice_lines"),
+                                                    [shown[p] for op, p, _ in ops if op == "unread"])
         rows.append({"student_id": student["id"], "name": student["name"], **result, "transcript": transcript,
                      "words": marked_passage(shown, heard_shown, ops),
                      "recording_rel": os.path.relpath(rec_path, out), "practice_rel": f"practice/{student['id']}.wav"})

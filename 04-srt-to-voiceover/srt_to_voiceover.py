@@ -44,7 +44,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -144,7 +144,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -201,7 +204,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -257,11 +260,15 @@ def to_seconds(h: str, m: str, s: str, ms: str) -> float:
 def parse_srt(path: Path) -> list[dict]:
     cues = []
     text = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    text = re.sub("[\u200b-\u200d\ufeff](?=\\s|$)", "", text)  # invisible characters left by some editors
     for block in re.split(r"\n\s*\n", text.strip()):
         lines = block.strip().splitlines()
         timing = next((i for i, line in enumerate(lines) if TIME_RE.search(line)), None)
         if timing is None:
-            continue
+            if all(line.strip().isdigit() for line in lines) or lines[0].startswith(("WEBVTT", "NOTE", "STYLE", "REGION")):
+                continue  # a number with nothing after it, or a file header or comment: nothing to say
+            raise ValueError(f"Can't read the time of the subtitle near {' / '.join(lines)[:80]!r}. "
+                             "Its time line must look like 00:00:13,000 --> 00:00:16,000, with no blank line inside the subtitle.")
         if any(TIME_RE.search(line) for line in lines[timing + 1:]):
             raise ValueError(f"Two subtitles are joined together near {lines[timing].strip()!r}. "
                              "Put a blank line between every subtitle in the .srt file.")
@@ -302,8 +309,8 @@ def main() -> None:
         billable += len(cue["text"])
         length = seconds(p, frames)
 
-        if length > slot and slot > 0:  # too long for its slot: speak faster, up to the API limit
-            speed = round(min(MAX_SPEED, length / slot * 1.03), 2)
+        if length > slot and slot > 0:  # too long for its slot: speak it again at the fastest speed
+            speed = SPEEDS[-1]
             p, frames = render(cue["text"], speed)
             billable += len(cue["text"])  # the retry is billed too
             length = seconds(p, frames)

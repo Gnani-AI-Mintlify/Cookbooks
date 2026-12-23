@@ -513,12 +513,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 You can put tags in angle brackets in the `say` words, for example `"after": "प्राप्त हुए। <excited> धन्यवाद!"`. The effect lasts until the next tag or the end of the clip. A tag in `after` or `rupees` is built into about 205 clips, so it costs about 3 to 10 characters more on each.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -588,9 +588,9 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: The 'after' line in shop.json can't be empty.` | `rupee`, `rupees`, `after` or `after_one` is empty. | Write the words for it. These four are always needed. |
 | `Error: "common" in shop.json must be a list of amounts, like [10, 20, 50].` | `common` isn't in square brackets. | Write it as a list: `"common": [20]`. |
 | `Error: shop.json "common": "amount" must be a number without quotes or commas, ...` | An amount in `common` has quotes, like `"20"`. | Remove the quotes: `20`. |
-| `Error: 'Shivni' is not a Timbre 3 voice. Choose one of: ...` | The voice in [shop.json](shop.json) is misspelled. Nothing was charged. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: 'Shivni' is not a voice this cookbook uses. Choose one of: ...` | The voice in [shop.json](shop.json) is misspelled. Nothing was charged. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: Add number words for ta-IN to NUMBERS first.` | The `language` in [shop.json](shop.json) has no number words yet. | Use `hi-IN`, or [add another language](#add-another-language). |
-| `Error: Unknown audio tag(s) ['cheers'] ...` | A tag in [shop.json](shop.json) is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['cheers'] ...` | A tag in [shop.json](shop.json) is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Error: No clips in ...\out\soundbox. Run prerender first.` | You ran `announce` before the clips were made, or with a different `--out`. | Run [Step 5](#step-5-make-the-clips-for-real) first, with the same `--out` if you used one. |
 | `Error: shop.json has changed since the clips were made (whole_30000). Run prerender again.` | You changed the words, the voice or `common` in [shop.json](shop.json) after making the clips. | Run [Step 5](#step-5-make-the-clips-for-real) again. Only the changed clips are paid for. |
 | `Error: Payment p1: "amount" must be a number without quotes or commas, like 1250 or 99.50.` | An amount is written like `"1,250"` or `"₹250"`. Nothing was charged. | Write it as a plain number: `1250`. |
@@ -643,7 +643,7 @@ Everything is in one file, [make_soundbox.py](make_soundbox.py). The main pieces
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `make_soundbox.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `RATE`, `AUDIO` | The output format: 16 kHz mono WAV, for a small speaker and a small device. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `NUMBERS`, `number_words()`, `sentence()` | Hindi words for 1 to 99, and an amount as one whole sentence. |
 | `load_shop()`, `to_paise()` | Read and check `shop.json` and each amount. |
 | `clip_texts()`, `stitched()` | Every phrase clip the soundbox needs, and the clips for one amount. |
@@ -798,7 +798,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -898,7 +898,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -958,7 +961,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -982,7 +985,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------

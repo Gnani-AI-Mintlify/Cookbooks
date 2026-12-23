@@ -353,7 +353,7 @@ On a Mac, type `python3` wherever this section says `python`.
 
 1. The memo is cut at pauses into pieces under 25 seconds and sent to `POST /stt/v3` (`model: prisma-v3.0`, `format: codemix`, `language_code: hi-IN,en-IN`) with the names and companies from `contacts.csv` as `keyterms`. Each piece carries the previous text as `previous_text`.
 2. Evon (`evon-v3.5`) gets the transcript, today's date and your known contacts, and returns one JSON object.
-3. `resolve_date` turns weekdays and "next week" into real dates in code, so dates don't depend on the model.
+3. Evon only copies the day as it was said. `resolve_date` turns weekdays and "next week" into real dates in code. If no time was said, the invite is set for 11:00 and the program tells you to check it.
 4. The record, contacts sheet, `.eml` draft (marked unsent) and `.ics` invite (in UTC, so every calendar app agrees) are written.
 
 ### Options

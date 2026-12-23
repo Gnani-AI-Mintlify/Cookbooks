@@ -217,6 +217,19 @@ async def run(args) -> None:
                  asyncio.create_task(listen("customer", customer_channel))]
     pending = []
 
+    failures: list[str] = []
+
+    async def try_suggest(text: str, at: float):
+        """A failed suggestion must not stop the captions, but the agent has to know that help isn't coming."""
+        try:
+            await suggest(text, at)
+        except Exception as exc:
+            failures.append(str(exc).removeprefix("Error: ") or exc.__class__.__name__)
+            if len(failures) == 1:
+                print(f"  !! No suggestion for this line: {failures[0]}")
+                board.push({"kind": "suggestion", "at": round(at, 1), "title": "Suggestions are not working",
+                            "do": failures[0], "say": "", "source": "agent assist"})
+
     async def drain():
         while True:
             event = await events.get()
@@ -230,7 +243,7 @@ async def run(args) -> None:
             print(f"  {at:6.1f}s {who:>8}: {text}")
             recent.append(text)
             if who == "customer" and len(text.split()) >= 3:
-                pending.append(asyncio.create_task(suggest(text, at)))
+                pending.append(asyncio.create_task(try_suggest(text, at)))
 
     if args.dry_run:                       # a dry run is instant, so put the two channels back in time order
         await asyncio.gather(*listeners)
@@ -247,10 +260,12 @@ async def run(args) -> None:
         await asyncio.gather(*listeners)
     await asyncio.sleep(0.5)
     drainer.cancel()
-    await asyncio.gather(*pending, return_exceptions=True)
+    await asyncio.gather(*pending)
     log.close()
     n = sum(1 for _ in open(out_dir / f"{Path(args.call).stem}_assist.jsonl", encoding="utf-8"))
     print(f"Call ended. Captions and suggestions ({n} lines, personal data masked) saved in {out_dir}")
+    if failures:
+        print(f"Warning: {len(failures)} suggestion(s) failed. First reason: {failures[0]}")
     gnani.print_usage(client.usage, args.dry_run)
     if args.web and not args.dry_run:
         print("The web page stays open for 30 seconds.")

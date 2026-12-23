@@ -636,12 +636,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 The answers use one tag: "माफ़ कीजिए, यह सामान हमारे पास नहीं मिला। `<pauses>` ब्रांड का नाम एक बार फिर बोलिए।" gives the shopper a moment before the request to try again. You can also use tags in [sample_searches.json](sample_searches.json) to change how a shopper speaks. The effect lasts until the next tag or the end of the line.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -698,13 +698,13 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Product curd-dailydhaara: 'aliases' must be a list of words in square brackets, ...` (or `'keyterms' in catalogue.json`) | The list is missing its square brackets, or has an empty `""` in it. | Write it as `"aliases": ["Daily Dhaara Curd"]`. |
 | `Error: language_code 'hindi' in catalogue.json must be one language code: ...` | The language code is wrong, or lists two languages. | Use one code, like `hi-IN`. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | `Error: reply_language in catalogue.json must be one of: ...` | `reply_language` is misspelled. | Use `hi-IN`. |
-| `Error: 'Shivanee' (reply_voice in catalogue.json) is not a Timbre 3 voice. Choose one of: ...` | A voice is misspelled (in `reply_voice`, or a shopper's `voice`). | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: 'Shivanee' (reply_voice in catalogue.json) is not a voice this cookbook uses. Choose one of: ...` | A voice is misspelled (in `reply_voice`, or a shopper's `voice`). | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: catalogue.json gives 205 keyterms (every brand in both scripts, plus 'keyterms'); Prisma takes up to 200. ...` | Too many brands for one connection. | Remove some `keyterms`, or see "More than about 100 brands?" in [Use it in your app](#use-it-in-your-app). |
 | `Error: Search q05: shopper 'Arjun' is not in 'shoppers'. Use one of: sunita, rohit, arjun.` | A search names a shopper that isn't listed (capitals matter). | Use a name from `shoppers` in [sample_searches.json](sample_searches.json). |
-| `Error: Search q01: 'expect' names ['atta-gharunda'], which is not a product id in the catalogue.` | A sample search expects a product that isn't in [catalogue.json](catalogue.json). | Fix the spelling of the id, or use `null`. |
+| `Note: search q01 expects atta-gharunda, which is not in the catalogue, so it won't be marked right or wrong.` | A sample search expects a product that isn't in your catalogue. This is normal when you use your own catalogue with the sample searches. | Nothing. If you wrote the search yourself, check the spelling of the id, or use `null`. |
 | `Error: Search id 'q01' is used twice in sample_searches.json.` or `Error: Search q01: 'text' is empty.` | A sample search is repeated or has no words. | Give each search its own `id` and some `text`. |
 | `Error: 'noise_db' in sample_searches.json must be from -80 (almost silent) to -20 (very noisy).` | The noise level is out of range. | Use a number like `-46`. |
-| `Error: Unknown audio tag(s) [...]` | A tag is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) [...]` | A tag is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Error: Expecting ',' delimiter: line 12 column 5 ...` (or another `Expecting ...` message) | [catalogue.json](catalogue.json) or [sample_searches.json](sample_searches.json) has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with the [blank template](#a-blank-template-to-start-from). |
 | `'utf-8' codec can't decode byte` | The file was saved in another format. | Save it as UTF-8 (see the note in [Write your own catalogue](#write-your-own-catalogue)). |
 | `Error: ...sample_recordings is missing. Run make-sample first, or pass --audio with your own folder.` | The recordings folder isn't there. | Check the folder name after `--audio`. |
@@ -760,7 +760,7 @@ Everything is in one file, [search_by_voice.py](search_by_voice.py). The main pi
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. Its `run()` and key checks are reused for Prisma. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, and `websockets.connect` for a fake Prisma stream with a simple loudness-based VAD that answers every segment with a fixed Hindi sentence. Runs `search_by_voice.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable characters and seconds. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `load_catalogue()`, `build_keyterms()`, `load_searches()` | Read and check both JSON files; build the keyterm list. |
 | `make_sample()` | Voice each sample search with Timbre 3 at 16 kHz, pad it and add Gaussian noise. |
 | `stream_headers()`, `listen()` | One Prisma realtime session for every search, at real-time pace, with timing per search. |
@@ -862,7 +862,7 @@ The program has two commands. Type the command name right after `search_by_voice
 | Option | Default | Meaning |
 |---|---|---|
 | `--sample` | `sample_searches.json` | What the sample shoppers say |
-| `--catalogue` | `catalogue.json` | Checked so `expect` names real products |
+| `--catalogue` | `catalogue.json` | Used to tell you if `expect` names a product that isn't there |
 | `--out` | `sample_recordings` | Where to save the recordings. If `sample_recordings` is already there, the program stops instead of replacing it, so pass a new folder |
 | `--force` | off | Replace the sample that comes with this cookbook |
 
@@ -962,7 +962,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1062,7 +1062,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1120,7 +1123,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1144,7 +1147,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -1230,8 +1233,13 @@ def load_searches(path: Path, cat: dict) -> dict:
         expect = q.get("expect")
         wanted = expect if isinstance(expect, list) else [expect] if expect else []
         unknown = [e for e in wanted if e not in ids]
-        if unknown:
-            raise ValueError(f"Search {q['id']}: 'expect' names {unknown}, which is not a product id in the catalogue.")
+        if unknown:  # your own catalogue with the sample searches: there is no right answer to compare with
+            print(f"  Note: search {q['id']} expects {', '.join(unknown)}, which is not in the catalogue, "
+                  "so it won't be marked right or wrong.")
+            q["unchecked"] = True
+    if any(q.get("unchecked") for q in sample["searches"]):  # another shop may well sell what this one doesn't
+        for q in sample["searches"]:
+            q["unchecked"] = q.get("unchecked") or q.get("expect") is None
     if not -80 <= sample.get("noise_db", -46) <= -20:
         raise ValueError(f"'noise_db' in {path.name} must be from -80 (almost silent) to -20 (very noisy).")
     return sample
@@ -1335,7 +1343,7 @@ def last_speech_frame(pcm: bytes) -> int:
 
 async def listen(cat: dict, clips: dict[str, bytes], key: str, keyterms: bool) -> tuple[dict, float]:
     """Stream every search through one session, at real-time pace, and return what Prisma heard for each."""
-    import websockets
+    import websockets.exceptions
 
     try:
         ws = await websockets.connect(STT_STREAM_URL, additional_headers=stream_headers(cat, key, keyterms),
@@ -1660,7 +1668,8 @@ def search(catalogue_path: Path, audio_dir: Path, sample_path: Path, out: Path, 
     clips = {f.stem: read_pcm(f) for f in files}
     expect = {}
     if sample_path.exists():  # the right answers, for the sample's own searches
-        expect = {q["id"]: q.get("expect") for q in load_searches(sample_path, cat)["searches"]}
+        expect = {q["id"]: q.get("expect") for q in load_searches(sample_path, cat)["searches"]
+                  if not q.get("unchecked")}
     keys = product_keys(cat)
     heard_path = out / "heard.json"
     if reuse_heard and not heard_path.exists():

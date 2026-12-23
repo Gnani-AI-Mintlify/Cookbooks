@@ -24,8 +24,14 @@ Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md)
    python3 tools/dry_run.py 03-quiz-host/make_quiz_host.py --questions 03-quiz-host/questions.json
    ```
 
-4. Run it once live, listen to the output, and update the README's sample output, billable characters and "Last tested" line if they changed.
-5. Open a pull request. CI checks that everything is in sync and dry-runs every cookbook.
+4. Run the checks for mistakes fixed earlier (free, a few seconds). If you fixed a mistake, add a test for it there:
+
+   ```bash
+   python3 tools/test_fixes.py
+   ```
+
+5. Run it once live, listen to the output, and update the README's sample output, billable characters and "Last tested" line if they changed.
+6. Open a pull request. CI checks that everything is in sync, runs those checks and dry-runs every cookbook.
 
 ## Add a new cookbook
 

@@ -759,12 +759,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the way of speaking should change. The effect lasts until the next tag or the end of the paragraph. Tags count as characters you pay for, angle brackets included.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -822,8 +822,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Evon is busy ... on all 4 tries. Try again in a minute.` (Step 7) | Evon stayed busy. | Wait a minute and run the same command again. |
 | `Error: Evon did not reply with JSON` or `Error: Evon did not return keyterms and a topic. Run the command again.` (Step 7) | Evon's answer couldn't be used. | Run the same command again. |
 | `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` (Step 7) | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. |
-| `Error: Unknown audio tag(s) ['pause']` (Step 8) | A tag in [lecture.json](lecture.json) is misspelled. | Use one of the [12 tags](#audio-tags). |
-| `Error: 'Kalpna' is not a Timbre 3 voice.` (Step 8) | The voice name in [lecture.json](lecture.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['pause']` (Step 8) | A tag in [lecture.json](lecture.json) is misspelled. | Use one of the [13 tags](#audio-tags). |
+| `Error: 'Kalpna' is not a voice this cookbook uses.` (Step 8) | The voice name in [lecture.json](lecture.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Timbre API returned 401` or `403` (Step 8) | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Retrying (1 of 3): the API sent back empty audio` (Step 8) | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 
@@ -1075,7 +1075,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1175,7 +1175,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1230,7 +1233,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1397,7 +1400,7 @@ def make_lecture(lecture_path: Path, out: Path, noise_db: float) -> None:
     for text in paragraphs:
         check_tags(text)
     if voice not in VOICES:  # check before the first paid request, not halfway through
-        raise ValueError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     rate = CLASSROOM["sample_rate"]
@@ -1536,7 +1539,7 @@ def speech_start_after(loud: list[bool], at_s: float, frame_s: float, end_s: flo
 
 
 async def open_session(number: int, headers: dict):
-    import websockets
+    import websockets.exceptions
 
     try:
         ws = await websockets.connect(STT_STREAM_URL, additional_headers=headers, open_timeout=15, max_size=2**20)
@@ -1556,7 +1559,7 @@ async def open_session(number: int, headers: dict):
 async def receive(ws, number: int, clock_now, loud: list[bool], frame_s: float, vad: dict,
                   board: CaptionBoard) -> None:
     """Turn each transcript from one session into a timed caption."""
-    import websockets
+    import websockets.exceptions
 
     try:
         async for raw in ws:
@@ -1596,7 +1599,7 @@ async def receive(ws, number: int, clock_now, loud: list[bool], frame_s: float, 
 async def stream_lecture(pcm: bytes, rate: int, headers: dict, vad: dict, session_s: float,
                          board: CaptionBoard) -> tuple[float, int]:
     """Send the lecture at real-time pace; hand over to a fresh session in a pause before the 15-minute cap."""
-    import websockets
+    import websockets.exceptions
 
     loop = asyncio.get_running_loop()
     frame_s, frame_bytes = FRAME_SAMPLES / rate, 2 * FRAME_SAMPLES

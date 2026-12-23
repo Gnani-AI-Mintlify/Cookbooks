@@ -601,12 +601,12 @@ An **audio tag** is a word in angle brackets, like `<slow>`, that changes how th
 - **Let gaps be silence added by the program, not tags.** Silence is free, it's exact, and the fit step can flex it.
 - **`<slow>` is the one tag worth adding by hand,** on a figure people must catch, like a helpline number or an exam date. Add it in `scripts.json` and run it again. Only that piece is voiced again.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -640,8 +640,8 @@ The program checks every piece before it sends anything for voicing, so most mis
 | `Error: Expecting ',' delimiter: line 12 column 7 ...` (or another `Expecting ...` message) | The feed or `scripts.json` is not valid JSON. Common causes: a missing comma between two stories or fields, a comma after the last one, or a missing quote. | Look at the line number in the message, and the line just before it. Compare with [the blank template](#a-blank-template-to-start-from). |
 | `Error: invalid literal for int() with base 10: '6pm'` | `--time` was not written as `HH:00`. | Use 24-hour time, like `--time 18:00`. |
 | `Error: File not found: my_feed.json` | There is no file with that name in this folder. | Check the spelling, and that the file is saved in this folder. Windows may have hidden a `.txt` on the end. |
-| `'Avinash ' is not a Timbre 3 voice` | A voice name in your feed is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag you added in `scripts.json` is misspelled. | Fix it using the [list of 12 tags](#audio-tag-tips-for-news). |
+| `'Avinash ' is not a voice this cookbook uses` | A voice name in your feed is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag you added in `scripts.json` is misspelled. | Fix it using the [list of 13 tags](#audio-tag-tips-for-news). |
 | The voice reads a Hindi word like English | A fix in `scripts.json` was typed in English letters. | Retype it in Hindi script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 
 ## How it works, in one picture
@@ -684,7 +684,7 @@ Everything is in one file, [make_bulletin.py](make_bulletin.py). The main pieces
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API (a plain web request per clip), shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (shorter for a faster retake), runs `make_bulletin.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It does not fake Evon, so pass `--scripts sample_scripts.json`. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | Timing plan constants, `SHAPES` | Seconds per character, open and close length, gap limits, safety margin, retake limit, story shapes. |
 | `spoken_time()` | Says the hour the way a Hindi presenter does. |
 | `plan_running_order()` | Picks stories by priority and gives each part a character target. |
@@ -802,7 +802,7 @@ Each piece is a separate request, saved in `out/bulletin/audio/` under a hash of
 The rendered pieces almost never add up to exactly 180 seconds. The script fixes that in this order:
 
 1. **Short:** if there's room for at least 6 seconds of story, Evon writes the next held story to fit the spare time and it goes in before the close.
-2. **Over:** the longest piece is re-rendered faster (`speed` up to 1.15). After 3 retakes, the lowest-priority story is dropped. The three headline stories are never dropped.
+2. **Over:** the longest piece is re-rendered faster (`speed` 1.2). After 3 retakes, the lowest-priority story is dropped. The three headline stories are never dropped.
 3. **Back-time:** spare seconds go into the gaps between pieces (0.4 to 1.2 s), and the rest into a pad just before the close. The close always ends exactly on the slot, the way a presenter back-times to the news jingle.
 
 ```python
@@ -917,7 +917,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1017,7 +1017,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1074,7 +1077,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1113,7 +1116,7 @@ HOURS = ["बारह", "एक", "दो", "तीन", "चार", "पा�
 
 def spoken_time(hour: int) -> str:
     """18 -> 'शाम के छह बजे', the way a Hindi presenter says the hour."""
-    part = "सुबह" if 4 <= hour < 12 else "दोपहर" if hour < 16 else "शाम" if hour < 20 else "रात"
+    part = "रात" if hour < 4 else "सुबह" if hour < 12 else "दोपहर" if hour < 16 else "शाम" if hour < 20 else "रात"
     return f"{part} के {HOURS[hour % 12]} बजे"
 
 
@@ -1295,6 +1298,7 @@ def main() -> None:
                 raise ValueError(f"{story['id']} is not in {args.scripts}. Run without --scripts to write it.")
             return None
         if llm is None:
+            TimbreClient()  # if GNANI_API_KEY is missing, say so first: every step needs it
             llm_key = llm_api_key()
             missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()] + ([] if llm_key else ["LLM_API_KEY"])
             if missing:
@@ -1395,13 +1399,12 @@ def main() -> None:
     # 5. Over: speed up the longest pieces, then drop the lowest-priority story.
     while spoken() > slot:
         over = spoken() - slot
-        candidates = [p for p in pieces if p["story"] not in ("open", "close") and p["speed"] < MAX_SPEED]
+        candidates = [p for p in pieces if p["story"] not in ("open", "close") and p["speed"] < SPEEDS[-1]]
         if retakes < MAX_RETAKES and candidates:
             piece = max(candidates, key=lambda p: p["seconds"])
-            speed = round(min(MAX_SPEED, piece["speed"] * piece["seconds"] / max(0.1, piece["seconds"] - over) * 1.03), 2)
-            render(piece, speed)
+            render(piece, SPEEDS[-1])
             retakes += 1
-            print(f"     retake {piece['story']:<15} speed {speed:<4} -> {piece['seconds']:.1f}s")
+            print(f"     retake {piece['story']:<15} speed {piece['speed']:<4} -> {piece['seconds']:.1f}s")
         else:
             droppable = stories[3:]  # the top three are already in the headlines
             if not droppable:

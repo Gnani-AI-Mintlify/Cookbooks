@@ -52,7 +52,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -152,7 +152,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -217,7 +220,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -502,6 +505,15 @@ def main() -> None:
     args = parser.parse_args()
 
     show = json.loads(args.show.read_text(encoding="utf-8"))
+    missing = [f for f in ("show", "slug", "author", "language", "hosts", "intro", "outro", "intro_chapter", "outro_chapter", "feed")
+               if f not in show]
+    missing += [f"feed > {f}" for f in ("audio_base_url", "chapters_base_url") if f not in show.get("feed", {})]
+    if missing:  # checked now: some are only used at the end, after every line is paid for
+        raise ValueError(f"{args.show.name} is missing: {', '.join(missing)}.")
+    for host, voice in show["hosts"].items():
+        if voice not in VOICES:
+            raise ValueError(f"'{voice}' ({host} in {args.show.name}) is not a voice this cookbook uses. "
+                             f"Choose one of: {', '.join(VOICES)}.")
     meta, items = parse_script(args.script)
     intro = [{"kind": "line", "cached": True, **line} for line in show["intro"]]
     outro = [{"kind": "line", "cached": True, **line} for line in show["outro"]]
@@ -524,6 +536,7 @@ def main() -> None:
     elif notes_path.exists():
         notes = json.loads(notes_path.read_text(encoding="utf-8"))
     else:
+        TimbreClient()  # if GNANI_API_KEY is missing, say so first: every step needs it
         llm_key = llm_api_key()
         missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()] + ([] if llm_key else ["LLM_API_KEY"])
         if missing:

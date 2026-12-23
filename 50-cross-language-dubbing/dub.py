@@ -47,6 +47,16 @@ def in_target_script(text: str, target: str) -> bool:
     return script is None or script == gnani._LANG_SCRIPT.get(target, script)
 
 
+def stray_words(text: str, target: str) -> list[str]:
+    """Words left in another Indian script, such as Hindi letters in a Telugu line. English words are fine."""
+    want = gnani._LANG_SCRIPT.get(target)
+
+    def stray(word: str) -> bool:
+        scripts = {gnani._brahmic(ch)[0] for ch in word if ch not in "।॥"}
+        return bool(scripts - {None, want})
+    return [w for w in text.split() if stray(w)]
+
+
 def translate(llm: gnani.LLM, segments: list[dict], target: str, glossary: str) -> dict[int, str]:
     """One call for all lines (context helps), then a second pass for lines over budget or not translated."""
     name = LANG_NAMES[target]
@@ -66,11 +76,26 @@ def translate(llm: gnani.LLM, segments: list[dict], target: str, glossary: str) 
 
     out = ask([{"id": s["id"], "text": s["text"], "max_chars": s["budget"]} for s in segments])
     redo = [s for s in segments if len(out.get(s["id"], "")) > s["budget"] * 1.15
-            or (not llm.dry_run and not in_target_script(out.get(s["id"], ""), target))]
+            or (not llm.dry_run and (not in_target_script(out.get(s["id"], ""), target)
+                                     or stray_words(out.get(s["id"], ""), target)))]
     if redo:  # from the original text, so a line Evon left untranslated gets translated this time
         out.update(ask([{"id": s["id"], "text": s["text"], "max_chars": s["budget"]} for s in redo],
                        f" Last time some lines came back too long or not in {name}. Translate each into {name} "
                        "and keep it under its limit."))
+    for s in segments if not llm.dry_run else []:  # one line at a time, naming the words that were left behind
+        words = stray_words(out.get(s["id"], ""), target)
+        if words:
+            try:
+                fixed = ask([{"id": s["id"], "text": out[s["id"]], "max_chars": s["budget"]}],
+                            f" This line is already in {name} except for these words: {', '.join(words)}. Replace each with the "
+                            f"{name} word, or spell it in {name} letters. Change nothing else.").get(s["id"], "")
+            except gnani.GnaniError:  # the line can be used as it is, so don't lose the whole dub over it
+                fixed = ""
+            if fixed and in_target_script(fixed, target) and len(stray_words(fixed, target)) < len(words):
+                out[s["id"]] = fixed
+            words = stray_words(out[s["id"]], target)
+        if words:
+            print(f"  CHECK line {s['id'] + 1}: Evon left {', '.join(words)} in another script. Correct it before you publish.")
     still = [s["id"] for s in segments if not llm.dry_run and not in_target_script(out.get(s["id"], ""), target)]
     if still:
         raise gnani.GnaniError(f"Error: Evon did not translate line(s) {still} into {name}. Run it again, "

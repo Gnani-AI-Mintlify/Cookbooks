@@ -335,6 +335,7 @@ Run `python dub.py my-video.mp4 --to te-IN`. Videos need ffmpeg (see Troubleshoo
 | `Error: file not found` | Check the file name and that you are in this cookbook's folder (Step 3). |
 | `Error: cloning a voice needs the speaker's consent` | Get the speaker's written consent, then add `--i-have-consent`. |
 | `Error: unknown voice in --voices` | Use voice names from the list shown, separated by commas. |
+| `CHECK line 5: Evon left ... in another script` | Evon left a word in another language's letters, even after two more tries, so the voice may say it wrongly. Listen to that line, or run the command again. |
 | `Error: transcription failed (...)` | Open app.gnani.ai to see the job's error; usually the file is silent or corrupt. |
 | `Error: GNANI_API_KEY is not set` | Do Step 1 to get a key, then run the command again and paste it when asked. |
 | `Error: the Gnani API returned 401` | The key is wrong or was deleted. Copy it again from app.gnani.ai into `.env`. |
@@ -349,7 +350,7 @@ Run `python dub.py my-video.mp4 --to te-IN`. Videos need ffmpeg (see Troubleshoo
 
 1. For a video, the audio track is pulled out with ffmpeg and saved as a 16 kHz WAV. It goes to Prisma v3.0 Batch with `with_diarization`.
 2. Each segment's character limit is its length times about 13 to 15 characters a second, plus 10%.
-3. `translate` sends all segments to Evon (`evon-v3.5`) in one JSON request with their limits. Any line more than 15% over is sent back once to be shortened.
+3. `translate` sends all segments to Evon (`evon-v3.5`) in one JSON request with their limits. Any line more than 15% over, or with a word left in another Indian script, is sent back once. If a word is still in another script, that line is sent back one last time with the word named; if that fails too, a `CHECK line` message tells you.
 4. Each line is spoken by Timbre (`timbre-v3.0`) in its speaker's voice. If it's longer than the slot, it is spoken again at speed 1.2, then stretched up to 1.25 times with ffmpeg if still long. With `--clone-voice`, the embedding comes from `POST /api/v1/tts/voice-clone/embeddings` and lines are spoken with it.
 5. Lines are placed at their original start time (or just after the previous line if it ran long) over the original audio at 12% volume. The LLM step runs on Gnani Evon v3.5 with the same key, so one key covers the whole pipeline.
 

@@ -45,7 +45,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -145,7 +145,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -205,7 +208,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -218,7 +221,7 @@ TAG_RE = re.compile(r"<([^<>\n]+)>")
 
 # How long a tag takes, in the same units as a word's letters (see word_times). Sounds and pauses take
 # time but have no word to highlight; voice and pace tags change how the next words sound, not how long.
-TAG_WEIGHT = {"giggle": 6, "laugh": 8, "sigh": 6, "exhales": 6, "sniffles": 6, "yawns": 8, "coughs": 6,
+TAG_WEIGHT = {"giggle": 6, "laugh": 8, "sigh": 6, "exhales": 6, "sniffles": 6, "yawns": 8, "coughs": 6, "clears throat": 8,
               "pauses": 6, "whispers": 0, "shouting": 0, "excited": 0, "slow": 0}
 WORD_EXTRA = 2  # every word costs a little time on top of its letters (the start and end of the word)
 COMMA_PAUSE = 4  # a comma, semicolon or colon after a word is a short breath
@@ -242,7 +245,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -276,8 +279,8 @@ def load_story(path: Path, only_languages: list[str] | None, only_pages: list[st
             raise ValueError(f'"title" in {path.name} has no title in {lang}.')
     speed = story.get("speed")
     if speed is not None and (isinstance(speed, bool) or not isinstance(speed, (int, float))
-                              or not MIN_SPEED <= speed <= MAX_SPEED):
-        raise ValueError(f'"speed" in {path.name} must be a number from {MIN_SPEED} to {MAX_SPEED}, like 0.9, '
+                              or speed not in SPEEDS):
+        raise ValueError(f'"speed" in {path.name} must be 0.8, 1.0 or 1.2, without quotes, '
                          "or left out for normal speed.")
 
     pages = story["pages"]

@@ -362,7 +362,8 @@ The spreadsheet row from the real run looks like this:
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-11-23T18:09:06 | True | kheri_kalan | हरप्रीत सिंह ढिल्लों | 9815402763 | pusa_basmati_1121 | 3.5 | pest | 60 | 2026-11-12 |
 
-- **complete** is `True` only when every field is `ok`.
+- **complete** is `True` only when every field on the form is `ok`. A field with no recording is saved as `no recording`.
+- **If you change the form's fields,** the next record goes into a new file, such as `crop_loss_survey_2.csv`, so old and new columns never mix.
 - **choice** fields (village, crop, damage_cause) save the option's `id`, not the words that were said.
 
 > The file opens directly in Excel, with Hindi names shown correctly. If you made `crop_loss_survey.csv` with an older version of this program, delete it once. New rows are added to the end of the old file, so it would keep showing strange symbols.
@@ -680,12 +681,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets in a `prompt` or a sample answer where the way of speaking should change, like the `<pauses>` in the sample mobile number. The effect lasts until the next tag or the end of the text. Tags count as characters you pay for, angle brackets included.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -815,8 +816,8 @@ The program checks your form and recordings before it sends anything, so most mi
 | `Error: Field 'crop' needs 'label_hi': the read-back says it aloud.` | A field has no `label_hi`. | Add one, like `"label_hi": "फ़सल"`. |
 | `Error: Field 'crop' has more than 200 keyterms; Prisma takes up to 200.` | A keyterms list is too long. | Keep only the words Prisma gets wrong. |
 | `Error: 'topic' is sent as a connection header, so write it in English letters.` | Your `topic` has Hindi or other non-English letters. | Rewrite `topic` in English. |
-| `Error: 'Shivan' is not a Timbre 3 voice.` | `prompt_voice` or the sample `voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['pause']` | A tag in a question or sample answer is misspelled. | Use one of the [12 tags](#audio-tags). |
+| `Error: 'Shivan' is not a voice this cookbook uses.` | `prompt_voice` or the sample `voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['pause']` | A tag in a question or sample answer is misspelled. | Use one of the [13 tags](#audio-tags). |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-llm.` | The Evon lines are missing from `.env`. | Copy the `LLM_` lines from [.env.example](.env.example) into `.env`, or add `--no-llm`. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points to another AI provider, which needs its own key. | Put that provider's key after `LLM_API_KEY=`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
 | `Timbre API returned 401` or `403`, or `Prisma refused the stream with HTTP 401. Check GNANI_API_KEY.` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
@@ -1069,7 +1070,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1169,7 +1170,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1227,7 +1231,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1271,7 +1275,7 @@ def load_form(path: Path) -> dict:
             raise ValueError(f"Field {fid!r} needs 'label_hi': the read-back says it aloud.")
         check_tags(field["prompt"])
     if form["prompt_voice"] not in VOICES:
-        raise ValueError(f"'{form['prompt_voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{form['prompt_voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     return form
 
 
@@ -1306,7 +1310,7 @@ def make_sample(form_path: Path, out: Path, noise_db: float) -> None:
     form = load_form(form_path)
     sample = form["sample_answers"]
     if sample["voice"] not in VOICES:
-        raise ValueError(f"'{sample['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{sample['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for text in sample["answers"].values():
         check_tags(text)
 
@@ -1382,7 +1386,7 @@ def field_settings(field: dict) -> dict:
 
 async def listen_form(form: dict, answers: dict[str, bytes], key: str) -> tuple[dict[str, dict], float]:
     """Stream every answer through one session and return what Prisma heard for each field."""
-    import websockets
+    import websockets.exceptions
 
     try:
         ws = await websockets.connect(STT_STREAM_URL, additional_headers=stream_headers(form, key),
@@ -1651,6 +1655,11 @@ def readback_text(form: dict, rows: list[dict]) -> str:
     return text
 
 
+def csv_header(path: Path) -> list[str]:
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        return next(csv.reader(f), [])
+
+
 def write_record(form: dict, rows: list[dict], out: Path) -> tuple[Path, Path]:
     out.mkdir(parents=True, exist_ok=True)
     record = {
@@ -1662,8 +1671,11 @@ def write_record(form: dict, rows: list[dict], out: Path) -> tuple[Path, Path]:
     }
     record_path = out / "record.json"
     record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    csv_path = out / f"{form['form']}.csv"  # one row per filled form; the back office imports this
     columns = ["filled_at", "complete"] + [f["id"] for f in form["fields"]]
+    csv_path, n = out / f"{form['form']}.csv", 1  # one row per filled form; the back office imports this
+    while csv_path.exists() and csv_header(csv_path) != columns:  # the form's fields changed: start a new file
+        n += 1
+        csv_path = out / f"{form['form']}_{n}.csv"
     new = not csv_path.exists()
     with csv_path.open("a", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Indian scripts
         writer = csv.DictWriter(f, fieldnames=columns)
@@ -1711,7 +1723,11 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
 
     today, rows = dt.date.today(), []
     for field in form["fields"]:
-        if field["id"] not in heard:
+        if field["id"] not in heard:  # still a field on the form, so the form isn't complete without it
+            rows.append({"id": field["id"], "label": field["label"], "transcript": "", "value": None,
+                         "status": "no recording", "note": f"{field['id']}.wav is not in the answers folder",
+                         "keyterms_sent": 0, "keyterms_confirmed": 0, "prisma_latency_ms": None})
+            print(f"  {field['id']:<15} {'(no ' + field['id'] + '.wav)':<36} -> {'':<20} no recording")
             continue
         h = heard[field["id"]]
         transcript = " ".join(h["texts"])
@@ -1731,7 +1747,8 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
 
     # What the agent heard, end to end: question, answer, question, answer, ... read-back. For demos and QA.
     gap = bytes(int(0.4 * RATE) * 2)
-    session = b"".join(read_pcm(out / "prompts" / f"{r['id']}.wav") + gap + answers[r["id"]] + gap for r in rows)
+    session = b"".join(read_pcm(out / "prompts" / f"{r['id']}.wav") + gap + answers[r["id"]] + gap
+                       for r in rows if r["id"] in answers)
     write_wav(out / "session.wav", session + read_pcm(readback))
 
     record_path, csv_path = write_record(form, rows, out)

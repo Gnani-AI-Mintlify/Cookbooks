@@ -99,6 +99,7 @@ The `tools` folder holds files the cookbooks share:
 | [tools/dry_run.py](tools/dry_run.py) | Runs cookbooks 01 to 45 for free against a pretend Gnani service (46 to 57 have a `--dry-run` option built in, and 58 onwards have their own `dry_run.py`) | Yes, in the "test it for free" step |
 | [tools/tags.json](tools/tags.json) | The official list of voices and audio tags | No (maintainers only) |
 | [tools/sync_tags.py](tools/sync_tags.py) | Copies that list and the shared code into every program | No (maintainers only) |
+| [tools/test_fixes.py](tools/test_fixes.py) | Free checks that mistakes fixed earlier haven't come back | No (maintainers only) |
 | [tools/client_block.py](tools/client_block.py) | The shared code every program uses to talk to Timbre 3 | No (maintainers only) |
 | [tools/live_check.py](tools/live_check.py) | A quick check against the real service | No (maintainers only) |
 | [tools/make_timbre_samples.py](tools/make_timbre_samples.py) | Remakes the sample recordings of cookbooks 46 to 57 with natural Timbre voices | No (maintainers only) |
@@ -249,7 +250,7 @@ The programs look for a `.env` in their own folder first, then in this main fold
 
 ## Timbre 3 voices
 
-Timbre 3 has 13 voices. Every cookbook uses the same list. Names must be spelled exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
+These cookbooks use 13 of Timbre 3's 34 voices. Every cookbook has the same list. Names must be spelled exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
 
 | Voice | | Voice | |
 |---|---|---|---|
@@ -261,7 +262,7 @@ Timbre 3 has 13 voices. Every cookbook uses the same list. Names must be spelled
 | Prakash | male | Devansh | male |
 | Yashraj | male | | |
 
-You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). Try a few on your own text before you pick one.
+You can listen to all 34 voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). To use one that isn't in the table, add its name to the `VOICES` list near the top of the cookbook's script. In cookbooks 46 to 57, add it to `TIMBRE_VOICES` in `gnani.py` instead. Try a few on your own text before you pick one.
 
 ## Audio tags in one minute
 
@@ -271,7 +272,7 @@ Put a tag in angle brackets where the way of speaking should change. It lasts un
 <giggle> Ten coins? <pauses> You think I'm that cheap?
 ```
 
-Only these 12 tags work: `<coughs>`, `<excited>`, `<exhales>`, `<giggle>`, `<laugh>`, `<pauses>`, `<shouting>`, `<sigh>`, `<slow>`, `<sniffles>`, `<whispers>`, `<yawns>`.
+Only these 13 tags work: `<clears throat>`, `<coughs>`, `<excited>`, `<exhales>`, `<giggle>`, `<laugh>`, `<pauses>`, `<shouting>`, `<sigh>`, `<slow>`, `<sniffles>`, `<whispers>`, `<yawns>`.
 
 - Any other tag, like `<chuckle>` or `<softly>`, is quietly ignored by Gnani, with no error. Every program here checks your tags first and stops if one is wrong, before you pay.
 - `<pauses>` adds about half a second of silence.
@@ -294,14 +295,14 @@ In cookbooks 01 to 45 and 58 to 65, Evon (the AI writing model) is not pretended
 
 ## Pricing
 
-Pay-as-you-go rates from [app.gnani.ai](https://app.gnani.ai), as of 25 Nov 2026. Rates can change, so check there before you plan a budget.
+Pay-as-you-go rates from [app.gnani.ai](https://app.gnani.ai), as of 25 Nov 2026. Prices exclude GST. Rates can change, so check there before you plan a budget.
 
 | Service | What it does | Price | Limit |
 |---|---|---|---|
 | Timbre (`timbre-v3.0`, `timbre-v2.5`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000) | 60 requests a minute |
 | Prisma REST and Batch (`prisma-v3.0`, `prisma-v2.5`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) | 60 requests a minute |
 | Prisma realtime (`prisma-v3.0`, `prisma-v2.5`) | Live speech to text | ₹20 per hour of audio | 20 at the same time |
-| Evon (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input | 1 request a second, 60 a minute; 64K input tokens; 20 tool calls per request |
+| Evon (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input | 1 request a second, 60 a minute; 62K input tokens, 64K input and output together; 20 tool calls per request |
 
 A **token** is roughly a short word or part of a word. Every cookbook's Cost section gives the real characters, audio seconds and tokens of its sample run, so you can work out your own cost. Speaking in a cloned voice (cookbooks 11 and 65) costs the same as Timbre, ₹18 per 10,000 characters. The price of making the clone itself is not published yet, so ask Gnani. See [voice cloning limits](https://docs.gnani.ai/api/VC/limits).
 
@@ -310,10 +311,14 @@ A **token** is roughly a short word or part of a word. Every cookbook's Cost sec
 The cookbooks that write or translate text talk to Evon in the same way you'd talk to OpenAI. So any AI service that offers an "OpenAI-compatible" connection works too. You don't need to change any code. Just change four lines in your `.env` file:
 
 ```bash
-LLM_BASE_URL=https://api.openai.com/v1   # the provider's OpenAI-compatible address
-LLM_MODEL=gpt-4o-mini                    # a model name that provider offers
-LLM_API_KEY=sk-...                       # your key for that provider
-LLM_REASONING_EFFORT=                    # leave empty if the model rejects this setting
+# The provider's OpenAI-compatible address
+LLM_BASE_URL=https://api.openai.com/v1
+# A model name that provider offers
+LLM_MODEL=gpt-4o-mini
+# Your key for that provider
+LLM_API_KEY=sk-...
+# Leave this empty if the model rejects the setting
+LLM_REASONING_EFFORT=
 ```
 
 | Provider | `LLM_BASE_URL` | Notes |
@@ -335,7 +340,7 @@ Good to know:
 ## Good habits
 
 - **Test for free first, then run for real once.** After the real run, check that no audio clip is 0.0 seconds long and the total length looks right.
-- **Use only the 12 tags above, and use them sparingly.** Two or three per paragraph is plenty. Tag the original text, not translations.
+- **Use only the 13 tags above, and use them sparingly.** Two or three per paragraph is plenty. Tag the original text, not translations.
 - **Plan for about 0.08 seconds of audio per character in Hindi.** To fit a time slot, the programs render once, measure, and re-render once a little faster or slower. If a line still runs over, shorten the text.
 - **Make the audio once, then reuse the files.** Quiz clips, toy phrases and training audio are made ahead of time, so playing them costs nothing.
 - **Put limits on anything the public can type into.** The Telegram bot caps messages at 300 characters, with a 10-second wait per user.
@@ -357,7 +362,7 @@ This is normal. It isn't stuck, and only that one line takes longer. If all 4 tr
 - To report a security problem, see [SECURITY.md](SECURITY.md).
 - To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook except 07 on each push, with no API key or credits.
 - The root `requirements.txt` pins the versions last tested. Each cookbook's own `requirements.txt` uses the same versions, so bump them together and re-run every cookbook.
-- `tools/tags.json` holds the Timbre 3 model ID, the 12 tags and the 13 voices, and `tools/client_block.py` holds the API client every script uses. Edit either, then run `python3 tools/sync_tags.py` to update every script. `--check` fails if anything is out of sync or a sample uses an unknown tag.
+- `tools/tags.json` holds the Timbre 3 model ID, the 13 tags and the 13 voices, and `tools/client_block.py` holds the API client every script uses. Edit either, then run `python3 tools/sync_tags.py` to update every script. `--check` fails if anything is out of sync or a sample uses an unknown tag.
 - `tools/key_block.py` holds `load_key()`, which reads `.env`. It is copied into every script the same way. Cookbooks 46 to 57 have their own version in `gnani.py`: keep the 12 copies identical.
 - `tools/client_block.py` also retries empty audio and temporary 429/5xx responses (`TRIES` at the top). Change it there and run `sync_tags.py`.
 - `sync_tags.py` refreshes the "Full script" block (folded at the bottom of each cookbook README) from the script, so edit the script, never the README copy.

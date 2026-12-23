@@ -37,7 +37,7 @@ New agents struggle on live calls and usually only get coaching afterwards. This
 - **One short suggestion.** Evon turns the section into what to do and a line the agent can say, in the agent's language. If the section doesn't fit, nothing is shown.
 - **On screen and in the ear.** Suggestions show in the terminal and on a local web page (`--web`). With `--whisper`, Timbre's `<whispers>` tag speaks the tip quietly into the agent's headset.
 
-Captions and suggestions are saved with personal data masked.
+Captions and suggestions are saved with common formats of personal data masked (phone, account, card, Aadhaar, PAN, email, OTP). Names are not masked.
 
 > **Privacy.** Live call audio is personal data under India's DPDP Act, and RBI guidelines apply to banks. Logs are masked, but the live stream still needs consent and secure handling. The sample call is synthetic.
 
@@ -366,6 +366,7 @@ In production, the audio comes from your phone system instead of a file; see "Fo
 | `[notice] A new release of pip is available` | Nothing is wrong. You can ignore it. |
 | `SSL: CERTIFICATE_VERIFY_FAILED` (Mac) | Open Finder > Applications > the Python 3 folder, double-click **Install Certificates.command**, then run the command again. |
 | `It asks for the key again, or says the key was not accepted` | Use the settings-file method under "If the key step doesn't work" in Step 5. |
+| `!! No suggestion for this line: ...` | The captions work, but Evon could not write a suggestion. The rest of the line says why, for example a key without Evon access. |
 | `Error: playbook folder not found` | Check the folder passed with `--playbook`. |
 | `Error: no playbook sections (## headings in .md files) in` | Write each situation as a `##` section in `.md` files. |
 | `Error: agent assist needs a stereo recording with the agent and customer on separate channels` | Use a stereo recording with the agent and customer on separate channels. |
@@ -456,7 +457,7 @@ It matches each customer sentence to your playbook sections, using keywords in t
 Yes. Prisma transcribes code-mixed speech, and keyword lines can mix scripts.
 
 **Is the call recorded?**
-No audio is saved. Captions and suggestions are logged with personal data masked.
+No audio is saved. Captions and suggestions are logged with common formats of personal data masked. Names stay in the log.
 
 **Can I show it inside our CRM?**
 Yes. The local page uses Server-Sent Events and can be embedded or replaced.

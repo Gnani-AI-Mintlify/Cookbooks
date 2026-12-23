@@ -57,7 +57,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -157,7 +157,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -214,7 +217,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -281,6 +284,9 @@ class Cache:
 
 def load_announcements(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
+    for language, voice in config["voices"].items():
+        if voice not in VOICES:  # otherwise a typo only shows up after earlier announcements are paid for
+            raise ValueError(f"'{voice}' ({language} in {path.name}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for name, by_language in config["announcements"].items():
         if not re.fullmatch(r"[a-z0-9_]+", name):
             raise ValueError(f"Announcement name {name!r} should use only a-z, 0-9 and _ (it becomes a URL).")
@@ -348,7 +354,28 @@ class Proxy(ThreadingHTTPServer):
         super().__init__(address, Handler)
         self.cache, self.index = cache, index
         self.max_chars, self.max_new_per_hour = max_chars, max_new_per_hour
-        self.recent_renders: list[float] = []
+        self.recent_renders: dict[str, float] = {}  # phrase key: when it was made
+        self.limit_lock = threading.Lock()
+
+    def take_slot(self, key: str) -> bool:
+        """Reserve one of this hour's new phrases before it is made, so requests arriving together can't pass the limit.
+        The same phrase asked for several times at once (one per speaker) is made once, so it takes one slot."""
+        with self.limit_lock:
+            now = time.time()
+            self.recent_renders = {k: t for k, t in self.recent_renders.items() if t > now - 3600}
+            if key not in self.recent_renders:
+                if len(self.recent_renders) >= self.max_new_per_hour:
+                    return False
+                self.recent_renders[key] = now
+            return True
+
+    def finish(self, key: str, made: bool) -> None:
+        """Count a phrase that was made; give the slot back if it wasn't."""
+        with self.limit_lock:
+            if made:
+                self.recent_renders[key] = time.time()
+            else:
+                self.recent_renders.pop(key, None)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -415,18 +442,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(400, str(err))
 
         key = cache_key(text, voice, language)
-        if not cache.path(key).exists():
-            hour_ago = time.time() - 3600
-            recent = [t for t in self.server.recent_renders if t > hour_ago]
-            self.server.recent_renders = recent
-            if len(recent) >= self.server.max_new_per_hour:
-                return self.fallback(language, f"over {self.server.max_new_per_hour} new phrases this hour")
+        if not cache.path(key).exists() and not self.server.take_slot(key):
+            return self.fallback(language, f"over {self.server.max_new_per_hour} new phrases this hour")
         try:
             path, was_cached = cache.get(text, voice, language)
         except TimbreError as err:  # no internet, API down, or cache-only: say the generic line instead
+            self.server.finish(key, made=False)
             return self.fallback(language, str(err))
+        except Exception:  # anything else, such as a full disk
+            self.server.finish(key, made=False)
+            raise
         if not was_cached:
-            self.server.recent_renders.append(time.time())
+            self.server.finish(key, made=True)
         status = "hit" if was_cached else "miss"
         print(f"  {status:<8}  {language}  {len(text):3d} chars  {text[:44]}")
         self.send_clip(path, status)

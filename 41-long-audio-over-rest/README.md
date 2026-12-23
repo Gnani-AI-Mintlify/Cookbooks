@@ -512,6 +512,8 @@ python3 transcribe_in_pieces.py compare --audio out/my_report.wav --reference sa
    ffmpeg -i report.m4a -ac 1 -ar 16000 report.wav
    ```
 
+   If your file is already called `report.wav`, give the new one another name, such as `report_16k.wav`: ffmpeg can't write over the file it is reading.
+
 2. **Copy `report.wav` into this folder.**
 3. **Transcribe it** ([Step 5](#step-5-transcribe-the-sample-report-for-real), with `--audio`):
 
@@ -607,12 +609,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Tags only matter in [sample_report.json](sample_report.json), where they change how Timbre 3 speaks a paragraph, like `<exhales> पानी अब भी बढ़ रहा है।`. The effect lasts until the next tag or the end of the paragraph. Prisma doesn't write tags down, and `compare` leaves them out of the right answer.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -701,8 +703,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: 'paragraph_gap_s' must be between 0.2 and 3 seconds.` | The pause between paragraphs is out of range. | Use a number like `0.9`. |
 | `Error: 'noise' needs kind hiss, wind or voices, and snr_db from 0 to 40.` | The `noise` setting is wrong. | See [Change the sample report](#change-the-sample-report), or remove `noise`. |
 | `Error: 'language' in sample_report.json must be one of: ...` | The sample report's language code is wrong. | Use `hi-IN`. |
-| `Error: 'Shivanni' (sample_report.json) is not a Timbre 3 voice. Choose one of: ...` | The voice is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['softly'] in ...` | A tag in [sample_report.json](sample_report.json) is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: 'Shivanni' (sample_report.json) is not a voice this cookbook uses. Choose one of: ...` | The voice is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['softly'] in ...` | A tag in [sample_report.json](sample_report.json) is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Error: Expecting ',' delimiter: line 2 column 19 (char 39)` (or another `Expecting ...` message) | A `.json` file has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with [sample_report.json](sample_report.json). |
 | `Error: sample_report.wav is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recording is already there. Nothing was sent or charged. | Add `--out out/my_report.wav` ([Step 8](#step-8-optional-make-the-sample-report-again)). To replace the sample on purpose, add `--force`. |
 | `words: not checked (no --reference)` | You ran `compare` on your own recording without the right words. | Nothing is wrong; only the times are measured. Add `--reference` to score the words ([how](#check-a-transcript-against-the-right-words)). |
@@ -743,7 +745,7 @@ Everything is in one file, [transcribe_in_pieces.py](transcribe_in_pieces.py). T
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. Here it voices the sample report, and its `run()` and key checks are reused for Prisma. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes: Timbre requests get a beep as long as the text, Prisma REST returns a fixed Hindi sentence, and Prisma Batch jobs finish at once with a fixed transcript. Runs `transcribe_in_pieces.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `read_wav()`, `frame_levels()`, `find_pauses()`, `plan_pieces()`, `split_recording()` | Read the WAV, measure loudness, find pauses and choose the cuts. |
 | `take_turn()`, `rest_request()`, `transcribe_pieces()` | Prisma REST: the shared 1.1 s gate, one request with retries, and the three ways of carrying context. |
 | `prisma()`, `batch_transcribe()` | Prisma Batch, for `compare`: upload, start, poll, download. |
@@ -953,7 +955,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1053,7 +1055,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1110,7 +1115,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1134,7 +1139,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 STT_URL = "https://api.vachana.ai/stt/v3"
@@ -1174,7 +1179,7 @@ def read_wav(path: Path) -> tuple[int, array]:
     with w:
         if w.getsampwidth() != 2 or w.getnchannels() != 1:
             raise ValueError(f"{path.name} must be 16-bit mono WAV. Convert it first: "
-                             f"ffmpeg -i {path.name} -ac 1 -ar 16000 {path.stem}.wav")
+                             f"ffmpeg -i {path.name} -ac 1 -ar 16000 {path.stem}_16k.wav")
         rate = w.getframerate()
         if not 8000 <= rate <= 48000:
             raise ValueError(f"{path.name} is {rate} Hz; use 8,000 to 48,000 Hz (16,000 is plenty for speech).")
@@ -1378,7 +1383,7 @@ def batch_transcribe(path: Path, language: str, fmt: str, key: str, poll: float,
     with open(path, "rb") as f:
         job = prisma("post", BATCH_URL, key, files=[
             ("config", (None, json.dumps(config), "application/json")),
-            ("files", (path.name, f)),  # the extension tells Prisma the format
+            ("files", (path.name, f.read())),  # the extension tells Prisma the format
         ])["job_id"]
     prisma("post", f"{BATCH_URL}/{job}/start", key)  # a job does nothing until it is started
     while True:

@@ -40,7 +40,7 @@ This cookbook is that program. While it runs on your computer, anyone who chats 
 |---|---|---|
 | `/say dadi एक बार की बात है, एक छोटे से गाँव में...` | `/say`, then a character's name, then the text | A **voice note** of that text, spoken in the grandmother's voice, a few seconds later |
 | `/characters` | Show the characters | A list of the six characters (free) |
-| `/tags` | Show the audio tags | A list of the 12 tags people can use (free) |
+| `/tags` | Show the audio tags | A list of the 13 tags people can use (free) |
 
 **The bot has six characters.** Each one has its own voice and language:
 
@@ -346,7 +346,7 @@ Then **send:**
 /tags
 ```
 
-It replies with the 12 audio tags people can use. **Neither command uses your Gnani credits.**
+It replies with the 13 audio tags people can use. **Neither command uses your Gnani credits.**
 
 ### Step 7: Get a voice note
 
@@ -408,7 +408,7 @@ CHARACTERS = {
 | **The name at the start** (`"dadi"`) | What people type after `/say`. | Small letters, no spaces, in quotes. Each name must be different. |
 | `voice` | Which voice reads it. | One of the [13 voices](#the-13-voices). Spelling and capital letters matter. |
 | `language` | The language people should type in. | A code like `hi-IN` (Hindi), `ta-IN` (Tamil), `kn-IN` (Kannada), `bn-IN` (Bengali) or `mr-IN` (Marathi). See [Which languages does this work with?](#which-languages-does-this-work-with) |
-| `style` | A tag the character always uses, which gives it a signature sound. | One of the [12 tags](#add-feelings-with-audio-tags), like `"<whispers>"`, or `""` for none. If someone starts their message with their own tag, theirs replaces this one. |
+| `style` | A tag the character always uses, which gives it a signature sound. | One of the [13 tags](#add-feelings-with-audio-tags), like `"<whispers>"`, or `""` for none. If someone starts their message with their own tag, theirs replaces this one. |
 | `about` | The one-line description that `/characters` shows. | Any short text, in quotes. |
 
 #### Example: what one line means
@@ -471,12 +471,12 @@ Change the number only (leave the `#` and the words after it), save, and restart
 
 Put a tag in angle brackets where the voice should change: `/say akka <giggle> வணக்கம்!`. The effect lasts until the next tag or the end of the message.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -503,15 +503,15 @@ Find the message you see, in the terminal or in Telegram:
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Error: Set TELEGRAM_BOT_TOKEN in your .env file (get one from @BotFather on Telegram).` | The program can't find your bot token. | Follow [Step 4](#step-4-get-a-telegram-bot-token) and check the line starts `TELEGRAM_BOT_TOKEN=`. |
 | A long error that mentions `InvalidToken` | Telegram didn't accept the token: part of it is missing, or it was revoked. | Copy the whole token again from @BotFather into `.env`, then start the bot again. |
-| `Error: Character 'dadi' uses 'Kalpna', which is not a Timbre 3 voice.` | A voice name in `CHARACTERS` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. See [Change the characters](#change-the-characters). |
-| `Error: Character 'dadi' has unknown tag(s) ['wisper'] in its style.` | A `style` tag in `CHARACTERS` is misspelled. | Use one of the [12 tags](#add-feelings-with-audio-tags), or `""` for none. |
+| `Error: Character 'dadi' uses 'Kalpna', which is not a voice this cookbook uses.` | A voice name in `CHARACTERS` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. See [Change the characters](#change-the-characters). |
+| `Error: Character 'dadi' has unknown tag(s) ['wisper'] in its style.` | A `style` tag in `CHARACTERS` is misspelled. | Use one of the [13 tags](#add-feelings-with-audio-tags), or `""` for none. |
 | `Error: Missing field 'style' in an input file.` (or `'voice'`) | A character line is missing that part, or it is misspelled. | Every character needs `voice`, `language`, `style` and `about`. See [The parts of each character line](#the-parts-of-each-character-line). |
 | `SyntaxError` and a line number in `indic_voice_bot.py` | A quote, comma, colon or bracket is missing or extra in a line you changed. | Compare that line with the lines above it, character by character. See [A line to copy](#a-line-to-copy-for-a-new-character). |
 | The bot doesn't answer at all | The program isn't running, or you're chatting with a different bot. | Check the terminal still shows the program running ([Step 5](#step-5-start-the-bot)). Open the exact link BotFather gave you. |
 | Telegram: `Try: /say dadi <whispers> एक बार की बात है...  (see /characters)` | The character name is wrong, or there was no text after it. | Send `/characters` to see the names, then `/say name your text`. |
 | Telegram: `One moment, try again in 7s.` | Each person must wait 10 seconds between voice notes. | Wait, then send it again. To change the wait, see [Change the limits](#change-the-limits). |
 | Telegram: `Please keep it under 300 characters.` | The message is longer than the limit. | Send a shorter message, or [change the limit](#change-the-limits). |
-| Telegram: `I don't know dance. Send /tags for the list.` | The message has a tag that doesn't exist. | Use one of the [12 tags](#add-feelings-with-audio-tags). Nothing was charged. |
+| Telegram: `I don't know dance. Send /tags for the list.` | The message has a tag that doesn't exist. | Use one of the [13 tags](#add-feelings-with-audio-tags). Nothing was charged. |
 | Telegram: `Sorry, I couldn't make that voice note.` and a reason such as `Timbre API returned 401` | Gnani's service refused or failed. A `401` or `403` means the key is wrong or has expired. | For `401` or `403`, copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env` and restart the bot. Otherwise try again in a minute. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -547,7 +547,7 @@ Everything is in one file, [indic_voice_bot.py](indic_voice_bot.py). The main pi
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | `VOICE_NOTE`, `MAX_CHARS`, `COOLDOWN_S` | The output format (OGG Opus) and the two cost guards. |
-| `ALLOWED_TAGS` | The 12 supported tags. |
+| `ALLOWED_TAGS` | The 13 supported tags. |
 | `CHARACTERS` | The cast: voice, language, default style tag and description for each character. |
 | `prepare()` | Adds the character's style tag when the message has none, and lists unknown tags. |
 | `characters()`, `tags()` | Reply to `/start`, `/characters` and `/tags`. Free. |
@@ -691,7 +691,7 @@ load_key()
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -791,7 +791,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -853,7 +856,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -939,7 +942,7 @@ def main() -> None:
     tts = TimbreClient()
     for name, character in CHARACTERS.items():  # fail at startup, not in front of a user
         if character["voice"] not in VOICES:
-            raise ValueError(f"Character '{name}' uses '{character['voice']}', which is not a Timbre 3 voice. "
+            raise ValueError(f"Character '{name}' uses '{character['voice']}', which is not a voice this cookbook uses. "
                              f"Choose one of: {', '.join(VOICES)}.")
         check_unknown = sorted({t for t in TAG_RE.findall(character["style"]) if t not in ALLOWED_TAGS})
         if check_unknown:

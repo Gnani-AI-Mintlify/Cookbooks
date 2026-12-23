@@ -681,14 +681,14 @@ Evon is reached the same way as OpenAI, so any AI service with an "OpenAI-compat
 
 ### Audio tags with a cloned voice
 
-You can put audio tags in angle brackets in the lines, like `<pauses>`, and the program still checks every tag against the list of 12 below. **But in a test, the voice cloning model (`vachana-vc-v1`) didn't read `<excited>` or `<pauses>` aloud, and `<pauses>` added about 0.5 s. Other tags haven't been tested with the cloned voice yet,** so listen before relying on them.
+You can put audio tags in angle brackets in the lines, like `<pauses>`, and the program still checks every tag against the list of 13 below. **But in a test, the voice cloning model (`vachana-vc-v1`) didn't read `<excited>` or `<pauses>` aloud, and `<pauses>` added about 0.5 s. Other tags haven't been tested with the cloned voice yet,** so listen before relying on them.
 
-**Only these 12 tags are accepted:**
+**Only these 13 tags are accepted:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -723,7 +723,7 @@ The program checks the consent, recording and lines before it sends anything, so
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider. Your Gnani key is only sent to Gnani. | Add that provider's key as `LLM_API_KEY`, or put `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
 | `Error: Voice Clone Embeddings returned 403: ...` (or `Prisma` or `Voice Cloned TTS`) | Gnani refused the request. Often your key doesn't have access to that service. | Check on [app.gnani.ai](https://app.gnani.ai) that your key has voice cloning and speech-to-text. A `401` means the key is wrong. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in a line is misspelled or not supported. | Use one of the [12 tags](#audio-tags-with-a-cloned-voice). |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in a line is misspelled or not supported. | Use one of the [13 tags](#audio-tags-with-a-cloned-voice). |
 | `Error: Missing field 'brand' in an input file.` | A field is missing from [consent.json](consent.json) or [campaign.json](campaign.json). | Add the field named in the message. Compare with the examples in [Make it your own](#make-it-your-own). |
 | `skipped: wrong script ..., needs review` | The translation has letters from another language's alphabet. | Fix the line in `translations.json` ([Step 7](#step-7-review-and-fix-the-translations)). |
 | `skipped: tags changed in translation, needs review` | Evon dropped or changed an audio tag. | Fix the line in `translations.json` so it has the same tags as the Hindi. |
@@ -775,7 +775,7 @@ Everything is in one file, [brand_voice_campaign.py](brand_voice_campaign.py). T
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Voice Cloned TTS (a beep as long as the line), a fake Prisma (a fixed transcript) and a fake Voice Clone Embeddings (a fixed vector), runs `brand_voice_campaign.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--translations`. |
 | `AUDIO`, `CLONE_MODEL`, `EMBED_URL`, `STT_URL`, `STT_MODEL` | Output format (44.1 kHz WAV) and the model and endpoint names. |
 | `VOICE_MATCH_MIN`, `WORDS_MATCH_MIN` | The 0.70 and 0.80 thresholds for flagging a clip. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `SCRIPTS`, `wrong_script()` | Which Unicode script each language uses, and a check for letters from another script. |
 | `post()` | Sends a request and retries 429 and 5xx answers with growing waits. |
 | `check_consent()` | Brand, expiry and language checks. |
@@ -973,7 +973,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1073,7 +1073,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1136,7 +1139,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing

@@ -538,12 +538,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change: `KABIR: <laugh> और ये खिलौना 1881 से चल रहा है!`. The effect lasts until the next tag or the end of the line. Tags work in the script and in the intro and outro in [show.json](show.json).
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -673,15 +673,15 @@ The program checks your files before it sends anything to Timbre 3, so most mist
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key after `LLM_API_KEY=` in `.env`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. See [Use another AI model instead of Evon](#use-another-ai-model-instead-of-evon). |
 | `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon (or your other model) refused the request, for example because the key has no Evon access. Nothing has been spent on voices yet. | Check your key at [app.gnani.ai](https://app.gnani.ai), or [skip Evon](#skip-evon-and-write-the-notes-yourself). |
 | `Error: Evon did not return show notes as JSON twice.` | Evon's answer came back in the wrong shape two times. Nothing has been spent on voices yet. | Run again, or [write the notes yourself](#skip-evon-and-write-the-notes-yourself). |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your script or show file is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your script or show file is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: RAHUL is not in show.json` | A host in the script is missing from `hosts` in the show file. | Add them to `hosts` in [show.json](show.json), with the same spelling in CAPITALS. |
 | `Error: Cannot read line (host names must be in CAPITALS, like MEERA:)` | A line in the script doesn't start with `NAME:`. Common causes: a lowercase name (`Meera:`), a space in the name (`MEERA DEVI:`), a space before the colon (`MEERA :`), a lowercase `chapter:`, or an empty `EPISODE:`. | See [the rules for every line](#the-rules-for-every-line). Put `#` in front if it's a note. |
 | `Error: invalid literal for int()` | The `EPISODE:` line isn't a plain number. | Write it as digits only, like `EPISODE: 8`. |
-| `Error: Missing field 'author' in an input file.` (or another name) | A setting is missing from [show.json](show.json). | Add it back. Every setting in [Set up your own show](#set-up-your-own-show) is needed. |
+| `Error: show.json is missing: author.` (or another name) | A setting is missing from [show.json](show.json). | Add it back. Every setting in [Set up your own show](#set-up-your-own-show) is needed. |
 | `Error: Missing field 'summary' in an input file.` | Your `--notes` file has no `summary` (or no `description`). | Add both fields, as in [Skip Evon](#skip-evon-and-write-the-notes-yourself). |
 | `Error: Expecting ',' delimiter: line 7 column 5 ...` (or another `Expecting ...`) | [show.json](show.json) or your notes file has a missing comma, quote or bracket at about that line. | Open the file and compare it with the example in [Set up your own show](#set-up-your-own-show). |
 | `Error: File not found: episode_08.txt` | The file name after `--script` or `--notes` is misspelled, or the file isn't in this folder. | Check the name (including `.txt` or `.json`) and that the file is saved in this folder. |
-| `'Shivani ' is not a Timbre 3 voice` | A voice name in [show.json](show.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `'Shivani ' is not a voice this cookbook uses` | A voice name in [show.json](show.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | The new episode has last week's show notes | You ran a new script into an old episode's `--out` folder, which already had a `notes.json`. | Give each episode its own folder, as in [Step 7](#step-7-make-your-next-episode). |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -722,7 +722,7 @@ Everything is in one file, [produce_episode.py](produce_episode.py). The main pi
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `produce_episode.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so pass `--notes`. |
 | `RATE`, `TARGET_LUFS`, `PEAK_CEILING_DB`, `MP3_KBPS`, `GAP_MS` | Settings: 44.1 kHz, -16 LUFS, -1 dBFS peak ceiling, 96 kbps MP3, and the gap lengths. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `parse_script()` | Reads `TITLE:`, `EPISODE:`, `CHAPTER:` and `HOST:` lines from the episode script. |
 | `NOTES_PROMPT`, `thinking_off()`, `llm_api_key()`, `write_notes()` | Asks Evon (or any OpenAI-compatible model) for the summary and description, as JSON. Retries once if the reply isn't JSON. |
 | `to_floats()`, `to_pcm16()`, `make_chime()` | Convert between WAV bytes and samples, and make the three-note chime. |
@@ -909,7 +909,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1009,7 +1009,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1074,7 +1077,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1359,6 +1362,15 @@ def main() -> None:
     args = parser.parse_args()
 
     show = json.loads(args.show.read_text(encoding="utf-8"))
+    missing = [f for f in ("show", "slug", "author", "language", "hosts", "intro", "outro", "intro_chapter", "outro_chapter", "feed")
+               if f not in show]
+    missing += [f"feed > {f}" for f in ("audio_base_url", "chapters_base_url") if f not in show.get("feed", {})]
+    if missing:  # checked now: some are only used at the end, after every line is paid for
+        raise ValueError(f"{args.show.name} is missing: {', '.join(missing)}.")
+    for host, voice in show["hosts"].items():
+        if voice not in VOICES:
+            raise ValueError(f"'{voice}' ({host} in {args.show.name}) is not a voice this cookbook uses. "
+                             f"Choose one of: {', '.join(VOICES)}.")
     meta, items = parse_script(args.script)
     intro = [{"kind": "line", "cached": True, **line} for line in show["intro"]]
     outro = [{"kind": "line", "cached": True, **line} for line in show["outro"]]
@@ -1381,6 +1393,7 @@ def main() -> None:
     elif notes_path.exists():
         notes = json.loads(notes_path.read_text(encoding="utf-8"))
     else:
+        TimbreClient()  # if GNANI_API_KEY is missing, say so first: every step needs it
         llm_key = llm_api_key()
         missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()] + ([] if llm_key else ["LLM_API_KEY"])
         if missing:

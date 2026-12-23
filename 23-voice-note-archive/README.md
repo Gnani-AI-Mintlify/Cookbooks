@@ -735,12 +735,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the way of speaking should change, like `<sigh>` at the start of the Kannada sample note. The effect lasts until the next tag or the end of the text. Tags count as characters you pay for, angle brackets included.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -803,8 +803,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: out/archive.db does not exist yet. Run the index command first.` | You searched before making the archive, or used a different `--db`. | Run [Step 5](#step-5-index-the-voice-notes-for-real) first, or pass the same `--db` you used for `index`. |
 | `Error: Search for a word of 3 or more letters.` | Every search word was shorter than 3 letters. | Use a longer word, like `GST` or `payment`. |
 | `0 note(s) match 'xyz'.` | No note has that word. | Try another spelling, an English word, or add `--translate`. |
-| `Error: Unknown audio tag(s) ['sighs']` (Step 9) | A tag in the sample notes is misspelled. | Use one of the [12 tags](#audio-tags). |
-| `Error: Yash is not a Timbre 3 voice.` (Step 9) | A voice name in [sample_notes.json](sample_notes.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['sighs']` (Step 9) | A tag in the sample notes is misspelled. | Use one of the [13 tags](#audio-tags). |
+| `Error: Yash is not a voice this cookbook uses.` (Step 9) | A voice name in [sample_notes.json](sample_notes.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: sample_export is the sample that comes with this cookbook, so it was not replaced.` (Step 9) | You ran `make_sample_export.py` without `--out`. The program stopped before sending anything, so nothing was charged. | Add `--out out/my_export`, as in [Step 9](#step-9-optional-rebuild-the-sample-export). Add `--force` only if you really want to replace the sample. |
 
 ## How it works, in one picture
@@ -1038,7 +1038,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1138,7 +1138,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1193,7 +1196,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1295,7 +1298,7 @@ def transcribe_short(path: Path, context: dict, key: str) -> tuple[str, str]:
     if context.get("topic"):
         form["topic"] = context["topic"]
     with open(path, "rb") as f:
-        reply = prisma("post", STT_URL, key, files={"audio_file": (name, f)}, data=form)
+        reply = prisma("post", STT_URL, key, files={"audio_file": (name, f.read())}, data=form)
     return reply.get("transcript", "").strip(), reply.get("detected_language_code") or ""
 
 
@@ -1306,7 +1309,7 @@ def transcribe_long(path: Path, context: dict, key: str, poll: float) -> tuple[s
     with open(path, "rb") as f:
         job = prisma("post", BATCH_URL, key, files=[
             ("config", (None, json.dumps(config), "application/json")),
-            ("files", (path.name, f)),
+            ("files", (path.name, f.read())),
         ])
     job_id = job["job_id"]
     prisma("post", f"{BATCH_URL}/{job_id}/start", key)  # a job does nothing until it is started
@@ -1571,6 +1574,7 @@ def search(args) -> None:
     if not args.db.exists():
         raise ValueError(f"{args.db} does not exist yet. Run the index command first.")
     db = open_db(args.db)
+    args.query = " ".join(args.query)
     queries, usage = [fts_query(args.query)], {"calls": 0, "tokens": 0}
     if args.translate:  # one small Evon call: also look for the English and romanised forms
         forms = ask_evon(evon_client(), usage, QUERY_PROMPT, args.query)
@@ -1609,7 +1613,7 @@ def main() -> None:
     p.set_defaults(func=index)
 
     p = sub.add_parser("search", help="full-text search across every language and script")
-    p.add_argument("query")
+    p.add_argument("query", nargs="+", help="one word or several; a note must contain all of them")
     p.add_argument("--db", type=Path, default=HERE / "out/archive.db")
     p.add_argument("--translate", action="store_true", help="one Evon call: also search the English and romanised forms")
     p.add_argument("--limit", type=int, default=10)

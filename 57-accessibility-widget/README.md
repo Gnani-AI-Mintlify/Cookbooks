@@ -373,7 +373,7 @@ Run `python app.py --help` for the same list.
 | Option | Default | What it does |
 |---|---|---|
 | `--port` | `8790` | port to listen on |
-| `--allowed-origins` | `http://localhost:8790,http://127.0.0.1:8790` | comma-separated websites allowed to use this proxy (default: the local demo only) |
+| `--allowed-origins` | the demo page, on the port you chose | comma-separated websites allowed to use this proxy |
 | `--rate-limit` | `60` | requests per minute per visitor |
 | `--no-translate` | `True` | read the page as it is, without translating |
 | `--simulate` | off | run a self-test without a browser or microphone, then stop |

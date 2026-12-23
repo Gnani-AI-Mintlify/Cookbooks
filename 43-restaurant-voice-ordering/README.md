@@ -749,12 +749,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets in a `say` sentence where the voice should change. The sample reads the order back with `<slow>` and pauses before asking for a yes: `<slow> {name} जी, आपका ऑर्डर है: ... <pauses> क्या मैं ऑर्डर पक्का कर दूँ?`. The effect lasts until the next tag or the end of the sentence.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -810,8 +810,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: turn_1.wav must be 16-bit mono WAV.` | A recording is stereo or in another WAV format. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
 | `Error: turn_1.wav is 34 s; one request takes up to 30 s. Split the turn at a pause.` | A single caller turn is too long. | Cut it into two turns at a pause. |
-| `Error: 'Riya' (voice) is not a Timbre 3 voice. Choose one of: ...` | A voice in [restaurant.json](restaurant.json) or a calls file is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['pause'] in ...` | A tag in one of the sentences is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). Here, `<pauses>`. |
+| `Error: 'Riya' (voice) is not a voice this cookbook uses. Choose one of: ...` | A voice in [restaurant.json](restaurant.json) or a calls file is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['pause'] in ...` | A tag in one of the sentences is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). Here, `<pauses>`. |
 | `Error: "say" has no handoff sentence.` | One of the approved sentences is missing or empty. | Add it under `say` in [restaurant.json](restaurant.json). See [The sentences under `say`](#the-sentences-under-say). |
 | `Error: The menu is empty. ...` | There are no dishes under `menu`. | Add at least one dish ([fields](#the-fields-of-one-dish)). |
 | `Error: Menu id 'Chicken Biryani' must be lowercase letters, numbers and _ only.` | A dish id has capitals or spaces. | Use an id like `chicken_biryani`. |
@@ -872,7 +872,7 @@ Everything is in one file, [take_orders.py](take_orders.py). The main pieces:
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi transcript. Runs `take_orders.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm` with it (the saved Evon decisions are replayed). |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `load_restaurant()`, `load_calls()` | Read the restaurant and calls files and check every dish, price, rule, voice, tag and sentence before anything is sent. |
 | `Cart` class | Every ordering rule. Its public methods (`add_item`, `remove_item`, `suggest_addons`, `set_order_type`, `review_order`, `place_order`, `hand_to_staff`) are the tools Evon can call. |
 | `tool_specs()`, `call_tool()` | Describe the seven tools to Evon in the OpenAI `tools` format, and run one tool call safely. |
@@ -1094,7 +1094,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1194,7 +1194,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1252,7 +1255,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1276,7 +1279,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 SAYINGS = ("readback_delivery", "readback_pickup", "placed_delivery", "placed_pickup", "handoff",

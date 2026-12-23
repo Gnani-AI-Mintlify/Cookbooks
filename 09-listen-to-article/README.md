@@ -500,12 +500,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 You can put a tag in angle brackets in your article where the voice should change, like `<slow>` before an important number. The effect lasts until the next tag or the end of that paragraph.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -564,8 +564,8 @@ The program checks your article before it sends anything, so most mistakes cost 
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: File not found: my_article.md` | There's no file with that name in this folder. | Check the spelling after `--article`, and that the file is saved in this folder. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your article is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
-| `'Shivani ' is not a Timbre 3 voice` | The name after `--voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your article is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
+| `'Shivani ' is not a voice this cookbook uses` | The name after `--voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `The article has no readable text.` | After removing pictures, code and marks, nothing was left to read. | Check the file has ordinary text, not only pictures or code. |
 | A heading shows as `paragraph` in the test, or the `#` marks are read aloud | The heading has no space after the hashes (`##Heading`), or has four or more hashes. | Write `## Heading` with one to three hashes and a space. See [the rules for every line](#the-rules-for-every-line). |
 | The test stops part-way through your article, with fewer lines than expected | A code block was opened with three backticks but never closed, so the rest of the file is skipped. | Add the closing line of three backticks, or remove the opening one. |
@@ -602,7 +602,7 @@ Everything is in one file, [article_to_audio.py](article_to_audio.py). The main 
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `article_to_audio.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `GAP_MS` | The silence lengths around titles, headings and paragraphs. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `split_long()` | Splits paragraphs over 800 characters at sentence ends and carries the active tag across. |
 | `clean_inline()` | Removes Markdown that shouldn't be read aloud. |
 | `parse_article()` | Turns the Markdown file into title, heading and paragraph blocks. |
@@ -730,7 +730,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -830,7 +830,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -890,7 +893,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing

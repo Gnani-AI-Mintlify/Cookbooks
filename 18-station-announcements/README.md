@@ -649,7 +649,7 @@ Audio tags are small instructions in angle brackets, like `<slow>`, that change 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -659,7 +659,7 @@ Tags count as characters you pay for, angle brackets included. If you make a typ
 **Tips for a station loudspeaker:**
 
 - **Use `<slow>` on the opening line only.** It gives "यात्रीगण कृपया ध्यान दें" the measured pace passengers expect. The opening lines came out at about 2.6 s each.
-- **Keep tags out of the announcement wording.** Laughter, sighs and `<excited>` have no place on a station loudspeaker, and the wording passes through Evon, which can drop or translate tags (Kannada most often). The program speaks the wording a little slower instead (speed 0.9).
+- **Keep tags out of the announcement wording.** Laughter, sighs and `<excited>` have no place on a station loudspeaker, and the wording passes through Evon, which can drop or translate tags (Kannada most often). If the platform is noisy, set `BODY_SPEED` to `0.8` for slower speech instead.
 - **Let the program add the silence between languages,** not `<pauses>`. A `<pauses>` tag gives roughly 0.4 to 0.7 s. The program adds exactly 0.8 s, so every announcement sounds the same.
 - **Keep the wording short.** It came out at 0.074 to 0.091 s per character across Hindi, English and Kannada, so a three-language arrival lasts about 40 s. A 60 s announcement repeated every 10 minutes fills the loudspeakers.
 
@@ -710,8 +710,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: invalid literal for int() ...` | A time (`expected` or `scheduled`) isn't written as a 24-hour clock time. | Write it like `15:25`, not `3:25 pm`. |
 | `Error: Invalid isoformat string: ...` | The `as_of` time in the train updates is in the wrong shape. | Write it like `2026-11-23T14:20:00+05:30`. |
 | `Error: File not found: my_trains.json` | The file name after `--feed`, `--station` or `--translations` is misspelled, or the file isn't in this folder. | Check the name (including `.json`) and that the file is saved in this folder. |
-| `'Lakshmi ' is not a Timbre 3 voice` | A voice name in [station.json](station.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['slo']` | A tag is misspelled or not supported. | Fix it using the [list of 12 tags](#audio-tags-for-station-announcements). |
+| `'Lakshmi ' is not a voice this cookbook uses` | A voice name in [station.json](station.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['slo']` | A tag is misspelled or not supported. | Fix it using the [list of 13 tags](#audio-tags-for-station-announcements). |
 | `kn-IN skipped: no translation` (in the train's line) | You used `--translations` and that file has no translation for this announcement. | Add it to your translations file ([how](#use-your-own-translations-instead-of-evon)), or run without `--translations` so Evon writes it. |
 | `kn-IN skipped: numbers changed in translation, needs review` | Evon got a number wrong twice, so that language was left out rather than announce a wrong platform or time. | Write that translation yourself in `out/announcements/translations.json`, with the numbers matching the English, and run again. |
 | `Error: ... is not 24000 Hz 16-bit mono; delete the phrase cache and re-run.` | A saved audio piece in `phrase_cache` is in the wrong format. | Delete the `out/announcements/phrase_cache` folder and run again. It will re-speak (and re-bill) those pieces. |
@@ -749,8 +749,8 @@ Everything is in one file, [make_announcements.py](make_announcements.py). The m
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (longer at `speed` 0.9), runs `make_announcements.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so pass `--translations`. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (longer at `speed` 0.8), runs `make_announcements.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so pass `--translations`. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `LANGUAGE_NAMES`, `PROMPT` | The languages Evon can write, and the instructions it gets. |
 | `body_text()` | Fills an English template and spaces out the train number. |
 | `numbers()`, `tidy()` | The number check, and the fix for Evon's two common slips. |
@@ -835,7 +835,7 @@ if path.exists():
     return path
 ```
 
-Bodies render at `speed=0.9`, a little slower than normal, so they carry over platform noise. Each announcement is then joined as: chime, 0.4 s of silence, then each language's intro and body, with 0.8 s between languages. The chime is a soft three-note tone made in Python, so there is no audio file to license.
+Bodies render at `BODY_SPEED`, normal speed (`1.0`). Set it to `0.8` for a noisy platform: Timbre 3 supports only 0.8, 1.0 and 1.2. Each announcement is then joined as: chime, 0.4 s of silence, then each language's intro and body, with 0.8 s between languages. The chime is a soft three-note tone made in Python, so there is no audio file to license.
 
 ### Step 6: Schedule the plays
 
@@ -939,7 +939,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1039,7 +1039,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1096,7 +1099,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1124,7 +1127,7 @@ LANGUAGE_NAMES = {
     "gu-IN": "Gujarati", "pa-IN": "Punjabi",
 }
 SOURCE_LANGUAGE = "en-IN"  # templates are written in English; every other language comes from Evon
-BODY_SPEED = 0.9  # a little slower than normal speech, so it carries over platform noise
+BODY_SPEED = 1.0  # 0.8, 1.0 or 1.2; try 0.8 if the platform is noisy
 GAP_AFTER_CHIME, GAP_BETWEEN_LANGUAGES, GAP_BETWEEN_ANNOUNCEMENTS = 0.4, 0.8, 5.0  # seconds
 
 PROMPT = (
@@ -1320,6 +1323,7 @@ def main() -> None:
         translations = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
         missing_text = any(body not in translations.get(lang, {}) for lang in needs_llm for _, body in jobs)
         if missing_text:
+            TimbreClient()  # if GNANI_API_KEY is missing, say so first: every step needs it
             llm_key = llm_api_key()
             missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()] + ([] if llm_key else ["LLM_API_KEY"])
             if missing:

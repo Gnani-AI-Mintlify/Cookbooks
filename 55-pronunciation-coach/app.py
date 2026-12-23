@@ -71,7 +71,7 @@ REPORT = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pronunciatio
 .w{{display:inline-block;margin:.15rem;padding:.15rem .45rem;border-radius:8px;font-size:1.5rem}}
 .ok{{background:#e3f7e8}}.missed{{background:#ffe3e3;text-decoration:line-through}}.wrong{{background:#fff1cc}}.extra{{background:#eee;color:#777}}
 small{{display:block;font-size:.7rem;color:#555}} audio{{width:100%}} h2{{margin-top:1.6rem}}</style></head><body>
-<h1>{text}</h1><p>{meaning}</p>
+<h1>{text}</h1><p><i>{roman}</i></p><p>{meaning}</p>
 <h2>Score: {score}% of words understood</h2>
 <p>{words}</p>
 <p>Green: said clearly. Red: missed. Yellow: heard as something else. Grey: extra word.</p>
@@ -80,7 +80,7 @@ small{{display:block;font-size:.7rem;color:#555}} audio{{width:100%}} h2{{margin
 <p>Your attempt</p><audio controls src="{attempt}"></audio>
 {shadow}
 <h2>Tips</h2><p>{summary}</p><ul>{tips}</ul><p>{encouragement}</p>
-<p>You said: “{heard}”</p>
+<p>You said: “{heard}” <i>{heard_roman}</i></p>
 </body></html>"""
 
 
@@ -99,10 +99,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
-    phrases = json.loads((HERE / "data" / "phrases.json").read_text(encoding="utf-8"))
+    phrases = gnani.load_json(HERE / "data" / "phrases.json")
     if args.list:
         for pid, p in phrases.items():
-            print(f"  {pid}  [{p['language']}]  {p['text']}  ({p['meaning']})")
+            print(f"  {pid}  [{p['language']}]  {p['text']}  {gnani.romanise(p['text'])}  ({p['meaning']})")
         return
     if args.phrase not in phrases:
         raise gnani.GnaniError(f"Error: unknown phrase '{args.phrase}'. Run with --list to see them.")
@@ -115,8 +115,10 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"Phrase: {phrase['text']}  ({phrase['meaning']})")
+    print(f"        {gnani.romanise(phrase['text'])}")
     speed = 0.8 if args.slow else 1.0
-    ref_path = out_dir / f"reference_{speed}.wav"
+    # The voice and the words are part of the name, so changing either makes a new clip.
+    ref_path = out_dir / f"reference_{args.voice}_{speed}_{gnani.file_hash(phrase['text'])[:6]}.wav"
     if ref_path.is_file() and not args.dry_run:
         reference, _ = gnani.load_audio(ref_path, 24000)
     else:
@@ -139,13 +141,16 @@ def main() -> None:
     # No keyterms here on purpose: they would nudge the recogniser towards the right words and hide mistakes.
     heard = client.stt(gnani.wav_bytes(attempt, SAMPLE_RATE), language=lang, fmt="verbatim", mock_text=mock).get("transcript", "")
     print(f"Heard: {heard or '(nothing)'}")
+    if heard:
+        print(f"       {gnani.romanise(heard)}")
 
     words = align(phrase["text"], heard)
     target_count = sum(1 for w in words if w["status"] != "extra")
     score = round(100 * sum(1 for w in words if w["status"] == "ok") / max(1, target_count))
     for w in words:
         mark = {"ok": "ok   ", "missed": "MISSED", "wrong": "HEARD ", "extra": "extra "}[w["status"]]
-        print(f"  {mark} {w['word']}" + (f"  (heard: {w['heard']})" if w.get("heard") else ""))
+        print(f"  {mark} {w['word']}  {gnani.romanise(w['word'])}"
+              + (f"  (heard: {w['heard']}  {gnani.romanise(w['heard'])})" if w.get("heard") else ""))
     print(f"Score: {score}% of words understood")
 
     work = [w["word"] for w in words if w["status"] in ("missed", "wrong")]
@@ -174,8 +179,10 @@ def main() -> None:
         print(f"  tip for {t.get('word')}: {t.get('tip')}")
 
     word_html = "".join(f'<span class="w {w["status"]}">{html.escape(w["word"])}'
-                        + (f'<small>heard: {html.escape(w["heard"])}</small>' if w.get("heard") else "") + "</span>" for w in words)
-    page = REPORT.format(text=html.escape(phrase["text"]), meaning=html.escape(phrase["meaning"]), score=score, words=word_html,
+                        f'<small>{html.escape(gnani.romanise(w["word"]))}</small>'
+                        + (f'<small>heard: {html.escape(w["heard"])} ({html.escape(gnani.romanise(w["heard"]))})</small>' if w.get("heard") else "") + "</span>" for w in words)
+    page = REPORT.format(text=html.escape(phrase["text"]), roman=html.escape(gnani.romanise(phrase["text"])),
+                         heard_roman=html.escape(gnani.romanise(heard)), meaning=html.escape(phrase["meaning"]), score=score, words=word_html,
                          ref=ref_path.name, attempt="attempt.wav", shadow=shadow_html,
                          summary=html.escape(tips.get("summary", "")), encouragement=html.escape(tips.get("encouragement", "")),
                          tips="".join(f"<li><b>{html.escape(str(t.get('word', '')))}</b>: {html.escape(str(t.get('tip', '')))}</li>"

@@ -91,8 +91,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    gnani.load_env()  # first, because --webhook takes its default from DISPATCH_WEBHOOK_URL in .env
     args = build_parser().parse_args()
-    gnani.load_env()
     mpath = Path(args.manifest)
     if not mpath.is_file():
         raise gnani.GnaniError(f"Error: manifest not found: {mpath}")
@@ -160,9 +160,12 @@ def main() -> None:
             print(f"  driver hears: {say}")
     events_f.close()
     if exceptions:
-        with open(out_dir / "exceptions.csv", "w", newline="", encoding="utf-8-sig") as f:
+        path = out_dir / "exceptions.csv"  # added to on every run, like dispatch_events.jsonl
+        new = not path.exists()
+        with open(path, "a", newline="", encoding="utf-8-sig" if new else "utf-8") as f:
             w = csv.DictWriter(f, fieldnames=["order_id", "driver", "type", "route_to", "detail", "transcript"])
-            w.writeheader()
+            if new:
+                w.writeheader()
             w.writerows(exceptions)
     print(f"\nDone: {len(items)} update(s), {len(exceptions)} exception(s). Files in {out_dir}")
     gnani.print_usage(client.usage, args.dry_run)

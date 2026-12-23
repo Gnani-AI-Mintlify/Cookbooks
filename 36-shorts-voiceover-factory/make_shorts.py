@@ -48,7 +48,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -148,7 +148,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -213,7 +216,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -242,7 +245,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -275,8 +278,8 @@ def load_scripts(path: Path, only: list[str] | None) -> dict:
     if not isinstance(batch["language"], str) or not LANGUAGE_RE.match(batch["language"]):
         raise ValueError(f'"language" in {path.name} is not a language code. Write it like "hi-IN" or "en-IN".')
     speed = batch.get("speed", 1.0)
-    if isinstance(speed, bool) or not isinstance(speed, (int, float)) or not MIN_SPEED <= speed <= MAX_SPEED:
-        raise ValueError(f'"speed" in {path.name} must be a number from {MIN_SPEED} to {MAX_SPEED}, like 1.0.')
+    if isinstance(speed, bool) or not isinstance(speed, (int, float)) or speed not in SPEEDS:
+        raise ValueError(f'"speed" in {path.name} must be 0.8, 1.0 or 1.2, without quotes.')
     batch["speed"] = float(speed)
     words = batch.get("caption_words", 4)
     if isinstance(words, bool) or not isinstance(words, int) or not 1 <= words <= 8:
@@ -315,7 +318,7 @@ def load_scripts(path: Path, only: list[str] | None) -> dict:
                 raise ValueError(f"{vid} has a sentence of {len(sentence)} characters. Split it into shorter "
                                  f"sentences (up to {MAX_SENTENCE}).")
         # A rough guard so a script that can never fit isn't paid for. The real check is measured later.
-        spoken = len(TAG_RE.sub("", script)) * SECONDS_PER_CHAR / MAX_SPEED
+        spoken = len(TAG_RE.sub("", script)) * SECONDS_PER_CHAR / SPEEDS[-1]
         if spoken > length * 1.25:
             fits = int(length / SECONDS_PER_CHAR)
             raise ValueError(f"{vid} is about {len(script)} characters, which takes about {spoken:.0f} s to say even "
@@ -378,9 +381,9 @@ def voice_sentences(client: TimbreClient, manifest: dict, folder: Path, video: d
     """Voice every sentence of one script at one speed. Returns (sentence, trimmed speech), rate, billable."""
     parts, rate, billable = [], None, 0
     for n, sentence in enumerate(sentences_of(video["script"]), start=1):
-        path = folder / "sentences" / f"{n:02d}.wav"
+        path = folder / "sentences" / f"{n:02d}_x{speed}.wav"  # each speed has its own clip, so both are kept for a re-run
         entry = {"text": sentence, "voice": batch["voice"], "language": batch["language"], "speed": speed}
-        key = f"{video['id']}/{n:02d}"
+        key = f"{video['id']}/{path.name}"
         if manifest.get(key) != entry or not path.exists():  # only new or changed text is paid for
             client.synthesize(sentence, voice=batch["voice"], model=MODEL, language=batch["language"],
                               speed=speed, audio_config=AUDIO, output_file=path)
@@ -519,12 +522,13 @@ def make_short(video: dict, batch: dict, client: TimbreClient, manifest: dict, o
     speed = batch["speed"]
     parts, rate, billable = voice_sentences(client, manifest, folder, video, batch, speed)
     spare = spare_time(parts, rate, length)
-    for _ in range(2):  # speech doesn't shrink exactly in step with speed, so allow a second, smaller nudge
-        if spare >= 0 or speed >= MAX_SPEED:
+    for _ in range(2):  # from 0.8, 1.0 may not be enough, so allow a second step to 1.2
+        if spare >= 0 or speed >= SPEEDS[-1]:
             break
-        # Over the slot: voice it again, faster, by just enough (plus 2% so it lands inside).
+        # Over the slot: voice it again at the next speed that should fit (with 2% to spare).
         speech = sum(len(s) for _, s in parts) / rate
-        speed = round(min(MAX_SPEED, speed * speech / (speech + spare) * 1.02), 2)
+        need = speed * speech / max(0.1, speech + spare) * 1.02
+        speed = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
         parts, rate, more = voice_sentences(client, manifest, folder, video, batch, speed)
         billable += more
         spare = spare_time(parts, rate, length)

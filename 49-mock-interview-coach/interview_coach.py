@@ -67,7 +67,10 @@ def main() -> None:
     path = Path(args.interview)
     if not path.is_file():
         raise gnani.GnaniError(f"Error: interview file not found: {path}")
-    iv = json.loads(path.read_text(encoding="utf-8"))
+    iv = gnani.load_json(path)
+    if not args.mic and not any((Path(args.answers) / f"{q['id']}.wav").is_file() for q in iv["questions"]):
+        raise gnani.GnaniError(f"Error: no answers found in {args.answers}. It needs a recording for each question, named "
+                               f"{', '.join(q['id'] + '.wav' for q in iv['questions'])}.")
     language, voice = iv.get("language", "en-IN"), iv.get("voice", "Harshad")
     client = gnani.Gnani(dry_run=args.dry_run)
     llm = gnani.LLM(dry_run=args.dry_run, usage=client.usage, mock=mock_feedback)

@@ -478,7 +478,7 @@ The rules:
 
 - **Put units in `\text{ }`**, like `20\ \text{N}`. Without it, `N` is read as the letter "एन". `\ ` (a backslash and a space) just keeps a gap on the printed page; nothing is said for it.
 - **Units in ordinary sentences are said in full too.** After a number, `5cm`, `5 सेमी` and `5 से.मी.` all become "5 सेंटीमीटर", so the voice never spells out a short form as "से-मी". The same goes for mm, km, m, kg, g, mL, Hz, Pa and °C and their Hindi short forms (मिमी, किमी, मी, किग्रा, ग्रा, मिली, ली). Add more to `"unit_short"` in `WORDS`.
-- **A fraction or root with more than one term inside** is read with a clear start and end ("भिन्न शुरू ... भिन्न ख़त्म"), so the student knows exactly where it stops.
+- **A fraction, root or power with more than one item inside, or a fraction or root with something right beside it,** is read with a clear start and end ("भिन्न शुरू ... भिन्न ख़त्म"), so the student knows exactly where it stops. That is how `\frac{1}{2}mv^2` and `\frac{1}{2mv^2}` sound different.
 - **Numbers are kept as digits.** Timbre says "0.08" as "शून्य दशमलव शून्य आठ".
 - **Capital and small letters sound the same** (`m` and `M` are both "एम"). If both appear in one formula, say which is which in the sentence around it.
 - **Symbols the program doesn't know yet** (like `<` or `\beta`) stop prepare with a message naming the symbol, before anything is charged. Add them to `"maths"` in `WORDS` near the top of [make_talking_book.py](make_talking_book.py): for example `"<": "से कम"`. Units go in `"units"` the same way, like `"lbs": "पाउंड"`.
@@ -565,18 +565,18 @@ Changes you make here are lost if you run prepare again on the same folder, so f
 
 ### Change the voice or speed
 
-Add `--voice` to the render command to pick another voice, and `--speed` (from 0.85 to 1.15) to make it slower or faster. For example:
+Add `--voice` to the render command to pick another voice, and `--speed` to make it slower (`0.8`) or faster (`1.2`). For example:
 
 **Windows:**
 
 ```powershell
-python make_talking_book.py render --voice Kalpana --speed 0.9
+python make_talking_book.py render --voice Kalpana --speed 0.8
 ```
 
 **Mac:**
 
 ```bash
-python3 make_talking_book.py render --voice Kalpana --speed 0.9
+python3 make_talking_book.py render --voice Kalpana --speed 0.8
 ```
 
 All clips are made again, because each one changes. Many blind students who use screen readers every day prefer fast speech; the speed buttons in VLC or a phone player let each student choose, without making the clips again.
@@ -601,12 +601,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 The program already puts `<slow>` in front of every equation. You can add tags in your chapter or in `spoken.json` too, like `<pauses>` before the answer to a question. The effect lasts until the next tag or the end of the clip.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -665,13 +665,13 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Line 9 of my_chapter.md: the maths $\frac{a}{b$ has a { with no matching }.` | A `{` or `(` isn't closed, or a `}` or `)` was never opened. | Count the brackets in that maths. |
 | `Error: Line 9 of my_chapter.md has an empty pair of $ signs.` | `$$` appears inside a sentence, or `$ $` has nothing in it. | Remove the empty pair, or put the maths between them. |
 | `Error: Language ta-IN has no fixed words yet. ...` | `--language` isn't `hi-IN` or `en-IN`. | Use one of those, or [add the language](#add-another-language). |
-| `Error: 'Shivanii' (--voice) is not a Timbre 3 voice. Choose one of: ...` | The voice name is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
-| `Error: --speed must be between 0.85 and 1.15.` | The speed is too slow or too fast. | Pick a number from 0.85 to 1.15. |
+| `Error: 'Shivanii' (--voice) is not a voice this cookbook uses. Choose one of: ...` | The voice name is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: --speed must be 0.8, 1.0 or 1.2.` | Timbre 3 has only these three speeds. | Pick one of them. |
 | `Error: b06 in spoken.json still has $, \ or \| in its text. ...` | An edited line in `spoken.json` still has maths or table symbols. | Write it out in words ([how](#fix-a-line-before-it-is-voiced)). |
 | `Error: b04 in spoken.json has no text to speak.` | A `"text"` in `spoken.json` is empty. | Put the words back, or run prepare again. |
 | `Error: Expecting ',' delimiter: line 9 column 25 ...` (or another `Expecting ...` message) | `spoken.json` has a punctuation mistake near that line after an edit: a missing quote or comma. | Compare that line with the [example](#fix-a-line-before-it-is-voiced), or run prepare again to start fresh. |
 | `Error: Missing field 'language' in an input file. ...` | A name the program needs was deleted from `spoken.json`. | Run prepare again to start fresh. |
-| `Error: Unknown audio tag(s) ['slw'] ...` | A tag in the chapter or `spoken.json` is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['slw'] ...` | A tag in the chapter or `spoken.json` is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | The Hindi sounds wrong, or is read like English | The chapter is Hindi typed in English letters, or a symbol is outside the `$` signs. | Write Hindi in Hindi script and put all maths between `$` signs. See [Which languages does this work with?](#which-languages-does-this-work-with) |
@@ -706,7 +706,7 @@ Everything is in one file, [make_talking_book.py](make_talking_book.py). The mai
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text. Runs `make_talking_book.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `WORDS` | Per language: the fixed words (table, row, page, labels) and the maths vocabulary. |
 | `MathsReader`, `say_maths()` | A small recursive reader for school LaTeX: numbers, letters, operators, `\frac`, `\sqrt`, `^`, `_`, brackets, Greek letters and `\text{}` units. |
 | `parse_chapter()` | Markdown into blocks: heading, paragraph, list, table (with caption), equation, figure, and page markers. |
@@ -766,11 +766,12 @@ A heading's section runs until the next heading of the same or a higher level, s
 
 ### Clips made once
 
-`audio/manifest.json` maps each clip file to the exact text, voice, language and speed it was made with. `render_clip()` skips a clip whose entry matches, and copies an identical clip under a new number when a block was added above it:
+`audio/manifest.json` maps each clip file to the exact text, voice, language and speed it was made with. `render_clip()` skips a clip whose entry matches, and a block added above shifts every number after it. So before anything is voiced, `reuse_moved_clips()` finds the clips that only moved, reads them all, then writes them under their new numbers:
 
 ```python
-for name, other in manifest.items():  # a paragraph added above shifts the numbers: reuse, don't pay again
-    if name != path.name and {k: other.get(k) for k in entry} == entry and (path.parent / name).exists():
+for path, (audio, entry) in moved.items():
+    path.write_bytes(audio)
+    manifest[path.name] = entry
 ```
 
 The manifest is written in a `finally`, so a run that stops halfway keeps what it has already paid for.
@@ -802,7 +803,7 @@ The program has two commands. Type the command name right after `make_talking_bo
 | `--spoken` | `out/book/spoken.json` | The checked spoken text |
 | `--out` | the folder `spoken.json` is in | Where to save the talking book |
 | `--voice` | `Shivani` | One of the 13 voices |
-| `--speed` | normal | From 0.85 to 1.15 |
+| `--speed` | normal | 0.8, 1.0 or 1.2 |
 | `--template` | `ncc_template.html` | The look of the navigation page |
 
 Defaults are found next to the script, so it runs from any folder.
@@ -888,7 +889,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -988,7 +989,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1047,7 +1051,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1071,7 +1075,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # The fixed words the program adds around the chapter's own text, and how it says maths, per language.
@@ -1094,7 +1098,8 @@ WORDS = {
         "frac": "{top} बटा {bottom}", "frac_long": "भिन्न शुरू, {top}, बटा, {bottom}, भिन्न ख़त्म",
         "sqrt": "{x} का वर्गमूल", "sqrt_long": "वर्गमूल शुरू, {x}, वर्गमूल ख़त्म",
         "squared": "{x} का वर्ग", "cubed": "{x} का घन",
-        "power": "{x} की घात {n}", "sub": "{x} {n}",
+        "power": "{x} की घात {n}", "power_long": "{x} की घात शुरू, {n}, घात ख़त्म",
+        "sub": "{x} {n}", "sub_long": "{x} पादांक शुरू, {n}, पादांक ख़त्म",
         "unit_squared": "वर्ग {u}", "unit_cubed": "घन {u}", "per": "प्रति",
         "letters": {"A": "ए", "B": "बी", "C": "सी", "D": "डी", "E": "ई", "F": "एफ़", "G": "जी", "H": "एच",
                     "I": "आई", "J": "जे", "K": "के", "L": "एल", "M": "एम", "N": "एन", "O": "ओ", "P": "पी",
@@ -1126,7 +1131,9 @@ WORDS = {
         },
         "frac": "{top} over {bottom}", "frac_long": "start fraction, {top}, over, {bottom}, end fraction",
         "sqrt": "the square root of {x}", "sqrt_long": "start root, {x}, end root",
-        "squared": "{x} squared", "cubed": "{x} cubed", "power": "{x} to the power {n}", "sub": "{x} {n}",
+        "squared": "{x} squared", "cubed": "{x} cubed", "power": "{x} to the power {n}",
+        "power_long": "{x} to the power, start, {n}, end power",
+        "sub": "{x} {n}", "sub_long": "{x} subscript, start, {n}, end subscript",
         "unit_squared": "square {u}", "unit_cubed": "cubic {u}", "per": "per",
         "letters": {c: c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
         "units": {"N": "newton", "Pa": "pascal", "m": "metre", "cm": "centimetre", "mm": "millimetre",
@@ -1150,7 +1157,7 @@ def words_for(language: str) -> dict:
 # ---------------------------------------------------------------------------
 
 TEXT_RE = re.compile(r"\\(?:text|mathrm)\s*\{([^{}]*)\}")
-MATHS_TOKEN = re.compile(r"\x01\d+\x01|\d+(?:\.\d+)?|\\[A-Za-z]+|\\.|[A-Za-z]|[^\x00-\x7F\s×÷Ω°]+|\S")
+MATHS_TOKEN = re.compile(r"\x01\d+\x01|\d{1,3}(?:,\d{2,3})*,\d{3}(?![\d,])(?:\.\d+)?|\d+(?:\.\d+)?|\\[A-Za-z]+|\\.|[A-Za-z]|[^\x00-\x7F\s×÷Ω°]+|\S")
 SKIP = {"\\ ", "\\,", "\\;", "\\!", "\\quad", "\\left", "\\right"}  # spacing and sizing: nothing to say
 
 
@@ -1198,14 +1205,27 @@ class MathsReader:
         return out
 
     def compound(self, words: list[str]) -> bool:
-        """True if a fraction's top or bottom, or a root, holds more than one term, like a + b."""
-        ops = {self.w["maths"][k] for k in ("=", "+", "-", "×", "÷", "/")}
-        return any(word in ops for word in words)
+        """True if a fraction's top or bottom, a root or a power holds more than one item, like a + b, 2gh or v^2.
+        A number with its unit, like 20 newton or 0.08 square metre, is one item."""
+        names = list(self.w["units"].values())
+        units = {self.w["per"], *names, *(self.w[k].format(u=u) for k in ("unit_squared", "unit_cubed") for u in names)}
+        rest = words[1:] if words and words[0][0].isdigit() else words
+        if all(word in units for word in rest):
+            return False
+        return len(words) > 1 or " " in words[0]
 
-    def wrap(self, key: str, **parts: list[str]) -> str:
-        """\\frac and \\sqrt. With more than one term inside, the start and end are said too, so the
-        student knows exactly where the fraction or root begins and ends."""
-        long = any(self.compound(p) for p in parts.values())
+    def beside(self, start: int) -> bool:
+        """True if the item that began at token start has another item right next to it, as in \\frac{1}{2}m or g\\sqrt{h}."""
+        def is_item(t: str | None) -> bool:
+            return t is not None and not t.startswith("\x01") and (t.isalnum() or t[0].isdigit() or t[0] == "\\" and
+                                                                   t not in ("\\times", "\\cdot", "\\div", "\\%"))
+        before = self.tokens[start - 1] if start else None
+        return is_item(self.peek()) or self.peek() in ("(", "{", "^") or is_item(before) or before in (")", "}")
+
+    def wrap(self, key: str, start: int, **parts: list[str]) -> str:
+        """\\frac and \\sqrt. With more than one item inside, or an item right beside it, the start and end are
+        said too, so the student knows exactly where the fraction or root begins and ends."""
+        long = self.beside(start) or any(self.compound(p) for p in parts.values())
         return self.w[key + ("_long" if long else "")].format(**{k: " ".join(v) for k, v in parts.items()})
 
     def group(self) -> list[str]:
@@ -1217,7 +1237,7 @@ class MathsReader:
 
     def atom(self) -> tuple[list[str], list[str]]:
         """Words for the next item, and the unit words if it is a unit (so a power can say "square metre")."""
-        t = self.take()
+        start, t = self.pos, self.take()
         w = self.w
         if t == "{":
             return self.expr("}"), []
@@ -1231,9 +1251,9 @@ class MathsReader:
             return self.units(self.texts[int(t.strip("\x01"))])
         if t == "\\frac":
             top, bottom = self.group(), self.group()
-            return [self.wrap("frac", top=top, bottom=bottom)], []
+            return [self.wrap("frac", start, top=top, bottom=bottom)], []
         if t == "\\sqrt":
-            return [self.wrap("sqrt", x=self.group())], []
+            return [self.wrap("sqrt", start, x=self.group())], []
         if t in ("\\text", "\\mathrm"):
             raise self.fail(f"has {t} without {{ }} around its words.")
         if t in w["maths"]:
@@ -1265,9 +1285,10 @@ class MathsReader:
     def with_powers(self, words: list[str], unit: list[str]) -> list[str]:
         while self.peek() in ("^", "_"):
             op = self.take()
-            n_text = " ".join(self.group())
+            n_words = self.group()
+            n_text, long = " ".join(n_words), "_long" if self.compound(n_words) else ""
             if op == "_":
-                words = [self.w["sub"].format(x=" ".join(words), n=n_text)]
+                words = [self.w["sub" + long].format(x=" ".join(words), n=n_text)]
             elif unit and n_text in ("2", "3"):  # m^2 is "square metre": the power goes on the last unit
                 key = "unit_squared" if n_text == "2" else "unit_cubed"
                 words = words[:-1] + [self.w[key].format(u=words[-1])]
@@ -1275,7 +1296,7 @@ class MathsReader:
             else:
                 key = {"2": "squared", "3": "cubed"}.get(n_text)
                 words = [self.w[key].format(x=" ".join(words)) if key
-                         else self.w["power"].format(x=" ".join(words), n=n_text)]
+                         else self.w["power" + long].format(x=" ".join(words), n=n_text)]
                 unit = []
         return words
 
@@ -1547,10 +1568,15 @@ def split_long(text: str, max_chars: int = MAX_CHARS) -> list[str]:
     return carried
 
 
+def clip_entry(block: dict, voice: str, language: str, speed: float | None) -> dict:
+    """Everything that decides how a clip sounds. The same entry means the saved clip can be used again."""
+    return {"text": with_page(block, WORDS[language]), "voice": voice, "language": language, "speed": speed}
+
+
 def render_clip(client: TimbreClient, manifest: dict, path: Path, block: dict, voice: str,
                 language: str, speed: float | None) -> int:
     """Voice one block into one clip. Returns billable characters: 0 if this text was already voiced."""
-    entry = {"text": with_page(block, WORDS[language]), "voice": voice, "language": language, "speed": speed}
+    entry = clip_entry(block, voice, language, speed)
     old = manifest.get(path.name, {})
     if {k: old.get(k) for k in entry} == entry and path.exists():
         return 0
@@ -1571,6 +1597,22 @@ def render_clip(client: TimbreClient, manifest: dict, path: Path, block: dict, v
     write_wav(path, params, b"".join(frames))
     manifest[path.name] = entry
     return billable
+
+
+def reuse_moved_clips(manifest: dict, wanted: dict[Path, dict]) -> None:
+    """A paragraph added above shifts every number after it. Copy each clip that only moved to its new place,
+    reading them all before any is overwritten, so only the new paragraph is paid for."""
+    fields = ("text", "voice", "language", "speed")
+    have = {json.dumps({k: old.get(k) for k in fields}): name for name, old in manifest.items()}
+    moved = {}
+    for path, entry in wanted.items():
+        name = have.get(json.dumps({k: entry[k] for k in fields}))
+        now = {k: manifest.get(path.name, {}).get(k) for k in fields}
+        if name and (now != entry or not path.exists()) and (path.parent / name).exists():
+            moved[path] = ((path.parent / name).read_bytes(), entry)
+    for path, (audio, entry) in moved.items():
+        path.write_bytes(audio)
+        manifest[path.name] = entry
 
 
 # ---------------------------------------------------------------------------
@@ -1632,8 +1674,8 @@ def m3u8(title: str, clips: list[dict], prefix: str) -> str:
 def render(args) -> None:
     spoken = load_spoken(args.spoken)
     check_voice(args.voice, "--voice")
-    if args.speed is not None and not MIN_SPEED <= args.speed <= MAX_SPEED:
-        raise ValueError(f"--speed must be between {MIN_SPEED} and {MAX_SPEED}.")
+    if args.speed is not None and args.speed not in SPEEDS:
+        raise ValueError("--speed must be 0.8, 1.0 or 1.2.")
     out = args.out or args.spoken.parent
     language, words, blocks = spoken["language"], WORDS[spoken["language"]], spoken["blocks"]
 
@@ -1643,9 +1685,10 @@ def render(args) -> None:
     manifest_path = audio_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     clips, billable, cursor = [], 0, 0.0
+    paths = [audio_dir / f"{n:03d}_{block['kind']}.wav" for n, block in enumerate(blocks, start=1)]
     try:
-        for n, block in enumerate(blocks, start=1):
-            path = audio_dir / f"{n:03d}_{block['kind']}.wav"
+        reuse_moved_clips(manifest, {p: clip_entry(b, args.voice, language, args.speed) for p, b in zip(paths, blocks)})
+        for n, (path, block) in enumerate(zip(paths, blocks), start=1):
             billable += render_clip(client, manifest, path, block, args.voice, language, args.speed)
             secs = seconds_of(path)
             clip = {"id": block["id"], "kind": block["kind"], "file": f"audio/{path.name}", "start": round(cursor, 2),
@@ -1718,7 +1761,7 @@ def main() -> None:
     r.add_argument("--spoken", type=Path, default=HERE / "out/book/spoken.json")
     r.add_argument("--out", type=Path, help="where to save the audio book (default: the folder spoken.json is in)")
     r.add_argument("--voice", default="Shivani")
-    r.add_argument("--speed", type=float, help=f"{MIN_SPEED} to {MAX_SPEED}; leave out for normal speed")
+    r.add_argument("--speed", type=float, help="0.8, 1.0 or 1.2; leave out for normal speed")
     r.add_argument("--template", type=Path, default=HERE / "ncc_template.html")
     args = parser.parse_args()
     {"prepare": prepare, "render": render}[args.command](args)

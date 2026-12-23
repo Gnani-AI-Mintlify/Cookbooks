@@ -536,7 +536,7 @@ A blank template to start from:
 
 **Changing a voice re-makes only that language.** If you switch Tamil from `Lakshmi` to `Tarika`, the next run makes every Tamil clip again (and pays for them) but leaves the other languages alone. Adding a language translates and voices just that language.
 
-#### The 13 Timbre 3 voices (7 female, 6 male)
+#### The 13 voices (7 female, 6 male)
 
 Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list. Voices are not tied to a language: any voice can speak any language above, though how natural it sounds varies.
 
@@ -556,12 +556,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 The sample products use no tags, because a calm, even voice suits a product description. If you want one, put it in the description, like `Pre-seasoned and ready to use. <pauses> Makes crisp dosas...`. The effect lasts until the next tag or the end of the clip. Evon is told to copy every tag into each translation, and the program checks it did.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -621,12 +621,12 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Line 2 of my_products.csv: the SKU 'X 1' must be letters, digits, '-', '_' or '.', with no spaces, ...` | The SKU has a space or another character that can't be in a file name. | Change it, or replace the space with `-`. |
 | `Error: Line 2 of my_products.csv: X-1 has an empty name or description.` | A row is missing its name or description. | Fill it in, or delete the row. |
 | `Error: Line 2 of my_products.csv: X-1 is 547 characters, over max_chars (400). ...` | That product's name and description are too long to speak. Nothing was charged. | Shorten the description, or raise `max_chars` in [store.json](store.json). |
-| `Error: 'Shivanee' (hi-IN) is not a Timbre 3 voice. Choose one of: ...` | A voice in [store.json](store.json) is misspelled. | Use a name from [the 13 voices](#the-13-timbre-3-voices-7-female-6-male), exactly as written. |
+| `Error: 'Shivanee' (hi-IN) is not a voice this cookbook uses. Choose one of: ...` | A voice in [store.json](store.json) is misspelled. | Use a name from [the 13 voices](#the-13-voices-7-female-6-male), exactly as written. |
 | `Error: 'hindi' in store.json is not a language this program knows. Use one of: hi-IN, en-IN, ...` | A language in [store.json](store.json) isn't written as a code. | Use a code like `hi-IN`. |
 | `Error: store.json needs a 'source_language' field.` | A required setting is missing. | Add it. See [Change the languages and voices](#change-the-languages-and-voices). |
 | `Error: "voices" in store.json must list at least one language and its voice, like {"hi-IN": "Shivani"}.` | The `voices` setting is empty, or isn't written as `{ ... }` pairs. | Copy the `voices` part of the [blank template](#change-the-languages-and-voices). |
 | `Error: Expecting ',' delimiter: line 2 column 2 ...` (or another `Expecting ...` message) | [store.json](store.json) (or `translations.json`, if you edited it) has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with the [blank template](#change-the-languages-and-voices). |
-| `Error: Unknown audio tag(s) ['chuckle'] in X-1: ...` | A tag in a description is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['chuckle'] in X-1: ...` | A tag in a description is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Error: sample_translations.json has no saved translation for X-9 as written now. ...` | You used `--no-llm` with a product that has no saved translation. In a free check of your own file, this means everything else passed. | For a real run, leave out `--no-llm`, so Evon translates it. |
 | `Error: The clip for AK-101 hi-IN came back silent. ...` | Timbre sent back audio with no sound in it. | Run the same command again. Everything already made is kept. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
@@ -661,7 +661,7 @@ Everything is in one file, [voice_catalogue.py](voice_catalogue.py). The main pi
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and temporary 429 or 5xx errors (up to 3 retries) and fixes the 44-byte WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. `keep_sample()` in it is not used here. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns placeholder bytes instead of OGG audio. Runs `voice_catalogue.py` unchanged, logs every request to `out/dry_run_requests.json` under the folder you run it from (not under `--out`) and prints the billable character count. Evon is not faked, so use `--no-llm`. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `load_store()`, `load_catalogue()`, `clean_html()` | Read and check [store.json](store.json) and the CSV: columns, SKUs, empty rows, `max_chars`, HTML from shop exports, tags. **The input format changes in `load_catalogue()`; voices and languages change in `store.json`** ([how](#change-the-input-format-the-voices-or-the-languages)). |
 | `AUDIO`, `EXT` (just under the client block) | The output format and file extension, in one place. See [Timbre](#timbre-one-paced-request-per-clip) below. |
 | `spoken()` | Builds the words said for a product, `"{name}. {description}"`, in every language. Change it here to add a column (a brand, say). |
@@ -676,7 +676,7 @@ Everything is in one file, [voice_catalogue.py](voice_catalogue.py). The main pi
 - **Input format: `load_catalogue()`.** It reads [catalogue.csv](catalogue.csv) (see [Example: one row, explained](#example-one-row-explained)) with `csv.DictReader`, as `utf-8-sig` so Excel's byte-order mark is fine. To read JSON, a database or a shop API instead, replace the line `rows = list(csv.DictReader(f))` (and the `open()` around it) so `rows` is a list of dicts with `sku`, `name` and `description` keys. Values may be numbers; they are turned into text. The checks below that line (SKU, duplicates, empty fields, HTML, `max_chars`, tags) still apply.
 - **Voices and languages: [store.json](store.json).** `voices` maps a language code to a Timbre 3 voice, and `source_language` is the language the input is written in. `load_store()` checks both against `LANGUAGE_NAMES` and `VOICES`. To add a language the program doesn't know yet, add it to `LANGUAGE_NAMES` and its Unicode block to `SCRIPTS`.
 - **The words spoken: `spoken()`.** `"{name}. {description}"` in every language; add a column (a brand, say) here.
-- Headings are matched case-insensitively, extra columns are ignored, and a small set of HTML tags (`p`, `br`, `li`, `strong` and so on) is stripped and entities unescaped, because shop exports carry them and Timbre would read them out. Anything else in angle brackets must be one of the 12 audio tags.
+- Headings are matched case-insensitively, extra columns are ignored, and a small set of HTML tags (`p`, `br`, `li`, `strong` and so on) is stripped and entities unescaped, because shop exports carry them and Timbre would read them out. Anything else in angle brackets must be one of the 13 audio tags.
 
 ### Two caches decide what is paid for
 
@@ -785,7 +785,7 @@ Other Gnani cookbooks that build on this one:
 ## FAQ
 
 - **How much does Gnani Timbre 3 cost, and can I try it free?** Gnani Timbre 3 costs ₹18 per 10,000 characters (₹0.0018 each); with Evon, about ₹1 a product for four languages ([Cost](#cost)). The test in [Step 4](#step-4-test-it-for-free) is free and needs no real key.
-- **Which voices can I use, and which are female?** Any of the 13 Timbre 3 voices in any language: 7 female, 6 male ([the list](#the-13-timbre-3-voices-7-female-6-male)).
+- **Which voices can I use, and which are female?** Any of the 13 voices in any language: 7 female, 6 male ([the list](#the-13-voices-7-female-6-male)).
 - **Which languages does Gnani Timbre 3 speak for product audio?** In this cookbook, Gnani Timbre 3 speaks Hindi, English, Marathi and Tamil (tested); Bengali, Telugu, Kannada, Malayalam, Gujarati and Punjabi are allowed but not tested. Evon translates the English catalogue into each.
 - **Does this cookbook pay Gnani Timbre 3 again for unchanged products?** No. Clips and translations are kept in `out/`, so Gnani Timbre 3 and Evon are paid only for new or edited products, and a price change costs nothing.
 - **Do I need to code to make product audio with Gnani Timbre 3?** No. You export a CSV, edit `store.json` and paste the commands; adding the play button to your website needs a web developer.
@@ -849,7 +849,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -949,7 +949,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1009,7 +1012,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1033,7 +1036,7 @@ def check_tags(text: str, where: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 LANGUAGE_NAMES = {

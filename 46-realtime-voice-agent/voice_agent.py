@@ -221,6 +221,14 @@ async def run(args) -> None:
         caller, _ = gnani.load_audio(args.caller, IN_RATE)
     mock = gnani.ref_text_for(args.caller) if args.caller else None
     print(f"LLM: {llm.model} at {llm.base_url}")
+    try:
+        await hold_call(args, client, agent, player, caller, mock)
+    finally:  # also when you end the call with Ctrl+C
+        if agent.turns:  # a call that never connected must not replace the last one's files
+            save_call(args, client, agent, player, caller, out_dir)
+
+
+async def hold_call(args, client, agent: Agent, player: Player, caller, mock) -> None:
     async with gnani.TimbreRealtime(client, voice=args.voice, language=args.language, sample_rate=OUT_RATE) as tts, \
             gnani.PrismaRealtime(client, sample_rate=IN_RATE, language=args.language, vad="web-mic",
                                  mock_text=mock, idle_timeout_s=120) as stt:
@@ -242,6 +250,8 @@ async def run(args) -> None:
                 pass
     player.close()
 
+
+def save_call(args, client, agent: Agent, player: Player, caller, out_dir: Path) -> None:
     with open(out_dir / "latency.csv", "w", newline="", encoding="utf-8") as f:
         fields = ["turn", "caller", "heard_at_s", "llm_first_token_s", "first_sentence_s", "first_audio_s", "interrupted"]
         w = csv.DictWriter(f, fieldnames=fields)

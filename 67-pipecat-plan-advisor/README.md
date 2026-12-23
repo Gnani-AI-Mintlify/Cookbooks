@@ -583,12 +583,12 @@ The greeting and goodbye are in [plans.json](plans.json). The other sentences ar
 
 The price sentence has one tag, `<pauses>`, so there is a short silence before the price. You can add tags to the greeting and the goodbye. The effect lasts until the next tag or the end of the text.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -643,8 +643,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Missing field 'days' in an input file. ...` | A name the program needs is missing or misspelled. | Compare your file with [Each plan](#each-plan). |
 | `Error: my_plans.json is not valid JSON: Expecting ',' delimiter: line 12 column 5 ...` | A comma or quote is missing near that line. | Compare it with the [blank template](#a-blank-template-to-start-from). |
 | `Error: File not found: ...` | The file name after `--plans` or `--sample` is wrong. | Check the spelling, and that the file is in this folder. |
-| `Error: 'Shivni' (my_plans.json) is not a Timbre 3 voice. Choose one of: ...` | The voice is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) [...]` | A tag is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: 'Shivni' (my_plans.json) is not a voice this cookbook uses. Choose one of: ...` | The voice is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) [...]` | A tag is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Error: The greeting in ... must tell the caller they are talking to an AI (एआई).` | The greeting doesn't say it. | Add a sentence such as `मैं एक एआई असिस्टेंट हूँ।` |
 | `Error: ... has no plans.` or `Two plans in ... have the id '...'` | The list is empty, or two plans share an `id`. | Add a plan, or give each its own `id`. |
 | `Error: Plan '...': price_rupees must be a whole number ...` (or `days`, or `data_gb_per_day`) | The number is in quotes, has a ₹ or a decimal, or isn't in steps of 0.5 for data. | Fix it as [Each plan](#each-plan) shows. |
@@ -891,7 +891,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -991,7 +991,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1052,7 +1055,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1081,7 +1084,7 @@ def shown(text: str) -> str:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------

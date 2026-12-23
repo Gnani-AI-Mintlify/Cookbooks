@@ -44,7 +44,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -144,7 +144,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -201,7 +204,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -257,7 +260,7 @@ def transcribe(audio: Path, config: dict, key: str, poll: float, timeout: float)
     with open(audio, "rb") as f:
         job = prisma("post", BATCH_URL, key, files=[
             ("config", (None, json.dumps(config), "application/json")),
-            ("files", (audio.name, f)),  # the extension tells Prisma the format
+            ("files", (audio.name, f.read())),  # the extension tells Prisma the format
         ])
     job_id = job["job_id"]
     prisma("post", f"{BATCH_URL}/{job_id}/start", key)  # a job does nothing until it is started
@@ -510,8 +513,11 @@ def latin_problem(hindi: str, latin: str) -> str | None:
     return None
 
 
-def to_hinglish(llm, usage: dict, texts: list[str], cache: dict, batch: int, spellings: dict[str, str]) -> dict[str, str]:
-    """Latin text for every Hindi cue. Saved lines come from the cache; failures retry once."""
+def to_hinglish(llm, usage: dict, texts: list[str], cache: dict, batch: int, spellings: dict[str, str],
+                save=lambda: None) -> dict[str, str]:
+    """Latin text for every Hindi cue. Saved lines come from the cache; failures retry once.
+
+    save() runs after every reply, so an error part-way keeps the lines already done."""
     system = HINGLISH_PROMPT
     if spellings:  # the creator's own spellings for names, dishes and places
         system += " Always spell these words this way: " + ", ".join(f"{hi} = {la}" for hi, la in spellings.items()) + "."
@@ -525,6 +531,7 @@ def to_hinglish(llm, usage: dict, texts: list[str], cache: dict, batch: int, spe
                 latin = " ".join(str(reply.get(n, "")).split())
                 if not latin_problem(hindi, latin) or attempt == 2:
                     cache[hindi] = latin
+            save()
         todo = [t for t in todo if t not in cache]
         if not todo:
             break
@@ -615,9 +622,12 @@ def main() -> None:
         spellings = video.get("spellings", {})
         saved = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
         cache = saved.get("lines", {}) if saved.get("spellings") == spellings else {}  # new spellings: start fresh
-        cache = to_hinglish(llm, usage, [c["text"] for c in cues], cache, batch=30, spellings=spellings)
-        cache_path.write_text(json.dumps({"spellings": spellings, "lines": cache}, ensure_ascii=False, indent=2),
-                              encoding="utf-8")
+
+        def save() -> None:
+            cache_path.write_text(json.dumps({"spellings": spellings, "lines": cache}, ensure_ascii=False, indent=2),
+                                  encoding="utf-8")
+
+        to_hinglish(llm, usage, [c["text"] for c in cues], cache, batch=30, spellings=spellings, save=save)
         for cue in cues:
             latin = cache.get(cue["text"], "")
             cue["latin"] = latin[:1].upper() + latin[1:]

@@ -360,7 +360,7 @@ This takes about 90 seconds and costs under ₹3.
 | `caller` | The language Prisma heard, and what the caller said. |
 | `tool` | Each tool Evon asked for, and its result. |
 | `clinic` | What the clinic said back, and how long the reply is. |
-| `->` | At the end of each call, what happened: `booked`, `rescheduled`, `cancelled` or `handed to staff`. |
+| `->` | At the end of each call, what happened: `booked`, `rescheduled`, `cancelled`, `handed to staff`, or `left open: staff should call back` if nothing was settled. |
 
 From a real run:
 
@@ -398,7 +398,7 @@ Saved calendar.json, changes.csv, calls.json and conversation.wav to out. 3 chan
 
 **Prisma named the language of every caller, and every reply came back in that language.**
 
-Two things in that run are worth knowing. Evon's first Hindi reply offered 10:30 and 11:00 but didn't say that 10:00 was taken. And in Tamil it said "we can move it to 5:30" without asking, though it waited for the caller's yes before calling `reschedule`. **Evon's wording varies between runs. The calendar changes don't**, because the rules are in the program, not in Evon.
+Two things in that run are worth knowing. Evon's first Hindi reply offered 10:30 and 11:00 but didn't say that 10:00 was taken. And in Tamil it said "we can move it to 5:30" without asking, though it waited for the caller's yes before calling `reschedule`. **Evon's wording varies between runs, and now and then it doesn't finish the job.** The program never lets it break a clinic rule, and if a call ends with nothing booked, moved, cancelled or passed on, it is marked `left open: staff should call back`. Check for those at the end of the day.
 
 ### Step 6: Look at the results
 
@@ -788,12 +788,12 @@ The sample clinic uses **Shivani** for Hindi, **Lakshmi** for Tamil and **Vasudh
 
 Put a tag in angle brackets in a `say` sentence where the voice should change: `<slow> {patient} जी, ...`. The effect lasts until the next tag or the end of the sentence.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -842,18 +842,18 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: ...turn_1.wav is missing. Run make-sample first.` | A call in the calls file has no recording in the `--audio` folder. | Run [Step 7](#step-7-optional-make-the-sample-callers-again) and pass `--audio out/sample_calls` to `answer`, or add the recording yourself ([how](#add-your-own-test-calls)). |
 | `Error: sample_calls is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent or charged. | Add `--out out/sample_calls` ([Step 7](#step-7-optional-make-the-sample-callers-again)). To replace the sample on purpose, add `--force`. |
 | `Error: turn_1.wav must be 16-bit mono WAV.` | A recording is stereo or in another WAV format. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
-| `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
+| `Error: turn_1.wav is not a WAV file this program can read. Convert it first: ...` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
 | `Error: turn_1.wav is 34 s; one request takes up to 30 s. Split the turn at a pause.` | A single caller turn is too long. | Cut it into two turns at a pause. |
 | `Error: Missing field 'my_call' in an input file.` (with `--no-llm`) | You added a call, but there are no saved Evon decisions for it. | Run without `--no-llm`, so Evon answers it. |
 | `Error: Missing field 'X' in an input file. ...` (other names) | A field is missing or misspelled in [clinic.json](clinic.json), [calendar.json](calendar.json) or your calls file. | Compare your file with the tables in [Make it your own](#make-it-your-own). |
-| `Error: 'Shivni' (hi-IN) is not a Timbre 3 voice. Choose one of: ...` | A voice in [clinic.json](clinic.json) or [sample_calls.json](sample_calls.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: 'Shivni' (hi-IN) is not a voice this cookbook uses. Choose one of: ...` | A voice in [clinic.json](clinic.json) or [sample_calls.json](sample_calls.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: hi-IN has no handoff template in "say".` | One of the four approved sentences is missing for a language. | Add it under `say` in [clinic.json](clinic.json). See [Describe your clinic](#describe-your-clinic). |
 | `Error: hi-IN: weekdays needs 7 names (Monday first) and months needs 12.` | A day or month name is missing. | Fix the list for that language in [clinic.json](clinic.json). |
 | `Error: Doctor dr_rao has no spoken name in ta-IN.` | A doctor's name is missing for one language. | Add it under that doctor's `spoken` in [clinic.json](clinic.json). |
 | `Error: Doctor dr_rao: unknown day(s) ['Thur'] in hours; use Mon, Tue, ...` | A day in `hours` is not one of the short day names. | Use `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat` or `Sun`. |
 | `Error: fallback_language must be one of the clinic's languages.` | `fallback_language` names a language not in `languages`. | Change it to one of the languages listed. |
 | `Error: Invalid isoformat string: ...` | `today` in [clinic.json](clinic.json) isn't written `YYYY-MM-DD`. | Write it like `2026-11-24`. |
-| `Error: Unknown audio tag(s) [...]` | A tag in one of the sentences is misspelled or not supported. | Use only the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) [...]` | A tag in one of the sentences is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | A reply sounds wrong, or reads words like English | The sentence is typed in English letters, or is under the wrong language code. | Write each language in its own script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
@@ -897,7 +897,7 @@ Everything is in one file, [book_appointments.py](book_appointments.py). The mai
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi transcript. Runs `book_appointments.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm` with it (the saved Evon decisions are replayed). |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `load_clinic()` | Reads `clinic.json` and checks every voice, template, day name and doctor before anything is sent. |
 | `Calendar` class | Every booking rule. Its public methods (`find_slots`, `my_appointments`, `book`, `reschedule`, `cancel`, `hand_to_staff`) are the tools Evon can call. |
 | `tool_specs()`, `call_tool()` | Describe the six tools to Evon in the OpenAI `tools` format, and run one tool call safely. |
@@ -1110,7 +1110,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1210,7 +1210,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1268,7 +1271,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1299,7 +1302,7 @@ def load_clinic(path: Path) -> dict:
     clinic = json.loads(path.read_text(encoding="utf-8"))
     for code, lang in clinic["languages"].items():
         if lang["voice"] not in VOICES:
-            raise ValueError(f"'{lang['voice']}' ({code}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{lang['voice']}' ({code}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
         if len(lang["weekdays"]) != 7 or len(lang["months"]) != 12:
             raise ValueError(f"{code}: weekdays needs 7 names (Monday first) and months needs 12.")
         missing = [s for s in SAYINGS if not lang["say"].get(s, "").strip()]
@@ -1587,7 +1590,12 @@ STT_MODEL = "prisma-v3.0"
 
 
 def read_wav(path: Path) -> tuple[int, bytes]:
-    with wave.open(str(path)) as w:
+    try:
+        w = wave.open(str(path))
+    except (wave.Error, EOFError):
+        raise ValueError(f"{path.name} is not a WAV file this program can read. Convert it first: "
+                         "ffmpeg -i in.m4a -ac 1 -ar 24000 out.wav") from None
+    with w:
         if w.getsampwidth() != 2 or w.getnchannels() != 1:
             raise ValueError(f"{path.name} must be 16-bit mono WAV.")
         return w.getframerate(), w.readframes(w.getnframes())
@@ -1607,13 +1615,16 @@ def seconds_of(path: Path) -> float:
     return len(pcm) / 2 / rate
 
 
+def check_recording(path: Path) -> None:
+    seconds = seconds_of(path)
+    if seconds > 30:
+        raise ValueError(f"{path.name} is {seconds:.0f} s; one request takes up to 30 s. Split the turn at a pause.")
+
+
 def transcribe(path: Path, clinic: dict, key: str) -> tuple[str, str]:
     """One turn, up to 30 s. indic-auto tells us which language the caller spoke."""
     import requests
 
-    seconds = seconds_of(path)
-    if seconds > 30:
-        raise ValueError(f"{path.name} is {seconds:.0f} s; one request takes up to 30 s. Split the turn at a pause.")
     form = {
         "model": STT_MODEL,
         "language_code": "indic-auto",  # the caller could speak any of the clinic's languages
@@ -1656,6 +1667,10 @@ SYSTEM = (
     "simply and offer the alternatives it gave. "
     "For medical questions, emergencies or anything else, call hand_to_staff. Never give medical advice. "
     "Reply to the caller in {language} only, in {language} script, in one or two short spoken sentences. "
+    "Never say you will check or ask the caller to wait: use the tools in the same turn, then say what you found. "
+    "To move or cancel, call my_appointments first. A caller who asks to cancel has already agreed: call cancel. "
+    "Move only to a time the caller has agreed to. "
+    "Never say something is booked, moved or cancelled unless the tool result said ok. "
     "Say times the way people say them on the phone (5:30 in the evening), not as 17:30. No lists, no markdown."
 )
 EVON_TRIES = 4
@@ -1730,10 +1745,18 @@ def ask_evon(llm, usage: dict, messages: list[dict], tools: list[dict]):
     return response.choices[0].message
 
 
+# "Cancelled", "booked" or "moved" said as done, in the languages this was tested in. Add yours if you add a language.
+DONE_RE = re.compile(
+    r"(?:रद्द|कैंसल|कैंसिल|बुक|पक्क|बदल|शिफ्ट)[^।?]{0,25}(?:गया|गई|गयी|दिया|दी है|चुक)|"
+    r"(?:বাতিল|বুক|পরিবর্তন|বদল)[^।?]{0,25}(?:হয়েছে|হয়েছে|গেছে|দিয়েছি|দিয়েছি|করেছি)|"
+    r"(?:ரத்து|பதிவு|புக்|மாற்ற)[^.?]{0,25}(?:பட்டது|பட்டுள்ளது|விட்டது|விட்டேன்|ஆகிவிட்டது)|"
+    r"\b(?:been|is|are|now|have|i've|successfully) (?:now |successfully )?(?:cancell?ed|booked|confirmed|moved|rescheduled|changed)", re.I)
+
+
 def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], calendar: Calendar,
               code: str, clinic: dict) -> tuple[list[dict], str]:
     """Let Evon call tools until it has something to say. Returns (tool calls made, Evon's reply)."""
-    made = []
+    made, nudged = [], False
     for _ in range(5):  # a turn rarely needs more than two tool rounds; stop a loop early
         message = ask_evon(llm, usage, messages, tools)
         messages.append(message.model_dump(exclude_none=True))
@@ -1743,6 +1766,20 @@ def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], calenda
                 # Evon can answer in English even when asked in Hindi. Ask once more, in the right script.
                 name = clinic["languages"][code]["name"]
                 messages.append({"role": "user", "content": f"(Say that again in {name}, in {name} script.)"})
+                continue
+            handed_over = any(call["name"] == "hand_to_staff" for call in made)
+            claimed = bool(DONE_RE.search(reply))  # "it is cancelled", when no tool has changed anything
+            if reply and not handed_over and not calendar.changes and ("?" not in reply or claimed):
+                # "Please wait, I'm checking" and nothing more: the caller would be left hanging.
+                if nudged:
+                    return made, "" if claimed else reply  # never tell a caller it is done when it isn't: a person takes over
+                nudged = True
+                messages.append({"role": "user", "content":
+                                 "(Nothing has been booked, moved or cancelled yet, and you asked nothing. Use the tools now to do "
+                                 "what the caller asked, or ask the one question you need answered.)" if made else
+                                 "(The caller hasn't heard that yet. If you said you would check or do something, use the tools "
+                                 "now. If you need something from the caller, ask for it. If you only gave information or "
+                                 "thanks, say it again.)"})
                 continue
             return made, reply
         for call in message.tool_calls:
@@ -1772,7 +1809,7 @@ def make_sample(calls_path: Path, out: Path) -> None:
     calls = json.loads(calls_path.read_text(encoding="utf-8"))["calls"]
     for call in calls:
         if call["voice"] not in VOICES:
-            raise ValueError(f"'{call['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{call['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
         for text in call["turns"]:
             check_tags(text)
     client, billable = TimbreClient(), 0
@@ -1798,6 +1835,7 @@ def answer(args) -> None:
         for n in range(1, len(call["turns"]) + 1):
             if not turn_file(args.audio, call, n).exists():
                 raise ValueError(f"{turn_file(args.audio, call, n)} is missing. Run make-sample first.")
+            check_recording(turn_file(args.audio, call, n))  # every file is opened before the first paid request
     data = json.loads(args.calendar.read_text(encoding="utf-8"))
 
     llm, replay, usage = None, {}, {"calls": 0, "tokens": 0}
@@ -1875,6 +1913,8 @@ def answer(args) -> None:
             rate, pcm = read_wav(audio)
             if rate == RATE:  # caller, then the clinic's reply: one file to hear the whole call
                 conversation += pcm + gap + read_wav(reply_path)[1] + gap
+        if status == "open":  # the call ended with nothing booked, moved, cancelled or passed on
+            status = log[-1]["status"] = "left open: staff should call back"
         for change in calendar.changes:
             changes.append({"call": call["id"], **change})
         write_wav(args.out / "calls" / call["id"] / "conversation.wav", conversation)

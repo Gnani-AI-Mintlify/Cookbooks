@@ -26,6 +26,9 @@ jobs:
       - name: Scripts, READMEs and tags are in sync
         run: python3 tools/sync_tags.py --check
 
+      - name: Mistakes fixed earlier haven't come back
+        run: python3 tools/test_fixes.py
+
       - name: Choose the output folder
         run: echo "O=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
 
@@ -132,6 +135,7 @@ jobs:
           cd 66-livekit-hotel-agent
           "$P" dry_run.py hotel_agent.py make-sample --out "$O/66/caller"
           "$P" dry_run.py hotel_agent.py call --audio "$O/66/caller" --out "$O/66"
+          "$P" ../tools/test_fixes.py C66Hotel
 
       - name: Dry-run cookbook 67 (own environment, Pipecat's Gnani plugin needs an older websockets)
         run: |

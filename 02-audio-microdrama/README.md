@@ -489,12 +489,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets where the voice should change: `PRIYA: <whispers> अर्जुन, धीरे बोलो।`. The effect lasts until the next tag or the end of the line.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -529,10 +529,10 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Set GNANI_API_KEY in your environment or in a .env file.` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your script is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your script is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: PRIYA is not in cast.json` | A speaker in the script is missing from the cast list. | Add them to [cast.json](cast.json), with the same spelling in CAPITALS. |
 | `Error: Cannot read line (speaker names must be in CAPITALS, like ARJUN:)` | A line in the script is not dialogue, a marker, a title or a note. Common causes: a lowercase name (`Priya:`), a space in the name (`MAMA JI:`), a space before the colon (`PRIYA :`), or a lowercase marker (`scene:`). | See [the rules for every line](#the-rules-for-every-line). Put `#` in front if it's a note. |
-| `'Lakshmi ' is not a Timbre 3 voice` | A voice name in [cast.json](cast.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `'Lakshmi ' is not a voice this cookbook uses` | A voice name in [cast.json](cast.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `The script has no lines.` | The script has markers but no dialogue lines. | Add at least one `SPEAKER: ...` line. |
 | `Note: outside the target length of 0.5 to 6 minutes.` | Not an error. The episode was saved, but it is shorter or longer than `target_minutes` in [cast.json](cast.json). | Change the script, or change `target_minutes`. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
@@ -571,7 +571,7 @@ Everything is in one file, [make_episode.py](make_episode.py). The main pieces:
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `make_episode.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `AUDIO`, `GAP_MS` | The output format (44.1 kHz WAV) and the length of each kind of pause, in milliseconds. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `read_wav()`, `silence()`, `seconds()`, `write_wav()` | Small helpers to read a clip, make silence, measure length and save a WAV. |
 | `parse_script()` | Reads the title, section markers and `SPEAKER:` lines from the script file. |
 | `main()` | Validates everything, then renders each line, saves stems, builds the timeline and writes `episode.wav` and `cues.csv`. |
@@ -700,7 +700,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -800,7 +800,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -858,7 +861,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -942,6 +945,10 @@ def main() -> None:
 
     cast = json.loads(args.cast.read_text(encoding="utf-8"))
     title, items = parse_script(args.script)
+    for speaker, voice in cast["voices"].items():
+        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are billed
+            raise ValueError(f"'{voice}' ({speaker} in {args.cast.name}) is not a voice this cookbook uses. "
+                             f"Choose one of: {', '.join(VOICES)}.")
     for item in items:
         if item["kind"] == "line":
             if item["speaker"] not in cast["voices"]:

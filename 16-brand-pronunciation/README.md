@@ -693,12 +693,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 Put a tag in angle brackets in a script line where the voice should change: `<excited> अब Kredilo Flex के साथ ...`. The effect lasts until the next tag or the end of the line.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -751,8 +751,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `No decisions to apply. hi-IN.json stays at version 3.` | Every entry was left on "Decide later". | Open the page, choose Approve or Reject, and download again. |
 | `check: NBFC pending` or `check: RBI not in lexicon` | A line uses a name that isn't approved, or isn't in the lexicon at all. | Add or audition it, then render again. The line is still voiced, with the name as written. |
 | `Error: 5 line(s) use terms with no approved pronunciation: ... Audition and approve them, or run without --strict.` | You used `--strict`, and some lines have flagged names. | Approve those names first, or render without `--strict`. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in your script or lexicon is misspelled. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
-| `'Shivani ' is not a Timbre 3 voice` | A voice name is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in your script or lexicon is misspelled. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
+| `'Shivani ' is not a voice this cookbook uses` | A voice name is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 
 ## How it works, in one picture
 
@@ -789,7 +789,7 @@ Everything is in one file, [brand_lexicon.py](brand_lexicon.py), plus the page t
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API (a plain web request per clip), shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `brand_lexicon.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It does not fake Evon, so pass `--no-suggest` to `audition`. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `LANGUAGE_NAMES`, `LATIN`, `BRANDLIKE` | Supported languages and scripts, and the patterns that spot English letters and brand-like words. |
 | `load_lexicon()`, `save_lexicon()` | Read and check a lexicon file, and write it back. |
 | `term_pattern()`, `apply_lexicon()` | Whole-word matching, and the swap of approved terms, longest first. |
@@ -987,7 +987,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1087,7 +1087,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1145,7 +1148,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing

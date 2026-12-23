@@ -49,7 +49,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -149,7 +149,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -204,7 +207,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -306,7 +309,7 @@ def transcribe_short(path: Path, context: dict, key: str) -> tuple[str, str]:
     if context.get("topic"):
         form["topic"] = context["topic"]
     with open(path, "rb") as f:
-        reply = prisma("post", STT_URL, key, files={"audio_file": (name, f)}, data=form)
+        reply = prisma("post", STT_URL, key, files={"audio_file": (name, f.read())}, data=form)
     return reply.get("transcript", "").strip(), reply.get("detected_language_code") or ""
 
 
@@ -317,7 +320,7 @@ def transcribe_long(path: Path, context: dict, key: str, poll: float) -> tuple[s
     with open(path, "rb") as f:
         job = prisma("post", BATCH_URL, key, files=[
             ("config", (None, json.dumps(config), "application/json")),
-            ("files", (path.name, f)),
+            ("files", (path.name, f.read())),
         ])
     job_id = job["job_id"]
     prisma("post", f"{BATCH_URL}/{job_id}/start", key)  # a job does nothing until it is started
@@ -582,6 +585,7 @@ def search(args) -> None:
     if not args.db.exists():
         raise ValueError(f"{args.db} does not exist yet. Run the index command first.")
     db = open_db(args.db)
+    args.query = " ".join(args.query)
     queries, usage = [fts_query(args.query)], {"calls": 0, "tokens": 0}
     if args.translate:  # one small Evon call: also look for the English and romanised forms
         forms = ask_evon(evon_client(), usage, QUERY_PROMPT, args.query)
@@ -620,7 +624,7 @@ def main() -> None:
     p.set_defaults(func=index)
 
     p = sub.add_parser("search", help="full-text search across every language and script")
-    p.add_argument("query")
+    p.add_argument("query", nargs="+", help="one word or several; a note must contain all of them")
     p.add_argument("--db", type=Path, default=HERE / "out/archive.db")
     p.add_argument("--translate", action="store_true", help="one Evon call: also search the English and romanised forms")
     p.add_argument("--limit", type=int, default=10)

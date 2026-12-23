@@ -489,12 +489,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 The host's lines use tags in angle brackets, like `<laugh>`. The effect lasts until the next tag or the end of the clip. Each question also gets a `<pauses>` between its options, so players have time to think. You can put tags in your own questions and facts too.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -545,8 +545,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Expecting ',' delimiter` or `Error: Expecting property name enclosed in double quotes` | [questions.json](questions.json) has a missing or extra comma, or a missing quote. The message gives the line number. | Compare that line with [the template](#a-blank-template-to-start-from): a comma between fields and between question blocks, none after the last one. |
 | `Error: 'utf-8' codec can't decode byte` | The file was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
 | `Error: File not found: my_quiz.json` | The program can't find your quiz file. | Check the file is in this folder and the name after `--questions` matches it exactly. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in the host lines or your questions is misspelled or not supported. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
-| `'Harshad ' is not a Timbre 3 voice` | The voice name in [questions.json](questions.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in the host lines or your questions is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
+| `'Harshad ' is not a voice this cookbook uses` | The voice name in [questions.json](questions.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: Two questions have the id 'q1'.` | Two questions share the same `id`. Nothing was charged. | Give every question a different `id`. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -582,7 +582,7 @@ Everything is in one file, [make_quiz_host.py](make_quiz_host.py). The main piec
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the clip's text, runs `make_quiz_host.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `AUDIO` | The output format: 24 kHz WAV, small enough for a mobile app. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `seconds_of()` | Measures how long a clip is, for the manifest. |
 | `HOST_LINES`, `LETTERS` | The host's lines in `hi-IN` and `en-IN`, and the option letters A to F. |
 | `build_script()` | Turns the quiz into `{clip_id: text}` for every clip the app needs. |
@@ -718,7 +718,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -818,7 +818,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -875,7 +878,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing

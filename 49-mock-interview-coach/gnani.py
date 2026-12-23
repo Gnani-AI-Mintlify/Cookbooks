@@ -49,7 +49,7 @@ TIMBRE_MODEL = "timbre-v3.0"
 EVON_MODEL = "evon-v3.5"
 VOICE_CLONE_MODEL = "vachana-vc-v1"
 
-# Timbre v3.0 voices. Every voice speaks all 10 languages.
+# The 13 voices these cookbooks use, out of Timbre v3.0's 34. To use another, add its name here. Every voice speaks all 10 languages.
 TIMBRE_VOICES = {
     "female": ["Shivani", "Lakshmi", "Kalpana", "Chetana", "Vasudha", "Riyaa", "Tarika"],
     "male": ["Avinash", "Shubham", "Prakash", "Devansh", "Yashraj", "Harshad"],
@@ -58,7 +58,7 @@ ALL_VOICES = TIMBRE_VOICES["female"] + TIMBRE_VOICES["male"]
 LANGUAGES = ["hi-IN", "en-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "pa-IN", "bn-IN", "gu-IN"]
 TIMBRE_SPEEDS = (0.8, 1.0, 1.2)
 AUDIO_TAGS = (
-    "<laugh>", "<giggle>", "<sigh>", "<exhales>", "<sniffles>", "<yawns>", "<coughs>",
+    "<laugh>", "<giggle>", "<sigh>", "<exhales>", "<sniffles>", "<yawns>", "<coughs>", "<clears throat>",
     "<clears throat>", "<whispers>", "<shouting>", "<excited>", "<slow>", "<pauses>",
 )
 
@@ -121,7 +121,11 @@ def load_env(path: str | Path | None = None, quiet: bool = False) -> None:
             if not line or line.startswith("#") or "=" not in line:
                 continue
             key, value = line.split("=", 1)
-            value = value.strip().strip('"').strip("'")
+            value = value.strip()
+            if value[:1] in ("'", '"') and value[0] in value[1:]:
+                value = value[1:value.index(value[0], 1)]
+            else:
+                value = re.split(r"(?:^|\s)#", value, maxsplit=1)[0].strip()  # a note after the value is not part of it
             if value:
                 values[key.strip()] = value
         files.append(values)
@@ -754,6 +758,18 @@ def check_key(key: str) -> tuple[bool, str]:
     return True, f"key saved (the check returned {r.status_code} {code}; the real run will confirm it)".replace(" )", ")")
 
 
+def load_json(path: str | Path):
+    """Read a JSON file you edited. A typing mistake gives the file and line, not a traceback."""
+    path = Path(path)
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as exc:
+        raise GnaniError(f"Error: {path.name} has a typing mistake at or just before line {exc.lineno} ({exc.msg}). "
+                         "Look for a missing or extra comma, quote or bracket.") from None
+    except UnicodeDecodeError:
+        raise GnaniError(f"Error: {path.name} is not saved as UTF-8. Save it again with the encoding set to UTF-8.") from None
+
+
 def save_key(key: str) -> Path:
     """Write GNANI_API_KEY into .env next to the script, keeping any other lines."""
     folder = Path(sys.argv[0]).resolve().parent
@@ -882,7 +898,7 @@ class Gnani:
         if len(text) > TTS_MAX_CHARS:
             raise GnaniError(f"Error: text is {len(text)} characters; Timbre takes up to {TTS_MAX_CHARS} per request. Split it first.")
         if voice not in ALL_VOICES:
-            raise GnaniError(f"Error: unknown voice '{voice}'. Timbre v3.0 voices: {', '.join(ALL_VOICES)}.")
+            raise GnaniError(f"Error: '{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(ALL_VOICES)}.")
         if speed not in TIMBRE_SPEEDS:
             raise GnaniError(f"Error: speed must be one of {', '.join(map(str, TIMBRE_SPEEDS))}.")
         if not script_matches(text, language):                # e.g. Tamil text sent with hi-IN
@@ -1060,7 +1076,9 @@ class Gnani:
             if not f.is_file():
                 raise GnaniError(f"Error: audio file not found: {f}")
             if f.stat().st_size > 10 * 1024 * 1024:
-                raise GnaniError(f"Error: {f.name} is over 10 MB. Upload it to cloud storage and pass its URL instead.")
+                raise GnaniError(f"Error: {f.name} is over 10 MB. Make a smaller copy with this command, "
+                                 "use the copy, and move the big file out of the folder: "
+                                 f'ffmpeg -i "{f}" -vn -ar 16000 -b:a 32k "{f.with_name(f.stem + "_small.mp3")}"')
         if not files and not urls:
             raise GnaniError("Error: no audio to transcribe. Give a folder of audio files or a list of URLs.")
         self.usage.requests += 2 if start else 1

@@ -9,7 +9,7 @@ Turn a workout or meditation plan into one spoken session with Gnani Timbre 3 te
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹1.02 to voice the sample session (569 characters). The test in [Step 4](#step-4-test-it-for-free) is free. |
+| **Cost** | About ₹0.96 to voice the sample session (532 characters). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed. You write the cues and their times in a text file, [session.json](session.json). |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing extra |
@@ -279,7 +279,7 @@ Saved session.wav (2:30), cues.json and cues.vtt to out\test_session. 31 lines f
 [dry run] 16 request(s), 532 billable characters
 ```
 
-`0 overrun(s)` means no line runs into the next one. The session in `out/test_session` is just beeps on the right seconds, because nothing was really sent. That's expected. (On a Mac the folder is shown as `out/test_session`.) A real run can bill a few more characters than the test: the sample bills 569, because the real voice needs a second, faster take of one tight line ([Step 5](#step-5-run-it-for-real) explains it).
+`0 overrun(s)` means no line runs into the next one. The session in `out/test_session` is just beeps on the right seconds, because nothing was really sent. That's expected. (On a Mac the folder is shown as `out/test_session`.) A real run can bill a few more characters than the test, if the real voice needs a second, faster take of a tight line ([Step 5](#step-5-run-it-for-real) explains it).
 
 ### Step 5: Run it for real
 
@@ -297,27 +297,27 @@ python make_session.py
 python3 make_session.py
 ```
 
-This takes about 15 seconds and costs about ₹1.02. **You should see** (`...` again stands for lines left out here):
+This takes about 25 seconds and costs about ₹0.96. **You should see** (`...` again stands for lines left out here):
 
 ```text
-    0:00  say        7.5s       नमस्ते! सूर्या स्टूडियो के सुबह के सेशन में 
-    0:12  say        3.9s       पहली कसरत: जगह पर कदम-ताल, तीस सेकंड।
-    0:16  countdown  0.4s       तीन
+    0:00  say        7.6s       नमस्ते! सूर्या स्टूडियो के सुबह के सेशन में 
+    0:12  say        3.7s       पहली कसरत: जगह पर कदम-ताल, तीस सेकंड।
+    0:16  countdown  0.5s       तीन
     0:17  countdown  0.4s       दो
     0:18  countdown  0.4s       एक
-    0:19  say        0.7s       शुरू करें!
+    0:19  say        0.8s       शुरू करें!
     ...
-    1:46  breathe    1.7s       साँस अंदर लीजिए
+    1:46  breathe    1.5s       साँस अंदर लीजिए
     1:50  breathe    0.6s       रोकिए
     1:52  breathe    2.4s       धीरे-धीरे छोड़िए
     ...
-    2:22  say        4.4s       बहुत बढ़िया। धीरे से आँखें खोलिए। आपका दिन अ
-Saved session.wav (2:30), cues.json and cues.vtt to out\session. 31 lines from 16 different phrases, 0 overrun(s). Billable characters: 569
+    2:22  say        4.6s       बहुत बढ़िया। धीरे से आँखें खोलिए। आपका दिन अ
+Saved session.wav (2:30), cues.json and cues.vtt to out\session. 31 lines from 16 different phrases, 0 overrun(s). Billable characters: 532
 ```
 
-**How to read a line:** the second its speech starts in `session.wav` (`0:12`), the kind of cue, how long the speech lasts (`3.9s`) and the words. The words are cut short to fit on one line and shown without the audio tags (the words in angle brackets, like `<slow>`, that tell the voice how to speak). A speed like `x1.05` after the length means the line was too long for its gap and a faster take was used. `runs 0.4s into the next line` at the end means it is still too long at the fastest speed, and the summary counts it as an overrun: shorten it ([how](#timing-tips-for-a-guided-session)).
+**How to read a line:** the second its speech starts in `session.wav` (`0:12`), the kind of cue, how long the speech lasts (`3.7s`) and the words. The words are cut short to fit on one line and shown without the audio tags (the words in angle brackets, like `<slow>`, that tell the voice how to speak). `x1.2 ` after the length means the line was too long for its gap and a faster take was used. `runs 0.4s into the next line` at the end means it is still too long at the fastest speed, and the summary counts it as an overrun: shorten it ([how](#timing-tips-for-a-guided-session)).
 
-The line at 0:12 ("first exercise: march on the spot, thirty seconds") took 3.9 seconds, just over the 3.8 seconds it has before the countdown, so it was voiced once more at speed 1.05. That take came out no shorter, so the program kept the first one, which ends just before "तीन" at 0:16. The second take is why the real run bills 569 characters instead of 532. Running it again without changing the session costs nothing: every phrase already voiced is reused.
+The line at 0:12 ("first exercise: march on the spot, thirty seconds") took 3.7 seconds, just under the 3.8 seconds it has before the countdown. Every take varies a little, so in your run it may come out over 3.8 seconds. The program then voices it once more at speed 1.2 and keeps the shorter take, and the run bills 569 characters instead of 532. Running it again without changing the session costs nothing: every phrase already voiced is reused.
 
 ### Step 6: Listen to your session
 
@@ -452,7 +452,7 @@ Change `voice` in [session.json](session.json) to another name from this list. A
 
 #### Which Gnani Timbre 3 voices are male and which are female?
 
-Gnani Timbre 3 has 13 voices: 7 female (Shivani, Lakshmi, Kalpana, Chetana, Vasudha, Riyaa, Tarika) and 6 male (Avinash, Shubham, Prakash, Yashraj, Harshad, Devansh). The sample's coach is Kalpana. Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
+This cookbook uses 13 of Gnani Timbre 3's 34 voices: 7 female (Shivani, Lakshmi, Kalpana, Chetana, Vasudha, Riyaa, Tarika) and 6 male (Avinash, Shubham, Prakash, Yashraj, Harshad, Devansh). The sample's coach is Kalpana. Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops before sending anything and shows you the list.
 
 | Voice | | Voice | |
 |---|---|---|---|
@@ -470,12 +470,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 The sample uses tags for breath and pace: `<slow> साँस अंदर लीजिए` slows the breathe-in cue down, `<exhales>` puts a real out-breath before "धीरे-धीरे छोड़िए", `<sigh>` makes the rest cue sound relieved, and `<excited>` lifts "शुरू करें!". The effect lasts until the next tag or the end of the line.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -485,7 +485,7 @@ If you make a typo like `<exhale>`, the program stops and tells you **before any
 ### Timing tips for a guided session
 
 - **Leave room after every line.** Plan about 0.08 seconds per Hindi character, then add a second. The sample's tightest line, "पहली कसरत: जगह पर कदम-ताल, तीस सेकंड।" (37 characters in a 4-second gap), takes 3.9 seconds and ends just 0.1 seconds before the countdown.
-- **A line that clearly can't fit stops the run before you pay.** The program estimates each line's length from its characters. If, even at the fastest speed (1.15), the estimate runs more than half a second past the next cue, it stops and names the line. A line closer to the limit is voiced and measured, so it is paid for; if it still runs over after the faster take, the line shows `runs 0.4s into the next line` (with its own number); shorten it.
+- **A line that clearly can't fit stops the run before you pay.** The program estimates each line's length from its characters. If, even at the fastest speed (1.2), the estimate runs more than half a second past the next cue, it stops and names the line. A line closer to the limit is voiced and measured, so it is paid for; if it still runs over after the faster take, the line shows `runs 0.4s into the next line` (with its own number); shorten it.
 - **Start the instruction before the countdown, not on top of it.** In the sample, the exercise is named at 0:12, the countdown runs at 0:16, 0:17 and 0:18, and "शुरू करें!" comes at 0:19, exactly when the 30 seconds begin.
 - **Keep the breathing words short.** "रोकिए" takes 0.6 seconds and "साँस अंदर लीजिए" 1.7 seconds, so the member hears the cue and then has the rest of the breath in silence.
 - **`<exhales>` takes time before the words.** In "धीरे-धीरे छोड़िए" the out-breath comes first, and the whole line lasts 2.4 seconds. The breath sound starts on the second, so the member breathes out with the voice.
@@ -499,11 +499,11 @@ Every limit of this program and of Gnani Timbre 3 that matters here, in one plac
 |---|---|
 | **Voices** | The 13 Gnani Timbre 3 voices in [the voice list](#which-gnani-timbre-3-voices-are-male-and-which-are-female), spelled exactly. |
 | **Language** | A code like `"hi-IN"`. Hindi in Hindi script is tested; the other languages are not ([details](#which-languages-does-this-work-with)). |
-| **Speed** (`speed`) | From `0.85` (slowest) to `1.15` (fastest). A faster take of a tight line never goes above 1.15 either. |
+| **Speed** (`speed`) | `0.8` (slower), `1.0` (normal) or `1.2` (faster). Timbre 3 has nothing in between. |
 | **Times** (`at`, `length`) | Minutes and seconds, like `"1:05"` or `"0:12.5"`. The seconds part is 00 to 59. Cues must be in time order, each at a different time. |
 | **Countdown** (`countdown`) | A whole number from 1 to the number of words in `numbers` (10 in the sample, so 1 to 10). `every` is 0.5 to 5 seconds; 1 if left out. |
 | **Breathing** (`breathe`) | Whole seconds: `in` and `out` from 1 to 20, `hold` from 0 to 20. `rounds` from 1 to 20. |
-| **Audio tags** | Only the [12 tags](#add-feelings-with-audio-tags). They count as billed characters, angle brackets included. |
+| **Audio tags** | Only the [13 tags](#add-feelings-with-audio-tags). They count as billed characters, angle brackets included. |
 | **Characters per line** | Each different line is one request to Gnani Timbre 3. A line can only be as long as its gap allows: about 12 Hindi characters per second of gap at normal speed (0.08 seconds per character). |
 | **Requests** | Gnani Timbre 3 allows 60 requests a minute. The sample sends 16 in the test and 17 in a real run. |
 | **Session length** (`length`) | No maximum in the program. The last cue must finish before `length`. The file is about 2.9 MB per minute of session (the 2.5-minute sample is about 7 MB). |
@@ -548,11 +548,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Expecting ',' delimiter: line 5 column 3` | Your session has a missing or extra comma, or a missing quote. The message gives the line number. | Compare that line with [the template](#a-blank-template-to-start-from). |
 | `Error: 'utf-8' codec can't decode byte` | The file was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
 | `Error: File not found: my_session.json` | The program can't find your session file. | Check the file is in this folder and the name after `--session` matches it exactly. |
-| `Error: 'Kalpna' (voice) is not a Timbre 3 voice.` | The voice name is misspelled. Nothing was charged. | Use a name from the [voice list](#which-gnani-timbre-3-voices-are-male-and-which-are-female), exactly as written. |
-| `Error: Unknown audio tag(s) ['sighs']` | A tag is misspelled or not supported. Nothing was charged. | Fix it using the [list of 12 tags](#add-feelings-with-audio-tags). |
+| `Error: 'Kalpna' (voice) is not a voice this cookbook uses.` | The voice name is misspelled. Nothing was charged. | Use a name from the [voice list](#which-gnani-timbre-3-voices-are-male-and-which-are-female), exactly as written. |
+| `Error: Unknown audio tag(s) ['sighs']` | A tag is misspelled or not supported. Nothing was charged. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: Cue 10: "at" must be a time in minutes and seconds, like "1:05" or "0:12.5", not '1.14'.` | A time is written with a dot, or without quotes. | Write it as `"1:14"`, in quotes, with a colon. |
 | `Error: Cue 10 at 0:58 is not after the cue above it at 0:59.` | The cues are out of order, or two start at the same time. | List the cues in time order, each at a different time. |
-| `Error: The line at 0:12 ('पहली कसरत: ...') needs about 6.1 s even at the fastest speed, but the next line starts 4.0 s later.` | A line is too long for its gap (here the 0:12 line, made about twice as long). Nothing was charged. | Shorten the words, or move the next cue later. See [Timing tips](#timing-tips-for-a-guided-session). |
+| `Error: The line at 0:12 ('पहली कसरत: ...') needs about 5.8 s even at the fastest speed, but the next line starts 4.0 s later.` | A line is too long for its gap (here the 0:12 line, made about twice as long). Nothing was charged. | Shorten the words, or move the next cue later. See [Timing tips](#timing-tips-for-a-guided-session). |
 | `Error: The countdown before cue 7 runs to 0:49, past cue 7 at 0:49.` | A countdown's last number lands on (or after) the next cue. A countdown of 4 at 0:46 says its numbers at 0:46, 0:47, 0:48 and 0:49. | Use a smaller countdown, or move the next cue later. |
 | `Error: The breathing before cue 15 runs to 2:22, past cue 15 at 2:20.` | The breathing rounds take longer than the gap before the next cue. | Use fewer rounds or shorter breaths, or move the next cue later. Each round is `in` + `hold` + `out` seconds. |
 | `Error: Cue 14 at 1:46 runs to 2:34, past the end of the session ("length": "2:30").` | A cue doesn't finish before `length`. Here the breathing has 4 rounds instead of 3. | Make `length` longer, or move or shorten the cue. |
@@ -563,7 +563,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Cue 4 (at 0:19) has no words to say.` | A `say` is empty, or has only a tag. | Put words after the tag: `"<excited> शुरू करें!"`. |
 | `Error: "hold" in "say" can't be empty.` | A breathing word is missing. The same message names `breathe_in` or `breathe_out`. | Fill it in, even if you don't use holds. |
 | `Error: "numbers" in "say" must be a list of number words, starting from one` | `numbers` isn't a list of words. | Copy it from [the template](#a-blank-template-to-start-from). |
-| `Error: "speed" in session.json must be a number from 0.85 to 1.15` | `speed` is out of range or in quotes. | Use a number like `0.95`, without quotes, or remove the line. |
+| `Error: "speed" in session.json must be 0.8, 1.0 or 1.2` | `speed` is another number or in quotes. | Use one of the three, without quotes, or remove the line. |
 | `Error: "language" in session.json must be a language code like "hi-IN".` | The language is written as a word. | Write `"hi-IN"`, `"en-IN"` and so on. |
 | `Error: session.json has no cues.` | The `cues` list is empty. | Add at least one cue inside `[` and `]`. |
 | `Error: 9e139841d4.wav is not 16-bit mono 24000 Hz. Delete ...clips and run again.` | A file in the `clips` folder was changed or replaced by hand. | Delete the `clips` folder inside your `--out` folder and run again. Those phrases are voiced again and paid for again. |
@@ -592,7 +592,7 @@ Reading it left to right:
 2. **Check every cue** and turn it into lines: a countdown of 3 becomes three lines a second apart. Every time and gap is checked before anything is paid for.
 3. **Timbre 3 voices each different phrase once** ("तीन" once, however many countdowns use it).
 4. **Cut each clip to its speech**, dropping the silence around it.
-5. **Fits before the next line?** If not, the phrase is voiced once more, a little faster (up to 1.15).
+5. **Fits before the next line?** If not, the phrase is voiced once more, at the next faster speed (usually 1.2).
 6. **Place every line on its second** on a silent track, giving **session.wav**, **cues.json** and **cues.vtt**.
 
 ## For developers: how the code works
@@ -603,12 +603,12 @@ Everything is in one file, [make_session.py](make_session.py). The main pieces:
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It sends a request up to `TRIES` (4) times when the API answers with empty audio, a 429 or a 5xx, waiting 2, 4 and 6 s between tries; any other error stops at once. It also fixes the WAV header. `keep_sample()` in the block is used by other cookbooks, not this one. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line's text, runs `make_session.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 12 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | Settings block (after the tags) | Every number you might tune, with a comment each. `RATE` is the one audio knob (24000; set 16000 for smaller files): it feeds `AUDIO`, the reader and the writer, and is part of each clip's cache key, so changing it voices every phrase again. Timing: `SECONDS_PER_CHAR`, `PAUSE_SECONDS`, `ESTIMATE_SLACK`, `SPEED_MARGIN`, `GUARD` (0.2 s of quiet before the next line), `EDGE` (0.03 s kept around each clip's speech). Cutting and loudness: `QUIET`, `SHORT_WORDS`, `REPEAT_GAP`, `LEVEL`, `VOICED`, `PEAK`. The voice, language and default speed are not in the code: they are `voice`, `language` and `speed` in `session.json`. |
 | `to_seconds()`, `clock()`, `vtt_time()` | `"1:05"` to 65.0 seconds and back, and the `00:01:05.000` form captions use. |
 | `spoken_seconds()`, `whole_number()` | The length estimate from the characters, and the range check behind every "must be a whole number" message. |
 | `expand()` | One cue to its timed lines: a `say` is one line, a `countdown` one line per number, a `breathe` two or three lines per round. |
-| `load_session()` | Reads `session.json`, expands every cue, and checks order, overlaps, the session length, and that no line's estimate (at `SECONDS_PER_CHAR`, `MAX_SPEED`) runs more than `ESTIMATE_SLACK` past its gap. |
+| `load_session()` | Reads `session.json`, expands every cue, and checks order, overlaps, the session length, and that no line's estimate (at `SECONDS_PER_CHAR`, at speed 1.2) runs more than `ESTIMATE_SLACK` past its gap. |
 | `read_samples()`, `write_wav()`, `energies()` | Read and write 16-bit mono WAV at `RATE`, and the energy of each 10 ms window. Both expect 16-bit mono, so keep `AudioConfig` at its default encoding and change only `RATE`. |
 | `voice_phrase()` | One Timbre request per text and speed, skipped when the same text, voice, language, speed and `RATE` is already in `clips/manifest.json`. |
 | `trim()`, `level()` | Cut a clip to its speech, and set it to the same loudness as the others. |
@@ -642,8 +642,9 @@ for j, s in enumerate(samples):
 
 ```python
 room = slot - GUARD
-if len(samples) / RATE > room and (base or 1.0) < MAX_SPEED:
-    faster = round(min(MAX_SPEED, (base or 1.0) * len(samples) / RATE / room * SPEED_MARGIN), 2)
+if len(samples) / RATE > room and (base or 1.0) < SPEEDS[-1]:
+    need = (base or 1.0) * len(samples) / RATE / room * SPEED_MARGIN
+    faster = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
     new_path, chars, client = voice_phrase(client, manifest, clips, text, session, faster)
     billable += chars  # the faster take is billed too
     new = level(trim(read_samples(new_path), short))
@@ -652,8 +653,8 @@ if len(samples) / RATE > room and (base or 1.0) < MAX_SPEED:
 ```
 
 - A phrase used in several places is fitted to its **shortest** gap, and that take is used everywhere.
-- Takes vary: the same text at a slightly higher speed is not always shorter. In the sample, the 0:12 line is 3.89 s at normal speed (room 3.80 s) and 3.93 s at 1.05, so the first take is kept. Hence the code compares the two and keeps the shorter one; the faster take is billed either way.
-- The estimate in `load_session()` (`SECONDS_PER_CHAR` 0.08 s per character, tags free, `<pauses>` `PAUSE_SECONDS`) stops a line before any request only when it runs more than `ESTIMATE_SLACK` (0.5 s) past its gap at `MAX_SPEED`, so nothing is paid for a hopeless plan. Anything closer is voiced, and the real check is the measured clip. `SPEED_MARGIN` (1.03) asks for a little more speed than the exact ratio, since a new take's length varies.
+- Takes vary: the 0:12 line of the sample came out at 3.89 s in one run and 3.7 s in another, with 3.80 s of room. The code compares the two takes and keeps the shorter one; the faster take is billed either way.
+- The estimate in `load_session()` (`SECONDS_PER_CHAR` 0.08 s per character, tags free, `<pauses>` `PAUSE_SECONDS`) stops a line before any request only when it runs more than `ESTIMATE_SLACK` (0.5 s) past its gap at the fastest speed, so nothing is paid for a hopeless plan. Anything closer is voiced, and the real check is the measured clip. `SPEED_MARGIN` (1.03) asks for a little more speed than the exact ratio, since a new take's length varies.
 
 ### Clips made once
 
@@ -676,7 +677,7 @@ Defaults are found next to the script, so it runs from any folder.
 
 ## Cost
 
-Gnani Timbre 3 text to speech costs **₹18 per 10,000 characters (₹1.80 per 1,000)**, and audio tags count as characters (angle brackets included). The sample session is 532 characters of different phrases; one line was voiced a second time, faster, to try to fit its gap (37 characters), so a real run bills 569 characters, about ₹1.02, for 2.5 minutes of session. Repeated words are free after the first time: the 9 countdown numbers and 9 breathing cues cost only 6 phrases. Silence costs nothing, so a 20-minute meditation with a cue every minute and breathing words reused might be around 1,500 characters, about ₹2.70. You pay once per session, not each time a member plays it, and re-running with nothing changed costs nothing. [Step 4](#step-4-test-it-for-free) tells you the count for your own session before you spend anything.
+Gnani Timbre 3 text to speech costs **₹18 per 10,000 characters (₹1.80 per 1,000)**, and audio tags count as characters (angle brackets included). The sample session is 532 characters of different phrases; so a real run costs about ₹0.96 for 2.5 minutes of session. If one line needs a second, faster take to fit its gap, that line is billed again (37 characters in the sample). Repeated words are free after the first time: the 9 countdown numbers and 9 breathing cues cost only 6 phrases. Silence costs nothing, so a 20-minute meditation with a cue every minute and breathing words reused might be around 1,500 characters, about ₹2.70. You pay once per session, not each time a member plays it, and re-running with nothing changed costs nothing. [Step 4](#step-4-test-it-for-free) tells you the count for your own session before you spend anything.
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
@@ -692,11 +693,11 @@ Other Timbre cookbooks that build on this one:
 
 ## FAQ
 
-- **How much does it cost?** The 2.5-minute sample costs about ₹1.02 (569 characters). Gnani Timbre 3 charges ₹18 per 10,000 characters; silence and repeated words are free.
+- **How much does it cost?** The 2.5-minute sample costs about ₹0.96 (532 characters). Gnani Timbre 3 charges ₹18 per 10,000 characters; silence and repeated words are free.
 - **Do I need to code?** No. You write the cues and their times in `session.json` with a text editor and paste the commands.
 - **How exact is the timing?** Each line's speech starts within a few hundredths of a second of its time. The program cuts the silence Timbre 3 puts before the first word and places the speech itself on the second.
-- **What if a line is too long for its gap?** It is voiced once more, a little faster (up to speed 1.15). If the program's estimate says it would still run more than half a second over, it stops before you pay and names the line.
-- **What are the limits?** Speed 0.85 to 1.15, countdowns up to the length of your `numbers` list (10 in the sample), breaths of 1 to 20 seconds, the 12 audio tags, and a 16-bit mono 24 kHz WAV out. The full list is in [What are the limits?](#what-are-the-limits)
+- **What if a line is too long for its gap?** It is voiced once more, faster (usually at speed 1.2). If the program's estimate says it would still run more than half a second over, it stops before you pay and names the line.
+- **What are the limits?** Speed 0.8, 1.0 or 1.2, countdowns up to the length of your `numbers` list (10 in the sample), breaths of 1 to 20 seconds, the 13 audio tags, and a 16-bit mono 24 kHz WAV out. The full list is in [What are the limits?](#what-are-the-limits)
 - **Which languages work?** Hindi in Hindi script is tested. English and other Indian languages should work with their own number and breathing words, but are not tested.
 
 <details>
@@ -750,7 +751,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -850,7 +851,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -905,7 +909,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -931,7 +935,7 @@ AUDIO = AudioConfig(sample_rate=RATE)
 SECONDS_PER_CHAR = 0.08  # Hindi speech, about; used to catch a cue that can't fit before anything is paid
 PAUSE_SECONDS = 0.5  # what one <pauses> adds to that estimate
 ESTIMATE_SLACK = 0.5  # stop before paying only if the estimate runs this many seconds past the gap
-SPEED_MARGIN = 1.03  # a faster take asks for 3% more speed than the exact ratio, since takes vary in length
+SPEED_MARGIN = 1.03  # a faster take must be 3% faster than the exact ratio, since takes vary in length
 GUARD = 0.2  # seconds of quiet a cue leaves before the next one starts
 EDGE = 0.03  # seconds of quiet kept before and after the speech, so no sound is clipped
 
@@ -956,7 +960,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 # ---------------------------------------------------------------------------
@@ -1034,8 +1038,8 @@ def load_session(path: Path) -> dict:
     length = to_seconds(session["length"], f'"length" in {path.name}')
     speed = session.get("speed")
     if speed is not None and (isinstance(speed, bool) or not isinstance(speed, (int, float))
-                              or not MIN_SPEED <= speed <= MAX_SPEED):
-        raise ValueError(f'"speed" in {path.name} must be a number from {MIN_SPEED} to {MAX_SPEED}, like 0.95, '
+                              or speed not in SPEEDS):
+        raise ValueError(f'"speed" in {path.name} must be 0.8, 1.0 or 1.2, without quotes, '
                          "or left out for normal speed.")
     say = session["say"]
     if not isinstance(say["numbers"], list) or not say["numbers"] or \
@@ -1072,7 +1076,7 @@ def load_session(path: Path) -> dict:
         check_tags(line["text"])
         # Always > 0: the order, countdown, breathing and length checks above rule out two lines at once.
         line["slot"] = (lines[i + 1]["at"] if i + 1 < len(lines) else length) - line["at"]
-        need = spoken_seconds(line["text"]) / MAX_SPEED
+        need = spoken_seconds(line["text"]) / SPEEDS[-1]
         if need > line["slot"] + ESTIMATE_SLACK:
             raise ValueError(f"The line at {clock(line['at'])} ({TAG_RE.sub('', line['text']).strip()[:40]!r}) "
                              f"needs about {need:.1f} s even at the fastest speed, but the next line starts "
@@ -1183,8 +1187,9 @@ def fit_phrases(session: dict, out: Path) -> tuple[dict, int]:
             billable += chars
             samples, speed = level(trim(read_samples(path), short)), base
             room = slot - GUARD
-            if len(samples) / RATE > room and (base or 1.0) < MAX_SPEED:
-                faster = round(min(MAX_SPEED, (base or 1.0) * len(samples) / RATE / room * SPEED_MARGIN), 2)
+            if len(samples) / RATE > room and (base or 1.0) < SPEEDS[-1]:
+                need = (base or 1.0) * len(samples) / RATE / room * SPEED_MARGIN
+                faster = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
                 new_path, chars, client = voice_phrase(client, manifest, clips, text, session, faster)
                 billable += chars  # the faster take is billed too
                 new = level(trim(read_samples(new_path), short))

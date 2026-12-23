@@ -576,12 +576,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 In the test call's lines you can put a tag in angle brackets where the voice should change, to make it sound less read-out: `"<sigh> जी, मैंने कल शाम..."`. The effect lasts until the next tag or the end of the line. The `<pauses>` in the middle of the UTR number is a real test: people pause while reading digits.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
@@ -723,8 +723,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Missing field 'lines' in an input file.` (or `'speakers'`, `'voice'`, `'label'`, `'text'`) | A setting is missing or misspelled in [call.json](call.json). | Check the spelling against [the settings table](#the-settings-in-calljson). `lines` and `voice` are only needed for `make-call`. |
 | `call.json needs exactly two speakers` | `speakers` in [call.json](call.json) has one, or more than two, people. | Keep exactly two: the agent first, then the customer. |
 | `Line speaker 'manager' is not in 'speakers'.` | A line in [call.json](call.json) names someone not listed under `speakers`. | Use `agent` or `customer`, or fix the spelling. |
-| `'Shivani ' is not a Timbre 3 voice` | A voice name in [call.json](call.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in a line is misspelled or not supported. | Fix it using the [list of 12 tags](#audio-tags-for-the-test-call). |
+| `'Shivani ' is not a voice this cookbook uses` | A voice name in [call.json](call.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in a line is misspelled or not supported. | Fix it using the [list of 13 tags](#audio-tags-for-the-test-call). |
 | `Error: could not read a WAV file (file does not start with RIFF id). Use a 16-bit PCM .wav file.` | The file given to `--audio` isn't a real WAV file, for example an MP3 renamed to `.wav`. | Save or convert the recording as a 16-bit WAV ([details](#caption-your-own-recording)). |
 | `Error: sample_call.wav is the sample that comes with this cookbook, so it was not replaced.` | You ran `make-call` without `--out`. The program stopped before sending anything, so nothing was charged. | Add `--out out/my_call.wav`, as in [Step 5](#step-5-make-a-fresh-test-call-optional). Add `--force` only if you really want to replace the sample. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end while making a test call. | Nothing. The program tries again by itself. |
@@ -766,7 +766,7 @@ Everything is in one file, [live_call_captions.py](live_call_captions.py), plus 
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the line, and `websockets.connect` for a fake Prisma realtime stream that answers with a placeholder sentence after each stretch of speech. Runs `live_call_captions.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable characters and streamed seconds. |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `make_call()` | The `make-call` job: voices each line at 8 kHz, places it on the left or right channel, adds hiss, writes a stereo WAV. |
 | `gnani_key()` | Reads and checks the key for Prisma. |
 | `read_channels()` | Splits a stereo WAV into one mono PCM stream per side. |
@@ -957,7 +957,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1057,7 +1057,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1112,7 +1115,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1153,7 +1156,7 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
             raise ValueError(f"Line speaker {line['speaker']!r} is not in 'speakers'.")
     for who in speakers.values():
         if who["voice"] not in VOICES:  # check before the first paid request, not halfway through
-            raise ValueError(f"'{who['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{who['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     language = call["language"]  # Timbre and Prisma both get this one language code
@@ -1283,7 +1286,7 @@ def speech_end_before(loud: list[bool], at_s: float, frame_s: float) -> float:
 async def stream_side(label: str, pcm: bytes, rate: int, headers: dict, ready: asyncio.Future,
                       start: asyncio.Future, board: CaptionBoard, silence_ms: int) -> float:
     """Stream one side of the call at real-time pace and post each transcript as a caption."""
-    import websockets
+    import websockets.exceptions
 
     try:
         ws = await websockets.connect(STT_STREAM_URL, additional_headers=headers, open_timeout=15,

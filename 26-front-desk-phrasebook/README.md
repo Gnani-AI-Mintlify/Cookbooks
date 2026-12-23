@@ -385,7 +385,7 @@ Open the `out` folder inside this folder. You'll find:
 | **desk.html** | The desk page for staff. | Double-click to open it in your web browser. It works without the internet. |
 | **desk_log.csv** | One row per visitor, in English, for the desk supervisor. Every run adds rows; nothing is deleted. | Double-click to open in Excel, or open it in Google Sheets. Bengali and Tamil words show correctly. |
 | **visits.json** | The same visits, for other programs. | You don't need it. |
-| **clips** (folder) | Every reply in every language, named like `reports.ta-IN.wav`, and `manifest.json`, which notes the words in each clip. | Double-click any WAV to play. |
+| **clips** (folder) | Every reply in every language, named like `reports.ta-IN.wav`, and `manifest.json`, which notes the words and voice of each clip. | Double-click any WAV to play. |
 
 **The desk page** has two tables:
 
@@ -687,12 +687,12 @@ The sample desk uses **Shivani** for Hindi, **Lakshmi** for Tamil and **Vasudha*
 
 Put a tag in angle brackets where the voice should change: `<slow> रिपोर्ट काउंटर नंबर पाँच पर...`. The effect lasts until the next tag or the end of the reply.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -780,12 +780,12 @@ The program checks your phrasebook and recordings before it sends anything, so m
 | `Error: Phrase 'reports' has no reply in bn-IN.` | A reply is missing one of the desk's languages. | Add the missing language to that reply's `reply`, or remove the language from `languages`. |
 | `Error: Phrase id 'reports' is used twice.` | Two replies have the same `id`. | Give each reply a different `id`. |
 | `Error: fallback_language 'en-IN' must be one of the phrasebook's languages.` | `fallback_language` isn't in `languages`. | Set it to one of the codes in `languages`. |
-| `Error: 'Lakshmi ' (ta-IN) is not a Timbre 3 voice.` or `Error: 'Harshd' is not a Timbre 3 voice.` | A voice name is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Unknown audio tag(s) ['pause']` | A tag in a reply or sample visitor is misspelled. | Use one of the [12 tags](#add-feelings-with-audio-tags). |
+| `Error: 'Lakshmi ' (ta-IN) is not a voice this cookbook uses.` or `Error: 'Harshd' is not a voice this cookbook uses.` | A voice name is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: Unknown audio tag(s) ['pause']` | A tag in a reply or sample visitor is misspelled. | Use one of the [13 tags](#add-feelings-with-audio-tags). |
 | `Error: The phrasebook has more than 200 keyterms in all; Prisma takes up to 200.` | Too many keyterms across all replies. | Keep only the words visitors really say. |
 | `Error: No WAV files in my_visitors. Run make-sample first, or record a visitor.` | The folder has no `.wav` files. | Put your recordings in the folder, as WAV ([how](#use-your-own-visitor-recordings)). |
 | `Error: visitor1.wav must be 16-bit mono WAV.` | A recording is in the wrong format. | Convert it with ffmpeg ([how](#use-your-own-visitor-recordings)). |
-| `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#use-your-own-visitor-recordings)). |
+| `Error: visitor1.wav is not a WAV file this program can read. Convert it first: ...` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#use-your-own-visitor-recordings)). |
 | `Error: visitor1.wav is 45 s; one request takes up to 30 s. Trim it to the question.` | The recording is too long. | Cut it to just the visitor's question. |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-llm.` | The Evon lines are missing from `.env`. | Copy the `LLM_` lines from [.env.example](.env.example) into `.env`, or add `--no-llm`. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points to another AI provider, which needs its own key. | Put that provider's key after `LLM_API_KEY=`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
@@ -860,7 +860,7 @@ The script refuses to start if any entry is missing a language, so a visitor nev
 
 ### Step 2: Render every reply once
 
-`build` voices every reply in every language (15 clips for the sample) into `out/clips/`, named `<phrase>.<language>.wav`, and records the text of each in `out/clips/manifest.json`. On the next run only new or changed replies are sent, so fixing one Tamil sentence costs one Tamil sentence. `listen` runs the same step first, so you can skip `build` if you like.
+`build` voices every reply in every language (15 clips for the sample) into `out/clips/`, named `<phrase>.<language>.wav`, and records the text and voice of each in `out/clips/manifest.json`. On the next run only replies with new words or a new voice are sent, so fixing one Tamil sentence costs one Tamil sentence. `listen` runs the same step first, so you can skip `build` if you like.
 
 It also writes `out/desk.html`, a page for the desk tablet: one row per reply, one player per language, with the text under each. Staff can tap a reply themselves, for example to say "please wait" in Bengali before the visitor has finished. The page is drawn from `desk_template.html` and works offline, straight from the folder.
 
@@ -1032,7 +1032,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1132,7 +1132,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1190,7 +1193,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1221,7 +1224,7 @@ def load_phrasebook(path: Path) -> dict:
     languages = book["languages"]
     for code, lang in languages.items():
         if lang["voice"] not in VOICES:
-            raise ValueError(f"'{lang['voice']}' ({code}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{lang['voice']}' ({code}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     if book["fallback_language"] not in languages:
         raise ValueError(f"fallback_language {book['fallback_language']!r} must be one of the phrasebook's languages.")
     ids = set()
@@ -1251,7 +1254,12 @@ def clip_name(phrase_id: str, code: str) -> str:
 
 
 def read_wav(path: Path) -> tuple[int, bytes]:
-    with wave.open(str(path)) as w:
+    try:
+        w = wave.open(str(path))
+    except (wave.Error, EOFError):
+        raise ValueError(f"{path.name} is not a WAV file this program can read. Convert it first: "
+                         "ffmpeg -i in.m4a -ac 1 -ar 24000 out.wav") from None
+    with w:
         if w.getsampwidth() != 2 or w.getnchannels() != 1:
             raise ValueError(f"{path.name} must be 16-bit mono WAV.")
         return w.getframerate(), w.readframes(w.getnframes())
@@ -1283,11 +1291,12 @@ def build_clips(book: dict, out: Path, client: TimbreClient) -> int:
     billable, rendered = 0, 0
     for phrase_id, code, text in replies(book):
         name = clip_name(phrase_id, code)
-        if manifest.get(name) == text and (clips / name).exists():
+        entry = {"text": text, "voice": book["languages"][code]["voice"]}  # a new voice needs a new clip too
+        if manifest.get(name) == entry and (clips / name).exists():
             continue
-        client.synthesize(text, voice=book["languages"][code]["voice"], model=MODEL, language=code,
+        client.synthesize(text, voice=entry["voice"], model=MODEL, language=code,
                           audio_config=AUDIO, output_file=clips / name)
-        manifest[name] = text
+        manifest[name] = entry
         billable += len(text)
         rendered += 1
         print(f"  {phrase_id:<10} {code:<6} {seconds_of(clips / name):4.1f}s  {text}")
@@ -1330,7 +1339,7 @@ def make_sample(book: dict, out: Path) -> None:
     for v in visitors:
         check_tags(v["text"])
         if v["voice"] not in VOICES:
-            raise ValueError(f"'{v['voice']}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise ValueError(f"'{v['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     client, billable = TimbreClient(), 0
     for v in visitors:
         client.synthesize(v["text"], voice=v["voice"], model=MODEL, language=v["language"],
@@ -1353,13 +1362,16 @@ SCRIPTS = [(0x0900, 0x097F, "hi-IN"), (0x0980, 0x09FF, "bn-IN"), (0x0A00, 0x0A7F
            (0x0C00, 0x0C7F, "te-IN"), (0x0C80, 0x0CFF, "kn-IN"), (0x0D00, 0x0D7F, "ml-IN")]
 
 
+def check_recording(path: Path) -> None:
+    seconds = seconds_of(path)
+    if seconds > 30:
+        raise ValueError(f"{path.name} is {seconds:.0f} s; one request takes up to 30 s. Trim it to the question.")
+
+
 def transcribe(path: Path, book: dict, key: str) -> tuple[str, str]:
     """One REST request (clips up to 30 s). indic-auto detects the language for you."""
     import requests
 
-    seconds = seconds_of(path)
-    if seconds > 30:
-        raise ValueError(f"{path.name} is {seconds:.0f} s; one request takes up to 30 s. Trim it to the question.")
     form = {
         "model": STT_MODEL,
         "language_code": "indic-auto",  # the visitor could speak anything; Prisma tells us what it was
@@ -1522,6 +1534,8 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     files = sorted(audio.glob("*.wav")) if audio.is_dir() else [audio]
     if not files:
         raise ValueError(f"No WAV files in {audio}. Run make-sample first, or record a visitor.")
+    for path in files:  # every file is opened before the first paid request
+        check_recording(path)
     llm, usage = None, {"calls": 0, "tokens": 0}
     if use_llm:
         missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()]

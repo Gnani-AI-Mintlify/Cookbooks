@@ -199,8 +199,8 @@ def simulate(proxy: Proxy, port: int) -> None:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Proxy for the Gnani voice accessibility widget (Timbre v3.0, Prisma v3.0, Evon v3.5).")
     p.add_argument("--port", type=int, default=8790, help="port to listen on (default 8790)")
-    p.add_argument("--allowed-origins", default="http://localhost:8790,http://127.0.0.1:8790",
-                   help="comma-separated websites allowed to use this proxy (default: the local demo only)")
+    p.add_argument("--allowed-origins",
+                   help="comma-separated websites allowed to use this proxy (default: the local demo page, on the port you chose)")
     p.add_argument("--rate-limit", type=int, default=60, help="requests per minute per visitor (default 60)")
     p.add_argument("--no-translate", dest="translate", action="store_false", help="read the page as it is, without translating")
     p.add_argument("--simulate", action="store_true", help="run a self-test without a browser or microphone, then stop")
@@ -212,12 +212,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_parser().parse_args()
+    if args.allowed_origins is None:  # the demo page itself, on whichever port it was started
+        args.allowed_origins = f"http://localhost:{args.port},http://127.0.0.1:{args.port}"
     args.allowed_origins = [o.strip().rstrip("/") for o in args.allowed_origins.split(",") if o.strip()]
     proxy = Proxy(args)
     try:
         server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(proxy))
     except OSError:
-        raise gnani.GnaniError(f"Error: port {args.port} is busy. Close the other program or use --port 8791.") from None
+        raise gnani.GnaniError(f"Error: port {args.port} is busy. Close the other program or use --port {args.port + 1}.") from None
     threading.Thread(target=server.serve_forever, daemon=True).start()
     if args.simulate:
         simulate(proxy, args.port)

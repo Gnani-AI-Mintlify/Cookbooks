@@ -380,7 +380,7 @@ Open the `out` folder inside this folder, then `module_01`. You'll find:
 | **Key rule** | `!` as the **very first character** of the line, then the rule. | `! कभी भी किसी ग्राहक का OTP या पासवर्ड न माँगें।` | Slowly. Only this line; the next line is back to normal pace. The `!` is not read. |
 | **Pause** | `[pause]` anywhere in a line, in small letters with square brackets. | `[pause] धन्यवाद।` | A short pause (about half a second) at that point. |
 | **Blank line** | Leave it empty. | | Ignored. |
-| **Audio tag** | A tag in angle brackets, like `<laugh>`. | `<laugh> चलिए शुरू करते हैं।` | See [the 12 tags](#tips-for-the-notes). Keep them rare in training. |
+| **Audio tag** | A tag in angle brackets, like `<laugh>`. | `<laugh> चलिए शुरू करते हैं।` | See [the 13 tags](#tips-for-the-notes). Keep them rare in training. |
 
 **Pauses added for you:** half a second between lines, and 1.5 seconds between slides. They're added on your computer, so they're free.
 
@@ -500,12 +500,12 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 - **Put `[pause]` after a question** you want learners to think about before you give the answer.
 - **You can also type audio tags straight into the notes**, like `<laugh>`, but skip expressive ones. A light opener is fine, but compliance content should sound steady.
 
-**Only these 12 tags work:**
+**Only these 13 tags work:**
 
 | Kind | Tags |
 |---|---|
 | Laughter | `<giggle>` `<laugh>` |
-| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` |
+| Breath | `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` |
 | Voice | `<whispers>` `<shouting>` `<excited>` |
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
@@ -552,10 +552,10 @@ The program checks your deck before it sends anything, so most mistakes cost not
 | `Error: kyc_training.pptx not found. Run make_sample_deck.py to create the sample deck, or pass --deck.` | There's no deck with that name in this folder. | Check the spelling after `--deck`, and that the deck is saved in this folder. For the sample, see [Rebuild the sample deck](#rebuild-the-sample-deck). |
 | `Error: Could not open old.ppt as a PowerPoint deck` | The file is not a `.pptx` deck, for example an old `.ppt` file or a PDF. Nothing was charged. | Open it in PowerPoint (or Google Slides, Keynote) and save it again as `.pptx`. |
 | `No speaker notes found in the deck.` | None of the slides have notes. | Add notes to your slides ([how](#use-your-own-deck)) and save the deck again. |
-| `Error: Unknown audio tag(s) ['wisper']` | A tag in the notes is misspelled or not supported. | Fix it using the [list of 12 tags](#tips-for-the-notes). |
+| `Error: Unknown audio tag(s) ['wisper']` | A tag in the notes is misspelled or not supported. | Fix it using the [list of 13 tags](#tips-for-the-notes). |
 | A key rule is read at normal pace | The `!` is not the very first character of the line (for example there's a word or a bullet before it). | Put `!` at the very start of the line. See [the rules for the speaker notes](#the-rules-for-the-speaker-notes). |
 | There's no pause where you put `[pause]`, or you hear the word read out | The mark is written differently, like `[Pause]`, `(pause)` or `[ pause ]`. | Write it exactly as `[pause]`, in small letters with square brackets and no spaces. |
-| `'Yashraj ' is not a Timbre 3 voice` | The name after `--voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `'Yashraj ' is not a voice this cookbook uses` | The name after `--voice` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | The voice sounds wrong or reads Hindi words like English | The notes are Hindi typed in English letters, or `--language` doesn't match the notes. | Write Hindi in Hindi script and check `--language`. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
@@ -589,7 +589,7 @@ The program is one file, [pptx_to_training_audio.py](pptx_to_training_audio.py).
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `pptx_to_training_audio.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `GAP_MS` | The silence between lines (500 ms) and between slides (1,500 ms). |
-| `ALLOWED_TAGS`, `check_tags()` | The 12 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `read_notes()` | Opens the deck with `python-pptx` and returns each slide's number, title and note lines. |
 | `to_speech()` | Applies the notes markup: `!` becomes `<slow>`, `[pause]` becomes `<pauses>`. |
 | `main()` | Validates, synthesises each line, writes the slide tracks, `module.wav` and `manifest.json`. |
@@ -728,7 +728,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -828,7 +828,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -886,7 +889,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing

@@ -676,9 +676,9 @@ Edit the sentences in [sample_speaker.json](sample_speaker.json), then run [Step
 | `lines` | The sentences. Numbers are written as words, the way people say them. |
 | `consent` | The permission statement, saved as `consent.wav`. |
 
-You can put these 12 audio tags in the lines, for example `<excited>` before a sentence. They aren't used in the sample, and are **not tested** here. Any other tag stops the program before anything is charged.
+You can put these 13 audio tags in the lines, for example `<excited>` before a sentence. They aren't used in the sample, and are **not tested** here. Any other tag stops the program before anything is charged.
 
-`<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`
+`<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`
 
 ### Use another AI model instead of Evon
 
@@ -721,7 +721,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Missing field 'X' in an input file. ...` | A name is missing or misspelled in [translator.json](translator.json), [consent.json](consent.json) or [sample_speaker.json](sample_speaker.json). | Compare it with the [blank template](#a-blank-template-to-start-from) or the [consent fields](#use-your-own-voice). |
 | `Error: Expecting ',' delimiter: line 4 column 3 ...` (or another `Expecting ...` message) | A comma or quote is missing or extra near that line. | Compare that line with the [blank template](#a-blank-template-to-start-from). |
 | `Error: 'utf-8' codec can't decode byte ...` | The file wasn't saved as UTF-8 plain text. | Save it again as UTF-8 ([how](#change-the-languages-voice-and-names)). |
-| `Error: 'Shubam' (stock_voice in translator.json) is not a Timbre 3 voice. ...` | The voice name is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: 'Shubam' (stock_voice in translator.json) is not a voice this cookbook uses. ...` | The voice name is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: 'hi' (hear in translator.json) is not a language this program knows. ...` | The language code is wrong. | Use one from the list in the message, such as `hi-IN`. |
 | `Error: speak and hear in translator.json are both ta-IN. ...` | Both languages are the same. | Give two different ones. |
 | `Error: speaker_is in translator.json must be "man" or "woman".` | Another word is there. | Use one of the two. |
@@ -738,7 +738,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: The speaker's consent covers hi-IN, not bn-IN. ...` | You asked the cloned voice for a language its owner didn't allow. | Use the stock voice, or get a new statement. |
 | `Error: out/my_voice.json does not exist. Run the clone command first ...` | There is no cloned voice yet. | Run [Step 7a](#step-7-hear-it-in-the-speakers-own-voice), or leave out `--my-voice`. |
 | `Error: Voice Clone Embeddings returned ...` | Gnani refused the recording or your key. | Read the rest of the line. Try a cleaner recording. |
-| `Error: Unknown audio tag(s) [...]` | A tag in [sample_speaker.json](sample_speaker.json) is misspelled. | Use only the [12 tags](#change-the-sample-speaker). |
+| `Error: Unknown audio tag(s) [...]` | A tag in [sample_speaker.json](sample_speaker.json) is misspelled. | Use only the [13 tags](#change-the-sample-speaker). |
 | `Error: sample_speaker is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/my_speaker` ([Step 10](#step-10-optional-make-the-sample-recordings-again)). |
 | `Error: Timbre sent no sound on all 4 tries ...`, `Error: Timbre said: ...` or `Error: The Timbre connection dropped in the middle of a sentence: ...` | A problem at Gnani's end or with your connection. | Wait a minute and run it again. |
 | `Retrying (1 of 3): ...` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
@@ -980,7 +980,7 @@ HERE = Path(__file__).resolve().parent
 # --- timbre-client:start ---
 MODEL = "timbre-v3.0"  # Timbre 3 model ID, kept in sync from tools/tags.json
 API_URL = "https://api.vachana.ai/api/v1/tts/inference"
-MIN_SPEED, MAX_SPEED = 0.85, 1.15
+SPEEDS = (0.8, 1.0, 1.2)  # the only speeds Timbre 3 supports; anything between is rounded to one of these
 TRIES = 4  # one request plus up to 3 retries when the API sends empty audio or a temporary error
 VOICES = ("Avinash", "Shivani", "Lakshmi", "Kalpana", "Shubham", "Prakash", "Devansh", "Yashraj", "Chetana", "Vasudha", "Harshad", "Riyaa", "Tarika")  # kept in sync from tools/tags.json
 
@@ -1080,7 +1080,10 @@ class TimbreClient:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
         if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
-            raise TimbreError(f"'{voice}' is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+            raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+        if speed is not None and speed not in SPEEDS:
+            raise TimbreError(f"Speed {speed} is not supported. Use {', '.join(map(str, SPEEDS))}.")
 
         config = audio_config or AudioConfig()
         body = {"text": text, "model": model, "voice": voice, "language": language, "audio_config": config}
@@ -1135,7 +1138,7 @@ ALLOWED_TAGS = {
     # Laughter
     "giggle", "laugh",
     # Breath
-    "sigh", "exhales", "sniffles", "yawns", "coughs",
+    "sigh", "exhales", "sniffles", "yawns", "coughs", "clears throat",
     # Vocal
     "whispers", "shouting", "excited",
     # Pacing
@@ -1166,7 +1169,7 @@ def check_tags(text: str) -> None:
 
 def check_voice(voice: str, where: str) -> None:
     if voice not in VOICES:
-        raise ValueError(f"'{voice}' ({where}) is not a Timbre 3 voice. Choose one of: {', '.join(VOICES)}.")
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
 
 def check_language(code: str, where: str) -> None:
@@ -1685,7 +1688,7 @@ class LiveTranslator:
         return headers
 
     async def run(self, frames, rate: int) -> None:
-        import websockets
+        import websockets.exceptions
 
         try:
             ws = await websockets.connect(LISTEN_URL, additional_headers=self.headers(rate), open_timeout=15)
