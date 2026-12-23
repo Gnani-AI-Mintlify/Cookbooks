@@ -607,6 +607,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-llm.` | The two Evon lines are missing from `.env`. | Copy them from [.env.example](.env.example) into `.env`: `LLM_BASE_URL=https://api.vachana.ai/v1` and `LLM_MODEL=evon-v3.5`. |
 | `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key can't use Evon yet. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai), or use `--no-llm` for the sample ([Step 9](#step-9-optional-run-it-without-evon)). |
+| `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Error: Evon is busy (RateLimitError) on all 4 tries. Try again in a minute. Products already done are kept.` | Evon was busy, or your key used up its daily Evon tokens (100,000 a day on Free and Pay-as-you-go plans, reset at midnight IST). | Wait and run the same command again. It carries on from where it stopped. For a big catalogue, see [Cost](#cost). |
 | `Needs review (no audio made, Evon asks again on the next run):` then a line like `AK-101 mr-IN: mr-IN must keep the numbers 3 in digits 0-9 (it has none)` | Evon's translation failed a check twice: a changed number, the wrong script, letters from another script, or a missing tag. `needs a name and a description` means Evon's reply couldn't be read at all. That language has no clip for that product yet (`needs review` in `report.csv`); everything else was made. | Run the same command again; only that translation is asked for again. If it keeps failing, reword your English (for example, write "3 Litre", not "three litre"). |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
@@ -818,9 +819,29 @@ import time
 import unicodedata
 from pathlib import Path
 
-from dotenv import load_dotenv
 
-load_dotenv()  # finds .env in this folder, or the repo root's
+# --- gnani-key:start ---
+def load_key() -> None:
+    """Read .env from this folder, or the main folder. An empty GNANI_API_KEY there doesn't hide the key in the
+    main folder's .env. A key already set in the terminal is used first, and a note says so if .env has another."""
+    import sys
+
+    from dotenv import dotenv_values, load_dotenv
+
+    terminal = os.getenv("GNANI_API_KEY", "").strip()
+    files = [folder / ".env" for folder in Path(__file__).resolve().parents if (folder / ".env").is_file()]
+    if files:
+        load_dotenv(files[0])  # the nearest .env gives every setting; only the key can come from one further up
+    saved = next((key for f in files if (key := (dotenv_values(f).get("GNANI_API_KEY") or "").strip())), "")
+    if saved and not terminal:
+        os.environ["GNANI_API_KEY"] = saved
+    elif saved and saved != terminal and not os.getenv("TIMBRE_DRY_RUN"):
+        print("Note: using the GNANI_API_KEY set in this terminal, not the one in .env. To use .env instead, run "
+              "Remove-Item Env:GNANI_API_KEY (Windows) or unset GNANI_API_KEY (Mac), then try again.", file=sys.stderr)
+# --- gnani-key:end ---
+
+
+load_key()
 
 # Default files live next to this script, so it works from any folder.
 HERE = Path(__file__).resolve().parent
@@ -1234,7 +1255,9 @@ def ask_evon(llm, usage: dict, messages: list[dict]) -> str:
                                  "Try again in a minute. Products already done are kept.") from None
             time.sleep(2 * attempt)
         except openai.APIStatusError as err:
-            hint = " Your key needs LLM access." if err.status_code == 403 else ""
+            hint = ("" if err.status_code not in (401, 403)
+                    else " Your key needs LLM access." if "scope" in str(err).lower()
+                    else " The key is wrong or no longer active. Copy a fresh one from https://app.gnani.ai into .env.")
             raise ValueError(f"Evon returned {err.status_code}.{hint}") from None
     usage["calls"] += 1
     usage["tokens"] += getattr(response.usage, "total_tokens", 0) or 0

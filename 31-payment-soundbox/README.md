@@ -8,6 +8,14 @@ Have a shop's speaker say each UPI payment out loud, like "यूपीआई �
 
 A **soundbox** is the small speaker next to a shop's QR code that says out loud how much a customer just paid. This cookbook comes in two complete versions. Each folder works on its own, with its own guide, so **pick one and follow only that folder**. This page helps you choose.
 
+## Contents
+
+1. [The two versions side by side](#the-two-versions-side-by-side)
+2. [Which one is for you?](#which-one-is-for-you)
+3. [Why not just join single words?](#why-not-just-join-single-words)
+4. [Cost at a glance](#cost-at-a-glance)
+5. [Start here](#start-here)
+
 ## The two versions side by side
 
 | | [Online](online) | [Offline](offline) |

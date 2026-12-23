@@ -18,9 +18,29 @@ import wave
 from array import array
 from pathlib import Path
 
-from dotenv import load_dotenv
 
-load_dotenv()  # finds .env in this folder, or the repo root's
+# --- gnani-key:start ---
+def load_key() -> None:
+    """Read .env from this folder, or the main folder. An empty GNANI_API_KEY there doesn't hide the key in the
+    main folder's .env. A key already set in the terminal is used first, and a note says so if .env has another."""
+    import sys
+
+    from dotenv import dotenv_values, load_dotenv
+
+    terminal = os.getenv("GNANI_API_KEY", "").strip()
+    files = [folder / ".env" for folder in Path(__file__).resolve().parents if (folder / ".env").is_file()]
+    if files:
+        load_dotenv(files[0])  # the nearest .env gives every setting; only the key can come from one further up
+    saved = next((key for f in files if (key := (dotenv_values(f).get("GNANI_API_KEY") or "").strip())), "")
+    if saved and not terminal:
+        os.environ["GNANI_API_KEY"] = saved
+    elif saved and saved != terminal and not os.getenv("TIMBRE_DRY_RUN"):
+        print("Note: using the GNANI_API_KEY set in this terminal, not the one in .env. To use .env instead, run "
+              "Remove-Item Env:GNANI_API_KEY (Windows) or unset GNANI_API_KEY (Mac), then try again.", file=sys.stderr)
+# --- gnani-key:end ---
+
+
+load_key()
 
 # Default files live next to this script, so it works from any folder.
 HERE = Path(__file__).resolve().parent
@@ -462,18 +482,28 @@ def write_ass(path: Path, chunks: list[dict], font: str) -> None:
     path.write_text("\n".join(head + events) + "\n", encoding="utf-8")
 
 
+def can_burn_captions() -> bool:
+    """True if this ffmpeg has the "ass" filter. Homebrew's plain ffmpeg on a Mac doesn't; its ffmpeg-full does."""
+    listed = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True, errors="replace")
+    return any(line.split()[1:2] == ["ass"] for line in listed.stdout.splitlines())
+
+
 def make_video(folder: Path, video_id: str, length: int, colour: str) -> float:
     """A plain coloured 1080x1920 video, the voiceover, and the captions burned in. Returns its length."""
     out = f"{video_id}.mp4"
     # Run inside the video's folder so the captions file needs no path: ffmpeg's filter syntax treats
     # the drive colon and backslashes of a Windows path as special characters.
-    subprocess.run(
+    made = subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-y",
          "-f", "lavfi", "-i", f"color=c=0x{colour[1:]}:s={VIDEO_SIZE[0]}x{VIDEO_SIZE[1]}:r={FPS}:d={length}",
          "-i", "voiceover.wav", "-vf", "ass=captions.ass",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-t", str(length), "-movflags", "+faststart", out],
-        cwd=folder, check=True)
+        cwd=folder, capture_output=True, text=True, errors="replace")
+    if made.returncode:
+        reason = (made.stderr.strip().splitlines() or ["no reason given"])[-1]
+        raise ValueError(f"ffmpeg could not make {out}: {reason}. The voiceover and captions are saved in {folder}. "
+                         "Add --no-video to skip the videos.")
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out],
                            cwd=folder, check=True, capture_output=True, text=True)
     return float(probe.stdout.strip() or 0)
@@ -537,7 +567,13 @@ def main() -> None:
     batch = load_scripts(args.scripts, only)
     if args.video and not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
         raise ValueError("ffmpeg is not installed, so the videos can't be made. Install it (Windows: winget install "
-                         "Gyan.FFmpeg; Mac: brew install ffmpeg), open a new terminal and run again. "
+                         "Gyan.FFmpeg; Mac: brew install ffmpeg-full, then brew link --overwrite --force ffmpeg-full), "
+                         "open a new terminal and run again. "
+                         "Or add --no-video to make only the voiceovers and captions.")
+    if args.video and not can_burn_captions():  # checked before anything is paid for
+        raise ValueError("your ffmpeg can't put captions into a video: it was built without that part (libass). "
+                         "On a Mac, run brew install ffmpeg-full, then brew link --overwrite --force ffmpeg-full. "
+                         "On Windows, run winget install Gyan.FFmpeg. Open a new terminal and run again. "
                          "Or add --no-video to make only the voiceovers and captions.")
 
     client = TimbreClient()

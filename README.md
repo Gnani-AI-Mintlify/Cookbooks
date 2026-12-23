@@ -25,8 +25,8 @@ Each project (we call them "cookbooks" or "recipes") is a folder with a small pr
 
 1. **See or hear the result first.** Cookbooks 01 to 45 and 65 to 67 each have a `sample.mp3` showing what they make (31 has one in each of its two folders). Cookbooks 58 to 60 and 62 to 64 work with text only, so they have a sample result file to read instead. Open a few and pick the one you like. Cookbooks 46 to 57 come with sample input recordings, and you hear the result when you run them.
 2. **Start with an easy one.** [01 Audiobook](01-audiobook-public-domain) or [03 Quiz host](03-quiz-host) take about 15 minutes and cost ₹1 to ₹2.
-3. **Open that folder's README** and follow "Run it, step by step". It walks you through installing Python, getting a key, and running the program, on Windows or Mac.
-4. **Test for free first.** Every cookbook has a "test it for free" step that pretends to call Gnani, so you see what will happen and what it will cost before you pay anything.
+3. **Open that folder's README** and follow "Run it, step by step" (in cookbooks 46 to 57, the numbered steps from "Step 1"). It walks you through installing Python, getting a key, and running the program, on Windows or Mac.
+4. **Test for free first.** Every cookbook except [07](07-indic-character-bot) (a Telegram bot, which only runs live) has a free test that pretends to call Gnani, so you see what will happen and what it will cost before you pay anything.
 
 ## Words you'll see
 
@@ -202,20 +202,20 @@ These cookbooks have no audio. Each one has a sample result file to read instead
 
 ## How to run any cookbook
 
-Every cookbook's README has a section called **Run it, step by step** with exact commands for Windows and Mac. The steps are always the same shape:
+Every cookbook's README has exact commands for Windows and Mac, in a section called **Run it, step by step**. Cookbooks 46 to 57 are laid out a little differently: follow their numbered steps, from **Step 1** to **Step 6**. The steps are nearly always the same shape:
 
 1. Open a terminal inside the cookbook's folder.
 2. Make a private Python space: `python -m venv .venv`, then activate it.
 3. Install the add-ons: `python -m pip install -r requirements.txt`
 4. Copy `.env.example` to `.env` and paste your Gnani key into it.
-5. Test for free with the dry run.
+5. Test for free with the dry run (every cookbook except 07).
 6. Run it for real and open the result in the `out` folder.
 
 Direct links: [01](01-audiobook-public-domain/README.md#run-it-step-by-step) · [02](02-audio-microdrama/README.md#run-it-step-by-step) · [03](03-quiz-host/README.md#run-it-step-by-step) · [04](04-srt-to-voiceover/README.md#run-it-step-by-step) · [05](05-game-localisation/README.md#run-it-step-by-step) · [06](06-ad-variants/README.md#run-it-step-by-step) · [07](07-indic-character-bot/README.md#run-it-step-by-step) · [08](08-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [09](09-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#step-1-get-your-free-gnani-api-key) · [47](47-docs-support-agent/README.md#step-1-get-your-free-gnani-api-key) · [48](48-post-call-qa-scorecards/README.md#step-1-get-your-free-gnani-api-key) · [49](49-mock-interview-coach/README.md#step-1-get-your-free-gnani-api-key) · [50](50-cross-language-dubbing/README.md#step-1-get-your-free-gnani-api-key) · [51](51-live-agent-assist/README.md#step-1-get-your-free-gnani-api-key) · [52](52-voice-crm-logger/README.md#step-1-get-your-free-gnani-api-key) · [53](53-standup-action-items/README.md#step-1-get-your-free-gnani-api-key) · [54](54-voice-sql-runner/README.md#step-1-get-your-free-gnani-api-key) · [55](55-pronunciation-coach/README.md#step-1-get-your-free-gnani-api-key) · [56](56-delivery-pod-logger/README.md#step-1-get-your-free-gnani-api-key) · [57](57-accessibility-widget/README.md#step-1-get-your-free-gnani-api-key) · [58](58-support-ticket-router/README.md#run-it-step-by-step) · [59](59-bank-complaint-triage/README.md#run-it-step-by-step) · [60](60-circular-digest/README.md#run-it-step-by-step) · [62](62-credit-memo/README.md#run-it-step-by-step) · [63](63-swap-openai-for-evon/README.md#run-it-step-by-step) · [64](64-bot-safety-tests/README.md#run-it-step-by-step) · [65](65-live-voice-translator/README.md#run-it-step-by-step) · [66](66-livekit-hotel-agent/README.md#run-it-step-by-step) · [67](67-pipecat-plan-advisor/README.md#run-it-step-by-step)
 
 ### Want to try many cookbooks? Set up once in this main folder
 
-Instead of setting up each folder, you can do it once here. Open a terminal in this main folder, then:
+Instead of setting up each folder, you can do it once here. **You need Python 3.11 or newer** (some cookbooks work with 3.10 on their own, but the full set of add-ons doesn't). Check with `python --version` (Mac: `python3 --version`). Cookbooks 46 to 57, 66 and 67 are not covered: set those up in their own folders. Open a terminal in this main folder, then:
 
 Windows:
 
@@ -243,7 +243,9 @@ Paste your key after `GNANI_API_KEY=` and save. Then run any cookbook from this 
 python 03-quiz-host/make_quiz_host.py
 ```
 
-The programs look for a `.env` in their own folder first, then in this main folder, so one key file here works for all of them.
+The programs look for a `.env` in their own folder first, then in this main folder, so one key file here works for all of them. If a cookbook's own `.env` has no key in it, the key in this one is used.
+
+**If the program says it is using the key set in this terminal:** you (or another guide) typed a key into the terminal earlier, and that one is used before `.env`. To go back to `.env`, run `Remove-Item Env:GNANI_API_KEY` in PowerShell, or `unset GNANI_API_KEY` on a Mac.
 
 ## Timbre 3 voices
 
@@ -280,7 +282,7 @@ Full list and rules: [Audio tags docs](https://docs.gnani.ai/api/TTS/tts-audio-t
 
 ## Try any cookbook without spending money
 
-For cookbooks 01 to 45, `tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would bill. Each cookbook's README gives the exact command in its "test it for free" step. From inside a cookbook folder it looks like this:
+For cookbooks 01 to 45, `tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would bill. Each cookbook's README gives the exact command for its free test. Cookbooks 46 to 57 use `--dry-run` on their own program instead, 58 onwards have their own `dry_run.py`, and 07 has no free test. From inside a cookbook folder it looks like this:
 
 ```bash
 python ../tools/dry_run.py ad_variants.py
@@ -353,9 +355,10 @@ This is normal. It isn't stuck, and only that one line takes longer. If all 4 tr
 ## For maintainers
 
 - To report a security problem, see [SECURITY.md](SECURITY.md).
-- To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook on each push, with no API key or credits.
+- To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook except 07 on each push, with no API key or credits.
 - The root `requirements.txt` pins the versions last tested. Each cookbook's own `requirements.txt` uses the same versions, so bump them together and re-run every cookbook.
 - `tools/tags.json` holds the Timbre 3 model ID, the 12 tags and the 13 voices, and `tools/client_block.py` holds the API client every script uses. Edit either, then run `python3 tools/sync_tags.py` to update every script. `--check` fails if anything is out of sync or a sample uses an unknown tag.
+- `tools/key_block.py` holds `load_key()`, which reads `.env`. It is copied into every script the same way. Cookbooks 46 to 57 have their own version in `gnani.py`: keep the 12 copies identical.
 - `tools/client_block.py` also retries empty audio and temporary 429/5xx responses (`TRIES` at the top). Change it there and run `sync_tags.py`.
 - `sync_tags.py` refreshes the "Full script" block (folded at the bottom of each cookbook README) from the script, so edit the script, never the README copy.
 - Each cookbook README follows the same beginner-first layout: plain summary, folder map, one-time setup, step-by-step run, make it your own, troubleshooting, diagram explained, then developer notes. Keep new cookbooks to it.

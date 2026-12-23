@@ -492,8 +492,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Set GNANI_API_KEY in your environment or in a .env file.` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
-| `Error: Evon returned 401. Check the key in .env.` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key can't use Evon yet. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai), or use `--no-llm` ([Step 7](#step-7-optional-run-it-without-evon)). |
+| `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Error: Evon returned 400.` (or another number) | Evon, or the AI service in `LLM_BASE_URL`, refused the request. | Check `LLM_BASE_URL` and `LLM_MODEL` in `.env` against [.env.example](.env.example). |
 | `Retrying (1 of 3): Evon is busy` | Evon is handling other requests. | Nothing. The program tries again by itself. |
 | `Error: Evon is busy (RateLimitError) on all 4 tries. Try again in a minute.` | Evon was busy and the program gave up after four tries. | Wait a minute and run it again. The memos already made are in `out`. |
@@ -694,9 +694,29 @@ import unicodedata
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-from dotenv import load_dotenv
 
-load_dotenv()  # finds .env in this folder, or the repo root's
+# --- gnani-key:start ---
+def load_key() -> None:
+    """Read .env from this folder, or the main folder. An empty GNANI_API_KEY there doesn't hide the key in the
+    main folder's .env. A key already set in the terminal is used first, and a note says so if .env has another."""
+    import sys
+
+    from dotenv import dotenv_values, load_dotenv
+
+    terminal = os.getenv("GNANI_API_KEY", "").strip()
+    files = [folder / ".env" for folder in Path(__file__).resolve().parents if (folder / ".env").is_file()]
+    if files:
+        load_dotenv(files[0])  # the nearest .env gives every setting; only the key can come from one further up
+    saved = next((key for f in files if (key := (dotenv_values(f).get("GNANI_API_KEY") or "").strip())), "")
+    if saved and not terminal:
+        os.environ["GNANI_API_KEY"] = saved
+    elif saved and saved != terminal and not os.getenv("TIMBRE_DRY_RUN"):
+        print("Note: using the GNANI_API_KEY set in this terminal, not the one in .env. To use .env instead, run "
+              "Remove-Item Env:GNANI_API_KEY (Windows) or unset GNANI_API_KEY (Mac), then try again.", file=sys.stderr)
+# --- gnani-key:end ---
+
+
+load_key()
 
 # Default files live next to this script, so it works from any folder.
 HERE = Path(__file__).resolve().parent
@@ -859,7 +879,9 @@ def ask_evon(llm, usage: dict, messages: list[dict]) -> str:
             print(f"  Retrying ({attempt} of {EVON_TRIES - 1}): Evon is busy")
             time.sleep(3 * attempt)
         except openai.APIStatusError as err:
-            hint = {401: " Check the key in .env.", 403: " Your key needs LLM access."}.get(err.status_code, "")
+            hint = ("" if err.status_code not in (401, 403)
+                    else " Your key needs LLM access." if "scope" in str(err).lower()
+                    else " The key is wrong or no longer active. Copy a fresh one from https://app.gnani.ai into .env.")
             raise ValueError(f"Evon returned {err.status_code}.{hint}") from None
     usage["calls"] += 1
     if response.usage:

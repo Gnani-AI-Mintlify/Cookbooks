@@ -601,7 +601,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Set OPENAI_API_KEY in your .env file.` | You ran `app_before.py`, which asks OpenAI. | Put your own OpenAI key in `.env`, or skip this app. You don't need it for the comparison. |
 | `Error: --openai needs OPENAI_API_KEY and OPENAI_MODEL in your .env file. ...` | You used `--openai` without filling in one or both. | Fill them in, or leave out `--openai`. |
 | `Error: OPENAI_API_KEY holds a Gnani key. ...` | The Gnani key is on the wrong line. | Move it to `GNANI_API_KEY`. |
-| `Error: Evon returned 401. Check the key in your .env file.` (or `OpenAI returned 401`) | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) (or from OpenAI). |
+| `Error: Evon returned 401. The key is wrong or no longer active. ...` (or `403`, or `OpenAI returned 401`) | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) (or from OpenAI). |
 | `Error: Evon returned 403. Your key can't use this model.` | Your Gnani key doesn't have LLM access yet. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai). |
 | `Error: OpenAI returned 404. ...` | OpenAI doesn't know the model name. | Check `OPENAI_MODEL` in `.env`. |
 | `Error: Evon returned 400. ...` or `OpenAI returned 400. ...` | The request was refused. The rest of the line says why. | Fix what it names. If it names `temperature`, add `--temperature off`. |
@@ -773,9 +773,29 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-from dotenv import load_dotenv
 
-load_dotenv()  # finds .env in this folder, or the repo root's
+# --- gnani-key:start ---
+def load_key() -> None:
+    """Read .env from this folder, or the main folder. An empty GNANI_API_KEY there doesn't hide the key in the
+    main folder's .env. A key already set in the terminal is used first, and a note says so if .env has another."""
+    import sys
+
+    from dotenv import dotenv_values, load_dotenv
+
+    terminal = os.getenv("GNANI_API_KEY", "").strip()
+    files = [folder / ".env" for folder in Path(__file__).resolve().parents if (folder / ".env").is_file()]
+    if files:
+        load_dotenv(files[0])  # the nearest .env gives every setting; only the key can come from one further up
+    saved = next((key for f in files if (key := (dotenv_values(f).get("GNANI_API_KEY") or "").strip())), "")
+    if saved and not terminal:
+        os.environ["GNANI_API_KEY"] = saved
+    elif saved and saved != terminal and not os.getenv("TIMBRE_DRY_RUN"):
+        print("Note: using the GNANI_API_KEY set in this terminal, not the one in .env. To use .env instead, run "
+              "Remove-Item Env:GNANI_API_KEY (Windows) or unset GNANI_API_KEY (Mac), then try again.", file=sys.stderr)
+# --- gnani-key:end ---
+
+
+load_key()
 
 # Default files live next to this script, so it works from any folder.
 HERE = Path(__file__).resolve().parent
@@ -917,8 +937,9 @@ def ask(side: dict, system: str, question: str, settings: dict) -> dict:
                   f"Trying again in {5 * attempt}s.", file=sys.stderr)
             time.sleep(5 * attempt)
         except openai.APIStatusError as err:
-            hint = {401: " Check the key in your .env file.",
-                    403: " Your key can't use this model."}.get(err.status_code, " " + str(err)[:200])
+            hint = (" " + str(err)[:200] if err.status_code not in (401, 403)
+                    else " Your key can't use this model." if err.status_code == 403 and "scope" in str(err).lower()
+                    else " The key is wrong or no longer active. Copy a fresh one into .env.")
             raise ValueError(f"{name} returned {err.status_code}.{hint}") from None
     choice, usage = reply.choices[0], reply.usage
     return {"answer": (choice.message.content or "").strip(), "model": side["model"],

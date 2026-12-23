@@ -9,7 +9,7 @@ Copy one person's voice, with their written and spoken permission, and use it to
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | The sample voices 737 characters, plus about ₹0.50 of speech-to-text and under ₹0.11 of AI writing. Voice cloning has its own rate, so check it at [app.gnani.ai](https://app.gnani.ai). See [Cost](#cost). |
+| **Cost** | About ₹1.90 for the sample: ₹1.33 for 737 characters in the cloned voice, about ₹0.50 of speech-to-text and under ₹0.11 of AI writing. Making the voice fingerprint may cost extra, as its price isn't published yet. See [Cost](#cost). |
 | **Difficulty** | Intermediate. No coding, but you'll fill in a consent record and read a report. |
 | **Language of the sample** | The ad is written in Hindi (देवनागरी script) and voiced in Hindi, Tamil and Bengali. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing extra for the sample. To clone a **real person's** voice: a quiet room, a microphone and that person's signed consent ([more](#4-only-to-clone-a-real-persons-voice-a-recording-and-consent)). |
@@ -885,23 +885,24 @@ Defaults are found next to the script, so it runs from any folder.
 
 You pay once per clip made, not per play. Reused clips cost nothing.
 
-- **Voice cloning** is billed by characters, like Timbre 3. The sample is 737 characters for 12 clips (688 on the first Evon run, which voiced 10). Voice cloning isn't on the public rate card, so check your plan at [app.gnani.ai](https://app.gnani.ai) or ask Gnani for the rate.
+- **Voice cloning** is billed by characters, like Timbre 3. The sample is 737 characters for 12 clips (688 on the first Evon run, which voiced 10). At ₹18 per 10,000 characters, the same as Timbre 3, the 737 characters cost about ₹1.33.
 - **Prisma** is billed by length of audio: the 22.5 s recording on every run, plus each new clip (66.9 s on the first run). That first run was 89.4 s, about ₹0.50 at ₹20 per hour.
 - **Evon** used 1,836 tokens to adapt 8 lines (10 calls, with the two retries). Saved translations make re-runs free. That is under ₹0.11. (A token is roughly a short word or part of a word.)
-- **Voice Clone Embeddings** runs once for the brand voice and once per clip for the voice check. Check [app.gnani.ai](https://app.gnani.ai) for how it's billed.
+- **Voice Clone Embeddings** runs once for the brand voice and once per clip for the voice check. Its price isn't published yet, so ask Gnani before a big campaign.
 
-A 30-second spot in 10 languages is about 4,000 characters. [Step 4](#step-4-test-it-for-free) tells you the exact character count for your own ad before you spend anything.
+A 30-second spot in 10 languages is about 4,000 characters, or about ₹7.20 in the cloned voice. [Step 4](#step-4-test-it-for-free) tells you the exact character count for your own ad before you spend anything.
 
 The rates used above:
 
 | Service | What it does | Price |
 |---|---|---|
-| Voice cloning (`vachana-vc-v1`) and Voice Clone Embeddings | Speaking in the cloned voice, and making the voice fingerprint | Not on the public rate card. Ask Gnani or check your plan. |
+| Voice cloning (`vachana-vc-v1`) | Speaking in the cloned voice | ₹18 per 10,000 characters (₹1.80 per 1,000) |
+| Voice Clone Embeddings | Making the voice fingerprint | Not published yet. Ask Gnani. |
 | Prisma REST (`prisma-v3.0`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) |
 | Evon (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
 | Timbre 3 (`timbre-v3.0`), for comparison | Text to speech with the stock voices | ₹18 per 10,000 characters (₹1.80 per 1,000) |
 
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
+Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, and the voice cloning rate is from Gnani's [voice cloning limits](https://docs.gnani.ai/api/VC/limits) page as of 22 Dec 2026 (without GST). Rates can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `vachana-vc-v1` (voice cloning), `timbre-v3.0`, `prisma-v3.0` and `evon-v3.5`, Python 3.14.
 
@@ -942,9 +943,29 @@ import unicodedata
 import wave
 from pathlib import Path
 
-from dotenv import load_dotenv
 
-load_dotenv()
+# --- gnani-key:start ---
+def load_key() -> None:
+    """Read .env from this folder, or the main folder. An empty GNANI_API_KEY there doesn't hide the key in the
+    main folder's .env. A key already set in the terminal is used first, and a note says so if .env has another."""
+    import sys
+
+    from dotenv import dotenv_values, load_dotenv
+
+    terminal = os.getenv("GNANI_API_KEY", "").strip()
+    files = [folder / ".env" for folder in Path(__file__).resolve().parents if (folder / ".env").is_file()]
+    if files:
+        load_dotenv(files[0])  # the nearest .env gives every setting; only the key can come from one further up
+    saved = next((key for f in files if (key := (dotenv_values(f).get("GNANI_API_KEY") or "").strip())), "")
+    if saved and not terminal:
+        os.environ["GNANI_API_KEY"] = saved
+    elif saved and saved != terminal and not os.getenv("TIMBRE_DRY_RUN"):
+        print("Note: using the GNANI_API_KEY set in this terminal, not the one in .env. To use .env instead, run "
+              "Remove-Item Env:GNANI_API_KEY (Windows) or unset GNANI_API_KEY (Mac), then try again.", file=sys.stderr)
+# --- gnani-key:end ---
+
+
+load_key()
 
 # Default files live next to this script, so it works from any folder.
 HERE = Path(__file__).resolve().parent

@@ -791,6 +791,7 @@ The program checks your phrasebook and recordings before it sends anything, so m
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points to another AI provider, which needs its own key. | Put that provider's key after `LLM_API_KEY=`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
 | `Timbre API returned 401` or `403`, or `Prisma returned 401` ... `Check GNANI_API_KEY.` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Evon returned 403. Your key needs LLM access.` | Your key can't use Evon. | Ask Gnani to turn on LLM access, or add `--no-llm`. |
+| `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Retrying (1 of 3): ...` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `Error: Prisma returned 429 on all 4 tries.` or `Error: Evon is busy ... on all 4 tries.` | The service stayed busy. | Wait a minute and run the same command again. The reply clips are kept. |
 | `Error: Could not reach Prisma: ...` or `Could not reach the Timbre API` | Your computer can't reach Gnani. | Check your internet connection and try again. |
@@ -1001,9 +1002,29 @@ import time
 import wave
 from pathlib import Path
 
-from dotenv import load_dotenv
 
-load_dotenv()
+# --- gnani-key:start ---
+def load_key() -> None:
+    """Read .env from this folder, or the main folder. An empty GNANI_API_KEY there doesn't hide the key in the
+    main folder's .env. A key already set in the terminal is used first, and a note says so if .env has another."""
+    import sys
+
+    from dotenv import dotenv_values, load_dotenv
+
+    terminal = os.getenv("GNANI_API_KEY", "").strip()
+    files = [folder / ".env" for folder in Path(__file__).resolve().parents if (folder / ".env").is_file()]
+    if files:
+        load_dotenv(files[0])  # the nearest .env gives every setting; only the key can come from one further up
+    saved = next((key for f in files if (key := (dotenv_values(f).get("GNANI_API_KEY") or "").strip())), "")
+    if saved and not terminal:
+        os.environ["GNANI_API_KEY"] = saved
+    elif saved and saved != terminal and not os.getenv("TIMBRE_DRY_RUN"):
+        print("Note: using the GNANI_API_KEY set in this terminal, not the one in .env. To use .env instead, run "
+              "Remove-Item Env:GNANI_API_KEY (Windows) or unset GNANI_API_KEY (Mac), then try again.", file=sys.stderr)
+# --- gnani-key:end ---
+
+
+load_key()
 
 # Default files live next to this script, so it works from any folder.
 HERE = Path(__file__).resolve().parent
@@ -1440,7 +1461,9 @@ def ask_evon(llm, usage: dict, system: str, user: str) -> dict:
                                  "Try again in a minute.") from None
             time.sleep(2 * attempt)
         except openai.APIStatusError as err:
-            hint = " Your key needs LLM access." if err.status_code == 403 else ""
+            hint = ("" if err.status_code not in (401, 403)
+                    else " Your key needs LLM access." if "scope" in str(err).lower()
+                    else " The key is wrong or no longer active. Copy a fresh one from https://app.gnani.ai into .env.")
             raise ValueError(f"Evon returned {err.status_code}.{hint}") from None
     usage["calls"] += 1
     usage["tokens"] += getattr(response.usage, "total_tokens", 0) or 0

@@ -84,7 +84,8 @@ def main() -> None:
     # Timbre is always pretended below, so the voices stay free either way.
     from dotenv import load_dotenv
     load_dotenv(script.parent / ".env")
-    os.environ.setdefault("GNANI_API_KEY", "vach_dry_run_key")
+    if not os.getenv("GNANI_API_KEY", "").strip():  # no .env yet, or one with no key pasted in
+        os.environ["GNANI_API_KEY"] = "vach_dry_run_key"
     os.environ["TIMBRE_DRY_RUN"] = "1"
     requests.post = fake_post  # every Timbre request goes to the pretend service instead of Gnani
     sys.argv = [str(script), *sys.argv[2:]]

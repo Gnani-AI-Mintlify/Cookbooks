@@ -102,13 +102,20 @@ class GnaniError(RuntimeError):
 # --------------------------------------------------------------------------------------
 # Settings
 # --------------------------------------------------------------------------------------
-def load_env(path: str | Path | None = None) -> None:
-    """Read KEY=value lines from .env (next to the script, then the current folder).
-    Values already set in the environment win. No external package needed."""
-    candidates = [Path(path)] if path else [Path(sys.argv[0]).resolve().parent / ".env", Path.cwd() / ".env"]
+_KEY_NOTE_SHOWN: list[bool] = []        # the note about two keys is printed once per run
+
+
+def load_env(path: str | Path | None = None, quiet: bool = False) -> None:
+    """Read KEY=value lines from the first .env found: next to the script, in the current folder, or in the
+    main cookbooks folder. Values already set in the environment win. No external package needed.
+    An empty GNANI_API_KEY in one .env doesn't hide the key in the next one."""
+    here = Path(sys.argv[0]).resolve().parent
+    candidates = [Path(path)] if path else [here / ".env", Path.cwd() / ".env", here.parent / ".env"]
+    files = []
     for p in candidates:
         if not p.is_file():
             continue
+        values = {}
         for line in p.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line or line.startswith("#") or "=" not in line:
@@ -116,8 +123,21 @@ def load_env(path: str | Path | None = None) -> None:
             key, value = line.split("=", 1)
             value = value.strip().strip('"').strip("'")
             if value:
-                os.environ.setdefault(key.strip(), value)
-        break
+                values[key.strip()] = value
+        files.append(values)
+    if not files:
+        return
+    terminal = os.environ.get("GNANI_API_KEY", "").strip()
+    saved = next((v["GNANI_API_KEY"] for v in files if v.get("GNANI_API_KEY")), "")
+    for key, value in files[0].items():
+        os.environ.setdefault(key, value)
+    if saved and not terminal:
+        os.environ["GNANI_API_KEY"] = saved
+    elif saved and saved != terminal and not quiet and not _KEY_NOTE_SHOWN:
+        _KEY_NOTE_SHOWN.append(True)
+        print("Note: using the GNANI_API_KEY set in this terminal, not the one in .env. To use .env instead, run "
+              "Remove-Item Env:GNANI_API_KEY (PowerShell), set GNANI_API_KEY= (Command Prompt) or "
+              "unset GNANI_API_KEY (Mac), then try again.", file=sys.stderr)
 
 
 def ws_base() -> str:
@@ -790,7 +810,7 @@ class Gnani:
 
     def __init__(self, dry_run: bool = False, api_key: str | None = None, usage: Usage | None = None,
                  min_interval: float = 1.05, max_retries: int = 5, timeout: float = 120.0):
-        load_env()
+        load_env(quiet=dry_run)
         self.dry_run = dry_run
         self.key = (api_key or os.environ.get("GNANI_API_KEY", "")).strip()
         if not dry_run and not self.key:
@@ -1158,21 +1178,31 @@ def _mime(path: Path) -> str:
             ".m4a": "audio/mp4", ".aac": "audio/aac", ".zip": "application/zip"}.get(path.suffix.lower(), "application/octet-stream")
 
 
+def key_hint(answer: str, service: str = "this service") -> str:
+    """What to do about a 401 or 403. Only SCOPE_NOT_ALLOWED means a good key without access."""
+    if "scope" in answer.lower():
+        return f"Your key works but has no access to {service}. Ask Gnani to turn it on at https://app.gnani.ai."
+    return "The key is wrong or no longer active. Copy a fresh GNANI_API_KEY from https://app.gnani.ai into .env."
+
+
 def explain_error(r) -> str:
     """Turn an API error response into one plain sentence."""
     code, message = "", ""
     try:
         body = r.json()
         err = body.get("error")
-        if isinstance(err, dict):
+        detail = body.get("detail")
+        if isinstance(detail, dict):              # the gateway's shape, for 401, 403 and 429
+            code, message = detail.get("error_code") or "", detail.get("message", "")
+        elif isinstance(err, dict):
             code, message = err.get("type") or err.get("code") or "", err.get("message", "")
         else:
             code, message = str(err or ""), body.get("message") or body.get("detail") or ""
     except Exception:
         message = (r.text or "")[:200]
     hints = {
-        401: "The API key was rejected. Check GNANI_API_KEY in your .env file.",
-        403: "The key is not allowed to do this, or the account is out of credits. Check app.gnani.ai.",
+        401: key_hint(""),
+        403: key_hint(f"{code} {message}"),
         422: "The request was missing a required value.",
         429: "Too many requests at once. Wait a minute and run the same command again.",
     }
@@ -1182,13 +1212,25 @@ def explain_error(r) -> str:
     parts = [f"Error: the Gnani API returned {r.status_code}"]
     if code:
         parts[0] += f" ({code})"
-    detail = " ".join(p for p in (str(message).strip(), hint) if p)
-    return parts[0] + (f". {detail}" if detail else ".")
+    parts += [p.rstrip(".") for p in (str(message).strip(), hint) if p]
+    return ". ".join(parts) + "."
 
 
 # --------------------------------------------------------------------------------------
 # Realtime WebSockets (Prisma streaming STT, Timbre realtime TTS)
 # --------------------------------------------------------------------------------------
+def explain_refusal(exc: Exception, service: str) -> str:
+    """One plain sentence for a realtime connection that would not open."""
+    response = getattr(exc, "response", None)
+    status = getattr(response, "status_code", None) or getattr(exc, "status_code", None)
+    if status in (401, 403):
+        body = bytes(getattr(response, "body", None) or b"").decode("utf-8", "replace")
+        return f"Error: {service} refused the realtime connection ({status}). {key_hint(body, service)}"
+    if status == 429:
+        return f"Error: {service} is busy (429). Wait a minute and run the same command again."
+    return f"Error: could not open the {service} realtime connection ({exc.__class__.__name__}: {exc})."
+
+
 async def _ws_connect(url: str, headers: dict):
     import websockets
     kwargs = {"max_size": None, "ping_interval": 20}
@@ -1267,10 +1309,7 @@ class PrismaRealtime:
         try:
             self._ws = await _ws_connect(ws_base() + "/stt/v3/stream", self.headers)
         except Exception as exc:
-            status = getattr(getattr(exc, "response", None), "status_code", None) or getattr(exc, "status_code", None)
-            if status == 401:
-                raise GnaniError("Error: realtime connection refused (401). Check GNANI_API_KEY in your .env file.") from None
-            raise GnaniError(f"Error: could not open the realtime connection ({exc.__class__.__name__}: {exc}).") from None
+            raise GnaniError(explain_refusal(exc, "Prisma")) from None
         self._reader = asyncio.create_task(self._read())
         return self
 
@@ -1430,7 +1469,7 @@ class TimbreRealtime:
         try:
             self._ws = await _ws_connect(ws_base() + "/api/v1/tts", {"X-API-Key-ID": self.client.key})
         except Exception as exc:
-            raise GnaniError(f"Error: could not open the Timbre realtime connection ({exc.__class__.__name__}).") from None
+            raise GnaniError(explain_refusal(exc, "Timbre")) from None
         self._dirty = False
 
     async def __aenter__(self):
@@ -1527,7 +1566,7 @@ class LLM:
 
     def __init__(self, dry_run: bool = False, usage: Usage | None = None,
                  mock: Callable[[list[dict]], str] | None = None):
-        load_env()
+        load_env(quiet=dry_run)
         self.dry_run = dry_run
         self.usage = usage or Usage()
         self.mock = mock or (lambda messages: "This is a dry-run reply.")
@@ -1561,7 +1600,7 @@ class LLM:
         try:
             resp = self.client.chat.completions.create(**kwargs)
         except Exception as exc:
-            raise GnaniError(f"Error: the LLM call failed ({exc.__class__.__name__}: {str(exc)[:200]}). Check LLM_BASE_URL, LLM_API_KEY and LLM_MODEL.") from None
+            raise GnaniError(explain_llm_error(exc)) from None
         return (resp.choices[0].message.content or "").strip()
 
     def chat_json(self, messages: list[dict], **kw) -> dict:
@@ -1582,7 +1621,16 @@ class LLM:
                 if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
                     yield chunk.choices[0].delta.content
         except Exception as exc:
-            raise GnaniError(f"Error: the LLM call failed ({exc.__class__.__name__}: {str(exc)[:200]}).") from None
+            raise GnaniError(explain_llm_error(exc)) from None
+
+
+def explain_llm_error(exc: Exception) -> str:
+    """One plain sentence for a failed call to Evon (or the model in LLM_BASE_URL)."""
+    status = getattr(exc, "status_code", None)
+    if status in (401, 403) and not os.environ.get("LLM_API_KEY", "").strip():     # the Gnani key was used
+        return f"Error: Evon returned {status}. {key_hint(str(exc), 'Evon')}"
+    return (f"Error: the LLM call failed ({exc.__class__.__name__}: {str(exc)[:200]}). "
+            "Check LLM_BASE_URL, LLM_API_KEY and LLM_MODEL.")
 
 
 def parse_json_reply(text: str) -> dict:

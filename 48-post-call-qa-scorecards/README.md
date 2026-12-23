@@ -356,7 +356,7 @@ On a Mac, type `python3` wherever this section says `python`.
 | `Error: no calls could be scored` | No call was transcribed. Check the messages above for the reason. |
 | `Error: GNANI_API_KEY is not set` | Do Step 1 to get a key, then run the command again and paste it when asked. |
 | `Error: the Gnani API returned 401` | The key is wrong or was deleted. Copy it again from app.gnani.ai into `.env`. |
-| `Error: the Gnani API returned 403` | The key can't use this model, or the account is out of credits. Check app.gnani.ai. |
+| `Error: the Gnani API returned 403` | The message says which: the key is no longer active (copy a fresh one from app.gnani.ai into `.env`), or it has no access to this service (ask Gnani to turn it on). If neither helps, check your credits there. |
 | `Error: the Gnani API returned 429` | Too many requests at once. The script already retries; wait a minute and run it again. |
 | `Error: could not reach the Gnani API` | Check your internet connection, VPN or office proxy, then run it again. |
 
