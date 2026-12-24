@@ -128,7 +128,10 @@ jobs:
           d 68-twilio-refill-call/call_refills.py check-answers
           d 68-twilio-refill-call/call_refills.py make-sample --out "$O/68/patients"
           d 68-twilio-refill-call/call_refills.py simulate --out "$O/68"
-          d 69-n8n-voice-notes/make_sample_notes.py --out "$O/69/notes"
+          # .m4a notes need ffmpeg, which GitHub's computer doesn't have, so this makes that note as .ogg
+          mkdir -p "$O/69"
+          sed 's/\.m4a/.ogg/' 69-n8n-voice-notes/sample_notes.json > "$O/69/notes.json"
+          d 69-n8n-voice-notes/make_sample_notes.py --notes "$O/69/notes.json" --out "$O/69/notes"
           # 69's workflow file only: its full test needs Node.js and a big n8n download
           python3 69-n8n-voice-notes/dry_run.py --check-only
           d 72-loan-prescreen-call/prescreen_loan.py check --work salaried --work-months 36 --income 55000 --emi 3500 --loan 250000 --loan-months 36
