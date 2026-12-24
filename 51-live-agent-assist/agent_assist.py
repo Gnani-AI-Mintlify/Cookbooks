@@ -167,6 +167,7 @@ async def run(args) -> None:
         await asyncio.sleep(2.0)                                  # time to open the page
     started = time.monotonic()
     recent: list[str] = []
+    recent_masked: list[str] = []                                 # the same turns, safe to send and save
     suggested: set[str] = set()                                   # playbook sections already suggested in this call
     events: asyncio.Queue = asyncio.Queue()
 
@@ -178,7 +179,7 @@ async def run(args) -> None:
                 await events.put(event)
             await task
 
-    async def suggest(text: str, at: float):
+    async def suggest(text: str, at: float, masked: str, earlier: str):
         score, section = book.search(text)
         if score < args.min_score:                                # try again with the last few lines for context
             score, section = book.search(" ".join(recent[-3:]))
@@ -192,8 +193,8 @@ async def run(args) -> None:
                 "the agent asked for (an email, a number, a name), saying yes or no, or making small talk is never "
                 'relevant. Return JSON: {"relevant": true|false, "title": "3 to 6 words", '
                 '"do": "what to do, one sentence", "say": "one sentence the agent can say"}')},
-            {"role": "user", "content": f"Earlier in the call: {pii.redact(' / '.join(recent[-4:-1]))[0]}\n"
-                                        f"Customer just said: {pii.redact(text)[0]}\n\n"
+            {"role": "user", "content": f"Earlier in the call: {earlier}\n"
+                                        f"Customer just said: {masked}\n\n"
                                         f"Playbook section: {section['title']}\n{section['text']}"}],
             max_tokens=250, temperature=0.2)
         if reply.get("relevant") is not True:
@@ -219,10 +220,10 @@ async def run(args) -> None:
 
     failures: list[str] = []
 
-    async def try_suggest(text: str, at: float):
+    async def try_suggest(text: str, at: float, masked: str, earlier: str):
         """A failed suggestion must not stop the captions, but the agent has to know that help isn't coming."""
         try:
-            await suggest(text, at)
+            await suggest(text, at, masked, earlier)
         except Exception as exc:
             failures.append(str(exc).removeprefix("Error: ") or exc.__class__.__name__)
             if len(failures) == 1:
@@ -238,12 +239,15 @@ async def run(args) -> None:
             who, text = event["label"], event["text"]
             at = event.get("at_s", time.monotonic() - started)
             board.push({"kind": "caption", "who": who, "text": text, "romanised": gnani.romanise(text)})
-            log.write(json.dumps({"kind": "caption", "who": who, "at": round(at, 1), "text": pii.redact(text)[0]},
+            masked = pii.redact(text, asked=pii.last_ask(recent))[0]   # a bare "4719" is an OTP if the agent just asked for one
+            log.write(json.dumps({"kind": "caption", "who": who, "at": round(at, 1), "text": masked},
                                  ensure_ascii=False) + "\n")
             print(f"  {at:6.1f}s {who:>8}: {text}")
+            earlier = " / ".join(recent_masked[-3:])
             recent.append(text)
+            recent_masked.append(masked)
             if who == "customer" and len(text.split()) >= 3:
-                pending.append(asyncio.create_task(try_suggest(text, at)))
+                pending.append(asyncio.create_task(try_suggest(text, at, masked, earlier)))
 
     if args.dry_run:                       # a dry run is instant, so put the two channels back in time order
         await asyncio.gather(*listeners)

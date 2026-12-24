@@ -307,8 +307,10 @@ Open the `out` folder inside this folder, then the `episode_03` folder. You'll f
 | File | What it is | What to do with it |
 |---|---|---|
 | **episode.wav** | The full episode. | Double-click to play. It should sound like [sample.mp3](sample.mp3). |
-| **stems** (folder) | One file per line, numbered in order, like `001_NARRATOR.wav` and `002_PRIYA.wav`. | Give these to an editor who wants to add music or sound effects. |
+| **stems** (folder) | One file per line, numbered in order, like `001_NARRATOR.wav` and `002_PRIYA.wav`. | Give these to an editor who wants to add music or sound effects. If you shorten the script and run again into the same folder, clips that no longer belong are deleted, so this folder always matches `cues.csv`. Files you add under other names stay. |
 | **cues.csv** | The cue sheet: one row per line. | Double-click to open in Excel, or upload it to Google Sheets. |
+
+**Running again into the same folder replaces `episode.wav`, the stems and `cues.csv`.** If you have edited one of them, save it under another name first, or use another `--out` folder.
 
 A row of `cues.csv` looks like this:
 
@@ -574,6 +576,7 @@ Everything is in one file, [make_episode.py](make_episode.py). The main pieces:
 | `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `read_wav()`, `silence()`, `seconds()`, `write_wav()` | Small helpers to read a clip, make silence, measure length and save a WAV. |
 | `parse_script()` | Reads the title, section markers and `SPEAKER:` lines from the script file. |
+| `remove_old_stems()` | Deletes this program's own clips from an earlier, longer script. |
 | `main()` | Validates everything, then renders each line, saves stems, builds the timeline and writes `episode.wav` and `cues.csv`. |
 
 ### Step 1: Cast the episode
@@ -936,6 +939,21 @@ def parse_script(path: Path) -> tuple[str, list[dict]]:
     return title, lines
 
 
+def remove_old_stems(out: Path, cast: dict, new: set[str]) -> None:
+    """Delete line clips left by a longer or older script, so stems/ matches cues.csv.
+
+    Only names this program gives its own clips are touched: those listed in the last cues.csv, or a number and a cast name."""
+    ours = set()
+    if (out / "cues.csv").exists():
+        with open(out / "cues.csv", newline="", encoding="utf-8-sig", errors="replace") as f:
+            ours = {row.get("stem") for row in csv.DictReader(f)}
+    for path in (out / "stems").glob("*.wav"):
+        number, _, speaker = path.stem.partition("_")
+        made_here = path.name in ours or (re.fullmatch(r"\d{3,}", number) and speaker in cast["voices"])
+        if made_here and path.name not in new:
+            path.unlink()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--script", type=Path, default=HERE / "episode_03.txt")
@@ -1002,6 +1020,7 @@ def main() -> None:
     add_silence(GAP_MS["tail"])  # hold the silence after the cliffhanger
     write_wav(args.out / "episode.wav", params, b"".join(timeline))
 
+    remove_old_stems(args.out, cast, {cue["stem"] for cue in cues})
     with open(args.out / "cues.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(cues[0]))
         writer.writeheader()

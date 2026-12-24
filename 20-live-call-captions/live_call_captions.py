@@ -22,6 +22,7 @@ import time
 import wave
 import webbrowser
 from array import array
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -316,16 +317,25 @@ def gnani_key() -> str:
     return key
 
 
+MAX_CALL_S = 15 * 60 - 5  # one Prisma session lasts up to 15 minutes; 5 s are kept for the end of the last sentence
+
+
 def read_channels(path: Path, labels: list[str]) -> tuple[int, dict[str, bytes]]:
-    """Split a call recording into one mono PCM stream per side."""
-    with wave.open(str(path)) as w:
+    """Split a call recording into one mono PCM stream per side. Too long a call is refused before anything is sent."""
+    # A recorder that streams or was cut off leaves no real length in the header, so it is worked out from the data.
+    with wave.open(io.BytesIO(fix_wav_header(path.read_bytes()))) as w:
         rate, channels, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
-        samples = array("h", w.readframes(w.getnframes()))
+        seconds, data = w.getnframes() / rate, w.readframes(w.getnframes())
+    if seconds > MAX_CALL_S:
+        raise ValueError(f"{path.name} is {seconds / 60:.1f} minutes long, and one Prisma session lasts up to 15. Cut it "
+                         f'into parts first: ffmpeg -i "{path.name}" -f segment -segment_time 840 -c copy "{path.stem}_%d.wav". '
+                         "Then run each part with its own --out folder.")
     if width != 2 or rate not in STREAM_RATES:
         raise ValueError(f"{path.name} must be 16-bit PCM at one of {STREAM_RATES} Hz "
                          f"(it is {8 * width}-bit, {rate} Hz).")
     if channels > len(labels):
         raise ValueError(f"{path.name} has {channels} channels; name each one with --speakers.")
+    samples = array("h", data)
     return rate, {labels[c]: samples[c::channels].tobytes() for c in range(channels)}
 
 
@@ -520,13 +530,34 @@ def serve(board: CaptionBoard, labels: list[str], port: int, status: dict) -> Th
     return server
 
 
-def write_outputs(board: CaptionBoard, out: Path, source: Path) -> tuple[Path, Path]:
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    old = [out / n for n in names if (out / n).exists()]
+    if not old:
+        return
+    when, n = datetime.fromtimestamp(max(p.stat().st_mtime for p in old)), 1
+    kept = out / f"earlier_{when:%Y%m%d-%H%M%S}"
+    while kept.exists():
+        n += 1
+        kept = out / f"earlier_{when:%Y%m%d-%H%M%S}_{n}"
+    kept.mkdir()
+    for path in old:
+        path.replace(kept / path.name)
+    print(f"Note: the earlier {', '.join(p.name for p in old)} moved to {kept}.")
+
+
+def write_outputs(board: CaptionBoard, out: Path, source: Path, cut_short: bool = False) -> tuple[Path, Path]:
     out.mkdir(parents=True, exist_ok=True)
+    # A call that was cut short gets its own file names, so it never replaces the captions of a whole call.
+    whole, cut = ["captions.jsonl", "call_notes.md"], ["captions_cut_short.jsonl", "call_notes_cut_short.md"]
+    keep_earlier(out, cut if cut_short else whole + cut)
+    jsonl, notes = (out / name for name in (cut if cut_short else whole))
     items = sorted(board.items, key=lambda c: c["call_time_s"])
-    jsonl = out / "captions.jsonl"
     jsonl.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in items), encoding="utf-8")
-    notes = out / "call_notes.md"
-    lines = [f"# Call captions: {source.name}", "", "| Time | Speaker | Caption |", "|---|---|---|"]
+    lines = [f"# Call captions: {source.name}", ""]
+    if cut_short:
+        lines += ["**The connection stopped before the end of the call. Later captions are missing.**", ""]
+    lines += ["| Time | Speaker | Caption |", "|---|---|---|"]
     lines += [f"| {clock(c['call_time_s'])} | {c['speaker']} | {c['text'].replace('|', '/')} |" for c in items]
     notes.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return jsonl, notes
@@ -555,7 +586,13 @@ def caption(audio: Path, context_path: Path | None, labels: list[str], out: Path
     status["text"] = "Call in progress"
     with board.changed:
         board.changed.notify_all()
-    seconds = asyncio.run(caption_call(sides, rate, headers, board, silence_ms))
+    try:
+        seconds = asyncio.run(caption_call(sides, rate, headers, board, silence_ms))
+    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep the captions already paid for
+        if board.items:
+            jsonl, notes = write_outputs(board, out, audio, cut_short=True)
+            print(f"The call was cut short. Saved the {len(board.items)} captions heard so far to {jsonl} and {notes.name}.")
+        raise
     status["text"] = "Call ended"
     with board.changed:
         board.changed.notify_all()

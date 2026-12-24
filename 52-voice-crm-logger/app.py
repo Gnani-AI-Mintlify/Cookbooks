@@ -22,6 +22,7 @@ import argparse
 import contextlib
 import csv
 import json
+import os
 import re
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -118,6 +119,117 @@ TIME_SAID_RE = re.compile(r"बजे|बजकर|साढ़े|साढ़�
                           r"மணி|గంట|ಗಂಟೆ|മണി|টায়|টার|বাজে|वाजता|વાગ્યે|ਵਜੇ", re.I)
 
 
+FIELDS = ["name", "company", "email", "phone_last4", "notes"]
+HEADERS = {  # what a CRM or phone export may call a column -> our name for it
+    "name": "name", "full name": "name", "contact name": "name", "customer name": "name", "client name": "name", "नाम": "name",
+    "company": "company", "company name": "company", "organization": "company", "organisation": "company",
+    "organization name": "company", "organisation name": "company", "account name": "company",
+    "email": "email", "e mail": "email", "email address": "email", "e mail address": "email", "email id": "email",
+    "e mail 1 value": "email", "phone last4": "phone_last4", "notes": "notes",
+}
+
+
+def read_contacts(path: Path) -> list[dict]:
+    """A contacts CSV, whatever its columns are called. Columns this script doesn't use are kept as they are."""
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            header, *rows = list(csv.reader(f)) or [[]]
+    except UnicodeDecodeError:
+        raise gnani.GnaniError(f"Error: {path.name} is not saved as UTF-8. In Excel, use Save As > CSV UTF-8.") from None
+    columns = []
+    for title in header:
+        ours = HEADERS.get(" ".join(re.sub(r"[\s_-]+", " ", title.lower()).split()))
+        columns.append(ours if ours and ours not in columns else title.strip())
+    contacts = [dict(zip(columns, (v.strip() for v in row))) for row in rows if any(v.strip() for v in row)]
+    if "name" not in columns:  # phone and Outlook exports split it
+        parts = [c for want in ("first name", "middle name", "last name") for c in columns if c.lower().replace("_", " ") == want]
+        if contacts and not parts:
+            raise gnani.GnaniError(f"Error: {path.name} has no 'name' column. It has: {', '.join(columns)}. Nothing was sent.")
+        for c in contacts:
+            c["name"] = " ".join(c[p] for p in parts if c.get(p))
+    return contacts
+
+
+def same(a: str | None, b: str | None) -> bool:
+    """The same words, ignoring capitals and extra spaces."""
+    return (a or "").casefold().split() == (b or "").casefold().split()
+
+
+def pair_up(rows: list[dict], others: list[dict], sure: bool = False) -> dict[int, int]:
+    """Which row is the same person in both lists. Two people can share a name, so name and company are tried first.
+    sure: two different companies always mean two people. Otherwise, the company may have been corrected."""
+    pairs = {}
+    for with_company in (True, False):
+        for i, row in enumerate(rows):
+            if i not in pairs and row.get("name"):
+                match = next((j for j, other in enumerate(others) if j not in pairs.values() and same(row["name"], other.get("name"))
+                              and (same(row.get("company"), other.get("company")) or not with_company
+                                   and not (sure and row.get("company") and other.get("company")))), None)
+                if match is not None:
+                    pairs[i] = match
+    return pairs
+
+
+def change_file(run: dict, name: str, contacts: list[dict], sheet: list[dict]) -> list[dict]:
+    """Another contacts file than last time is not people being deleted. Rows of people who are only in the other file
+    are set aside in `run`, with your edits, and come back when that file is used again. Returns the sheet to use."""
+    if run["file"] != name:
+        here, in_sheet = pair_up(run["contacts"], contacts, sure=True), pair_up(run["contacts"], sheet)
+        away = [i for i in range(len(run["contacts"])) if i not in here]
+        if away:
+            earlier = run["set_aside"].get(run["file"], {"contacts": [], "sheet": []})  # there if a run was stopped halfway
+            rows, people = [sheet[in_sheet[i]] for i in away if i in in_sheet], [run["contacts"][i] for i in away]
+            run["set_aside"][run["file"]] = {"contacts": people + [c for c in earlier["contacts"] if c not in people],
+                                             "sheet": rows + [r for r in earlier["sheet"] if r not in rows]}
+            sheet = [row for j, row in enumerate(sheet) if j not in {in_sheet.get(i) for i in away}]
+            run["contacts"] = [c for i, c in enumerate(run["contacts"]) if i in here]
+            if rows:
+                print(f"Note: this is another contacts file than last time. {', '.join(r['name'] for r in rows)} will be back "
+                      f"in the contacts sheet, with your edits, when you use {Path(run['file']).name} again.")
+    back = run["set_aside"].pop(name, None)
+    if back:
+        twice = pair_up(back["sheet"], sheet, sure=True)  # a memo may have added one of them again meanwhile
+        for i, row in enumerate(back["sheet"]):
+            newer = sheet[twice[i]] if i in twice else {}
+            back["sheet"][i] = {**newer, **{k: v for k, v in row.items() if v or not newer.get(k)}}
+        sheet = [row for j, row in enumerate(sheet) if j not in twice.values()] + back["sheet"]
+        run["contacts"] = run["contacts"] + [c for c in back["contacts"] if c not in run["contacts"]]
+    return sheet
+
+
+def merge_contacts(contacts: list[dict], sheet: list[dict], last: list[dict] | None) -> list[dict]:
+    """Your contacts file, plus what is only in the sheet from earlier runs: people added by memos, and your own edits.
+
+    `last` is the contacts file as it was on the last run. It shows which of the two files a change was made in."""
+    in_sheet, in_last = pair_up(contacts, sheet), pair_up(contacts, last or [])
+    merged = []
+    for i, mine in enumerate(contacts):
+        if i not in in_sheet:
+            if i not in in_last:  # new in your contacts file (if not new, you deleted it from the sheet)
+                merged.append(dict(mine))
+            continue
+        old, was, row = sheet[in_sheet[i]], (last or [])[in_last[i]] if i in in_last else None, dict(mine)
+        for field in dict.fromkeys([*mine, *old]):
+            yours, theirs = mine.get(field) or "", old.get(field) or ""
+            before = (was or {}).get(field) or ""
+            if yours == theirs or (was and theirs == before):
+                continue  # the same, or only the contacts file changed
+            if (was and yours == before) or not yours:
+                row[field] = theirs  # only the sheet changed
+            elif theirs:
+                row[field] = theirs if was or last is None else yours
+                print(f"Note: {mine['name']} has two values for {field}: '{yours}' in your contacts file and '{theirs}' "
+                      f"in the contacts sheet. Using '{row[field]}'.")
+        merged.append(row)
+    left = [row for j, row in enumerate(sheet) if j not in in_sheet.values() and row.get("name")]
+    old_people = [row for j, row in enumerate(last or []) if j not in in_last.values()]
+    gone = pair_up(left, old_people)
+    if gone:
+        print(f"Note: left out of the contacts sheet, because they are no longer in your contacts file: "
+              f"{', '.join(left[i]['name'] for i in sorted(gone))}.")
+    return merged + [row for i, row in enumerate(left) if i not in gone]
+
+
 def mock_extract(messages: list[dict]) -> str:
     """Dry-run stand-in for Evon, matching the sample memo."""
     return json.dumps({
@@ -154,7 +266,30 @@ def main() -> None:
     contacts_path = Path(args.contacts)
     if not contacts_path.is_file() and args.contacts != build_parser().get_default("contacts"):
         raise gnani.GnaniError(f"Error: contacts file not found: {contacts_path}")
-    contacts = list(csv.DictReader(open(contacts_path, encoding="utf-8-sig"))) if contacts_path.is_file() else []
+    contacts = read_contacts(contacts_path) if contacts_path.is_file() else []
+    out_dir = Path(args.out) / ("dry-run" if args.dry_run else "") / "crm"
+    sheet, last_path = out_dir / "contacts.csv", out_dir / "contacts_last_run.json"
+    using_sheet = sheet.is_file() and (not contacts_path.is_file() or sheet.samefile(contacts_path))
+    if using_sheet and not contacts_path.is_file():  # a missing file is not everyone being deleted
+        contacts = read_contacts(sheet)
+    own_file = None if using_sheet else [dict(c) for c in contacts]
+    file_name = os.path.normcase(contacts_path.resolve())
+    last_run = json.loads(last_path.read_text(encoding="utf-8")) if last_path.is_file() else {}
+
+    def save_last_run(run: dict) -> None:
+        new = last_path.with_name(last_path.name + ".new")
+        new.write_text(json.dumps(run, ensure_ascii=False, indent=2), encoding="utf-8")
+        new.replace(last_path)
+    if sheet.is_file():
+        try:
+            open(sheet, "a").close()
+        except PermissionError:
+            raise gnani.GnaniError(f"Error: {sheet} is open in another program. Close it and run again.") from None
+        if own_file is not None:
+            rows = read_contacts(sheet)
+            if last_run:
+                rows = change_file(last_run, file_name, own_file, rows)
+            contacts = merge_contacts(own_file, rows, last_run.get("contacts"))
     today = date.fromisoformat(args.today) if args.today else date.today()
     client = gnani.Gnani(dry_run=args.dry_run)
     llm = gnani.LLM(dry_run=args.dry_run, usage=client.usage, mock=mock_extract)
@@ -165,7 +300,7 @@ def main() -> None:
         raise gnani.GnaniError("Error: no speech was heard in the memo.")
     print(f"Heard: {transcript}")
 
-    known = "\n".join(f"- {c['name']} ({c.get('company', '')})" for c in contacts)
+    known = "\n".join(f"- {c['name']} ({c.get('company', '')})" for c in contacts if c.get("name"))
     data = llm.chat_json([
         {"role": "system", "content": (
             f"You turn a salesperson's voice memo into CRM data. Today is {today.isoformat()} ({today.strftime('%A')}), India. "
@@ -187,33 +322,38 @@ def main() -> None:
         if not TIME_SAID_RE.search(transcript):  # don't put an invented time in someone's calendar
             meeting["time"] = None
 
-    out_dir = Path(args.out) / ("dry-run" if args.dry_run else "") / "crm"
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = f"memo_{datetime.now().strftime('%Y%m%d-%H%M%S')}"
     record = {"created": datetime.now().isoformat(timespec="seconds"), "transcript": transcript, **data}
     (out_dir / f"{stem}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # contacts sheet: add anyone new, keep everyone else
-    by_name = {c["name"].lower(): c for c in contacts if c.get("name")}
+    # contacts sheet: add anyone new, keep everyone else, including people added by earlier memos
     added = []
     for person in data.get("people", []):
         name = (person.get("name") or "").strip()
-        if name and name.lower() not in by_name:
-            by_name[name.lower()] = {"name": name, "company": person.get("company", ""), "email": "", "phone_last4": "",
-                                     "notes": f"Met at {person.get('where_met') or 'unknown'} on {today.isoformat()}"}
+        if name and not any(same(c.get("name"), name) for c in contacts):
+            contacts.append({"name": name, "company": person.get("company") or "", "email": "", "phone_last4": "",
+                             "notes": f"Met at {person.get('where_met') or 'unknown'} on {today.isoformat()}"})
             added.append(name)
-    fields = ["name", "company", "email", "phone_last4", "notes"]
-    with open(out_dir / "contacts.csv", "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+    fields = FIELDS + [k for k in dict.fromkeys(k for c in contacts for k in c) if k not in FIELDS]
+    if own_file is not None and last_run.get("set_aside"):  # before the sheet changes, so stopping here loses nobody
+        old = json.loads(last_path.read_text(encoding="utf-8"))
+        save_last_run({**old, "set_aside": {**old["set_aside"], **last_run["set_aside"]}})
+    new_sheet = sheet.with_name("contacts.csv.new")  # written first, then swapped in: stopping halfway loses nobody
+    with open(new_sheet, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=fields, restval="")
         w.writeheader()
-        w.writerows(by_name.values())
+        w.writerows(contacts)
+    new_sheet.replace(sheet)
+    if own_file is not None:  # your contacts file as it is now, so the next run can tell which file you changed
+        save_last_run({"file": file_name, "contacts": own_file, "set_aside": last_run.get("set_aside", {})})
 
     # follow-up email draft (.eml opens in Outlook and Apple Mail)
     email = data.get("email") or {}
     if email.get("body"):
-        to = by_name.get((email.get("to") or "").lower(), {})
-        msg = EmailMessage()
-        msg["To"] = to.get("email") or email.get("to", "")
+        matches = [c for c in contacts if same(c.get("name"), email.get("to"))]
+        msg = EmailMessage()  # two people with this name: leave the address for you to fill in
+        msg["To"] = (matches[0].get("email") if len(matches) == 1 else "") or email.get("to") or ""
         msg["Subject"] = email.get("subject", "Following up")
         msg["X-Unsent"] = "1"                                   # opens as a draft you can edit and send
         msg.set_content(email["body"].replace("Best regards", f"Best regards,\n{args.me}"))

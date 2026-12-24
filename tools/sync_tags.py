@@ -27,7 +27,7 @@ BLOCK_RE = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
 CLIENT_START, CLIENT_END = "# --- timbre-client:start ---", "# --- timbre-client:end ---"
 CLIENT_RE = re.compile(re.escape(CLIENT_START) + r".*?" + re.escape(CLIENT_END), re.S)
 KEY_RE = re.compile(r"# --- gnani-key:start ---.*?# --- gnani-key:end ---", re.S)
-TAG_IN_STRING_RE = re.compile(r"<([a-z][a-z _-]*)>")
+TAG_IN_STRING_RE = re.compile(r"(?<!\?P)(?<!\\g)<([a-z][a-z _-]*)>")  # not the name of a regex group, (?P<name>...)
 
 
 def build_block(groups: dict[str, list[str]]) -> str:

@@ -318,20 +318,23 @@ def make_sample(form_path: Path, out: Path, noise_db: float) -> None:
 # ---------------------------------------------------------------------------
 
 def render_prompts(form: dict, out: Path, client: TimbreClient) -> int:
-    """One clip per question. Only new or changed questions are sent, so the app pays once."""
+    """One clip per question. Only sent again if its words, voice or language changed, so the app pays once."""
     manifest_path = out / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     billable = 0
-    for field in form["fields"]:
-        path = out / f"{field['id']}.wav"
-        if manifest.get(field["id"]) == field["prompt"] and path.exists():
-            continue
-        client.synthesize(field["prompt"], voice=form["prompt_voice"], model=MODEL, language=form["language"],
-                          audio_config=AUDIO, output_file=path)
-        manifest[field["id"]] = field["prompt"]
-        billable += len(field["prompt"])
     out.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:
+        for field in form["fields"]:
+            path = out / f"{field['id']}.wav"
+            wanted = {"text": field["prompt"], "voice": form["prompt_voice"], "language": form["language"]}
+            if manifest.get(field["id"]) == wanted and path.exists():
+                continue
+            client.synthesize(field["prompt"], voice=form["prompt_voice"], model=MODEL, language=form["language"],
+                              audio_config=AUDIO, output_file=path)
+            manifest[field["id"]] = wanted
+            billable += len(field["prompt"])
+    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return billable
 
 

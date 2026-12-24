@@ -453,6 +453,8 @@ Open the `out` folder inside this folder. You'll find:
 | **compliance_report.md** | The scorecard, the alerts and the whole call, with broken rules marked. | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac, to see it formatted). |
 | **alerts.jsonl** | One alert per line, for other software (a ticket, a dashboard). | Any text editor |
 | **captions.jsonl** | One caption per line, with any rules it broke. | Any text editor |
+| Files ending in **_cut_short** | Only there if a call stopped before its end: the report, alerts and captions for the part that was heard. The files of a whole call are never replaced by these. | The same way |
+| **earlier_...** folders | Only there if you ran it more than once: the files of each earlier call, with anything you wrote in them. The date and time in the name say when they were saved. Delete them when you don't need them. | The same way |
 | **alert_audio** folder | The five spoken alerts. | Double-click a file to play it. |
 
 The top of `compliance_report.md` from the sample:
@@ -697,6 +699,7 @@ Your recording must be a WAV file with:
 | **One side of the call per channel** (stereo) | **The agent first (left)**, because only the first side is checked. |
 | **16-bit sound** | The most common kind of WAV. |
 | **Recorded at 8000, 16000, 44100 or 48000 Hz** | Most call recorders save 8000 Hz. |
+| **Under 15 minutes** | One Prisma session lasts up to 15 minutes. A longer file is refused before anything is sent. Cut it into 14-minute parts with `ffmpeg -i my_call.wav -f segment -segment_time 840 -c copy my_call_%d.wav`, then run each part with its own `--out` folder. Each part is checked as a call of its own, so a "by 30 seconds" rule only means something in the first part. |
 
 Put it in this folder, say as `my_call.wav`, and run (in the same terminal, line starts with `(.venv)`):
 
@@ -764,7 +767,7 @@ This cookbook plays a recorded call in real time. To monitor calls as they happe
 - **Send alerts where supervisors already look.** `Monitor.alert()` is called once per alert. Add a line there to post the alert to your team chat or wallboard, and include the agent and call ID.
 - **One monitor per call, one page per supervisor.** Run it on a server, key the alerts by supervisor, and serve the page behind your normal login. Keep the server on your own network: captions are customer data.
 - **G.711 µ-law or A-law audio** (what most media streams carry) must be decoded to 16-bit PCM before sending. Prisma takes raw PCM only.
-- **Sessions last up to 15 minutes.** For longer calls, open a new session before the limit and carry on with the same `Monitor`, so deadlines and rule states carry over.
+- **Sessions last up to 15 minutes,** so the program refuses a longer file. For longer live calls, open a new session before the limit and carry on with the same `Monitor`, so deadlines and rule states carry over.
 - **To save cost, stream only the agent.** Only the agent's side is checked. Streaming the customer too doubles the Prisma cost but gives the supervisor the context of what led to an alert.
 
 ## If something goes wrong
@@ -781,6 +784,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: GNANI_API_KEY should start with vach_ and have no spaces or extra characters.` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Prisma refused the Agent stream with HTTP 401. Check GNANI_API_KEY.` (or `403`), or `Timbre API returned 401` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Could not open the Agent stream: ...` | The program couldn't reach Prisma. | Check your internet connection and try again. |
+| `Error: my_call.wav is 22.0 minutes long, and one Prisma session lasts up to 15. ...` | The recording is too long for one session. Nothing was sent. | Cut it with the ffmpeg line in the message. |
+| `The call was cut short. Saved the ...` | Prisma hung up or the internet dropped during the call. The next line says which. The part heard before that is saved in files ending in `_cut_short`, and the report says it isn't a full one. | Read what was saved in the `--out` folder, then run it again if you need the whole call. |
 | `Prisma did not accept the Agent stream: ...` or `Prisma closed the Agent stream: ...` | Prisma turned the call away or hung up. The rest of the message says why. | Check `language` in [call.json](call.json) is a single code like `hi-IN`, then try again. |
 | `Error: The API returned 429 on all 4 tries for: ...` | Timbre is busy, or your key sent too many requests in the last minute. | Wait a minute and run it again. Spoken alerts already made are kept, so they aren't paid for twice. |
 | `Error: File not found: my_call.wav` (or `my_rules.json`) | The file isn't where the command says. | Check the file name and that it is in this folder. |
@@ -859,7 +864,7 @@ Everything is in one file, [monitor_compliance.py](monitor_compliance.py), plus 
 | `stream_headers()`, `read_channels()`, `stream_side()` | The Prisma realtime session for each side (the same as in Live call captions). |
 | `watch_deadline()`, `monitor_call()` | One timer per required rule with a deadline, on the same clock as the streams; end-of-call checks. |
 | `serve()` | A tiny web server on `127.0.0.1`: the page, Server-Sent Events, and the alert clips. |
-| `write_outputs()` | Saves `compliance_report.md`, `alerts.jsonl` and `captions.jsonl`. |
+| `write_outputs()`, `keep_earlier()` | Save `compliance_report.md`, `alerts.jsonl` and `captions.jsonl`, or the `_cut_short` files. Files of an earlier call are moved to an `earlier_...` folder first. |
 | `monitor()`, `main()` | The `monitor` job and the command-line options. |
 
 ### The rules file
@@ -1018,6 +1023,7 @@ import unicodedata
 import wave
 import webbrowser
 from array import array
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -1515,16 +1521,25 @@ def gnani_key() -> str:
     return key
 
 
+MAX_CALL_S = 15 * 60 - 5  # one Prisma session lasts up to 15 minutes; 5 s are kept for the end of the last sentence
+
+
 def read_channels(path: Path, labels: list[str]) -> tuple[int, dict[str, bytes]]:
-    """Split a call recording into one mono PCM stream per side."""
-    with wave.open(str(path)) as w:
+    """Split a call recording into one mono PCM stream per side. Too long a call is refused before anything is sent."""
+    # A recorder that streams or was cut off leaves no real length in the header, so it is worked out from the data.
+    with wave.open(io.BytesIO(fix_wav_header(path.read_bytes()))) as w:
         rate, channels, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
-        samples = array("h", w.readframes(w.getnframes()))
+        seconds, data = w.getnframes() / rate, w.readframes(w.getnframes())
+    if seconds > MAX_CALL_S:
+        raise ValueError(f"{path.name} is {seconds / 60:.1f} minutes long, and one Prisma session lasts up to 15. Cut it "
+                         f'into parts first: ffmpeg -i "{path.name}" -f segment -segment_time 840 -c copy "{path.stem}_%d.wav". '
+                         "Then run each part with its own --out folder.")
     if width != 2 or rate not in STREAM_RATES:
         raise ValueError(f"{path.name} must be 16-bit PCM at one of {STREAM_RATES} Hz "
                          f"(it is {8 * width}-bit, {rate} Hz).")
     if channels > len(labels):
         raise ValueError(f"{path.name} has {channels} channels; name each one with --speakers.")
+    samples = array("h", data)
     return rate, {labels[c]: samples[c::channels].tobytes() for c in range(channels)}
 
 
@@ -1728,12 +1743,31 @@ RESULT_WORDS = {"kept": "Kept", "late": "Said late", "missed": "Missed", "waitin
                 "clear": "Not said", "broken": "Said"}
 
 
-def write_outputs(mon: Monitor, out: Path, source: Path) -> list[Path]:
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    old = [out / n for n in names if (out / n).exists()]
+    if not old:
+        return
+    when, n = datetime.fromtimestamp(max(p.stat().st_mtime for p in old)), 1
+    kept = out / f"earlier_{when:%Y%m%d-%H%M%S}"
+    while kept.exists():
+        n += 1
+        kept = out / f"earlier_{when:%Y%m%d-%H%M%S}_{n}"
+    kept.mkdir()
+    for path in old:
+        path.replace(kept / path.name)
+    print(f"Note: the earlier {', '.join(p.name for p in old)} moved to {kept}.")
+
+
+def write_outputs(mon: Monitor, out: Path, source: Path, cut_short: bool = False) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
+    # A call that was cut short gets its own file names, so it never replaces the report of a whole call.
+    whole = ["compliance_report.md", "alerts.jsonl", "captions.jsonl"]
+    cut = ["compliance_report_cut_short.md", "alerts_cut_short.jsonl", "captions_cut_short.jsonl"]
+    keep_earlier(out, cut if cut_short else whole + cut)
+    report, alerts, captions = (out / name for name in (cut if cut_short else whole))
     caps = sorted(mon.captions, key=lambda c: c["call_time_s"])
-    captions = out / "captions.jsonl"
     captions.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in caps), encoding="utf-8")
-    alerts = out / "alerts.jsonl"
     alerts.write_text("".join(json.dumps(a, ensure_ascii=False) + "\n" for a in mon.alerts), encoding="utf-8")
 
     def cell(text: str | None) -> str:
@@ -1743,14 +1777,18 @@ def write_outputs(mon: Monitor, out: Path, source: Path) -> list[Path]:
     banned = [r for r in mon.rules if r["type"] == "banned"]
     kept = sum(mon.state[r["id"]]["status"] == "kept" for r in required)
     said = sum(mon.state[r["id"]]["status"] == "broken" for r in banned)
-    lines = [f"# Compliance report: {source.name}", "",
-             f"Required disclosures made in time: **{kept} of {len(required)}**. "
-             f"Banned phrases heard: **{said} of {len(banned)}**. Alerts sent: **{len(mon.alerts)}**.", "",
-             "| Rule | Kind | Result | When | What the agent said |", "|---|---|---|---|---|"]
+    lines = [f"# Compliance report: {source.name}", ""]
+    if cut_short:
+        lines += ["**Not a full report. The connection stopped before the end of the call, so only the part in the "
+                  "transcript below was checked.**", ""]
+    lines += [f"Required disclosures made in time: **{kept} of {len(required)}**. "
+              f"Banned phrases heard: **{said} of {len(banned)}**. Alerts sent: **{len(mon.alerts)}**.", "",
+              "| Rule | Kind | Result | When | What the agent said |", "|---|---|---|---|---|"]
     for r in mon.rules:
         st, view = mon.state[r["id"]], mon.rule_view(r)
         kind = f"Required {view['due']}" if r["type"] == "required" else "Banned"
-        lines.append(f"| {cell(r['name'])} | {kind} | **{RESULT_WORDS[st['status']]}** | {view['at']} | {cell(st['heard'])} |")
+        result = "Not said so far" if cut_short and st["status"] == "clear" else RESULT_WORDS[st["status"]]
+        lines.append(f"| {cell(r['name'])} | {kind} | **{result}** | {view['at']} | {cell(st['heard'])} |")
     lines += ["", "## Alerts sent to the supervisor", ""]
     if mon.alerts:
         lines += ["| Time | Alert | Why |", "|---|---|---|"]
@@ -1763,7 +1801,6 @@ def write_outputs(mon: Monitor, out: Path, source: Path) -> list[Path]:
     for c in caps:
         flag = ", ".join(f"**{f}**" for f in c["flags"])
         lines.append(f"| {clock(c['call_time_s'])} | {c['speaker']} | {cell(c['text'])} | {flag} |")
-    report = out / "compliance_report.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return [report, alerts, captions]
 
@@ -1798,7 +1835,14 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
     print(f"Streaming {len(sides)} side(s) of {audio.name} at {rate} Hz to {STT_MODEL}, in real time. "
           f"Checking {labels[0]} against {len(doc['rules'])} rules:")
     mon.set_status("Call in progress")
-    seconds = asyncio.run(monitor_call(sides, rate, headers, mon, silence_ms))
+    try:
+        seconds = asyncio.run(monitor_call(sides, rate, headers, mon, silence_ms))
+    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep what was already paid for
+        if mon.captions or mon.alerts:
+            report, _, captions = write_outputs(mon, out, audio, cut_short=True)
+            print(f"The call was cut short. Saved the {len(mon.captions)} captions and {len(mon.alerts)} alert(s) so far to "
+                  f"{report} and {captions.name}.")
+        raise
     mon.set_status("Call ended")
 
     report, alerts, captions = write_outputs(mon, out, audio)

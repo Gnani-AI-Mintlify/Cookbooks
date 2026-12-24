@@ -1078,7 +1078,8 @@ class Gnani:
             if f.stat().st_size > 10 * 1024 * 1024:
                 raise GnaniError(f"Error: {f.name} is over 10 MB. Make a smaller copy with this command, "
                                  "use the copy, and move the big file out of the folder: "
-                                 f'ffmpeg -i "{f}" -vn -ar 16000 -b:a 32k "{f.with_name(f.stem + "_small.mp3")}"')
+                                 f'ffmpeg -i "{f}" -vn -ar 16000 -b:a 32k "{f.with_name(f.stem + "_small.mp3")}". '
+                                 "Over 40 minutes, write 16k instead of 32k; over 80 minutes, split the recording first.")
         if not files and not urls:
             raise GnaniError("Error: no audio to transcribe. Give a folder of audio files or a list of URLs.")
         self.usage.requests += 2 if start else 1

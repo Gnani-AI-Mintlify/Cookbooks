@@ -44,7 +44,7 @@ Same commands, for real, using the key saved in `.env`. It costs a few paise. Ru
 After a real run (README Step 5):
 
 1. In `conversation.wav`, the agent stops within a moment of the caller starting to speak.
-2. `latency.csv` has a time to first audio for every turn.
+2. `latency.csv` has a time to first audio for every turn after the greeting, and `True` under `interrupted` for each reply the caller spoke over.
 3. In the playground, Simulate an interruption shows the audio dropped and the time it took.
 4. Anything spoken is in the language you chose, and anything shown in an Indian script to people who may not read it has a romanised line next to it.
 5. The run ends with a `[live]` line and no `Error:` lines.

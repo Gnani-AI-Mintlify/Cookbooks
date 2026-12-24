@@ -9,7 +9,7 @@ Turn a list of English news stories into a three-minute Hindi radio bulletin, re
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹4.34 at most for one fresh bulletin (₹4.05 for the voices, under ₹0.29 for the rewriting). Later hours cost less, because unchanged stories are reused. |
+| **Cost** | About ₹4.34 at most for one fresh bulletin (₹4.05 for the voices, under ₹0.29 for the rewriting). Later hours cost less, because most unchanged stories are reused. |
 | **Difficulty** | Intermediate. One command does everything, but you should read the scripts before they go on air. |
 | **Language of the sample** | The stories go in as **English**. The bulletin comes out in **Hindi**, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 
@@ -57,7 +57,7 @@ A news agency (a "wire") sends radio stations a steady stream of short stories. 
 | **A running order** (`running_order_1800.json`) | Which stories made it, and which were held for the next hour. |
 | **The scripts** (`scripts.json`) | Evon's Hindi for every story, so an editor can read and fix it before air. |
 
-Stories that carry over from the last hour are reused, not paid for again. That saved store of earlier work is called a **cache**.
+Stories that carry over from the last hour are reused, not paid for again, unless a new story changes how long they must be or which reporter reads them. That saved store of earlier work is called a **cache**.
 
 ## Which languages does this work with?
 
@@ -373,7 +373,7 @@ It holds Evon's Hindi for every story. One story looks like this:
 
 **6b. Read every story against the English** in [wire_feed.json](wire_feed.json), especially the numbers. In testing, one draft of the onion story turned "prices below Rs 2,000 do not cover the cost of growing" into "farmers do not get prices below Rs 2,000", which says the opposite. Changing the instructions to Evon fixed that, but a human check is still the rule. The first sentence of the `voicer` above was also a hand edit: Evon's draft repeated the price the lead had just given.
 
-**6c. To fix a line,** change the Hindi between the quotes. Keep the quotes and the comma at the end of the line. **Save the file**, then run [Step 5](#step-5-make-the-bulletin-for-real) again. Only the edited piece is voiced again. Nothing else changes or costs anything.
+**6c. To fix a line,** change the Hindi between the quotes. Keep the quotes and the comma at the end of the line. If the same story is in the file more than once, change the last one: that is the one in use. **Save the file**, then run [Step 5](#step-5-make-the-bulletin-for-real) again. Only the edited piece is voiced again. If the new line is much longer or shorter, the fill story at the end may no longer fit; Evon then writes it again, so check it.
 
 ### Step 7: Listen to your result
 
@@ -443,7 +443,7 @@ crontab -e
 
 - **Keep `--out` the same every hour,** so the script and audio caches carry over.
 - **Files are named by hour,** so each hour overwrites the same hour from the day before. Have your playout system pick up `bulletin_HH00.wav` at the top of the hour.
-- **A failed run leaves no file behind.** Each run first deletes the files for its own hour, so a failed run prints one `Error:` line and yesterday's bulletin never goes to air by mistake. Keep a standby bulletin or a recorded filler in the playout log for that case.
+- **A failed run leaves no file behind.** Each run first deletes the files for its own hour, even before it reads the feed, so a failed run prints one `Error:` line and yesterday's bulletin never goes to air by mistake. Keep a standby bulletin or a recorded filler in the playout log for that case.
 
 ## Make it your own
 
@@ -766,7 +766,7 @@ Each reply is checked before it is used:
 - **The voicer doesn't repeat the lead.** Early drafts read the same sentence twice.
 - **Length is within 20% of the target.** Asking for a word count as well as a character count keeps the length close. A length miss is a soft rule: after one retry the script keeps the closer reply and lets Step 6 absorb it.
 
-Replies are cached in `out/bulletin/scripts.json`, keyed by the wire copy and the length target. The next hour only pays Evon for new or changed stories.
+Replies are cached in `out/bulletin/scripts.json`, keyed by the wire copy and the length target. The next hour pays Evon for new or changed stories, and sometimes for a few old ones. A new story in the line-up changes every other story's length target, so `reuse_scripts()` keeps the saved scripts as long as each is within 20% of its new target and all of them together are within 5%. The ones furthest off are written again until that holds. If a story has more than one saved script, only the last one in the file is used, so a line an editor fixed isn't replaced by an older script. A script that is written again doesn't have the editor's fix in it, so check it. In a test with a pretend Evon, adding one top story to the sample feed had 3 stories written, not all of them. Scripts saved by an older version of this program are written again once if their target changes.
 
 ### Step 4: Check the scripts before air
 
@@ -1168,6 +1168,53 @@ def wire_key(story: dict) -> str:
     return f"{story['id']}:{hashlib.sha256(raw.encode()).hexdigest()[:10]}"
 
 
+def wire_copy(story: dict) -> str:
+    """Saved with each script. Changes when the wire copy changes, but not when only the length target does."""
+    raw = json.dumps([story["body"], bool(story.get("voicer"))], ensure_ascii=False)
+    return hashlib.sha256(raw.encode()).hexdigest()[:10]
+
+
+def last_saved(story: dict, scripts: dict) -> tuple[str, dict]:
+    """The newest saved script for this wire copy, whatever its length target was, and its key. An editor's correction
+    is in the newest one, so an older script never comes back in its place."""
+    saved = [(key, s) for key, s in scripts.items() if key == wire_key(story)
+             or key.startswith(f"{story['id']}:") and s.get("wire") == wire_copy(story)]
+    return saved[-1] if saved else ("", {})
+
+
+def fits_as_fill(story: dict, scripts: dict) -> dict | None:
+    """The newest saved script of a fill story, with any correction made to it, if it still fits the spare time."""
+    script, want = last_saved(story, scripts)[1], sum(story["targets"].values())
+    same_shape = script and bool(script["voicer"]) == bool(story["voicer"])
+    return script if same_shape and 0.8 * want <= len(script["lead"]) + len(script["voicer"]) <= 1.2 * want else None
+
+
+def reuse_scripts(stories: list[dict], scripts: dict) -> dict[str, dict]:
+    """A new story in the feed changes the length target of every other story. Their saved scripts are kept when all
+    the stories together still come within 5% of the target, so Evon isn't paid to write them again."""
+    def size(script: dict) -> int:
+        return len(script["lead"]) + len(script["voicer"])
+
+    def off(story: dict) -> int:
+        return abs(size(reuse[story["id"]]) - sum(story["targets"].values()))
+
+    reuse, exact = {}, 0
+    for story in stories:
+        want = sum(story["targets"].values())
+        key, script = last_saved(story, scripts)
+        if key == wire_key(story):
+            exact += size(script) - want
+        elif script and 0.8 * want <= size(script) <= 1.2 * want:  # the same rule as a new script (see write_story)
+            reuse[story["id"]] = script
+    room = 0.05 * sum(sum(s["targets"].values()) for s in stories)
+    while reuse:
+        ours = [s for s in stories if s["id"] in reuse]
+        if abs(exact + sum(size(reuse[s["id"]]) - sum(s["targets"].values()) for s in ours)) <= room:
+            break
+        del reuse[max(ours, key=off)["id"]]  # the one furthest from its target is written again
+    return reuse
+
+
 def thinking_off() -> dict:
     """Evon thinks before it answers unless asked not to. Other LLMs may reject reasoning_effort:
     set LLM_REASONING_EFFORT= (empty) in .env to leave it out, or to low/medium/high to change it."""
@@ -1272,12 +1319,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out/bulletin")
     args = parser.parse_args()
 
-    feed = json.loads(args.feed.read_text(encoding="utf-8"))
     hour = int(args.time.split(":")[0]) if args.time else (dt.datetime.now() + dt.timedelta(hours=1)).hour
-    station, slot = feed["station"], float(feed["slot_seconds"])
     stamp = f"{hour:02d}00"
     for old in (f"bulletin_{stamp}.wav", f"cue_sheet_{stamp}.csv", f"running_order_{stamp}.json"):
         (args.out / old).unlink(missing_ok=True)  # never leave yesterday's bulletin for this hour on air
+    feed = json.loads(args.feed.read_text(encoding="utf-8"))  # after the delete, so a broken feed can't keep the old one
+    station, slot = feed["station"], float(feed["slot_seconds"])
     stories, held = plan_running_order(feed)
     reporters, voicers = feed["reporters"], 0
 
@@ -1291,7 +1338,7 @@ def main() -> None:
     def script_for(story: dict, required: bool = True) -> dict | None:
         nonlocal llm
         key = wire_key(story)
-        if key in scripts:
+        if key in scripts and (args.scripts or last_saved(story, scripts)[0] == key):
             return scripts[key]
         if args.scripts:
             if required:
@@ -1310,7 +1357,9 @@ def main() -> None:
             logging.getLogger("httpx").setLevel(logging.WARNING)  # keep request URLs out of the log
             llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key,
                      max_retries=6)  # backs off and retries 429 "one request at a time" and 5xx
-        scripts[key] = write_story(llm, story, usage)
+        new = {**write_story(llm, story, usage), "wire": wire_copy(story)}
+        scripts.pop(key, None)  # so the new script goes to the end of the file: the last one is the one in use
+        scripts[key] = new
         args.out.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(json.dumps(scripts, ensure_ascii=False, indent=2), encoding="utf-8")
         return scripts[key]
@@ -1330,8 +1379,9 @@ def main() -> None:
             check_tags(piece["text"])
         return pieces
 
+    reuse = reuse_scripts(stories, scripts)
     for story in stories:
-        story["script"] = script_for(story)
+        story["script"] = reuse.get(story["id"]) or script_for(story)
 
     # 2. Build the pieces in running order: headlines, stories, close.
     top = stories[:3]
@@ -1386,7 +1436,7 @@ def main() -> None:
             break
         story = {**story, "voicer": "voicer" in shape, "shape": shape,
                  "targets": {part: round(sec / SECONDS_PER_CHAR) for part, sec in shape.items()}}
-        story["script"] = script_for(story, required=False)
+        story["script"] = (None if args.scripts else fits_as_fill(story, scripts)) or script_for(story, required=False)
         if story["script"] is None:  # --scripts file has no fill story: keep the pad
             break
         held.pop(0)

@@ -320,16 +320,85 @@ def parse_phone(text: str) -> str | None:
     return digits if re.fullmatch(r"[6-9]\d{9}", digits) else None
 
 
-YES = {norm(w) for w in ("हाँ", "हा", "जी", "सही", "ठीक", "बिल्कुल", "बिलकुल", "yes", "ok", "हम्म")}
-NO = {norm(w) for w in ("नहीं", "नही", "ना", "न", "ग़लत", "मत", "no")}
+YES = {norm(w) for w in ("हाँ", "हा", "हाँजी", "जीहाँ", "जी", "सही", "ठीक", "बिल्कुल", "बिलकुल", "yes", "ok", "हम्म", "haan", "ji")}
+# नाहीं, नइखे and नाय are how people say it in Awadhi, Bhojpuri and Braj.
+NO = {norm(w) for w in ("नहीं", "नही", "नहि", "नहिं", "ना", "न", "नाहीं", "नाही", "नाहि", "नाय", "नइखे", "नईखे", "नइखै", "नइखीं",
+                        "ग़लत", "मत", "no", "nahi", "nahin", "naahi", "nahee", "na", "naa")}
+CLEAR_YES = {norm(w) for w in ("हाँ", "हा", "हाँजी", "जीहाँ", "yes", "haan")}  # not जी, सही or ठीक: "जी नहीं" and "सही नहीं" are plain noes
+
+NOT = f"(?:{'|'.join(sorted(NO - {norm('ग़लत'), norm('मत'), 'no'}, key=len, reverse=True))})"
+KNOW = "(?:पता|मालूम|याद|ध्यान|pata|maloom|yaad)"
+DONT_KNOW_RE = re.compile(rf"(?<!\S)(?:{KNOW}(?: (?:ही|भी|तो|कुछ|बिल्कुल))? {NOT}|{NOT} {KNOW}|का पता|क्या पता"
+                          rf"|(?:कह|बता) {NOT} (?:सक|पा)\S*|{NOT} (?:कह|बता) (?:सक|पा)\S*|समझ(?: (?:में|ही|कुछ))? {NOT}|{NOT} समझ\S*"
+                          r"|(?:don t|not|dont) (?:know|sure|remember)|no idea"
+                          r"|शायद|maybe|हो सकता|क्यों)(?!\S)")
+# "है ना" and "हाँ ना" end a yes, like "isn't it". Anywhere else "ना" is a no: "पेंशन ना मिलती है".
+TAG_END_RE = re.compile(rf"(?<=\s)({norm('हाँ')}|हा|है|हैं|{norm('हूँ')}) ना((?: (?:जी|बेटा|बेटी|भैया|भाई|साहब|मैडम))*)$")
+NOTHING_ELSE_RE = re.compile(rf"(?<!\S)(?:और|बाकी) (?:कुछ|कोई)(?: भी)? {NOT}(?: है)?$")
+FILLERS = {norm(w) for w in ("जी", "हमें", "हमको", "हमका", "मुझे", "मुझको", "हमारे", "पास", "बेटा", "बेटी", "भैया", "भाई", "साहब",
+                             "मैडम", "अभी", "तो", "अरे", "बस")}
+
+
+def dont_know(text: str) -> bool:
+    """'पता नहीं', 'मालूम नइखे', 'याद नहीं', 'शायद', "I don't know": not an answer, and not a no."""
+    return bool(DONT_KNOW_RE.search(norm(text)))
+
+
+# The person did not hear or understand the question: say it again. "नहीं, फिर से बोलती हूँ" is not that, it is a no.
+SAY = r"(?:बोल|बता|कह|दोहरा|सुना|पूछ)(?:िए|िये|इए|इये|ो|ओ|ें|एं|ना)"
+AGAIN = rf"(?:फिर से|फिर|दोबारा|दुबारा|{norm('एक बार')}(?: और| फिर| फिर से)?|ठीक से|{norm('ज़ोर')} से|जोर से|धीरे|साफ|साफ साफ)"
+NOT_HEARD_RE = re.compile(
+    rf"(?<!\S)(?:{AGAIN} (?:\S+ )?(?:{SAY}|(?:बोल|बता|कह|दोहरा|सुना|पूछ) (?:दीजिए|दीजिये|दो|दें|देना))|दोहरा\S*"
+    rf"|(?:फिर से|दोबारा|दुबारा|{norm('एक बार')} (?:और|फिर))(?: (?:जी|बेटा|भैया))?$"
+    r"|(?:क्या|का|के) (?:कह|बोल|पूछ)\S*|क्या (?:मतलब|बात)|मतलब क्या"
+    rf"|(?:सुनाई|सुनात) (?:\S+ ){{0,2}}?(?:{NOT}|कम)|(?:{NOT}|कम) (?:सुनाई|सुनात)|{NOT} (?:\S+ )?(?:सुना|सुने|सुनी|सुन पा\S*|समझ\S*)|(?:सुन|समझ) (?:नहीं |नही |ना )?पा\S* {NOT}|सुन {NOT}"
+    rf"|(?:सुना|सुने|सुनी)(?: (?:ही|कुछ|तो))? {NOT}(?: (?:है|जी|बेटा|भैया|हमने|{norm('मैंने')}))*$|समझ(?:ा|ी|े|त)(?: (?:ही|कुछ|तो))? {NOT}"
+    rf"|{norm('आवाज़')} (?:\S+ ){{0,2}}?{NOT}|(?:can t|cannot|couldn t|didn t|did not) (?:hear|understand)|pardon|say (?:it |that )?again|repeat)(?!\S)")
+# With no नहीं in the answer, these make it a question or an "I'm listening", not a yes: "जी क्या", "हाँ बोलिए".
+ASKING_RE = re.compile(rf"(?<!\S)(?:क्या|कौन|किसका|किसकी|कैसा|कैसी|कैसे|{norm('कहाँ')}|काहे|what|which|{SAY}|सुनिए|रुकिए|रुको|रुकिये|एक मिनट)(?!\S)")
+# "आपने ठीक नहीं सुना, बहत्तर" corrects us; the person did hear.
+YOU_MISHEARD_RE = re.compile(rf"(?<!\S)(?:आप|आपने) (?:(?:ठीक|सही|गलत|से|कुछ|{NOT}) )*(?:सुन|समझ)\S*(?: {NOT})?(?!\S)")
+
+
+def not_heard(text: str) -> bool:
+    """'सुनाई नहीं दिया', 'मैं समझी नहीं', 'फिर से बोलिए', 'क्या कहा': the question has to be asked again."""
+    return bool(NOT_HEARD_RE.search(YOU_MISHEARD_RE.sub(" ", norm(text))))
+
+
+def asking(text: str) -> bool:
+    """'जी क्या', 'हाँ बोलिए', and a yes said as a question: 'जी?'."""
+    parts = [norm(p) for p in re.split(r"[,।.?!]", text)]
+    if any(re.search(r"(?<!\S)(?:है|हैं)(?!\S)", p) and not ASKING_RE.search(p) for p in parts):
+        return False  # "खाता है क्या, हाँ है": one part is a plain answer
+    return any(ASKING_RE.search(re.sub(r"(?<!\S)आगे \S+", " ", p)) for p in parts) or bool(
+        re.search(r"(?<!\S)(?:का|हैलो|हेलो)$", norm(text)) or text.strip().endswith("?") and set(tokens(text)) <= YES)
+
+
+def without_tag(text: str) -> str:
+    """The answer without an "isn't it" at its end: 'औरत हूँ ना' -> 'औरत हूँ'."""
+    return TAG_END_RE.sub(r"\1\2", f" {norm(text)}").strip()
+
+
+# "ठीक है" is a yes, but "ठीक कर दीजिए" and "correct it" ask for a change.
+PLEASE_FIX_RE = re.compile(r"(?:ठीक|सही)(?: से)? (?:कर|करो|करें|करिए|करिये|करना|कीजिए|कीजिये|करवा\S*)(?!\S)|\b(?:correct|fix|change) (?:it|that|this|my)\b", re.I)
 
 
 def parse_yes_no(text: str) -> bool | None:
-    """A 'नहीं' anywhere wins: 'जी नहीं' and 'नहीं, सही नहीं है' are both no."""
-    words = set(tokens(text))
+    """'जी नहीं' and 'पेंशन ना मिलती है' are no. None if the person doesn't know, or said both yes and no."""
+    if dont_know(text) or not_heard(text) or PLEASE_FIX_RE.search(" ".join(tokens(text))):
+        return None
+    said = without_tag(text)
+    if re.search(r"(?<!\S)(?:बा|बाटे|हौ) ना$", said):  # Bhojpuri "is, isn't it?" or "is not": ask again
+        return None
+    if (rest := NOTHING_ELSE_RE.sub("", said)) != said:  # "और कुछ नहीं" at the end
+        # On its own it is a no. After "a widow's pension", a person must read the answer.
+        return None if set(rest.split()) - FILLERS - NO else False
+    words = set(said.split())
     if words & NO:
-        return False
-    return True if words & YES else None
+        # "है ना" in the middle can be either: "मिलती है ना राशन", "खाता है ना कोई"
+        doubt = words & CLEAR_YES or not words & NO - {"ना"} and re.search(r"(?<!\S)(?:है|हैं) ना (?!है)", said)
+        return None if doubt else False
+    return True if words & YES and not asking(text) else None
 
 
 NAME_FILLERS = {norm(w) for w in ("मेरा", "मेरी", "नाम", "है", "हैं", "हूँ", "जी", "मैं", "का", "की", "के", "तो",
@@ -354,11 +423,20 @@ def parse_choice(text: str, field: dict) -> str | None:
     return hits.pop() if len(hits) == 1 else None
 
 
+def turned_down(text: str, field: dict) -> bool:
+    """True for 'महिला नहीं' or 'ना महिला', where the option is named only to say it is wrong. 'नहीं, औरत हूँ' is an answer."""
+    said, no = f" {without_tag(text)} ", "|".join(map(re.escape, NO))
+    names = "|".join(re.escape(norm(t)) for o in field["options"] for t in [o["spoken"], *o["heard_as"]] if t.strip())
+    return dont_know(text) or bool(re.search(rf" (?:{names}) (?:\S+ )*(?:{no}) | (?:ना|न) (?:{names}) ", said))
+
+
 def parse(field: dict, text: str):
     """The answer as a value for this field, or None when the rules can't be sure."""
     kind = field["type"]
     if kind == "yes_no":
         return parse_yes_no(text)
+    if not_heard(text) or kind == "name" and (dont_know(text) or asking(text)):  # "पता नहीं" and "क्या" are not names
+        return None
     if kind == "name":
         return parse_name(text)
     if kind == "phone":
@@ -606,6 +684,8 @@ def fill_one(form: dict, person: dict, audio_dir: Path, voice: Voice, key: str, 
             heard = listen(field)
             entry["heard"].append(heard)
             value = parse(field, heard)
+            if field["type"] == "choice" and not field["confirm"] and turned_down(heard, field):
+                value = None  # "महिला नहीं" is not "महिला", and nobody would hear it repeated
             if value is None:
                 misses += 1
                 prompt = say["again"].format(hint=field["hint"])

@@ -344,6 +344,20 @@ UNIT_STEMS = {nfc(stem): stem for stem in ("कोटी", "लाख", "हज�
 JOINERS = {nfc(w) for w in "- – — to se से ते".split()}
 # Number words these rules don't add up. Seeing one makes the amount unclear instead of wrong.
 UNREAD = {nfc(w) for w in "sau hundred sattar assi nabbe sixty seventy eighty ninety सौ साठ सत्तर अस्सी नब्बे".split()}
+# Things that are counted, not paid: the 3 in "60 lakh 3 saal ke liye" belongs to "saal".
+# Whole words first, then beginnings of words, so "machine", "machines" and "मशीनों" all count.
+COUNTED = {nfc(w) for w in "saal saalon sal year years yr yrs varsh mahina mahine mahino mahinon month months din day days hafta hafte week weeks "
+           "% percent pratishat baar times kist kisht installment installments instalment instalments emi emis log logon people pcs kg ton tons tonne litre "
+           "acre acres bigha sqft hours ghante units nos".split()}
+COUNTED_STEMS = tuple(nfc(w) for w in "साल वर्ष महीन महिन माह दिन दिवस हफ्त हफ़्त सप्ताह प्रतिशत फीसदी टक्क किस्त क़िस्त किश्त हप्त बार लोग लोक "
+    "मशीन गाड़ी गाडी गाड़िय गाडिय गाड्य ट्रक टेम्पो टेंपो वाहन कर्मचारी मजदूर मज़दूर कारीगर कामगार दुकान गोदाम ग्राहक ऑर्डर लूम करघ पार्टनर साझेदार "
+    "भैंस गाय म्हश कंप्यूटर संगणक यंत्र एकड़ एकर बीघ टन किलो शाखा "
+    "machin gaadi gadi gaadiy gadiy truck tempo vehicle loom karkh karigar karmchari employee worker labour mazdoor majdoor helper staff "
+    "customer client supplier buyer partner director guarantor shop dukan dukaan godown warehouse branch outlet office order piece "
+    "varsh saal mahin computer laptop bhains buffalo tractor invoice cheque".split())
+# May stand between the number and the thing: "2 nayi machine", "3 aur dukaan".
+BETWEEN = {nfc(w) for w in "nayi naye naya new more aur badi bade purani old नई नयी नए नये नया और बड़ी बड़े पुरानी नवीन नवी".split()}
+ONE = {nfc(w) for w in "ek one एक".split()}
 TOKEN_RE = re.compile(r"\d+(?:,\d+)*(?:\.\d+)?|[A-Za-z\u0900-\u0963\u0970-\u097F]+|\n|\S")
 
 
@@ -363,6 +377,19 @@ def kind(token: str) -> str:
     return ""
 
 
+def is_small(token: str, last_unit: Decimal) -> bool:
+    """A bare number too small to be the rest of an amount: the 3 in "60 lakh 3", not the 500 in "2 hazaar 500"."""
+    return "," not in token and plain_number(token) < (100 if last_unit == 1_000 else 1_000)
+
+
+def is_year(token: str) -> bool:
+    return bool(re.fullmatch(r"19[5-9]\d|20[0-4]\d", token)) and token != "2000"
+
+
+def is_counted(word: str) -> bool:
+    return word.lower() in COUNTED or word.lower().startswith(COUNTED_STEMS)
+
+
 def number_runs(note: str) -> list[dict]:
     """Every unbroken run of number words in the notes, such as "1 crore 10 lakh" or "साढ़े तीन करोड़".
 
@@ -375,12 +402,22 @@ def number_runs(note: str) -> list[dict]:
         if k == "joiner" and not all(a and a != "joiner" for a in around):
             kinds[i] = ""
     runs, current = [], []
-    for token, k in [*zip(tokens, kinds), (("", 0, 0), "")]:
+    following = [t[0] for t in tokens[1:]] + ["", ""]
+    for token, k, after in zip([*tokens, ("", 0, 0)], [*kinds, ""], following):
         if k:
             current.append((token, k))
         elif current:
-            runs.append({"start": current[0][0][1], "end": current[-1][0][2],
-                         "tokens": [(base(t[0]), kk) for t, kk in current]})
+            counted = is_counted(after if token[0].lower() in BETWEEN else token[0])
+            after_unit = max((i + 1 for i, (_, kk) in enumerate(current) if kk == "unit"), default=0)
+            tail = [base(t[0]) for t, kk in current[after_unit:] if kk == "number"]
+            last_unit = UNITS[base(current[after_unit - 1][0][0])] if after_unit else Decimal(100_000)
+            counted = counted and bool(tail) and all(is_small(t, last_unit) for t in tail)
+            if len(tail) == 1 and tail[0] in ONE and re.match(rf"[{LETTER}]", token[0]):
+                counted = True  # "25 lakh ek term loan": here "ek" only means "a"
+            # "60 lakh 3 saal ke liye" is an amount and then a number of years.
+            for part in ([current[:after_unit], current[after_unit:]] if counted and after_unit else [current]):
+                runs.append({"start": part[0][0][1], "end": part[-1][0][2], "counted": counted and part[-1] is current[-1],
+                             "tokens": [(base(t[0]), kk) for t, kk in part]})
             current = []
     return runs
 
@@ -414,8 +451,12 @@ def read_rupees(tokens: list[tuple[str, str]]) -> tuple[int | None, str]:
             i += 1
         else:
             unit = Decimal(1)
-        if last_unit is not None and unit >= last_unit:
+        if last_unit is not None and number * unit >= last_unit:
             return None, "there is more than one amount"  # "1 crore 10 lakh" adds up; "10 lakh 12 lakh" doesn't
+        if last_unit is not None and unit == 1:  # "4 crore 20" may mean 20 lakh, and "4 crore 2025" a year
+            token = tokens[i - 1][0]
+            if is_small(token, last_unit) or is_year(token):
+                return None, "it is not clear what the number after the lakh, crore or thousand means"
         if unit == 1 and last_unit is None and number < 1000:
             return None, "there is no lakh, crore or thousand after the number"
         total, last_unit = total + number * unit, unit
@@ -479,6 +520,7 @@ def read_money(field: dict, fields: list[dict], note: str, span: tuple[int, int]
     # A lone word such as "ek" in "ek term loan" is not an amount, so a run needs a digit or a unit.
     here = [r for r in runs if r["start"] < span[1] and r["end"] > span[0]
             and any(k in ("unit", "unread") or t[0].isdigit() for t, k in r["tokens"])]
+    here = [r for r in here if not r["counted"]] or here  # leave out "3 saal" when there is an amount too
     if not here:
         if field.get("none_is_zero") and NO_LOAN_RE.search(sentence) and LOAN_RE.search(sentence) and not NOT_SAID_RE.search(sentence):
             return {"value": 0}

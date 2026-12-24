@@ -9,7 +9,7 @@ Let patients book, move and cancel clinic appointments by phone, in Hindi, Tamil
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | Under ₹3 to answer the four sample calls |
+| **Cost** | Under ₹4 to answer the four sample calls |
 | **Difficulty** | Intermediate. No coding, but there are several settings files and three Gnani services working together. |
 | **Language of the sample** | Hindi, Tamil and Bengali, each written in its own script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A Gnani key with **LLM access**, so it can use Evon ([why](#2-a-gnani-api-key)). The free test and `--no-llm` work without it. |
@@ -52,7 +52,7 @@ A small clinic loses patients to a busy phone line at 9 am. This program **takes
 | 3. Check the calendar | **Evon asks, the program does it** | Evon can't touch the calendar directly. Instead it is given six **tools**: small, safe actions it is allowed to ask for, like "find free slots for Dr Mehta tomorrow" or "cancel appointment A-1048". This is called **function calling**. The program carries out each request and checks every rule itself: the slot must exist and be free, the doctor must be in, and **a caller can only change their own bookings**. |
 | 4. Answer | **Timbre 3** (Gnani's text-to-speech) | Speaks the reply in the caller's language. |
 
-Once a booking is made, moved or cancelled, the caller hears **a fixed sentence the clinic approved**, filled in from the calendar. So the date and time they hear are always the ones that were saved.
+Once a booking is made, moved or cancelled, the caller hears **a fixed sentence the clinic approved**, filled in from the calendar. The change is saved to disk before that sentence is spoken, so the date and time they hear are always the ones that were saved, even if something fails later in the call.
 
 **You get:**
 
@@ -60,7 +60,7 @@ Once a booking is made, moved or cancelled, the caller hears **a fixed sentence 
 |---|---|
 | **A spoken reply** to every caller turn | One audio file per reply. |
 | **The updated calendar** (`out/calendar.json`) | Your original [calendar.json](calendar.json) is never changed. |
-| **A list of changes** (`changes.csv`) | One row per booking, move or cancellation, for the front desk. Opens in Excel. |
+| **A list of changes** (`changes.csv`) | One row per booking, move or cancellation, for the front desk. Every run adds rows. Opens in Excel. |
 | **A recording of each whole call** | Each caller turn followed by the clinic's reply. |
 
 ## Which languages does this work with?
@@ -321,6 +321,7 @@ python3 dry_run.py book_appointments.py answer --audio out/test_calls --no-llm -
 **You should see** each call, ending:
 
 ```text
+Note: today is set to 2026-11-24 in clinic.json. For a real clinic, set it to "auto".
 Call hi_new_booking from +91 98450 11223:
   caller  hi-IN  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
     tool  find_slots(dr_mehta, 2026-11-25) -> ok ['10:30', '11:00', '11:30', '12:00', '12:30']
@@ -351,7 +352,7 @@ python book_appointments.py answer
 python3 book_appointments.py answer
 ```
 
-This takes about 90 seconds and costs under ₹3.
+This takes about 90 seconds and costs under ₹4.
 
 **You should see**, for each caller turn:
 
@@ -365,40 +366,41 @@ This takes about 90 seconds and costs under ₹3.
 From a real run:
 
 ```text
+Note: today is set to 2026-11-24 in clinic.json. For a real clinic, set it to "auto".
 Call hi_new_booking from +91 98450 11223:
   caller  hi-IN  नमस्ते, मुझे कल सुबह दस बजे डॉक्टर मेहता को दिखाना है, मेरा नाम राकेश कुमार है।
-    tool  find_slots(dr_mehta, 2026-11-25) -> ok ['10:30', '11:00', '11:30', '12:00', '12:30']
-  clinic  hi-IN   9.1s  कल सुबह दस बजे डॉक्टर मेहता के लिए दो उपलब्ध समय हैं: 10:30 और 11:00 बजे। आप इनमें से कौन सा समय चुनना चाहेंगे?
+    tool  find_slots(dr_mehta, 2026-11-25, 10:00) -> ok ['10:30', '11:00', '11:30', '12:00', '12:30']
+  clinic  hi-IN  15.1s  नमस्ते राकेश जी, कल बुधवार को डॉक्टर मेहता के लिए सुबह दस बजे कोई स्लॉट उपलब्ध नहीं है। उनके पास सुबह दस बजे के आसपास दो स्लॉट हैं: दस बजकर तीस मिनट और ग्यारह बजे। क्या आप इनमें से कोई एक समय चुनना चाहेंगे?
   caller  hi-IN  ठीक है, 10:30 बजे कर दीजिए।
     tool  book(dr_mehta, 2026-11-25, 10:30, राकेश कुमार) -> ok
-  clinic  hi-IN  12.1s  राकेश कुमार जी, आपका अपॉइंटमेंट डॉक्टर अनीता मेहता के साथ बुधवार, 25 नवंबर, सुबह 10:30 बजे पक्का हो गया है। पंद्रह मिनट पहले आ जाइए।
+  clinic  hi-IN  11.8s  राकेश कुमार जी, आपका अपॉइंटमेंट डॉक्टर अनीता मेहता के साथ बुधवार, 25 नवंबर, सुबह 10:30 बजे पक्का हो गया है। पंद्रह मिनट पहले आ जाइए।
   -> booked
 Call ta_reschedule from +91 98860 44556:
   caller  ta-IN  வணக்கம், வியாழக்கிழமை டாக்டர் ராவ் கிட்ட என் அப்பாயிண்ட்மென்ட் இருக்கு, அதை வெள்ளிக்கிழமை சாயங்காலத்துக்கு மாத்த முடியுமா?
     tool  my_appointments() -> ok
-    tool  find_slots(dr_rao, 2026-11-27) -> ok ['17:30']
-  clinic  ta-IN   6.3s  உங்கள் வியாழக்கிழமை 5:00 மணி அப்பாயிண்ட்மென்ட்டை வெள்ளிக்கிழமை 5:30 மணிக்கு மாற்றலாம்.
+    tool  find_slots(dr_rao, 2026-11-27, 17:00) -> ok ['17:30']
+  clinic  ta-IN  16.6s  உங்கள் அப்பாயிண்ட்மென்ட் வியாழக்கிழமை 17:00 மணிக்கு உள்ளது. அதை வெள்ளிக்கிழமை சாயங்காலத்துக்கு மாற்ற முடியுமா என்று கேட்டீர்கள். வெள்ளிக்கிழமை 17:30 மணிக்கு ஒரு இடம் காலியாக உள்ளது. இதை மாற்ற விரும்புகிறீர்களா?
   caller  ta-IN  சரி, 5:30 மணிக்கு மாத்திடுங்க.
     tool  reschedule(A-1042, 2026-11-27, 17:30) -> ok
-  clinic  ta-IN  13.0s  மீனா சுந்தரம், உங்கள் அப்பாயிண்ட்மென்ட் இப்போது டாக்டர் சுரேஷ் ராவ் அவர்களுடன் வெள்ளிக்கிழமை, 27 நவம்பர், மாலை 5:30 மணிக்கு. பழைய நேரம் ரத்து செய்யப்பட்டது.
+  clinic  ta-IN  12.7s  மீனா சுந்தரம், உங்கள் அப்பாயிண்ட்மென்ட் இப்போது டாக்டர் சுரேஷ் ராவ் அவர்களுடன் வெள்ளிக்கிழமை, 27 நவம்பர், மாலை 5:30 மணிக்கு. பழைய நேரம் ரத்து செய்யப்பட்டது.
   -> rescheduled
 Call bn_cancel from +91 98300 77889:
   caller  bn-IN  নমস্কার, শনিবার ডাক্তার রাও এর সঙ্গে আমার যে অ্যাপয়েন্টমেন্টটা আছে সেটা বাতিল করতে চাই।
     tool  my_appointments() -> ok
     tool  cancel(A-1048) -> ok
-  clinic  bn-IN  11.1s  সুব্রত দাস, শনিবার, 28 নভেম্বর-এর ডাক্তার সুরেশ রাও-এর সঙ্গে আপনার অ্যাপয়েন্টমেন্ট বাতিল করা হয়েছে। আবার বুক করতে চাইলে যেকোনো সময় ফোন করবেন।
+  clinic  bn-IN  11.8s  সুব্রত দাস, শনিবার, 28 নভেম্বর-এর ডাক্তার সুরেশ রাও-এর সঙ্গে আপনার অ্যাপয়েন্টমেন্ট বাতিল করা হয়েছে। আবার বুক করতে চাইলে যেকোনো সময় ফোন করবেন।
   -> cancelled
 Call hi_medical_question from +91 99723 40018:
   caller  hi-IN  मेरे बेटे को कल रात से तेज बुखार है, कौन सी दवा दे दूँ?
-    tool  hand_to_staff(medical question) -> ok
-  clinic  hi-IN   8.7s  मैं आपको क्लिनिक के स्टाफ से जोड़ रही हूँ, एक मिनट रुकिए। अगर हालत गंभीर है, तो तुरंत 108 पर कॉल कीजिए।
+    tool  hand_to_staff(Medical emergency: child with high fever) -> ok
+  clinic  hi-IN   8.8s  मैं आपको क्लिनिक के स्टाफ से जोड़ रही हूँ, एक मिनट रुकिए। अगर हालत गंभीर है, तो तुरंत 108 पर कॉल कीजिए।
   -> handed to staff
-Saved calendar.json, changes.csv, calls.json and conversation.wav to out. 3 change(s) to the calendar. Billable characters: 773. Audio sent to Prisma: 26.2 s. Evon: 14 calls, 24499 tokens
+Saved calendar.json, changes.csv, calls.json and conversation.wav to out. 3 change(s) to the calendar. Billable characters: 992. Audio sent to Prisma: 26.2 s. Evon: 16 calls, 29506 tokens
 ```
 
 **Prisma named the language of every caller, and every reply came back in that language.**
 
-Two things in that run are worth knowing. Evon's first Hindi reply offered 10:30 and 11:00 but didn't say that 10:00 was taken. And in Tamil it said "we can move it to 5:30" without asking, though it waited for the caller's yes before calling `reschedule`. **Evon's wording varies between runs, and now and then it doesn't finish the job.** The program never lets it break a clinic rule, and if a call ends with nothing booked, moved, cancelled or passed on, it is marked `left open: staff should call back`. Check for those at the end of the day.
+One thing in that run is worth knowing: the Tamil reply says the time as `17:00` and `17:30`, not the way a person would say it. **Evon's wording varies between runs, and now and then it doesn't finish the job.** The program never lets it break a clinic rule, and if a call ends with nothing booked, moved, cancelled or passed on, it is marked `left open: staff should call back`. Check for those at the end of the day.
 
 ### Step 6: Look at the results
 
@@ -409,18 +411,19 @@ Open the `out` folder inside this folder. You'll find:
 | **conversation.wav** | All four calls, one after the other: each caller, then the clinic's reply. | Double-click it. |
 | **calls/hi_new_booking/conversation.wav** and so on | One whole call each. | Double-click it. |
 | **calls/hi_new_booking/reply_1.wav** and so on | Each single reply the clinic spoke. | Double-click it. |
-| **changes.csv** | One row per booking, move or cancellation, for the front desk. | Double-click to open in Excel, or open it in Google Sheets. Tamil and Bengali names show correctly. |
+| **changes.csv** | One row per booking, move or cancellation, for the front desk. It is a running list: every run adds its rows at the end. | Double-click to open in Excel, or open it in Google Sheets. Tamil and Bengali names show correctly. |
 | **calendar.json** | The updated calendar. | Any text editor. |
-| **calls.json** | Every turn in detail: what was heard, each tool and its result, Evon's reply and what was spoken. | Any text editor. |
+| **calendar_20261124-153000.json** and so on | Only there if you ran the program again from another calendar. It is the calendar the earlier run saved, kept under a new name with the date and time. | Any text editor. |
+| **calls.json** | Every turn of the last run in detail: what was heard, each tool and its result, Evon's reply and what was spoken. | Any text editor. |
 | **evon_turns.json** | What Evon decided this time, in the same form as [sample_evon_turns.json](sample_evon_turns.json). | Any text editor. |
 
 `changes.csv` from the run above:
 
-| call | action | appointment | patient | phone | doctor | from | to |
-|---|---|---|---|---|---|---|---|
-| hi_new_booking | booked | A-1050 | राकेश कुमार | +91 98450 11223 | dr_mehta | | 2026-11-25 10:30 |
-| ta_reschedule | rescheduled | A-1042 | மீனா சுந்தரம் | +91 98860 44556 | dr_rao | 2026-11-26 17:00 | 2026-11-27 17:30 |
-| bn_cancel | cancelled | A-1048 | সুব্রত দাস | +91 98300 77889 | dr_rao | 2026-11-28 11:00 | |
+| saved_at | call | action | appointment | patient | phone | doctor | from | to |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-24T02:30:17 | hi_new_booking | booked | A-1050 | राकेश कुमार | +91 98450 11223 | dr_mehta | | 2026-11-25 10:30 |
+| 2026-12-24T02:30:26 | ta_reschedule | rescheduled | A-1042 | மீனா சுந்தரம் | +91 98860 44556 | dr_rao | 2026-11-26 17:00 | 2026-11-27 17:30 |
+| 2026-12-24T02:30:33 | bn_cancel | cancelled | A-1048 | সুব্রত দাস | +91 98300 77889 | dr_rao | 2026-11-28 11:00 | |
 
 ### Step 7 (optional): Make the sample callers again
 
@@ -492,6 +495,10 @@ python book_appointments.py answer --calendar out/calendar.json
 python3 book_appointments.py answer --calendar out/calendar.json
 ```
 
+`changes.csv` keeps the rows of every run. `calls.json` and the recordings are replaced by the new run, so add `--out` with a new folder if you want to keep those too.
+
+**If you leave out `--calendar`**, the run starts again from the original [calendar.json](calendar.json). The calendar the last run saved is not lost: it stays in `out/` under a new name, and a `Note:` tells you which.
+
 ## Make it your own
 
 > **Save every file as plain text, UTF-8.** Notepad and VS Code do this by default. **In TextEdit (Mac), first choose Format > Make Plain Text.** Keep every comma, quote and bracket exactly as in the examples, or the program can't read the file.
@@ -505,7 +512,8 @@ Open [clinic.json](clinic.json) in any text editor (Notepad, TextEdit, VS Code).
 | Setting | What it means | Example from the sample |
 |---|---|---|
 | `clinic` | The clinic's name and area. Evon is told it is this clinic's receptionist. | `"Sanjeevani Family Clinic, Indiranagar, Bengaluru"` |
-| `today` | The date the program treats as today, written `YYYY-MM-DD`. The sample fixes it so it gives the same result every time. **Set it to the real date when you use it for a real clinic.** | `"2026-11-24"` |
+| `today` | The date the program treats as today, written `YYYY-MM-DD`. The sample fixes it so it gives the same result every time. **For a real clinic, write `"auto"`**: the program then uses the real date and time, and never offers or books a time that has already passed today. With another day's date it can't know the time, so every time that day counts as still to come. | `"2026-11-24"` |
+| `utc_offset` | The clinic's time zone, as hours ahead of UTC (world time). It matters when the computer is set to another zone, as many servers are. | `"+05:30"` (all of India) |
 | `slot_minutes` | How long each appointment is. `30` means slots at 9:00, 9:30, 10:00 and so on. | `30` |
 | `book_ahead_days` | How far ahead callers can book. | `14` (two weeks) |
 | `fallback_language` | The language to use when the program can't tell which one the caller spoke. It must be one of the `languages`. | `"hi-IN"` |
@@ -579,7 +587,8 @@ Copy this into a new file, for example `my_clinic.json`, then replace the detail
 ```json
 {
   "clinic": "Your Clinic Name, Area, City",
-  "today": "2026-11-24",
+  "today": "auto",
+  "utc_offset": "+05:30",
   "slot_minutes": 15,
   "book_ahead_days": 7,
   "fallback_language": "hi-IN",
@@ -841,6 +850,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Expecting ',' delimiter`, `Expecting property name enclosed in double quotes` or another `Expecting ...` message | One of your JSON files has a missing or extra comma, quote or bracket. | Compare it with the blank templates in [Make it your own](#make-it-your-own). A comma goes between items, but not after the last one. |
 | `Error: ...turn_1.wav is missing. Run make-sample first.` | A call in the calls file has no recording in the `--audio` folder. | Run [Step 7](#step-7-optional-make-the-sample-callers-again) and pass `--audio out/sample_calls` to `answer`, or add the recording yourself ([how](#add-your-own-test-calls)). |
 | `Error: sample_calls is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent or charged. | Add `--out out/sample_calls` ([Step 7](#step-7-optional-make-the-sample-callers-again)). To replace the sample on purpose, add `--force`. |
+| `Error: [Errno 13] Permission denied: ...changes.csv` | The file is open in Excel. | Close it and run again. |
 | `Error: turn_1.wav must be 16-bit mono WAV.` | A recording is stereo or in another WAV format. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
 | `Error: turn_1.wav is not a WAV file this program can read. Convert it first: ...` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
 | `Error: turn_1.wav is 34 s; one request takes up to 30 s. Split the turn at a pause.` | A single caller turn is too long. | Cut it into two turns at a pause. |
@@ -880,14 +890,14 @@ Reading it left to right:
 
 1. **Caller turn.** One recording of one thing the caller said.
 2. **Prisma, indic-auto.** Prisma writes down the words and works out which language they are in. The language of the first turn becomes the language of the whole call.
-3. **Evon with tools.** Evon reads what the caller said, along with today's date and the doctors' hours, and decides what to do. When it needs to look at or change the calendar, it asks for one of its tools.
+3. **Evon with tools.** Evon reads what the caller said, along with today's date and the doctors' hours, and decides what to do. It is not given the caller's phone number. When it needs to look at or change the calendar, it asks for one of its tools.
 4. **Calendar rules in Python.** The program carries out the tool request and checks every rule. It sends back the result, or the problem and some alternatives to offer, like the two nearest free times. Evon can go back and forth like this a few times before it answers.
 5. **Calendar changed?** The program checks whether a booking was made, moved or cancelled in this turn.
 6. **Approved template, filled from the calendar.** If it changed, the caller hears the clinic's approved sentence, with the details taken from the saved appointment.
 7. **Evon's reply.** If nothing changed, for example when Evon is offering two times, the caller hears Evon's own words.
 8. **Hand-off template.** If Evon asked to hand the call to a person, the caller hears the clinic's hand-off sentence.
 9. **Timbre 3 speaks** the chosen reply in the caller's language.
-10. **calendar.json, changes.csv, conversation.wav.** At the end, the updated calendar, the list of changes and the call recordings are saved in `out/`.
+10. **calendar.json, changes.csv, conversation.wav.** The updated calendar and the list of changes are saved in `out/` as soon as something changes, before the caller hears it. Each call's recording is saved when the call ends.
 
 ## For developers: how the code works
 
@@ -900,12 +910,14 @@ Everything is in one file, [book_appointments.py](book_appointments.py). The mai
 | `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `load_clinic()` | Reads `clinic.json` and checks every voice, template, day name and doctor before anything is sent. |
 | `Calendar` class | Every booking rule. Its public methods (`find_slots`, `my_appointments`, `book`, `reschedule`, `cancel`, `hand_to_staff`) are the tools Evon can call. |
+| `clinic_now()` | The date and time at the clinic. `Calendar` takes a `now` function, so a test can set the clock. |
 | `tool_specs()`, `call_tool()` | Describe the six tools to Evon in the OpenAI `tools` format, and run one tool call safely. |
 | `spoken_date()`, `spoken_time()`, `confirmation()` | Fill an approved sentence from the saved appointment, with dates and times said the way people say them. |
 | `in_script()`, `pick_language()` | Check a reply is in the caller's script, and choose the call's language. |
 | `transcribe()` | Sends one caller turn to Prisma with `indic-auto`, the clinic's topic and key terms. |
 | `system_prompt()`, `ask_evon()`, `evon_turn()` | Build Evon's instructions, send one request (retried when busy), and loop through tool calls until Evon has something to say. |
 | `replay_turn()` | For `--no-llm`: replays saved Evon decisions against the calendar. |
+| `save_json()`, `add_changes()`, `keep_last_calendar()` | Save each change straight away, and never replace what an earlier run saved. |
 | `make_sample()`, `answer()`, `main()` | The two commands and the command-line options. |
 
 ### Describe the clinic
@@ -936,7 +948,7 @@ Prisma wrote spoken times as digits: "साढ़े दस बजे" came bac
 
 ### Give Evon tools, not the calendar
 
-Evon gets the transcript, a system prompt with today's date, the next week's dates and the doctors' hours, and six functions in the OpenAI `tools` format:
+Evon gets the transcript, a system prompt with today's date, the next week's dates and the doctors' hours, and six functions in the OpenAI `tools` format. **The caller's phone number is not sent to Evon.** The tools run on your computer and use it there to find the caller's own bookings. If a caller says a number out loud, it is part of the transcript, so Evon does get that:
 
 | Tool | What it does |
 |---|---|
@@ -972,7 +984,7 @@ if time_ in self._taken(doctor_id, day, ignore):
 - **Not a slot**, such as 10:15 when slots are every 30 minutes: that day's free slots.
 - **Already booked that day:** the existing appointment, so a second call doesn't double it.
 - **Someone else's appointment:** "no such appointment". A caller can only move or cancel bookings made from their own number.
-- **Past dates, or more than 14 days ahead:** refused.
+- **Past dates, times that have already passed today, or more than 14 days ahead:** refused. The clock is only checked when `today` is `"auto"` or the real date.
 
 A bad tool name or argument comes back to Evon as a problem too, never as a crash.
 
@@ -989,7 +1001,7 @@ Evon's replies are checked before they are spoken. Evon can answer in English ev
 You get:
 
 - `out/calendar.json`: the updated calendar. The input `calendar.json` is never changed. Pass `--calendar out/calendar.json` to carry on from the last run.
-- `out/changes.csv`: one row per booking, move or cancellation, for the front desk. It starts with a UTF-8 byte-order mark, so Excel opens it directly.
+- `out/changes.csv`: one row per booking, move or cancellation, for the front desk, with the time it was saved. Every run adds to it. If the file there has other columns (from an older version of this program, say), it is left alone and `changes_2.csv` is started. It starts with a UTF-8 byte-order mark, so Excel opens it directly.
 - `out/calls.json`: every turn, with the transcript, each tool call and its result, Evon's reply and what was spoken.
 - `out/calls/<call>/reply_N.wav` and `conversation.wav`, plus `out/conversation.wav` with all the calls.
 - `out/evon_turns.json`: Evon's tool calls and replies, which `--no-llm` replays for free.
@@ -1024,15 +1036,17 @@ Defaults are found next to the script, so it runs from any folder.
 
 Calls to a clinic carry patients' names, phone numbers and sometimes their symptoms. Tell callers the line is automated and recorded, keep `out/`, recordings and the calendar on the clinic's own systems, and delete recordings once the day's bookings are checked. The script never gives medical advice: any medical question goes to `hand_to_staff`. The sample patients and phone numbers are made up.
 
+**What leaves your computer:** Prisma gets each recording. Evon gets the transcript, and the name, doctor, date and time of the caller's own bookings when it looks them up. Timbre 3 gets the sentence to speak, which can include the patient's name. The caller's phone number is not sent to any of them, unless the caller says it out loud.
+
 ## Cost
 
 You pay for three things on every call:
 
 - **Prisma: the audio it listens to, per caller turn.** The six sample turns were 26.2 s in all, about 4 s each.
-- **Evon: one or two requests per turn.** The four sample calls used 14 Evon requests and 24,499 tokens (tokens are the small pieces of text an AI model is billed by). Most of it is the instructions and tool descriptions, which are sent each time.
-- **Timbre 3: each reply.** The sample replies were 773 billable characters, about 110 per reply.
+- **Evon: one or two requests per turn.** The four sample calls used 16 Evon requests and 29,506 tokens (tokens are the small pieces of text an AI model is billed by). Most of it is the instructions and tool descriptions, which are sent each time.
+- **Timbre 3: each reply.** The sample replies were 992 billable characters, about 140 per reply. Evon words them differently each time, so the number changes from run to run.
 
-At the rates below, the four sample calls come to about ₹2.88 at most: ₹1.39 Timbre, ₹0.15 Prisma and under ₹1.35 Evon (less in practice, because most tokens are input at ₹14 per million). `make-sample` used 409 Timbre characters (₹0.74), once, and you don't need it to run the included samples.
+At the rates below, the four sample calls come to about ₹3.56 at most: ₹1.79 Timbre, ₹0.15 Prisma and under ₹1.63 Evon (less in practice, because most tokens are input at ₹14 per million). `make-sample` used 409 Timbre characters (₹0.74), once, and you don't need it to run the included samples.
 
 [Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything. Without `--no-llm`, a test run calls Evon for real, and Evon is billed.
 
@@ -1319,8 +1333,22 @@ def load_clinic(path: Path) -> dict:
         bad = [d for d in doc["hours"] if d not in DAYS]
         if bad:
             raise ValueError(f"Doctor {doc_id}: unknown day(s) {bad} in hours; use {', '.join(DAYS)}.")
-    dt.date.fromisoformat(clinic["today"])
+    try:
+        clinic_now(clinic)
+    except ValueError:
+        raise ValueError('In the clinic file, "today" must be "auto" or a date like 2026-11-24, '
+                         'and "utc_offset" must look like +05:30.') from None
     return clinic
+
+
+def clinic_now(clinic: dict) -> dt.datetime:
+    """The date and time at the clinic, even if this computer's clock is set to another time zone.
+
+    A date written in "today" is a pretend day for testing: it always starts at midnight, so no time has passed yet."""
+    now = dt.datetime.now(dt.datetime.strptime(clinic.get("utc_offset", "+05:30"), "%z").tzinfo).replace(tzinfo=None)
+    if clinic["today"] in ("auto", now.date().isoformat()):
+        return now
+    return dt.datetime.combine(dt.date.fromisoformat(clinic["today"]), dt.time())
 
 
 # ---------------------------------------------------------------------------
@@ -1339,9 +1367,10 @@ def hhmm(total: int) -> str:
 class Calendar:
     """The clinic's appointments. Evon can only change them through these methods, and each one checks the rules."""
 
-    def __init__(self, data: dict, clinic: dict, phone: str):
+    def __init__(self, data: dict, clinic: dict, phone: str, now=None):
         self.data, self.clinic, self.phone = data, clinic, phone
-        self.today = dt.date.fromisoformat(clinic["today"])
+        self.now = now or (lambda: clinic_now(clinic))  # asked every time, because a call takes minutes
+        self.today = self.now().date()
         self.changes: list[dict] = []
 
     # --- helpers --------------------------------------------------------------
@@ -1376,7 +1405,10 @@ class Calendar:
 
     def _free(self, doctor_id: str, day: dt.date, ignore: str = "") -> list[str]:
         taken = self._taken(doctor_id, day, ignore)
-        return [s for s in self._slots(doctor_id, day) if s not in taken]
+        return [s for s in self._slots(doctor_id, day) if s not in taken and not self._passed(day, s)]
+
+    def _passed(self, day: dt.date, time_: str) -> bool:
+        return dt.datetime.combine(day, dt.time.fromisoformat(time_)) < self.now()
 
     def _nearest(self, doctor_id: str, day: dt.date, time_: str, ignore: str = "") -> list[str]:
         """The two free slots closest to the time asked for: how a receptionist resolves a clash."""
@@ -1404,6 +1436,9 @@ class Calendar:
         if not re.fullmatch(r"\d{2}:\d{2}", str(time_)) or str(time_) not in self._slots(doctor_id, day):
             return {"ok": False, "problem": "not_a_slot: the doctor sees patients at these times",
                     "free_slots": self._free(doctor_id, day, ignore)}
+        if self._passed(day, time_):
+            return {"ok": False, "problem": "time_already_passed", "free_slots": self._free(doctor_id, day, ignore),
+                    "next_days_with_free_slots": self._next_days(doctor_id, day, ignore)}
         if time_ in self._taken(doctor_id, day, ignore):
             return {"ok": False, "problem": "slot_taken", "nearest_free": self._nearest(doctor_id, day, time_, ignore)}
         return {}
@@ -1427,8 +1462,9 @@ class Calendar:
             return {"ok": False, "problem": doc if isinstance(doc, str) else day}
         free = self._free(doctor_id, day)
         if not free:
-            why = ("doctor_away" if day.isoformat() in doc["away"] else
-                   "fully_booked" if self._slots(doctor_id, day) else "doctor_not_working_that_day")
+            slots = self._slots(doctor_id, day)
+            why = ("doctor_away" if day.isoformat() in doc["away"] else "doctor_not_working_that_day" if not slots else
+                   "no_times_left_today" if all(self._passed(day, s) for s in slots) else "fully_booked")
             return {"ok": False, "problem": why, "next_days_with_free_slots": self._next_days(doctor_id, day)}
         # Two times to offer, closest to what the caller asked for: nobody remembers five times read out on a call.
         near = minutes(around) if re.fullmatch(r"\d{1,2}:\d{2}", str(around)) else minutes(free[0])
@@ -1658,7 +1694,7 @@ def transcribe(path: Path, clinic: dict, key: str) -> tuple[str, str]:
 
 SYSTEM = (
     "You are the phone receptionist of {clinic}. You speak as a woman (in Hindi, use feminine verb forms). "
-    "The caller's phone number is {phone}. Today is {today}. The next days are:\n{days}\n"
+    "Today is {today}. The next days are:\n{days}\n"
     "Doctors:\n{doctors}\n"
     "You can only find free slots, book, move and cancel appointments, using the tools. "
     "Never say a time is free unless find_slots or a tool result said so. "
@@ -1668,6 +1704,7 @@ SYSTEM = (
     "For medical questions, emergencies or anything else, call hand_to_staff. Never give medical advice. "
     "Reply to the caller in {language} only, in {language} script, in one or two short spoken sentences. "
     "Never say you will check or ask the caller to wait: use the tools in the same turn, then say what you found. "
+    "The tools already know the caller's phone number, so never ask for it. "
     "To move or cancel, call my_appointments first. A caller who asks to cancel has already agreed: call cancel. "
     "Move only to a time the caller has agreed to. "
     "Never say something is booked, moved or cancelled unless the tool result said ok. "
@@ -1677,8 +1714,9 @@ EVON_TRIES = 4
 LAST_EVON = [0.0]  # when the last Evon call went out
 
 
-def system_prompt(clinic: dict, phone: str, code: str) -> str:
-    today = dt.date.fromisoformat(clinic["today"])
+def system_prompt(clinic: dict, code: str) -> str:
+    """Evon's instructions. The caller's phone number stays here: the tools use it, and Evon doesn't need it."""
+    today = clinic_now(clinic).date()
     days = "\n".join(f"- {(today + dt.timedelta(days=i)).isoformat()} {(today + dt.timedelta(days=i)).strftime('%A')}"
                      + (" (today)" if i == 0 else " (tomorrow)" if i == 1 else "") for i in range(8))
     doctors = "\n".join(
@@ -1686,7 +1724,7 @@ def system_prompt(clinic: dict, phone: str, code: str) -> str:
         + ", ".join(f"{day} {h[0]}-{h[1]}" for day, h in d["hours"].items())
         + (f". Away on {', '.join(d['away'])}" if d["away"] else "")
         for doc_id, d in clinic["doctors"].items())
-    return SYSTEM.format(clinic=clinic["clinic"], phone=phone, today=f"{today.isoformat()} {today.strftime('%A')}",
+    return SYSTEM.format(clinic=clinic["clinic"], today=f"{today.isoformat()} {today.strftime('%A')}",
                          days=days, doctors=doctors, language=clinic["languages"][code]["name"])
 
 
@@ -1828,6 +1866,51 @@ def make_sample(calls_path: Path, out: Path) -> None:
 # answer: every call, turn by turn
 # ---------------------------------------------------------------------------
 
+CHANGE_COLUMNS = ["saved_at", "call", "action", "appointment", "patient", "phone", "doctor", "from", "to"]
+
+
+def save_json(path: Path, value) -> None:
+    """Write a new file, then swap it in, so stopping halfway can't leave a broken calendar."""
+    new = path.with_name(path.name + ".new")
+    new.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    new.replace(path)
+
+
+def changes_file(out: Path) -> Path:
+    """The list of changes only grows: every run adds rows. A file with other columns is left alone."""
+    n, path = 1, out / "changes.csv"
+    while path.exists():
+        with path.open("r+", newline="", encoding="utf-8-sig", errors="replace") as f:  # r+ also finds out if Excel has it open
+            if next(csv.reader(f), CHANGE_COLUMNS) == CHANGE_COLUMNS:
+                break
+        n += 1
+        path = out / f"changes_{n}.csv"
+    return path
+
+
+def add_changes(path: Path, call_id: str, changes: list[dict]) -> None:
+    new = not path.exists() or not path.stat().st_size
+    with path.open("a", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Indian scripts
+        writer = csv.DictWriter(f, fieldnames=CHANGE_COLUMNS)
+        if new:
+            writer.writeheader()
+        for change in changes:
+            writer.writerow({"saved_at": dt.datetime.now().isoformat(timespec="seconds"), "call": call_id, **change})
+
+
+def keep_last_calendar(source: Path, target: Path) -> None:
+    """This run starts from another calendar, so the one an earlier run saved gets a new name instead of being replaced."""
+    if not target.exists() or target.resolve() == source.resolve() or target.read_bytes() == source.read_bytes():
+        return
+    kept, n = target.with_name(f"calendar_{dt.datetime.now():%Y%m%d-%H%M%S}.json"), 1
+    while kept.exists():
+        n += 1
+        kept = target.with_name(f"calendar_{dt.datetime.now():%Y%m%d-%H%M%S}_{n}.json")
+    kept.write_bytes(target.read_bytes())
+    print(f"Note: this run starts from {source.name}. The calendar saved by the last run is kept as {kept.name}. "
+          f"To carry on from it instead, use --calendar with that file.")
+
+
 def answer(args) -> None:
     clinic = load_clinic(args.clinic)
     calls = json.loads(args.calls.read_text(encoding="utf-8"))["calls"]
@@ -1854,11 +1937,16 @@ def answer(args) -> None:
 
     client = TimbreClient()
     tools = tool_specs(clinic)
-    log, changes, evon_turns = [], [], {}
+    args.out.mkdir(parents=True, exist_ok=True)
+    changes_path = changes_file(args.out)
+    keep_last_calendar(args.calendar, args.out / "calendar.json")
+    if clinic["today"] != "auto":
+        print(f"Note: today is set to {clinic['today']} in {args.clinic.name}. For a real clinic, set it to \"auto\".")
+    log, change_count, evon_turns = [], 0, {}
     billable, prisma_seconds, everything = 0, 0.0, b""
     gap = bytes(int(0.5 * RATE) * 2)
     for call in calls:
-        calendar = Calendar(data, clinic, call["phone"])
+        calendar, saved = Calendar(data, clinic, call["phone"]), 0
         print(f"Call {call['id']} from {call['phone']}:")
         messages, code, conversation, status = [], "", b"", "open"
         for n in range(1, len(call["turns"]) + 1):
@@ -1867,7 +1955,7 @@ def answer(args) -> None:
             prisma_seconds += seconds_of(audio)
             if not code:  # the language of the first turn is the language of the call
                 code = pick_language(detected, transcript, clinic)
-                messages = [{"role": "system", "content": system_prompt(clinic, call["phone"], code)}]
+                messages = [{"role": "system", "content": system_prompt(clinic, code)}]
             messages.append({"role": "user", "content": transcript})
             if llm is not None:
                 made, reply = evon_turn(llm, usage, messages, tools, calendar, code, clinic)
@@ -1878,6 +1966,13 @@ def answer(args) -> None:
             evon_turns.setdefault(call["id"], []).append(
                 {"language": code, "tool_calls": [{"name": c["name"], "arguments": c["arguments"]} for c in made],
                  "reply": reply})
+
+            # Saved before the caller hears a word: a confirmation is only spoken for a change that is on disk.
+            if len(calendar.changes) > saved:
+                add_changes(changes_path, call["id"], calendar.changes[saved:])
+                save_json(args.out / "calendar.json", data)
+                change_count += len(calendar.changes) - saved
+                saved = len(calendar.changes)
 
             # What the caller hears: a fixed template once the calendar changed, so dates and times can't drift.
             writes = [c for c in made if c["name"] in WRITES and c["result"].get("ok")]
@@ -1910,28 +2005,24 @@ def answer(args) -> None:
             log.append({"call": call["id"], "phone": call["phone"], "turn": n, "language": code, "detected": detected,
                         "transcript": transcript, "tool_calls": made, "evon_reply": reply, "spoken": spoken,
                         "reply_file": str(reply_path.relative_to(args.out)), "status": status})
+            save_json(args.out / "calls.json", log)  # after every turn, so a stopped run keeps what happened
+            save_json(args.out / "evon_turns.json", evon_turns)
             rate, pcm = read_wav(audio)
             if rate == RATE:  # caller, then the clinic's reply: one file to hear the whole call
                 conversation += pcm + gap + read_wav(reply_path)[1] + gap
         if status == "open":  # the call ended with nothing booked, moved, cancelled or passed on
             status = log[-1]["status"] = "left open: staff should call back"
-        for change in calendar.changes:
-            changes.append({"call": call["id"], **change})
         write_wav(args.out / "calls" / call["id"] / "conversation.wav", conversation)
         everything += conversation + gap * 2
         print(f"  -> {status}")
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "calendar.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (args.out / "calls.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (args.out / "evon_turns.json").write_text(json.dumps(evon_turns, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with open(args.out / "changes.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Indian scripts
-        writer = csv.DictWriter(f, fieldnames=["call", "action", "appointment", "patient", "phone", "doctor", "from", "to"])
-        writer.writeheader()
-        writer.writerows(changes)
+    save_json(args.out / "calendar.json", data)
+    save_json(args.out / "calls.json", log)
+    if not changes_path.exists():
+        add_changes(changes_path, "", [])  # no changes yet: just the headings
     write_wav(args.out / "conversation.wav", everything)
-    print(f"Saved calendar.json, changes.csv, calls.json and conversation.wav to {args.out}. "
-          f"{len(changes)} change(s) to the calendar. Billable characters: {billable}. "
+    print(f"Saved calendar.json, {changes_path.name}, calls.json and conversation.wav to {args.out}. "
+          f"{change_count} change(s) to the calendar. Billable characters: {billable}. "
           f"Audio sent to Prisma: {prisma_seconds:.1f} s. Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 

@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import os
 import re
 import struct
+import unicodedata
 import wave
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -242,6 +244,7 @@ BODY_SPEED = 1.0  # 0.8, 1.0 or 1.2; try 0.8 if the platform is noisy
 GAP_AFTER_CHIME, GAP_BETWEEN_LANGUAGES, GAP_BETWEEN_ANNOUNCEMENTS = 0.4, 0.8, 5.0  # seconds
 
 PROMPT = (
+    "Translate the railway announcement into {language}, in the {language} script. "
     "You write Indian Railways station announcements. Rewrite the announcement in {language}, "
     "using the standard wording Indian Railways uses for {language} announcements. "
     "Keep every part of it, starting with the words for 'train number'. "
@@ -249,15 +252,102 @@ PROMPT = (
     "Train and station names are names: write them in the {language} script as they sound, never translate their meaning. "
     "Do not add a greeting or anything else. Reply with the announcement only."
 )
-DIGITS_RE = re.compile(r"\d+")
+# One value in a line: a time (15:25), or a number such as 12628, 5 or platform 3A.
+VALUE_RE = re.compile(r"(?<!\d)\d{1,2}[:.]\d{2}(?!\d)|\d+(?:[A-Z](?![A-Za-z]))?")
+
+
+def join_digits(text: str) -> str:
+    """Spaced digits are joined, so "1 2 6 2 8" and "12628" count as the same train number."""
+    return re.sub(r"(?<=\d) +(?=\d)", "", text)
+
+
+# How A, B, C and D are written in the scripts of LANGUAGE_NAMES, for platforms such as 7A ("7ए", "7 ಎ").
+LETTERS = {"A": "ए ಎ ஏ ఎ ఏ എ এ એ ਏ", "B": "बी ಬಿ பி బి ബി বি બી ਬੀ", "C": "सी ಸಿ சி సి സി সি સી ਸੀ", "D": "डी ಡಿ டி డి ഡി ডি ડી ਡੀ"}
+
+
+def join_letters(text: str, train: dict) -> str:
+    """This train's platforms with a letter, always written as 7A: "7ए", "7 A" and "7-A" are the same platform."""
+    for value in map(str, train.values()):
+        if match := re.fullmatch(r"(\d+)[ -]?([A-Za-z])", value.strip()):
+            number, letter = match[1], match[2].upper()
+            ways = "|".join([letter, letter.lower(), *LETTERS.get(letter, "").split()])
+            text = re.sub(rf"(?<!\d){number}[\s\u200c-]*(?:{ways})(?![^\W\d_]|[\u0900-\u0DFF])", number + letter, text)
+    return text
 
 
 def numbers(text: str) -> list[str]:
-    """Every number in a line, sorted, so word order can change between languages but values cannot.
+    """Every number in a line, sorted, so word order can change between languages but values cannot."""
+    return sorted(value.replace(".", ":") for value in VALUE_RE.findall(join_digits(text)))
 
-    Spaced digits are joined first, so "1 2 6 2 8" and "12628" count as the same train number.
+
+def plain(text: str) -> str:
+    """Text for comparing words: without the Hindi dot (फ़ = फ) and the invisible joiners in Kannada and other scripts."""
+    text = unicodedata.normalize("NFD", text).replace("\u093c", "").replace("\u200c", "").replace("\u200d", "")
+    return unicodedata.normalize("NFC", text).lower()
+
+
+def beside(text: str, value: str, words: list[str]) -> bool:
+    """True if one of these words stands beside this number. "#" marks where the number goes: "# के बजाय", "platform #".
+
+    Only the same part of the sentence counts: up to the next number, comma or full stop.
     """
-    return sorted(DIGITS_RE.findall(re.sub(r"(?<=\d) +(?=\d)", "", text)))
+    text = plain(join_digits(text))
+    found = list(VALUE_RE.finditer(text.upper()))  # upper() finds the A in "3a"; it changes no Indian script
+    for i, match in enumerate(found):
+        if match.group().replace(".", ":") != value:
+            continue
+        before = re.split(r"[,;|।.!?]", text[found[i - 1].end() if i else 0:match.start()])[-1]
+        after = re.split(r"[,;|।.!?]", text[match.end():found[i + 1].start() if i + 1 < len(found) else None])[0]
+        for word in map(plain, words):
+            if word.strip("# ") in (after if word.startswith("#") else before):
+                return True
+    return False
+
+
+def swapped(text: str, template: str, train: dict, words: dict[str, list[str]]) -> bool:
+    """True if two values may have changed places, such as the new platform and the old one.
+
+    Word order differs between languages, so the order proves nothing. The words beside each number do:
+    station.json lists them per language in "number_words". When they can't settle it, the answer is True.
+    """
+    fields = {name: join_letters(str(value).strip(), train) for name, value in train.items() if "{" + name + "}" in template}
+    fields = {name: value for name, value in fields.items() if re.fullmatch(r"\d+[A-Z]?|\d{1,2}:\d{2}", value)}
+
+    def shape(value: str) -> str:  # a time, a train number and a platform don't look alike
+        return "time" if ":" in value else "long" if len(value) > 3 else "short"
+
+    def fits(name: str, value: str) -> bool:
+        if beside(text, value, words.get(f"old_{name}", [])):  # "platform 3 नहीं" is the old platform, not the new one
+            return False
+        return beside(text, value, words.get(name, []))
+
+    for (a, value_a), (b, value_b) in itertools.combinations(fields.items(), 2):
+        if value_a == value_b:
+            continue
+        right = fits(a, value_a) + fits(b, value_b)
+        wrong = fits(a, value_b) + fits(b, value_a)
+        if wrong > right or (wrong == right and shape(value_a) == shape(value_b)):
+            return True
+    return False
+
+
+def in_script_of(text: str, language: str) -> bool:
+    """False for a reply left in English. A name or two in English letters is fine."""
+    script = "DEVANAGARI" if language in ("hi-IN", "mr-IN") else {"pa-IN": "GURMUKHI"}.get(language, LANGUAGE_NAMES[language].upper())
+    letters = [unicodedata.name(c, "") for c in text if c.isalpha()]
+    return language == "en-IN" or 2 * sum(name.startswith(script) for name in letters) > len(letters)
+
+
+def problem(text: str, body: str, template: str, train: dict, words: dict[str, list[str]]) -> str:
+    """Why a translation must not be announced, or ""."""
+    text, body = join_letters(text, train), join_letters(body, train)
+    if numbers(text) != numbers(body):
+        return "numbers changed in translation"
+    if swapped(text, template, train, words):
+        return "can't tell which number is which"
+    if any(tag not in ALLOWED_TAGS for tag in TAG_RE.findall(text)):
+        return "unknown audio tag in translation"
+    return ""
 
 
 def tidy(text: str, train_no: str, words: str | None) -> str:
@@ -267,6 +357,8 @@ def tidy(text: str, train_no: str, words: str | None) -> str:
     It often drops the words "train number"; the station's own phrase goes back in front.
     """
     text = re.sub(r"(?<!\d)" + r" *".join(train_no) + r"(?!\d)", " ".join(train_no), text)
+    if words:  # "train number 1 2 6 2 8, ..." with the rest in Kannada
+        text = re.sub(r"^train (?:number|no\.?)(?= )", lambda found: words, text, flags=re.I)
     if words and words not in text and text.startswith(" ".join(train_no)):
         text = f"{words} {text}"
     return text
@@ -301,14 +393,14 @@ def llm_api_key() -> str:
     return os.getenv("GNANI_API_KEY", "").strip()
 
 
-def translate(llm, text: str, language: str) -> tuple[str, int]:
+def translate(llm, text: str, language: str, note: str = "") -> tuple[str, int]:
     response = llm.chat.completions.create(
         model=os.environ["LLM_MODEL"],
         temperature=0.2,
         **thinking_off(),  # Evon thinks by default; a two-sentence rewrite does not need it
         messages=[
-            {"role": "system", "content": PROMPT.format(language=LANGUAGE_NAMES[language])},
-            {"role": "user", "content": text},
+            {"role": "system", "content": PROMPT.format(language=LANGUAGE_NAMES[language]) + note},
+            {"role": "user", "content": f"Translate into {LANGUAGE_NAMES[language]}:\n{text}"},
         ],
     )
     tokens = response.usage.total_tokens if response.usage else 0
@@ -407,6 +499,9 @@ def main() -> None:
     station = json.loads(args.station.read_text(encoding="utf-8"))
     order, voices = station["order"], station["voices"]
     words = station.get("train_number_words", {})
+    number_words = {language: {**station.get("number_words", {}).get(language, {}),
+                               **({"train_no": [f"{words[language]} #"]} if words.get(language) else {})}
+                    for language in order}  # the words that show which number is which
     as_of = datetime.fromisoformat(feed["as_of"])
     horizon = as_of + timedelta(minutes=station.get("horizon_minutes", 60))
 
@@ -420,7 +515,15 @@ def main() -> None:
     for language in order:
         if language not in voices or language not in station["intro"]:
             raise ValueError(f"station.json needs a voice and an intro for {language}.")
+        if language not in LANGUAGE_NAMES:
+            raise ValueError(f"'{language}' in station.json is not a language this cookbook uses. "
+                             f"Choose from: {', '.join(LANGUAGE_NAMES)}.")
+        if voices[language] not in VOICES:  # every voice now, so a typing mistake never stops a half-paid run
+            raise ValueError(f"'{voices[language]}' ({language}) is not a voice this cookbook uses. "
+                             f"Choose one of: {', '.join(VOICES)}.")
         check_tags(station["intro"][language])
+    if BODY_SPEED not in SPEEDS:
+        raise ValueError(f"BODY_SPEED {BODY_SPEED} is not supported. Use {', '.join(map(str, SPEEDS))}.")
     for _, body in jobs:
         check_tags(body)
 
@@ -453,6 +556,7 @@ def main() -> None:
     rendered = []
     for train, body in jobs:
         parts, notes = [ding, silence(rate, GAP_AFTER_CHIME)], []
+        template = station["templates"][train["event"]]
         for language in order:
             if language == SOURCE_LANGUAGE:
                 text = body
@@ -462,8 +566,9 @@ def main() -> None:
                     text, used = translate(llm, body, language)
                     evon_calls, evon_tokens = evon_calls + 1, evon_tokens + used
                     text = tidy(text, str(train["train_no"]), words.get(language))
-                    if numbers(text) != numbers(body):  # a number lost or changed: ask once more
-                        text, used = translate(llm, body, language)
+                    if not in_script_of(text, language) or problem(text, body, template, train, number_words[language]):
+                        text, used = translate(llm, body, language, " Write the whole announcement in the "  # ask once more
+                                               f"{LANGUAGE_NAMES[language]} script, not in English.")
                         evon_calls, evon_tokens = evon_calls + 1, evon_tokens + used
                     text = tidy(text, str(train["train_no"]), words.get(language))
                     translations.setdefault(language, {})[body] = text
@@ -472,10 +577,12 @@ def main() -> None:
                 if text is None:
                     notes.append(f"{language} skipped: no translation")
                     continue
-                if numbers(text) != numbers(body):  # never announce a wrong platform or time
-                    notes.append(f"{language} skipped: numbers changed in translation, needs review")
+                if not in_script_of(text, language):
+                    notes.append(f"{language} skipped: not translated, needs review")
                     continue
-                check_tags(text)
+                if why := problem(text, body, template, train, number_words[language]):  # never announce a doubtful line
+                    notes.append(f"{language} skipped: {why}, needs review")
+                    continue
             intro = cache.get(station["intro"][language], voices[language], language)
             spoken = cache.get(text, voices[language], language, speed=BODY_SPEED)
             parts += [read_pcm(intro, rate), silence(rate, 0.2), read_pcm(spoken, rate),

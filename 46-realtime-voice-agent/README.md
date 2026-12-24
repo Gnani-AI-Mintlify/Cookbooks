@@ -33,7 +33,7 @@ Build a voice agent that starts answering in Hindi or English while it is still 
 Voice bots feel robotic when they talk over callers or pause too long before answering. This agent handles both:
 
 - **Fast replies.** Evon streams its answer and Timbre starts speaking the first sentence while the rest is still being written.
-- **Barge-in.** When Prisma hears the caller start speaking, the agent's audio stops at once and the unfinished reply is dropped. The interrupted reply is marked in the conversation history, so the agent knows it was cut off.
+- **Barge-in.** When Prisma hears the caller start speaking, the agent's audio stops at once and the unfinished reply is dropped. The interrupted reply is marked `[interrupted]` in the conversation history, so the agent knows it was cut off, and `True` in the `interrupted` column of `latency.csv`. That includes a reply that was fully written but still being spoken.
 - **A latency budget for every turn.** For each turn it records the time from the end of the caller's speech to the first LLM token, the first complete sentence and the first audio, and saves them in `latency.csv`.
 - **AI disclosure.** The agent introduces itself as an AI in its first sentence.
 
@@ -273,11 +273,22 @@ LLM: evon-v3.5 at https://api.vachana.ai/v1
   [latency] turn 5: first audio 0.00 s after the caller stopped
   agent: आपका दिन शुभ हो।
   agent: नमस्ते।
-Call ended: 5 agent turn(s), 2 barge-in(s). Files in out/dry-run/voice-agent
+  [barge-in] caller started speaking: agent stops
+Call ended: 5 agent turn(s), 3 barge-in(s). Files in out/dry-run/voice-agent
 [dry run] 9 request(s), 320 characters, 36.0 s of audio, 4 LLM call(s), about Rs 0.78 plus LLM tokens
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
 Get your free Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=46-realtime-voice-agent , then run the same command without --dry-run.
 ```
+
+`out/dry-run/voice-agent/latency.csv` has one row per agent turn. The `interrupted` column says `True` for each reply the caller spoke over (the times differ a little on every run):
+
+| turn | caller | heard_at_s | llm_first_token_s | first_sentence_s | first_audio_s | interrupted |
+|---|---|---|---|---|---|---|
+| 1 | (greeting) | 0.0 | | | | True |
+| 2 | नमस्ते, मुझे अपने ऑर्डर के बारे में जानना है। | 1.52 | 0.004 | 0.005 | 0.006 | |
+| 3 | मेरा ऑर्डर नंबर 4421 है। | 3.74 | 0.019 | 0.02 | 0.02 | True |
+| 4 | रुकिए, मुझे बस यह जानना है कि वह कब तक पहुँचेगा? | 12.46 | 0.001 | 0.002 | 0.002 | |
+| 5 | ठीक है, धन्यवाद। | 16.49 | 0.002 | 0.003 | 0.003 | True |
 
 ## Step 5: Run it with your key
 
@@ -326,6 +337,8 @@ start out\voice-agent\conversation.wav
 ```bash
 open out/voice-agent/conversation.wav
 ```
+
+The next call replaces `conversation.wav` and `latency.csv`. To keep them, copy them somewhere else or use another `--out` folder.
 
 **If the key step doesn't work.** Press **Ctrl+C** to stop. Then put the key in the settings file yourself, with these two commands:
 
@@ -399,7 +412,7 @@ Tips for a natural agent: ask the prompt for one or two short sentences per repl
 1. Two WebSockets stay open for the whole call: Prisma realtime (`wss://api.vachana.ai/stt/v3/stream`, `model: prisma-v3.0`, web-mic VAD settings) and Timbre realtime (`wss://api.vachana.ai/api/v1/tts`, `model: timbre-v3.0`, raw 24 kHz PCM).
 2. On a `transcript` event, `Agent.speak_turn` starts. It streams Evon (`POST /v1/chat/completions`, `model: evon-v3.5`, `stream: true`, `reasoning_effort: none` so the model answers without thinking first) in a background thread.
 3. Text is cut into speakable pieces of at least 12 characters ending in `.`, `!`, `?` or `।`. Each piece is sent to Timbre as soon as it is complete, and its audio is played as it arrives.
-4. On a `speech_start` event while the agent is speaking, `Player.stop` clears the audio buffer and the turn's task is cancelled. That stops the Evon stream and the Timbre request.
+4. On a `speech_start` event while the agent is speaking, `Player.stop` clears the audio buffer and the turn's task is cancelled. That stops the Evon stream and the Timbre request. `Agent.interrupt` also marks the reply as interrupted. The history holds each sentence from its first sound, so the last one may be there in full when only part of it was heard.
 5. Each turn's timings are written to `latency.csv`. The LLM step runs on Gnani Evon v3.5 with the same key, so one key covers the whole pipeline.
 6. `playground.py` serves `web/playground.html` and opens a WebSocket on the next port. The page sends microphone audio up in 1,024-byte frames and receives Timbre audio as raw PCM, which it schedules back to back. On barge-in the server cancels the reply and the page stops every scheduled chunk at once.
 

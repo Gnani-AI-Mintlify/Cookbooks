@@ -330,7 +330,14 @@ class Cart:
 
     # --- the tools the LLM can call --------------------------------------------
 
+    def too_late(self) -> dict:
+        """The kitchen already has the ticket, so nothing on this order can change. Said to the LLM, for the caller."""
+        return {"ok": False, "problem": "order_already_placed: nothing was changed", "order_number": self.placed["order"],
+                "note": "tell the caller the order is already with the kitchen; if they want a change, call hand_to_staff"}
+
     def add_item(self, item_id: str, qty: int) -> dict:
+        if self.placed:
+            return self.too_late()
         item = self._item(item_id)
         if isinstance(item, str):
             return {"ok": False, "problem": item}
@@ -349,6 +356,8 @@ class Cart:
         return {"ok": True, "cart": self.view()}
 
     def remove_item(self, item_id: str, qty: int = 0) -> dict:
+        if self.placed:
+            return self.too_late()
         if item_id not in self.lines:
             return {"ok": False, "problem": "not_in_cart", "cart": self.view()}
         try:
@@ -364,6 +373,8 @@ class Cart:
 
     def suggest_addons(self) -> dict:
         """Up to two items that go with what is already in the cart. Offered once per call, so it never nags."""
+        if self.placed:
+            return self.too_late()
         if self.suggested:
             return {"ok": False, "problem": "already_suggested_on_this_call"}
         self.suggested = self.turn
@@ -376,6 +387,8 @@ class Cart:
         return {"ok": True, "suggest": [{"item_id": i, "price": self.menu[i]["price"]} for i in self.picks]}
 
     def set_order_type(self, order_type: str, customer_name: str, address: str = "", area: str = "") -> dict:
+        if self.placed:
+            return self.too_late()
         if order_type not in ("delivery", "pickup"):
             return {"ok": False, "problem": "order_type_must_be_delivery_or_pickup"}
         name = str(customer_name).strip()
@@ -400,6 +413,8 @@ class Cart:
 
     def review_order(self) -> dict:
         """Check the order can be placed, and mark it as read back. The caller hears the approved read-back."""
+        if self.placed:
+            return self.too_late()
         if not self.lines:
             return {"ok": False, "problem": "cart_is_empty"}
         if not self.details:
@@ -597,8 +612,7 @@ def transcribe(path: Path, shop: dict, key: str) -> str:
 # ---------------------------------------------------------------------------
 
 SYSTEM = (
-    "You take phone orders for {restaurant}. You speak as a woman (use feminine verb forms in Hindi). "
-    "The caller's phone number is {phone}.\n"
+    "You take phone orders for {restaurant}. You speak as a woman (use feminine verb forms in Hindi).\n"
     "If the caller is not placing a new order (a complaint, a late or wrong order, a refund, an allergy question, "
     "a bulk or catering order), call hand_to_staff straight away and don't ask for anything first.\n"
     "Menu (item_id: name, price in rupees):\n{menu}\n"
@@ -610,7 +624,8 @@ SYSTEM = (
     "set_order_type. Never guess a name: if the caller hasn't said it, ask. When the items, name and delivery "
     "or pickup are all known, call review_order: the caller then hears the full order and total, so don't say it "
     "yourself. Call place_order only when the caller says yes to "
-    "that read-back. If a tool reports a problem, explain it simply and offer what it gave instead. "
+    "that read-back. Once the order is placed it can't be changed: for a change, call hand_to_staff. "
+    "If a tool reports a problem, explain it simply and offer what it gave instead. "
     "Never invent dishes, prices or times; never say a total. Anything the tools can't do: call hand_to_staff. "
     "Reply in Hindi only, in Hindi script, in one or two short spoken sentences. Say prices as '320 रुपये'. "
     "No lists, no markdown."
@@ -619,9 +634,9 @@ EVON_TRIES = 4
 LAST_EVON = [0.0]  # when the last LLM call went out
 
 
-def system_prompt(shop: dict, phone: str) -> str:
+def system_prompt(shop: dict) -> str:
     menu = "\n".join(f"- {i}: {m['name']} ({m['spoken']}), {m['price']}" for i, m in shop["menu"].items())
-    return SYSTEM.format(restaurant=shop["restaurant"], phone=phone, menu=menu,
+    return SYSTEM.format(restaurant=shop["restaurant"], menu=menu,
                          areas=", ".join(shop["delivery"]["areas"]), min_order=shop["delivery"]["min_order"])
 
 
@@ -692,7 +707,7 @@ def state_note(cart: Cart) -> str:
     where = (f"delivery to {d['address']}, {d['area']}" if d.get("order_type") == "delivery"
              else "pickup" if d else "not given yet")
     if cart.placed:
-        step = f"order {cart.placed['order']} is placed"
+        step = f"order {cart.placed['order']} is placed and can't be changed; for a change, call hand_to_staff"
     elif cart.reviewed and cart.reviewed[1] == cart._snapshot():
         step = "the caller has heard the read-back; call place_order if they agree"
     elif not d:
@@ -705,6 +720,70 @@ def state_note(cart: Cart) -> str:
             f"suggest_addons: {'done' if cart.suggested else 'not called yet'}. Read-back: {step}.]")
 
 
+# Words that say a dish is not wanted: "नहीं चाहिए", "हटा दीजिए", "छोड़ दीजिए", "कैंसल कर दो", "मत डालिए", "की जगह".
+NOT_WANTED = (r"(?:नहीं|नही|भूल जा(?:इए|इये|ओ)|हटा|हटव|निकाल|कैंसल|कैंसिल|कैन्सल|कैन्सिल|रद्द|रहने द|कम कर|घटा|छोड़|छोड़|छोड|(?:की|के) (?:जगह|बजाय)"
+              r"|(?<![\u0900-\u097F])(?:मत(?![\u0900-\u097F])|(?:ना|न) (?:डाल|दे|दी|भेज|लगा|चाहिए))"
+              r"|\b(?:cancel|remove|delete|skip|don't|no)\b)")
+NOT_WANTED_RE = re.compile(NOT_WANTED, re.I)
+# What goes into a dish. "मिर्च कम कर दीजिए" and "बिना प्याज़" say how to cook it, not to leave it out.
+INSIDE = (r"(?:मिर्च\S*|प्याज\S*|लहसुन|अदरक|तीखा|तीखी|तीखे|मसाला|मसाले|नमक|तेल|घी|मक्खन|मलाई|क्रीम|धनिया|चीनी|मीठा|मीठी|खट्टा|चटनी|सलाद"
+          r"|नींबू|काजू|spicy|spice|onions?|garlic|chilli|oil|salt|sugar|butter|cream|sauce)")
+COOKING_RE = re.compile(rf"(?<![\u0900-\u097F]){INSIDE}\s+(?:[^\s,।.\uE000-\uF8FF]+\s+){{0,2}}?{NOT_WANTED}\S*|(?:बिना|without|no|less)\s+{INSIDE}|{INSIDE}\s+के\s+बिना"
+                        r"|(?:नहीं|मत|ना)\s+भूल\S*|भूल\S*\s+(?:नहीं|मत|ना)", re.I)  # "रायता मत भूलिए" is an order for raita
+ORDERED = (r"(?:दीजिए|दीजिये|दे दो|दे दें|दे देना|चाहिए|चाहिये|भेज दो|लगा दो|कर दो|डाल दो|लूँगा|लूंगा|लूँगी|लूंगी)")
+SURE_RE = re.compile(ORDERED + r"|\d|(?<![\u0900-\u097F])(?:एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|दस|हाफ|फुल|प्लेट)(?![\u0900-\u097F])")
+# Where one request ends. "और" ends one only after a verb: "पनीर टिक्का और रायता हटा दीजिए" removes both.
+REQUEST_END_RE = re.compile(rf"((?:है|हो) तो|(?:की|के) (?:जगह|बजाय))\s|({ORDERED}|(?<!\S)(?:दो|दें|देना|नहीं)|(?:हटा|निकाल|छोड़|घटा)\S+)\s+(?:और|and)\s")
+COUNT = r"\d+|एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|दस"
+DISH = "[\uE000-\uF8FF]"  # refused_items() puts one such sign in place of each dish name
+WITHOUT_RE = re.compile(rf"(?:बिना|without|no)\s+{DISH}(?:(?:\s+और\s+{DISH})+\s+के)?|{DISH}(?:\s+और\s+{DISH})*\s+के\s+बिना", re.I)
+NEITHER_RE = re.compile(rf"(?<![\u0900-\u097F])(?:ना|न)\s+(?:तो\s+)?({DISH})")  # "ना रायता चाहिए ना गुलाब जामुन"
+# A question about a dish is not an order for it, unless the caller also says to send it.
+QUESTION_RE = re.compile(r"\?|(?<![\u0900-\u097F])(?:क्या|कितन[ाेी]|कैस[ाेी]|कौन|दाम|रेट|मिलत[ाेी])(?![\u0900-\u097F])")
+COUNTED_RE = re.compile(rf"(?:{COUNT})\s+({DISH})(?=\s+और\s+(?!(?:{COUNT})\s))")  # "दो बिरयानी और फिरनी कितने की है" orders two
+PRICE_RE = re.compile(r"कितन[ाेी]\s+(?:का|की|के)|(?:है|हैं|मिलेगा|मिलेगी|मिलता|मिलती)(?:\s+क्या)?\s*\?|है\s+क्या|दाम|रेट|कैस[ाी]")
+SEND_RE = re.compile(ORDERED + r"|(?:भेज|दे|लगा|कर)\s+सकत[ाेी]|(?:दे|भेज|लगा|डाल)\s+(?:देना|दीजिएगा)|मँगव|मंगव|(?<!\S)(?:लाओ|भेजो|भेजिए|डालिए|लगाइए)")
+TELL_RE = re.compile(r"(?:बता|समझा|सुना)\s*(?:दीजिए|दीजिये|दो|दें|देना)")  # "कितने की है, बता दीजिए" orders nothing
+CLAUSE_RE = re.compile(r"[,।.!;]|(?<![\u0900-\u097F])(?:लेकिन|मगर|पर|बल्कि|बस)(?![\u0900-\u097F])|\bbut\b", re.I)
+ONLY_REFUSED_RE = re.compile(r"\s*(?:(?:वो|वह|उसे|उसको|इसे|इसको|ये|यह|दोनों|सब|अब|अभी|मुझे|हमें|तो|जी|भैया|भाई|प्लीज़|please|ज़रा|बिल्कुल|फिर)\s+)*"
+                             + NOT_WANTED, re.I)
+
+
+def refused_items(cart: Cart, transcript: str) -> set[str]:
+    """Dishes the caller names only to say no to them, or to ask about them. Each request is judged on its own.
+
+    "रायता हटा दीजिए, एक पनीर टिक्का" refuses the raita, not the paneer, and "प्याज़ मत डालिए" refuses no dish."""
+    text, marks = transcript, {}
+    names = [(name, i) for i, m in cart.menu.items() for name in [m["spoken"], *m.get("heard_as", [])]]
+    for n, (name, item) in enumerate(sorted(names, key=lambda pair: -len(pair[0]))):
+        marks[chr(0xE000 + n)] = item  # one sign per dish, so "मसाला" in a dish name isn't read as spice
+        text = text.replace(name, chr(0xE000 + n))
+    refused = {marks[c] for found in WITHOUT_RE.findall(text) for c in found if c in marks}  # "बिना रायता के"
+    text = WITHOUT_RE.sub(" ", TELL_RE.sub(" ", COOKING_RE.sub(" ", text)))
+    text = REQUEST_END_RE.sub(lambda m: f"{m[0]}, ", text).replace("?", " ?,")
+    pieces = [p for p in CLAUSE_RE.split(text) if p.strip()]
+    for n, piece in enumerate(pieces):
+        named = {marks[c] for c in piece if c in marks}
+        neither = NEITHER_RE.findall(piece)
+        if len(neither) > 1 or neither and NEITHER_RE.match(piece.strip()):
+            refused |= {marks[c] for c in neither}
+        following = pieces[n + 1] if n + 1 < len(pieces) and not any(c in marks for c in pieces[n + 1]) else ""
+        asked = QUESTION_RE.search(piece) or not SURE_RE.search(piece) and PRICE_RE.search(following)
+        later_order = any(SEND_RE.search(p) and not NOT_WANTED_RE.search(p) and not any(c in marks for c in p) for p in pieces[n + 1:])
+        if asked and not SEND_RE.search(piece) and not later_order:  # "है क्या? एक दे दीजिए" is an order
+            refused |= named - {marks[c] for c in COUNTED_RE.findall(QUESTION_RE.split(piece)[0])}
+        no = NOT_WANTED_RE.search(piece) or n + 1 < len(pieces) and ONLY_REFUSED_RE.match(pieces[n + 1])
+        if not no and not SURE_RE.search(piece):  # a list: "पनीर टिक्का, रायता हटा दीजिए"
+            for later in pieces[n + 1:]:
+                if not any(c in marks for c in later) or SURE_RE.search(NOT_WANTED_RE.split(later)[0]):
+                    break
+                if NOT_WANTED_RE.search(later):
+                    no = True
+                    break
+        refused |= named if no else set()
+    return refused
+
+
 def nudge(cart: Cart, transcript: str, made: list[dict]) -> tuple[str, str]:
     """When the model answers in words but skipped a tool the turn clearly needed: (what to tell it, tool to force).
 
@@ -713,8 +792,11 @@ def nudge(cart: Cart, transcript: str, made: list[dict]) -> tuple[str, str]:
     The tool is forced only where calling it can't do harm: a wrong name or address is refused by the cart."""
     tried = {c["name"] for c in made}
     named = [i for i in cart.heard_items(transcript) if i not in cart.lines
-             and not any(c["name"] == "add_item" and c["arguments"].get("item_id") == i for c in made)]
-    if named and "नहीं" not in transcript:  # "गुलाब जामुन नहीं" names a dish the caller doesn't want
+             and not any(c["name"] in ("add_item", "remove_item") and c["arguments"].get("item_id") == i for c in made)]
+    if named:  # "गुलाब जामुन नहीं" names a dish the caller doesn't want
+        refused = refused_items(cart, transcript)
+        named = [i for i in named if i not in refused]
+    if named:
         return f"(The caller asked for {', '.join(named)}. Call add_item for it before you reply.)", "add_item"
     if cart.placed:
         return "", ""
@@ -739,6 +821,8 @@ def stray_items(cart: Cart, reply: str, made: list[dict]) -> list[str]:
     offered = set(cart.picks if cart.suggested == cart.turn else [])
     for c in made:
         offered.update(c["result"].get("offer_instead", []))
+        if c["name"] == "remove_item":  # "I've taken the paneer tikka out" names it too
+            offered.add(c["arguments"].get("item_id"))
     return [cart.menu[i]["spoken"] for i in cart.heard_items(reply) if i not in cart.lines and i not in offered]
 
 
@@ -881,7 +965,7 @@ def answer(args) -> None:
     for call in calls:
         cart = Cart(shop, call["phone"])
         cart.check_names = llm is not None  # the dry run's pretend Prisma never hears a name
-        messages =[{"role": "system", "content": system_prompt(shop, call["phone"])}]
+        messages =[{"role": "system", "content": system_prompt(shop)}]
         print(f"Call {call['id']} from {call['phone']}:")
         conversation, status = b"", "no order"
         for n in range(1, len(call["turns"]) + 1):

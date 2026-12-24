@@ -13,12 +13,13 @@ from __future__ import annotations
 import argparse
 import csv
 import difflib
+import hashlib
 import json
 import os
 import re
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 
@@ -395,7 +396,6 @@ def load_inputs(args) -> tuple[dict, dict, dict, date]:
         unknown = [i for i in args.only if i not in seen]
         if unknown:
             raise ValueError(f"No complaint has the id {', '.join(unknown)}. Use one of: {', '.join(sorted(seen))}.")
-        data["complaints"] = [i for i in data["complaints"] if i["id"] in args.only]
     return rules, frames, data, today
 
 
@@ -403,10 +403,28 @@ def load_inputs(args) -> tuple[dict, dict, dict, date]:
 # One complaint
 # ---------------------------------------------------------------------------
 
+def prompt_lists(rules: dict) -> dict:
+    return {"categories": "\n".join(f"{c['id']}: {c['name']} [{c['our_hint']}]" for c in rules["categories"]),
+            "flags": "\n".join(f"{f['id']}: {f['our_meaning']}" for f in rules["flags"])}
+
+
+def question_id(item: dict, rules: dict, frames: dict) -> str:
+    """Changes when anything Evon is told changes: the complaint, the categories, the prompts or the model."""
+    frame = frames[item["language"]]
+    told = [mask(item["text"]), prompt_lists(rules), frame["language"], frame["example"], THINK_PROMPT, FACTS_PROMPT,
+            REPLY_PROMPT, os.getenv("LLM_MODEL", "").strip()]
+    return hashlib.sha256(json.dumps(told, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def still_good(answer: dict | None, item: dict, rules: dict, frames: dict) -> bool:
+    """True if a saved answer is for this exact complaint and these exact instructions. An answer saved by an older
+    version of this program has no asked_with, so nobody can tell what Evon was told: ask again."""
+    return bool(answer) and answer.get("text") == mask(item["text"]) and answer.get("asked_with") == question_id(item, rules, frames)
+
+
 def ask_about(llm, usage: dict, item: dict, text: str, rules: dict, frames: dict) -> dict:
     """Three Evon requests: a category with thinking, a second read without it, and one sentence for the reply."""
-    lists = {"categories": "\n".join(f"{c['id']}: {c['name']} [{c['our_hint']}]" for c in rules["categories"]),
-             "flags": "\n".join(f"{f['id']}: {f['our_meaning']}" for f in rules["flags"])}
+    lists = prompt_lists(rules)
     numbered = "\n".join(f"[{n}] {s}" for n, s in enumerate(sentences(text), start=1))
     ask = lambda prompt, body: [{"role": "system", "content": prompt}, {"role": "user", "content": body}]
     first, reasoning, _ = ask_until_ok(llm, usage, ask(THINK_PROMPT.format(**lists), text),
@@ -540,12 +558,29 @@ def write_csv(path: Path, results: list[dict]) -> None:
             rows.writerow([f"'{c}" if c[:1] in "=+-@" and c else c for c in cells])  # a cell must never run as a formula
 
 
+def keep_edited(path: Path, write, *args) -> None:
+    """Write a file. If one with other words in it is already there, a reviewer may have filled it in: keep it, renamed."""
+    try:
+        if path.exists():
+            path.open("r+b").close()
+    except PermissionError:
+        raise ValueError(f"Permission denied: {path}. It is open in another program, such as Excel. Close it and run again.") from None
+    old = path.read_bytes() if path.exists() else None
+    new = path.with_name(path.name + ".new")
+    write(new, *args)
+    if old is not None and old != new.read_bytes():
+        kept = path.with_name(f"{path.stem}_{datetime.now():%Y%m%d-%H%M%S-%f}{path.suffix}")
+        path.replace(kept)
+        print(f"Note: the {path.name} already there was different. It is kept as {kept.name}, with anything a reviewer wrote in it.")
+    new.replace(path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--complaints", type=Path, default=HERE / "complaints.json")
     parser.add_argument("--categories", type=Path, default=HERE / "categories.json")
     parser.add_argument("--frame", type=Path, default=HERE / "reply_frame.json", help="first and last lines of the replies")
-    parser.add_argument("--only", nargs="+", metavar="ID", help="work on these complaints only")
+    parser.add_argument("--only", nargs="+", metavar="ID", help="ask Evon about these complaints only")
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
                         help="--no-llm replays --replay instead of asking Evon (free)")
@@ -555,7 +590,9 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     rules, frames, data, today = load_inputs(args)
-    items = data["complaints"]
+    everyone = data["complaints"]
+    items = [i for i in everyone if not args.only or i["id"] in args.only]
+    saved_path = args.out / "evon_triage.json"
     llm, saved, usage = None, {}, {"calls": 0, "input": 0, "output": 0}
     if args.llm:
         missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()]
@@ -567,6 +604,17 @@ def main() -> None:
         from openai import OpenAI
         logging.getLogger("httpx").setLevel(logging.WARNING)  # don't log request URLs
         llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=key, max_retries=0, timeout=90)
+        # Answers from an earlier run stay in the file and in the pack. Only --only pays for one again.
+        saved = read_json(saved_path) if saved_path.exists() else {}
+        ask = {i["id"] for i in items if args.only or not still_good(saved.get(i["id"]), i, rules, frames)}
+        items = [i for i in everyone if i["id"] in ask or still_good(saved.get(i["id"]), i, rules, frames)]
+        if reused := [i["id"] for i in items if i["id"] not in ask]:
+            print(f"Using the answers already saved for {', '.join(reused)}. To ask Evon again, name them after --only.")
+        if again := [i for i in saved if i in ask and not args.only]:
+            print(f"Asking Evon again about {', '.join(again)}: the complaint, the categories, the prompts or the model changed, "
+                  "or the answer was saved by an older version of this program.")
+        if left := [i["id"] for i in everyone if i not in items]:
+            print(f"Not in this pack yet: {', '.join(left)}. Run again without --only to add them.")
     else:
         saved = read_json(args.replay)
         lost = [i["id"] for i in items if i["id"] not in saved]
@@ -582,16 +630,20 @@ def main() -> None:
         print(f"Note: {args.categories.name} has not been checked by Compliance yet.")
     results = []
     for item in items:
-        if llm:
+        if llm and item["id"] in ask:
             saved[item["id"]] = ask_about(llm, usage, item, mask(item["text"]), rules, frames)
-            # Saved after every complaint, so a stopped run keeps what was already paid for.
-            (args.out / "evon_triage.json").write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+            saved[item["id"]]["asked_with"] = question_id(item, rules, frames)
+            # Saved after every complaint, so a stopped run keeps what was already paid for. Written to a new file
+            # that is then swapped in, so stopping halfway can't break the saved answers.
+            new = saved_path.with_name("evon_triage.json.new")
+            new.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+            new.replace(saved_path)
         r = build_result(item, saved[item["id"]], rules, frames, data["bank"], today)
         results.append(r)
         print(f"  {r['id']:<9} {r['category_id']:>2}. {r['category'][:44]:<44}  {r['two_reads'] or '-':<6}  "
               f"{r['status']:<14}  {'URGENT ' if r['urgent'] != 'no' else ''}{'check: ' + str(len(r['check'])) if r['check'] else 'ok'}")
-    write_pack(args.out / "review_pack.md", results, rules, data["bank"], today)
-    write_csv(args.out / "triage.csv", results)
+    keep_edited(args.out / "review_pack.md", write_pack, results, rules, data["bank"], today)
+    keep_edited(args.out / "triage.csv", write_csv, results)
     (args.out / "triage.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     cost = (usage["input"] * INPUT_RATE + usage["output"] * OUTPUT_RATE) / 1_000_000
     print(f"Saved review_pack.md, triage.csv and triage.json to {args.out}. Evon: {usage['calls']} call(s), "

@@ -456,7 +456,7 @@ Open [calls.json](calls.json) in any text editor (Notepad, TextEdit, VS Code).
 | `voices` | The new Timbre 3 voice for each person. | One of [the 13 voices](#the-13-voices) for each name in `channels`, and two different voices. Match the person's gender, so the Hindi verbs (`बोल रही हूँ`, `बोल रहा हूँ`) still sound right. |
 | `known_names` | Names you already know for this call, from your CRM or the agent roster. | A list of `{"name": "...", "gender": "male"}` or `"female"`, in Hindi script. Use `[]` for none. |
 
-**Why list names you already know?** Rules can't tell a name from any other word. The program also catches a name when someone says "मेरा नाम ... है" ("my name is ...") or "मैं ... बोल रहा/रही हूँ" ("this is ... speaking"), but a name said any other way is caught only if it's in `known_names`. See [What it can't catch](#what-it-cant-catch).
+**Why list names you already know?** Rules can't tell a name from any other word. The program also catches a name when someone says "मेरा नाम ... है" ("my name is ...") or "मैं ... बोल रहा/रही हूँ" ("this is ... speaking"), or "my name is ..." in English, but a name said any other way is caught only if it's in `known_names`. See [What it can't catch](#what-it-cant-catch).
 
 #### A blank template to start from
 
@@ -541,7 +541,12 @@ The leak check proves that **the details the program found** can't be heard in t
 
 - **Names said any other way**, like "हाँ, राजेश यहाँ से" ("yes, Rajesh here"), unless the name is in `known_names`.
 - **Addresses, dates of birth, employers and places.** These are kept as they were said.
-- **Numbers shorter than four digits**, like a PIN said in two parts ("पहले दो अंक बयालीस, फिर...").
+- **A name with the company right after it**, like "मैं प्रिया सिटी बैंक से बोल रही हूँ", because a rule can't tell where the name ends. List your agents in `known_names`. (With a pause, "मैं प्रिया, सिटी बैंक से...", it is caught.)
+- **Numbers shorter than four digits**, like a PIN said in two parts ("पहले दो अंक बयालीस, फिर..."). They are caught only when the agent had just asked for a number or OTP and the turn is little more than digits. One digit per turn is missed.
+- **English tens written in Hindi script** ("फोर्टी सेवन"). Single digits ("फोर सेवन वन नाइन") are caught.
+- **An email split over two turns**, with only the name in the first one ("अनीता शर्मा", then "at gmail dot com"). The name stays.
+- **An email spelled letter by letter**, or said without "at" (unless the turn before asked for an email), or said with a plain "at" so that it looks like a website ("anita at company.co.in").
+- **A sentence that only looks like someone giving a name.** "मैं X बोल रहा हूँ" is taken as a name unless X is in the list of everyday words (`NOT_SAID_NAMES`). If an ordinary word is swapped for a name, add it to that list.
 - **Numbers said with सौ, हज़ार or लाख** ("नौ लाख बयालीस हज़ार..."). Only digits said one after another count as one number, so these are kept, like amounts.
 - **Anything Prisma didn't hear clearly.** A detail written down wrongly is replaced wrongly, or not at all.
 
@@ -632,6 +637,7 @@ Everything is in one file, [anonymise_calls.py](anonymise_calls.py). The main pi
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get one sentence of a made-up call per turn (a fixed sentence for re-voiced turns). Runs `anonymise_calls.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `norm()`, `number_run()`, `number_kind()`, `names_said()` | The rules that find numbers and names in a Hindi or English transcript. |
+| `join_emails()`, `join_pan()`, `last_ask()` | Write a spoken email or PAN as one word, and find the turn that asked for a number. |
 | `Redactor` | One call's details: which name parts to replace, the fake for each real detail, the replaced transcript and spoken text, and the leak check. |
 | `load_settings()` | Reads `calls.json` and checks every call, voice, name and file before anything is sent. |
 | `read_stereo()`, `find_turns()` | Split a stereo call into each person's turns by loudness. |
@@ -650,7 +656,7 @@ Each side of a stereo call is one person. `find_turns()` measures the loudness o
 ```python
 if after in CURRENCY or tokens[start].lstrip().startswith("₹"):
     return "amount"
-if before & OTP_WORDS and len(digits) <= 8:
+if len(digits) <= 8 and (before & OTP_WORDS or kind == "OTP"):  # kind: what the turn before asked for
     return "otp"
 if len(digits) == 10 and digits[0] in "6789" and not before & ACCOUNT_WORDS:
     return "phone"
@@ -659,9 +665,9 @@ if len(digits) == 12:
 return "account" if before & ACCOUNT_WORDS else "number"
 ```
 
-`before` holds the ten words before the number, **including the end of the previous turn**. The agent asks "अपना लोन अकाउंट नंबर बताइए", and the customer answers with only the digits.
+`before` holds the ten words before the number, **including the end of the turn that asked**. The agent asks "अपना लोन अकाउंट नंबर बताइए", and the customer answers with only the digits. `last_ask()` finds that turn, looking back past short ones like "एक मिनट". A warning like "OTP किसी को मत बताइए" doesn't count as asking, and the question is over once it was answered.
 
-Names come from `known_names` and from `names_said()`, which reads "मेरा नाम X Y है" and "मैं X बोल रहा/रही हूँ" (and takes the gender from रहा or रही). Each part of a name is replaced on its own, so a first name said alone later in the call is caught too. `name_key()` turns a name into a rough sound-alike key (`सुनीता` and `Sunita` both become `sunit`), so a name Prisma writes in English letters is caught too. Emails are joined into one word first, so "sunita @ example.com" and "sunita at the rate example dot com" are replaced like "sunita@example.com". Six digits after "पिन कोड" or "pin code" count as a PIN code, not an OTP.
+Names come from `known_names` and from `names_said()`, which reads "मेरा नाम X Y Z है", "मैं X बोल रहा/रही हूँ" (and takes the gender from रहा or रही), "my name is X" and "this is X speaking", with up to four words in the name. In "मैं सिटी बैंक से प्रिया बोल रही हूँ" the name is what follows the last everyday word (`NOT_SAID_NAMES`). Each part of a name is replaced on its own, so a first name said alone later in the call is caught too. `name_key()` turns a name into a rough sound-alike key (`सुनीता` and `Sunita` both become `sunit`), so a name Prisma writes in English letters is caught too. Emails and PANs are joined into one word first (`join_emails()`, `join_pan()`), so "sunita @ example.com", "sunita dot sharma at the rate example dot com", "सुनीता एट द रेट जीमेल डॉट कॉम", "ABCDE 1234 F" and "ए बी सी डी ई एक दो तीन चार एफ" are replaced whole. Six digits after "पिन कोड" or "pin code" count as a PIN code, not an OTP.
 
 ### Replace and re-voice
 
@@ -990,7 +996,8 @@ def check_voice(voice: str, where: str) -> None:
 PLUS_91_RE = re.compile(r"\+91[ -]?(?=[\d(])")  # "+919876543210" and "9876543210" are the same phone number
 
 
-NAME_END_RE = re.compile(r"(?:['’]s|जी|ji)?[।,.?!]*$", re.I)  # what can follow a name in one word: "Neha's", "राजेशजी"
+# What can follow a name in one word: "Neha's", "राजेशजी", "Rameshbhai"
+NAME_END_RE = re.compile(r"(?:bhai|ben|behen|bhen|kumari|kumar|jee|ji|भाई|बेन|कुमार|जी)?(?:['’]s)?[।,.?!]*$", re.I)
 
 
 def norm(text: str) -> str:
@@ -1000,29 +1007,345 @@ def norm(text: str) -> str:
     return re.sub(r"[।॥,.?!;:\-–—'\"()₹/]", "", text.lower()).strip()
 
 
-# 0 to 99 in Hindi, in order: a number said as words ("अट्ठानबे") is written down as its digits ("98").
+# 0 to 99 in Hindi, in order, with spelling variants: a number said as words ("अट्ठानवे") is written down as its digits ("98").
 HINDI_NUMBERS = (
-    "शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस "
-    "बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस "
-    "पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस "
-    "सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ "
-    "इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर "
-    "पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी "
-    "अट्ठासी नवासी नब्बे इक्यानबे बानबे तिरानबे चौरानबे पंचानबे छियानबे सत्तानबे अट्ठानबे निन्यानबे"
+    "शून्य/जीरो/ज़ीरो एक दो तीन चार पाँच/पांच छह/छः/छे/छै सात आठ नौ "
+    "दस ग्यारह बारह तेरह चौदह पंद्रह/पन्द्रह सोलह सत्रह/सत्तरह अठारह/अट्ठारह उन्नीस "
+    "बीस इक्कीस बाईस/बाइस तेईस/तेइस चौबीस पच्चीस छब्बीस सत्ताईस/सत्ताइस अट्ठाईस/अठाईस/अट्ठाइस उनतीस/उन्तीस "
+    "तीस इकतीस/इकत्तीस बत्तीस तैंतीस/तेंतीस चौंतीस/चौतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस/उन्तालीस "
+    "चालीस इकतालीस बयालीस/ब्यालीस तैंतालीस/तिरालीस चवालीस/चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास/उन्चास "
+    "पचास इक्यावन/इकयावन बावन तिरपन/तिरेपन चौवन/चौव्वन पचपन छप्पन सत्तावन अट्ठावन/अठावन उनसठ "
+    "साठ इकसठ बासठ तिरसठ/तिरेसठ चौंसठ/चौसठ पैंसठ छियासठ सड़सठ/सरसठ अड़सठ उनहत्तर "
+    "सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर/सतत्तर अठहत्तर उन्यासी/उनासी "
+    "अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी/अठासी नवासी "
+    "नब्बे इक्यानवे/इक्यानबे बानवे/बानबे तिरानवे/तिरानबे चौरानवे/चौरानबे पचानवे/पंचानवे/पचानबे/पंचानबे छियानवे/छियानबे "
+    "सत्तानवे/सत्तानबे अट्ठानवे/अट्ठानबे/अठानवे/अठानबे निन्यानवे/निन्यानबे"
 ).split()
 ENGLISH_DIGITS = "zero one two three four five six seven eight nine".split()
-NUMBER_WORDS = {norm(w): str(n) for n, w in enumerate(HINDI_NUMBERS)} | {w: str(n) for n, w in enumerate(ENGLISH_DIGITS)}
-NUMBER_WORDS |= {norm("छः"): "6", norm("जीरो"): "0", "oh": "0"}
+NUMBER_WORDS = {norm(w): str(n) for n, words in enumerate(HINDI_NUMBERS) for w in words.split("/")} | {w: str(n) for n, w in enumerate(ENGLISH_DIGITS)}
+NUMBER_WORDS["oh"] = "0"
+ENGLISH_TENS = {"twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90"}
+ENGLISH_TEENS = "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+NUMBER_WORDS |= ENGLISH_TENS | {w: str(n) for n, w in enumerate(ENGLISH_TEENS, 10)}
 REPEAT = {norm("डबल"): 2, "double": 2, norm("ट्रिपल"): 3, "triple": 3}
 CURRENCY = {norm(w) for w in ("रुपये", "रुपए", "रुपया", "रूपये", "rupees", "rupee", "rs", "inr")}
 OTP_WORDS = {norm(w) for w in ("ओटीपी", "otp", "पिन", "pin", "cvv", "सीवीवी")}
 PINCODE_WORDS = {norm(w) for w in ("कोड", "code", "pincode", "पिनकोड")}  # "पिन कोड" is an address, not an OTP
 ACCOUNT_WORDS = {norm(w) for w in ("अकाउंट", "खाता", "खाते", "account", "कार्ड", "card", "लोन", "loan")}
-EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+EMAIL_RE = re.compile(r"[^\s@,;:।?!()\"]*@[^\s@,;:।?!()\"]*[^\s@,;:।?!().\"]|[^\s@,;:।?!()\"]+@")  # whole or half of one
 # Transcripts often space an email out or spell it: "sunita @ example.com", "sunita at the rate example dot com".
-SPACED_EMAIL_RE = re.compile(r"([\w.+-]+) ?(?:@|at the rate|at) ?([\w-]+)((?: ?(?:\.|dot) ?(?:com|in|co|org|net|edu|gov|io))+)(?![\w])",
+SPACED_EMAIL_RE = re.compile(r"(?<![\w.+-])([\w.+-]+) ?(?:@|at the rate) ?([\w-]+)((?: ?(?:\.|dot) ?(?:com|in|co|org|net|edu|gov|io))+)(?![\w])",
                              re.IGNORECASE)
 PAN_RE = re.compile(r"^[a-z]{5}\d{4}[a-z]$")
+PAN_DIGITS = {w: str(n) for some in (HINDI_NUMBERS[:10], ENGLISH_DIGITS) for n, words in enumerate(some) for w in words.split("/")}
+LETTER_NAMES = {hindi: "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] for i, names in enumerate(
+    "ए बी सी डी ई एफ/एफ़ जी एच आई जे के एल एम एन ओ पी क्यू आर एस टी यू वी डब्ल्यू एक्स वाई ज़ेड/जेड/ज़ैड".split()) for hindi in names.split("/")}
+_LETTER = r"(?:[A-Z]|" + "|".join(sorted(LETTER_NAMES, key=len, reverse=True)) + r")"
+_DIGIT = r"(?:\d|" + "|".join(PAN_DIGITS) + r")"
+SPACED_PAN_RE = re.compile(r"(?<!\S)(?:[A-Z]{5}|[A-Z]{3}[ -]?[A-Z]{2}|" + _LETTER + r"(?:[ ,-]+" + _LETTER + r"){4})[ ,-]*" + _DIGIT +
+                           r"(?:[ ,-]*" + _DIGIT + r"){3}[ ,-]*" + _LETTER + r"(?=[\s।,.?!]|$)")
+NAMED_PAN_RE = re.compile(r"((?:\bpan\b|पैन)\D{0,25}?)\b([A-Z]{5}[ -]?\d{4}[ -]?[A-Z])\b", re.I)
+NOT_PAN_RE = re.compile(r"(?:BLOCK|CLASS|FLOOR|PHASE|TOWER|HOUSE|ROUTE|GRADE|MODEL|MARCH|APRIL|INDIA|DELHI|TRAIN|ORDER)\b")
+
+
+def one_word_email(said: str) -> str:
+    said = re.sub(r"\s+" + DOT + r"\s+", ".", said, flags=re.I)
+    said = re.sub(r"\s+" + LINE + r"\s+", "_", said, flags=re.I)
+    said = re.sub(r"(?:^|\s+)(?:" + AT_RATE + r"|at|एट|ऐट)\s+", "@", said, flags=re.I)
+    said = re.sub(r"\s+", "", said)
+    return said if "@" in said else said + "@"
+
+
+def join_emails(text: str, asked: str = "") -> str:
+    """Write a spaced-out or spoken email as one word, so it is found like any other email."""
+    for start, end in reversed(spoken_emails(text, asked)):
+        text = text[:start] + one_word_email(text[start:end]) + text[end:]
+    text = SPACED_EMAIL_RE.sub(lambda m: f"{m[1]}@{m[2]}" + re.sub(r" ?(?:\.|dot) ?", ".", m[3], flags=re.I), text)
+    if "@" not in text:
+        for start, end in reversed(half_emails(text, asked)):
+            text = text[:start] + one_word_email(text[start:end]) + text[end:]
+    return text
+
+
+def join_pan(text: str) -> str:
+    """'ABCDE 1234 F' and 'ए बी सी डी ई एक दो तीन चार एफ' -> 'ABCDE1234F'."""
+    def join(m) -> str:
+        if NOT_PAN_RE.match(m[0]):  # 'BLOCK 1234 A' is an address
+            return m[0]
+        return "".join(LETTER_NAMES.get(p) or PAN_DIGITS.get(p) or p for p in re.split(r"[ ,-]+", m[0]))
+    text = NAMED_PAN_RE.sub(lambda m: m[1] + re.sub(r"[ -]", "", m[2]), text)
+    return SPACED_PAN_RE.sub(join, text)
+
+
+def said_digits(word: str) -> str:
+    """'सात' -> '7', 'सैंतालीस' -> '47', '4719' -> '4719', and '' for any other word."""
+    word = norm(word)
+    return word if word.isdigit() else NUMBER_WORDS.get(word, "")
+
+
+# --- how people say an email, a PAN or a code ---
+
+# An email read out: "anita dot sharma at the rate gmail dot com", "राकेश डॉट वर्मा एट द रेट जीमेल डॉट कॉम".
+# Every repeat below is limited, and a word never contains the signs that join words, so odd text can't slow the search down.
+WORD = r"[^\s@।,.?!;:()\[\]\"'’|/_-]+"
+DOT = r"(?:dot|डॉट|डाट|डौट|डोट)"
+LINE = r"(?:underscore|अंडरस्कोर|hyphen|हाइफ़न|हाइफन|dash|डैश)"
+JOIN = r"(?:[._-]{1,3}|\s{1,3}(?:" + DOT + "|" + LINE + r")\s{1,3})"
+AT_RATE = r"(?:(?:at|एट|ऐट|अट)\s{1,3}(?:(?:the|द|दि|दी|डी)\s{1,3})?(?:rate|रेट))"
+MAILBOX = r"(?:gmail|yahoo|hotmail|outlook|rediffmail|जीमेल|जी\s?मेल|याहू|हॉटमेल|आउटलुक|रेडिफमेल|रेडिफ़मेल)"
+AT_SITE_RE = re.compile(r"\s{1,3}(?:(?:the|द|दि|दी|डी)\s|rate|रेट|" + MAILBOX + "|" + WORD + r"\s{1,3}" + DOT + r"\s)", re.I)  # "एट" is "at" before these
+EMAIL_SHAPE_RE = re.compile(r"(?<![^\s(\"'])(?P<local>" + WORD + "(?:" + JOIN + WORD + r"){0,8})(?:\s{1,3}(?P<rate>" + AT_RATE + r")\s{1,3}|\s{0,3}(?P<sign>@)\s{0,3}"
+                            r"|\s{1,3}(?:at|एट|ऐट)\s{1,3})(?P<site>(?:" + MAILBOX + "|" + WORD + ")(?:" + JOIN + WORD + r"){0,6})(?=[\s।,.?!;:)\"']|$)", re.I)
+# Half an email, when the turn before asked for one: "anita dot sharma", then "at the rate gmail dot com".
+HALF_EMAIL_RE = re.compile(r"(?<!\S)(?:(?:" + AT_RATE + r"|at|एट|ऐट|" + WORD + r")\s{1,3})?" + MAILBOX + "(?:" + JOIN + WORD + r"){0,6}(?!\w)"
+                           r"|(?<!\S)" + WORD + r"(?:(?:_|\.(?=[A-Za-z]{2})|\s{1,3}(?:" + DOT + r"|underscore|अंडरस्कोर)\s{1,3})" + WORD + "){1,8}", re.I)
+EMAIL_CUE_RE = re.compile(r"(?:e-?mail|ईमेल|ई-मेल|मेल आईडी|mail id)(?:\s(?:id|address|आईडी|आइडी|एड्रेस))?(?:\s(?:is|है))?[\s:,]{1,3}(?!(?:is|है|id|address|आईडी)\s)"
+                          r"((?:" + WORD + r"\s{1,3}){1,4})$", re.I)
+SITE_ENDS = {"com", "in", "co", "org", "net", "edu", "gov", "io", "info", "biz"}
+# "Pay me at ...", "The rate is at ...": the word before "at" is not half of an address.
+NOT_LOCAL = set("in me us it them him her you i we is am are was were be been now here there today tomorrow back online home office loan rate rates interest "
+                "available buy bought order ordered live lives living stay staying work working look arrive reach reached call visit shop "
+                "shopping meet meeting due open opens closes start starts login account booked price fixed flat house branch store stopped"
+                .split())
+
+
+# English digits that Prisma wrote in Hindi script: "फोर सेवन वन नाइन"
+LOAN_DIGITS = {"जीरो": "शून्य", "वन": "एक", "टू": "दो", "थ्री": "तीन", "थ्रि": "तीन", "फोर": "चार", "फाइव": "पाँच", "फाईव": "पाँच", "सिक्स": "छह",
+               "सेवन": "सात", "सेवेन": "सात", "एट": "आठ", "ऐट": "आठ", "नाइन": "नौ", "नाईन": "नौ"}
+LOAN_REPEATS = {"डबल": 2, "ट्रिपल": 3, "double": 2, "triple": 3}
+
+
+def loan_digit(word: str) -> str:
+    """'फ़ोर' and 'फोर' -> 'चार', and '' for any other word."""
+    return LOAN_DIGITS.get(word.replace("\u095b", "ज").replace("\u095e", "फ").replace("\u093c", ""), "")
+
+
+def loan_digits(text: str, asked: str = "", least: int = 4) -> str:
+    """'फोर सेवन वन नाइन' -> 'चार सात एक नौ', so the rules for Hindi digits find it.
+
+    Only in a run of 4 digits or more (3 after a question, 2 if the answer is nothing else), because एट also means 'at'."""
+    words = list(re.finditer(r"[^\s,।.?!-]+", text))
+    if asked and asked_kinds(asked)[0]:
+        least = 2 if all(loan_digit(w[0]) or said_digits(w[0].lower()) or w[0] in LOAN_REPEATS for w in words) else 3
+    out, pos, i = [], 0, 0
+    while i < len(words):
+        j, count, sure, times = i, 0, False, 1
+        while j < len(words) and (j == i or re.fullmatch(r"[\s,-]{1,3}", text[words[j - 1].end():words[j].start()])):
+            word = words[j][0]
+            digits = said_digits(word.lower())
+            if word in LOAN_REPEATS:
+                times = LOAN_REPEATS[word]
+            elif loan_digit(word) and not (word in ("एट", "ऐट") and AT_SITE_RE.match(text, words[j].end())):
+                count, times, sure = count + times, 1, sure or word not in ("एट", "ऐट")
+            elif digits:
+                count, times = count + len(digits) * times, 1
+            else:
+                break
+            j += 1
+        if sure and count >= least:
+            for w in words[i:j]:
+                if loan_digit(w[0]):
+                    out += [text[pos:w.start()], loan_digit(w[0])]
+                    pos = w.end()
+        i = max(j, i + 1)
+    return "".join(out) + text[pos:]
+
+
+# Words that come before an email but are not part of it: "जी लिखिए राहुल सिंह एट जीमेल डॉट कॉम"
+NOT_IN_EMAIL = set("to on is at it its it's the a my your his id mail email e-mail address write contact send sent mailed and or for from please sure yes yeah ok okay "
+                   "so hello hi sir madam इस को का की के पर से है हैं मेरा मेरी आपका आपकी उनका उनकी ईमेल ई-मेल मेल आईडी आइडी एड्रेस और या तो लिखिए लिखो भेजिए भेज भेजो दीजिए मुझे मैं "
+                   "जी हाँ हां ओके ठीक अच्छा सर मैडम नोट कीजिए ये यह वो वह हैलो नमस्ते".split())
+
+
+def email_start(text: str, start: int, asked: str) -> int:
+    """Where a spoken email really begins: 'rahul dot singh 92 at gmail dot com' begins at rahul, not at 92."""
+    def is_digits(word: str) -> bool:
+        return bool(word.isdigit() or said_digits(word.lower()) or loan_digit(word))
+    for _ in range(12):  # back over digits, and over a word with "dot" or "underscore" after it
+        before = text[max(0, start - 100):start]
+        first = re.match(WORD, text[start:])
+        back = re.search(r"(?<!\S)" + WORD + r"\s{1,3}(?:" + DOT + "|" + LINE + r")\s{1,3}$", before, re.I)
+        if not back and first and is_digits(first[0]):
+            back = re.search(r"(?<!\S)" + WORD + r"(?:[._-]" + WORD + r"){0,4},?\s{1,3}$", before)
+            if back and back[0].strip(" ,").lower() in NOT_IN_EMAIL | NOT_LOCAL:
+                back = None
+        if not back:
+            break
+        start -= len(back[0])
+    cue = EMAIL_CUE_RE.search(text[max(0, start - 120):start])  # "my email is anita sharma at gmail dot com": the whole of it
+    if cue:
+        return start - len(cue[1])
+    # "राहुल सिंह एट जीमेल डॉट कॉम": the words before it too, if an email was asked for or they are all the turn says
+    clause = re.split(r"[।,.?!;:]", text[max(0, start - 200):start])[-1]
+    said = list(re.finditer(r"\S+", clause))
+    words = [w[0].lower() for w in said]
+    take = 0
+    while take < min(6, len(words)) and words[-take - 1] not in NOT_IN_EMAIL | NOT_LOCAL:
+        take += 1
+    if take and ("EMAIL" in asked_kinds(asked)[0] or take == len(words) == 1):
+        start -= len(clause) - said[-take].start()
+    return start
+
+
+def spoken_emails(text: str, asked: str = "") -> list[tuple[int, int]]:
+    """(start, end) of every email in the text, however it was written down."""
+    found, pos = [], 0
+    while m := EMAIL_SHAPE_RE.search(text, pos):
+        local, site = m["local"], m["site"].lower()
+        ends = re.split(r"\s+" + DOT + r"\s+|\.", site)[1:]  # what follows each dot: "com", or "5" in "8.5 percent"
+        real = bool(ends) and all(len(e) > 1 and not re.search(r"\d", e) and not said_digits(e) for e in ends)
+        mailbox = re.match(MAILBOX, site)
+        cue = EMAIL_CUE_RE.search(text[max(0, m.start() - 120):m.start()] + local + " ")
+        if m["rate"] or m["sign"]:
+            good = real or mailbox
+        elif local.split()[-1].lower() in NOT_LOCAL and not cue or not real:
+            good = False
+        elif mailbox or re.search(r"\s" + DOT + r"\s", site):
+            good = True
+        else:  # "at amazon.in" is a website, "anita.sharma at example.com" an email
+            good = ends[-1] in SITE_ENDS and (cue or re.search(r"[\d._-]", local) or m[0].strip() == text.strip(" ।.,?!"))
+        if not good:
+            pos = m.start("site")
+            continue
+        tight = m["sign"] and text[m.start("sign") - 1] != " "  # "sure anita@gmail.com": "sure" is not part of it
+        found.append((m.start() if tight else email_start(text, m.start(), asked), m.end()))
+        pos = m.end()
+    return found
+
+
+def half_emails(text: str, asked: str) -> list[tuple[int, int]]:
+    """(start, end) of the parts of an email said over two turns, if the turn before asked for one."""
+    found = []
+    for m in HALF_EMAIL_RE.finditer(text) if "EMAIL" in asked_kinds(asked)[0] else ():
+        start = max(email_start(text, m.start(), asked), found[-1][1] if found else 0)
+        end = m.end()
+        while (more := re.match(r"\s{1,3}(" + WORD + ")", text[end:end + 40])) and (more[1].isdigit() or said_digits(more[1].lower()) or loan_digit(more[1])):
+            end += more.end()  # "rahul dot singh 92"
+        found.append((start, end))
+    return found
+
+
+# --- which turn asked: "4719" on its own is an OTP only because the agent said "OTP बताइए" ---
+
+ASK_WORDS = [(kind, re.compile(words, re.I)) for kind, words in (
+    ("PINCODE", r"\bpin ?code|पिन ?कोड"),
+    ("OTP", r"\botp\b|\bo\.? ?t\.? ?p\b|ओ ?टी ?पी|पासकोड|passcode|verification code|वेरिफिकेशन कोड|\bpin\b(?! ?code)|(?<!\S)पिन(?!\S)(?! ?कोड)|\bcvv\b|सीवीवी"),
+    ("AADHAAR", r"aadh?aa?r|आधार"),
+    ("PAN", r"\bpan\b|(?<!\S)पैन(?!\S)"),
+    ("EMAIL", r"e-?mail|ईमेल|ई-मेल|मेल आईडी|mail id"),
+    ("ACCOUNT", r"\baccount|a/c|अकाउंट|अकाउण्ट|अकाउन्ट|एकाउंट|खाता|खाते|\bloan\b|लोन"),
+    ("CARD", r"\bcard\b|कार्ड"),
+    ("PHONE", r"mobile|phone|मोबाइल|फ़ोन|फोन|व्हाट्सएप|whatsapp"))]
+# A request, not just a mention. "मैंने OTP बता दिया" is a mention.
+REQUEST_RE = re.compile(r"\btell\b|\bshare|\bgive\b|confirm|provide|\bwhat\b|have your|\bhave the\b|\bneed\b|\benter\b|\bread\b|\bsay\b|please|verify|repeat|\bsend me\b|"
+                        r"बता(?! ?(?:दिया|चुक|रह))|बोलिए|कहिए|दीजिए|दीजिये|दे दो|दे दें|दे सकत|भेजिए|डालिए|लिखवा|पढ़|चाहिए|क्या है|क्या हैं|क्या था|कृपया|प्लीज", re.I)
+SENT_RE = re.compile(r"\bsent\b|received|\bgot\b|\bcome\b|\bget\b|भेजा|भेजी|आया|आई होगी|मिला|गया होगा", re.I)  # "मैंने OTP भेजा है" waits for an answer
+WARNING_RE = re.compile(r"never|don.?t|do not|not (?:to )?(?:share|tell|give|ask)|no ?one|any ?one|anybody|(?<!\S)मत(?!\S)|किसी (?:को|से|के)|किसी और|"
+                        r"नहीं (?:माँग|मांग|पूछ|बता|दे)|(?<!\S)(?:न|ना) (?:बता|दे|दी|कर)", re.I)
+# Then the answer is a count, a date, a name or money, which should stay readable.
+OTHER_QUESTION_RE = re.compile(r"कितन|(?<!\S)कब(?!\S)|तारीख|जन्म|रकम|राशि|किस्त|how (?:many|much|long|old)|\bwhen\b|\bdate\b|birth|amount|salary|instal|"
+                               r"help|मदद|सहायता|your (?:full |good )?name|आपका (?:पूरा |शुभ )?नाम|address|आपका पता|बजट|budget|\bbill\b", re.I)
+CLOSED_RE = re.compile(r"thank|धन्यवाद|शुक्रिया|verified|\bdone\b|वेरिफ\S* हो|हो (?:गया|चुका)", re.I)
+LAST_FOUR_RE = re.compile(r"last|ending|आखिरी|आख़िरी|अंतिम", re.I)  # "कार्ड के आखिरी चार अंक", not the whole card number
+FULL_ANSWER = {"OTP": 4, "CARD": 4, "PINCODE": 6, "ACCOUNT": 8, "PHONE": 10, "AADHAAR": 12}  # digits
+FILLERS = set("जी हाँ हां है हैं और फिर उसके बाद ओके ठीक अच्छा सर मैडम मेरा मेरी ये यह वो वह जो वही नंबर नम्बर नोट कीजिए लिखिए लीजिए सही आया आई मिला मिल गया "
+              "लिखा ओटीपी कोड कार्ड अकाउंट खाता मोबाइल फ़ोन फोन पिन आखिरी आख़िरी अंक "
+              "yes yeah ok okay and then it's its it is the my number sir madam please so ji haan hai right correct otp code card account phone mobile pin last digits".split())
+# A number close to one of these is money, a count, a time, an address or a reference, not a code.
+PLAIN_BEFORE = re.compile(r"(?:₹|rs|rupees|रु|रुपये|रुपए|बैलेंस|balance|बकाया|due|किस्त|emi|ईएमआई|reference|रेफरेंस|रेफ़रेंस|ticket|टिकट|complaint|शिकायत|order|ऑर्डर|"
+                          r"invoice|amount|रकम|राशि|limit|लिमिट|in|since|by|सन|साल|bill|बिल|paid|pay|payment|पेमेंट|भुगतान|transferred|recharge|रिचार्ज|plan|प्लान|"
+                          r"price|cost|कीमत|charges?|चार्ज|fee|fees|फीस|फ़ीस|flat|house|room|gate|shop|flight|train|मकान|फ्लैट|दुकान|रूम|कमरा|"
+                          r"january|february|march|april|may|june|july|august|september|october|november|december|"
+                          r"जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर)", re.I)
+PLAIN_AFTER = re.compile(r"(?:₹|/-|%|:|रुप|रूप|रु$|টাকা|ரூபா|రూపా|ರೂಪಾ|രൂപ|રૂપિ|ਰੁਪ|rupee|rs$|सौ$|हज़ार|हजार|लाख|करोड़|hundred|thousand|lakh|crore|percent|प्रतिशत|परसेंट|"
+                         r"बजे|मिनट|minute|घंट|hour|दिन|days?$|हफ्त|हफ़्त|week|महीन|month|साल|year|तारीख|लोग|people|बार$|times?$|वाल|का$|की$|के$|में$|तक$|से$|am$|pm$|"
+                         r"जन|फर|फ़र|मार्च|अप्रै|मई$|जून$|जुल|अग|सित|अक्टू|नव|दिस|jan|feb|mar|apr|may$|jun|jul|aug|sep|oct|nov|dec)", re.I)
+
+
+def bare(word: str) -> str:
+    return word.strip("।,.?!;:()\"'-").lower()
+
+
+def asked_kinds(said: str) -> tuple[list[str], bool]:
+    """(what a turn asks for, whether it really asks). A mention of an OTP counts too, but only as a weak ask (False).
+
+    "OTP किसी को मत बताइए" is a warning, and "OTP भेजा है। कितनी किस्तें चाहिए?" ends with another question: neither asks."""
+    kinds, strong = [], False
+    for sentence, end in re.findall(r"([^।?!.]+(?:\.(?=\S)[^।?!.]*)*)([।?!.]*)", said):
+        found, last = [], 0
+        for kind, words in ASK_WORDS:
+            spots = list(words.finditer(sentence))
+            if spots:
+                found.append(kind)
+                last = max(last, spots[-1].end())
+        if found:
+            short = len(sentence.split()) <= 5  # "account number?", "और खाता?"
+
+            def requests(part: str) -> bool:
+                return bool(REQUEST_RE.search(part) or short and ("?" in end or re.search(r"number|नंबर|नम्बर", part, re.I)))
+            if not WARNING_RE.search(sentence):
+                asks = requests(sentence) or "OTP" in found and bool(SENT_RE.search(sentence))
+                if asks or "OTP" in found and not CLOSED_RE.search(sentence):
+                    kinds, strong = found, asks
+            else:  # "OTP मुझे बताइए, और किसी को मत बताइए": one part asks
+                parts = re.split(r",| but | and |लेकिन|(?<!\S)और(?!\S)", sentence)
+                if any(any(words.search(p) for _, words in ASK_WORDS) and REQUEST_RE.search(p) and not WARNING_RE.search(p) for p in parts):
+                    kinds, strong = found, True
+        if OTHER_QUESTION_RE.search(sentence, last):
+            kinds, strong = [], False
+    return kinds, strong
+
+
+def last_ask(earlier: list[str]) -> str:
+    """The turn that the next one may be answering. If nothing is still being asked, simply the turn before.
+
+    Looks back past short turns ("एक मिनट", "जी") and digits already given. An ask is over once it was answered in
+    full and the talk went on, so a bill said later is not taken for an OTP."""
+    digits, talk_since, heard = 0, False, set()
+    for n, said in enumerate(reversed(earlier[-8:])):
+        kinds, strong = asked_kinds(said)
+        if kinds and (strong or n == 0):
+            whole_card = kinds == ["CARD"] and not LAST_FOUR_RE.search(said)  # often read out in four pieces
+            over = talk_since and digits >= (16 if whole_card else min(FULL_ANSWER.get(k, 99) for k in kinds))
+            return earlier[-1] if over else said
+        words = loan_digits(said, least=2).split()
+        number = "".join(said_digits(bare(w)) for w in words)
+        given = len(number)
+        if OTHER_QUESTION_RE.search(said) or CLOSED_RE.search(said) or len(words) > 12 and given < len(words) / 2 \
+                or re.search(DOT + r"\s+(?:com|in|कॉम|इन)(?!\w)", said):
+            break  # the talk has moved on
+        if given >= 2:
+            digits += given if number not in heard else 0  # the agent often says each piece back
+            heard.add(number)
+        elif not digits:
+            talk_since = True
+    return earlier[-1] if earlier else ""
+
+
+def answer_kind(words: list[str], start: int, end: int, digits: str, asked: str) -> str:
+    """What the number in words[start:end] is, if the turn answers 'asked'. "" for money, dates, counts and ordinary talk."""
+    kinds, strong = asked_kinds(asked)
+    kinds = [k for k in kinds if k in FULL_ANSWER]
+    if not kinds or not 2 <= len(digits) <= 19:
+        return ""
+    rest = [bare(w) for w in words[:start] + words[end:]]
+    others = sum(bool(w) and w not in FILLERS and not said_digits(w) for w in rest)
+    if others and (not strong or others > 3 or len(digits) < 4) or len(digits) < 4 and not strong:
+        return ""
+    if any(PLAIN_BEFORE.fullmatch(bare(w)) for w in words[max(0, start - 3):start]):
+        return ""
+    if end < len(words) and PLAIN_AFTER.match(words[end].lower().strip("।,.?!")):
+        return ""
+    said = " ".join(words[start:end])
+    if re.search(r"₹|\d[:.%]\d|\d,\d{2,3}(?!\d)|/-", said) or others and len(digits) < 7 and digits.endswith("000"):
+        return ""
+    if re.fullmatch(r"[0-3]?\d[-/.][01]?\d[-/.](?:(?:19|20)\d\d|\d\d)|(?:19|20)\d\d[-/][01]?\d[-/][0-3]?\d", said.strip("।,.?!;:()\"'")):
+        return ""
+    return "OTP" if "OTP" in kinds and len(digits) <= 8 else next((k for k in kinds if k != "OTP"), "OTP")
+
+
+FILLERS |= set(REPEAT)
+
 # 0 to 9 in each language, so a fake number is spoken (and a real one found) in the call's own language.
 SPOKEN_DIGITS = {"hi": ["शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ"],
                  "en": ENGLISH_DIGITS,
@@ -1097,6 +1420,8 @@ def number_run(tokens: list[str], i: int) -> tuple[str, int]:
             times = REPEAT[core]
         elif core.isdigit():
             digits, times = digits + core * times, 1
+        elif j > i and norm(tokens[j - 1]) in ENGLISH_TENS and core in ENGLISH_DIGITS[1:]:  # "forty seven" is 47, not 407
+            digits = digits[:-1] + NUMBER_WORDS[core]
         elif core in NUMBER_WORDS:
             digits, times = digits + NUMBER_WORDS[core] * times, 1
         else:
@@ -1108,16 +1433,20 @@ def number_run(tokens: list[str], i: int) -> tuple[str, int]:
 def number_kind(digits: str, tokens: list[str], start: int, end: int, asked: list[str]) -> str | None:
     """What a long number is, from its length and the words around it. None: not a personal detail.
 
-    asked is the turn before, so 'अपना अकाउंट नंबर बताइए' makes the next turn's number an account number."""
-    if len(digits) < 4:
-        return None
+    asked is the turn that asked, so 'अपना अकाउंट नंबर बताइए' makes the next turn's number an account number."""
+    kind = answer_kind(tokens, start, end, digits, " ".join(asked))
+    if len(digits) < 4:  # "चार सात" is half a code if the turn is nothing else and answers "OTP बताइए". Otherwise it is kept
+        return {"OTP": "otp", "": None}.get(kind, "number")
+    english = any(norm(t) in ENGLISH_TENS or norm(t) in ENGLISH_TEENS for t in tokens[start:end])
+    if english and len(digits) < 8 and not kind and not {norm(t) for t in tokens[:start][-6:]} & (OTP_WORDS | ACCOUNT_WORDS):
+        return None  # "nineteen eighty five" is a year and "eleven thirty" a time
     before = {norm(t) for t in (asked + tokens[:start])[-10:]}
     after = norm(tokens[end]) if end < len(tokens) else ""
     if after in CURRENCY or tokens[start].lstrip().startswith("₹"):
         return "amount"
     if len(digits) == 6 and before & PINCODE_WORDS:
         return "pincode"
-    if before & OTP_WORDS and len(digits) <= 8:
+    if len(digits) <= 8 and (before & OTP_WORDS or kind == "OTP"):
         return "otp"
     if len(digits) == 10 and digits[0] in "6789" and not before & ACCOUNT_WORDS:
         return "phone"
@@ -1126,27 +1455,79 @@ def number_kind(digits: str, tokens: list[str], start: int, end: int, asked: lis
     return "account" if before & ACCOUNT_WORDS else "number"
 
 
+# Words that show "मेरा नाम ..." or "... बोल रहा हूँ" is not giving a name: "मैं सच बोल रहा हूँ", "मेरा नाम अपडेट करना है".
+NOT_SAID_NAMES = NOT_NAMES | {norm(w) for w in (
+    "में पर को ने नहीं क्या कौन क्यों कैसे सच सचमुच झूठ सही ठीक गलत ग़लत साफ़ हिंदी हिन्दी अंग्रेज़ी इंग्लिश English तमिल मराठी गुजराती बंगाली पंजाबी तेलुगु कन्नड़ "
+    "उर्दू भाषा यही वही यह ये वो वह जो जब तब इसलिए लेकिन मगर क्योंकि मुझे मुझको फिर फ़ोन मोबाइल नंबर स्पीकर माइक कुछ बहुत ज़ोर धीरे तेज़ ज़्यादा कम "
+    "लिए बारे तरफ़ तरह बजाय पत्नी पति बेटा बेटी भाई बहन पिता पापा मम्मी माँ माता दोस्त पड़ोसी चाचा मामा सर मैडम साहब मैनेजर एजेंट कस्टमर ग्राहक वकील मालिक ओनर "
+    "डॉक्टर इंजीनियर टीचर स्टूडेंट ड्राइवर एग्ज़ीक्यूटिव अधिकारी टीम सपोर्ट कर्मचारी उनकी उनका उनके उन्हें इनकी इनका उसका उसकी उसे मैं मेरा मेरी मेरे हम हमारा आप आपको आपसे "
+    "सिर्फ़ केवल अब एक दो तीन आख़िरी आखिरी अंतिम पहली पहले दूसरी तीसरी बार बाद लगातार दोबारा दुबारा जल्दी सीधे सीधा हमेशा रोज़ कभी आज कल परसों देर घंटे घंटा मिनट दिन महीने "
+    "साल सुबह शाम रात बाहर घर दुकान दूर पास यहीं वहीं ख़ुद खुद स्वयं अकेला अकेली शांति आराम प्यार मज़ाक ईमानदारी दिल मन बिल्कुल एकदम वास्तव इतना उतना कितना ऐसा ऐसे वैसे जैसे "
+    "बात बातें शब्द सब सबको सबसे साथ बिना ब्रांच शाखा ऊँचा ऊंचा").split()}
+# With these around, "मेरा नाम" is about the name, not the name itself.
+ABOUT_THE_NAME = {norm(w) for w in ("में पर को से नहीं क्या गलत ग़लत सही ठीक अपडेट चेंज बदल बदलना बदलवाना बदला करना करवाना कराना कर करो करें कीजिए करके दिया दीजिए लिखा लिखना "
+                                    "लिखिए नोट गया गई हटा हटाना हटाओ हटवाना जोड़ जोड़ना जुड़वाना डाल डालना डालिए दर्ज छपा आ आया आना आता कट कटा दिख दिखा दिखता लिस्ट स्पेलिंग होना चाहिए रहा रही "
+                                    "update change correct wrong").split()}
+GREETINGS = {norm(w) for w in ("जी", "हाँ", "हां", "हैलो", "हेलो", "नमस्ते", "नमस्कार", "अच्छा", "ओके", "hello", "hi", "yes", "ji", "haan")}
+# "S. Kumar" and "A.K. Verma" are one name; "Rohan. My card is lost" is a name and a new sentence.
+LATIN_NAME = r"([A-Z][A-Za-z'’]*(?:(?:\s+|(?<=\b[A-Z])\.\s*)[A-Z][A-Za-z'’]*){0,3})"
+ENGLISH_NAME_RE = re.compile(r"\b[Mm]y (?:full |good )?name(?: is|['’]s)\s+" + LATIN_NAME + r"|\b[Tt]his is\s+" + LATIN_NAME + r"(?=,?\s+(?:speaking|here|calling|from)\b)")
+ENGLISH_NOT_NAMES = NOT_NAMES | set("a an the and or but so i im my mine me we our us you your he she it its they this that these those there here is am are was were be been do does did "
+                                    "have has had can could will would should may might must please need want wanted not no yes ok okay sir madam mam hello hi thanks thank what when "
+                                    "where why how which who calling speaking regarding about for from with in on at to of as if then now just also because since still "
+                                    "wrong correct updated misspelled spelled spelt missing changed registered account card loan number phone bank customer".split())
+
+
 def names_said(text: str) -> list[tuple[str, str]]:
-    """Names people give for themselves: 'मेरा नाम राजेश कुमार है', 'मैं प्रिया बोल रही हूँ'. (name, gender)"""
-    words = [norm(w) for w in text.split()]
+    """Names people give for themselves: 'मेरा नाम राजेश कुमार शर्मा है', 'मैं प्रिया बोल रही हूँ', 'my name is Rohan'. (name, gender)"""
+    tokens = [t for t in text.split() if norm(t)]
+    words = [norm(w) for w in tokens]
+    stops = [bool(re.search(r"[।,.?!]$", t)) for t in tokens]  # the words before a pause belong together
+    is_, am, say = norm("है"), norm("हूँ"), norm("बोल")
     found = []
     for i, w in enumerate(words):
-        if w == norm("नाम") and i > 0 and words[i - 1] in (norm("मेरा"), norm("मेरी")):
-            span = []
-            for x in words[i + 1:i + 3]:
-                if x in NOT_NAMES or not x:
+        if w == norm("नाम") and i > 0 and words[i - 1] in (norm("मेरा"), norm("मेरी")) and not stops[i]:
+            j = i + 1
+            while j < len(words) and words[j] in (is_, norm("तो"), norm("जी")) and not stops[j]:  # "मेरा नाम है राजेश"
+                j += 1
+            start = j
+            while j < len(words) and words[j] not in NOT_SAID_NAMES and words[j] != say and words[j] not in NUMBER_WORDS:
+                j += 1
+                if stops[j - 1]:
                     break
-                span.append(x)
-            if span:
-                found.append((" ".join(span), ""))
-        if w == norm("मैं"):
+            span, after = words[start:j], words[j] if j < len(words) and not stops[j - 1] else ""
+            if span and after not in ABOUT_THE_NAME and not set(span) & ABOUT_THE_NAME:
+                ended = after in ("", is_, am, say, norm("और")) and len(span) <= 4
+                found.append((" ".join(span if ended else span[:2]), ""))
+        if w == say and words[i + 1:i + 2] in ([norm("रहा")], [norm("रही")]):
+            gender = "female" if words[i + 1] == norm("रही") else "male"
+            j = i  # back to the start of the name: 'मैं सिटी बैंक से प्रिया शर्मा बोल रही हूँ' -> 'प्रिया शर्मा'
+            while j > 0 and i - j < 5 and words[j - 1] not in NOT_SAID_NAMES | GREETINGS and not stops[j - 1] \
+                    and words[j - 1] not in NUMBER_WORDS:
+                j -= 1
+            span = words[j:i]
+            about_self = norm("मैं") in words[max(0, j - 6):j] or words[i + 2:i + 3] == [am]
+            if 1 <= len(span) <= 4 and about_self and all(
+                    re.fullmatch(r"[\u0900-\u097f]+", x) or tokens[j + n][0].isupper() for n, x in enumerate(span)):
+                found.append((" ".join(span), gender))
+            me = max([k for k in range(max(0, i - 9), i) if words[k] == norm("मैं")], default=None)
+            pause = next((k for k in range(me + 1, i) if stops[k]), None) if me is not None else None
+            if pause and pause - me <= 4 and not set(words[me + 1:pause + 1]) & NOT_SAID_NAMES:  # 'मैं प्रिया, सिटी बैंक से बोल रही हूँ'
+                found.append((" ".join(words[me + 1:pause + 1]), gender))
+        elif w == say and i == len(words) - 1:  # 'मैं राजेश कुमार बोल...', cut off
             for size in (1, 2):
-                span = words[i + 1:i + 1 + size]
-                if len(span) == size and i + 1 + size < len(words) and words[i + 1 + size] == norm("बोल") \
-                        and not set(span) & NOT_NAMES and all(re.fullmatch(r"[\u0900-\u097f]+", x) for x in span):
-                    verb = words[i + 2 + size] if i + 2 + size < len(words) else ""
-                    gender = "female" if verb == norm("रही") else "male" if verb == norm("रहा") else ""
-                    found.append((" ".join(span), gender))
+                span = words[max(0, i - size):i]
+                if i > size and words[i - size - 1] == norm("मैं") and not set(span) & NOT_SAID_NAMES:
+                    found.append((" ".join(span), ""))
+    for m in ENGLISH_NAME_RE.finditer(text):
+        span = []
+        for word in re.findall(r"[A-Za-z'’]+", m[1] or m[2]):
+            if norm(word) in ENGLISH_NOT_NAMES and len(word) > 1:  # "My name is Neha Verma And I need a loan"
+                break
+            span.append(norm(word))
+        whole = m[1] or not {norm(w) for w in m[2].split()} & ENGLISH_NOT_NAMES  # "This is City Bank calling" gives no name
+        if span and whole and max(map(len, span)) > 1:
+            found.append((" ".join(span), ""))
     return found
 
 
@@ -1195,6 +1576,8 @@ class Redactor:
     def split_names(self, text: str) -> str:
         """'Neha/Rajesh' and 'Rajesh-ji' become separate words, but 'km/h' and 'follow-up' stay as they are."""
         def split(token: str) -> str:
+            if "@" in token:  # an email is one detail, even with a name in it
+                return token
             parts = re.split(r"([/,-])(?=\S)", token)
             return " ".join(parts) if len(parts) > 1 and any(self.name_in(p) for p in parts[::2]) else token
         return " ".join(split(t) for t in text.split())
@@ -1231,9 +1614,8 @@ class Redactor:
         return " ".join(groups), ", ".join(" ".join(words[int(d)] for d in g) for g in groups)
 
     def redact(self, text: str, turn: int, asked: str = "") -> tuple[str, str]:
-        """(transcript line with [fakes] marked, the same line as Timbre should say it). asked: the turn before."""
-        text = self.split_names(PLUS_91_RE.sub("", text))
-        text = SPACED_EMAIL_RE.sub(lambda m: f"{m[1]}@{m[2]}" + re.sub(r" ?(?:\.|dot) ?", ".", m[3], flags=re.I), text)
+        """(transcript line with [fakes] marked, the same line as Timbre should say it). asked: the turn that asked."""
+        text = self.split_names(join_pan(loan_digits(join_emails(PLUS_91_RE.sub("", text), asked), asked)))
         tokens, written, spoken, i = text.split(), [], [], 0
         while i < len(tokens):
             token, core = tokens[i], norm(tokens[i])
@@ -1276,7 +1658,7 @@ class Redactor:
 
     def leaks(self, heard: str) -> set[str]:
         """Real details that can still be heard in a re-voiced turn: the measurement that makes a call shareable."""
-        heard = self.split_names(heard)
+        heard = self.split_names(join_pan(loan_digits(join_emails(heard), least=3)))
         tokens, found, i = heard.split(), set(), 0
         while i < len(tokens):
             digits, end = number_run(tokens, i)
@@ -1288,7 +1670,7 @@ class Redactor:
         lowered = heard.lower()
         heard_names = {self.name_in(t)[0] for t in tokens if self.name_in(t)}
         found |= {f["real"] for f in self.found if f["kind"] == "name" and f["real"] in heard_names}
-        found |= {f["real"] for f in self.found if f["kind"] in ("email", "pan") and f["real"] in lowered}
+        found |= {f["real"] for f in self.found if f["kind"] in ("email", "pan") and f["real"].strip("@") in lowered}
         return found
 
 
@@ -1470,7 +1852,7 @@ def anonymise_call(settings: dict, call: dict, args, client: TimbreClient, total
         tracks = {role: array("h") for role in roles}
         lines, leaked, previous_end = [], set(), None
         for n, ((s, e, role), text) in enumerate(zip(turns, heard), start=1):
-            written, spoken = redactor.redact(text, n, heard[n - 2] if n > 1 else "")
+            written, spoken = redactor.redact(text, n, last_ask(heard[:n - 1]))
             if not spoken.strip():
                 continue
             check_tags(spoken)

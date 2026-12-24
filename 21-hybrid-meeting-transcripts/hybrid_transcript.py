@@ -225,7 +225,15 @@ MIN_KBPS, MAX_KBPS = 12, 24  # Opus speech stays clear at 12 kbps; above 24 adds
 MAX_HOURS = 4  # Prisma Batch limit per file
 LAST_CALL = [0.0]  # when the last Batch call went out
 DONE = {"COMPLETED", "PARTIAL_FAILURE", "FAILED", "START_FAILED", "CANCELLED"}
-INTRO_CUES = ("मैं", "main", "mai", "i'm", "i am", "this is", "my name is", "मेरा नाम", "here", "हूँ", "बोल रहा", "बोल रही")
+# How people introduce themselves: a cue right before the name ("मैं Kavya", "this is Kavya") or right after it ("Kavya here").
+CUE_BEFORE = re.compile(r"(?:^|[\s,.।!?])(?:मैं|(?<!the )main|mai|i['’]?m|i am|this is|my name(?: is|['’]s)|मेरा नाम|mera naam|myself)[\s,:–-]+"
+                        r"(?:(?:हूँ|हूं|hoon|is|है|hai)\s+)?(?:(?:यहाँ|यहां|yahan)\s+)?(?:\S+\s+(?:office\s+)?(?:से|se)\s+)?"
+                        r"(?:(?:बोल|bol) \S+ (?:हूँ|हूं|hoon)\s+)?$", re.I)
+CUE_AFTER = re.compile(r"^\s+(?:हूँ|हूं|hoon|(?:बोल|bol) (?:रहा|रही|raha|rahi)(?!\s+(?:है|हैं|थ|हो|hai|tha|thi|ho\b))|speaking|this side"
+                       r"|(?:from (?:\S+ ){1,3})?here(?=\s*(?:$|[,.।!]|from\b|से)))", re.I)
+# "मैं Kavya को भेज दूँगा" and "I'm Kavya's manager" talk about Kavya: the word after the name shows it.
+NOT_INTRO = re.compile(r"^\s*(?:['’]s\b|\?|(?:(?:जी|ji)\s+)?(?:को|से|का|की|के|ने|पर|वाल\S*|"
+                       r"ko|se|ka|ki|ke|ne)(?=[\s,.।!?]|$))", re.I)
 
 
 # ---------- Step 1: shrink the recording so an hour fits one upload ----------
@@ -365,10 +373,33 @@ def find_name(text: str, spelling: str) -> int:
     return text.find(spelling)
 
 
-def is_intro(text: str, at: int, spelling: str) -> bool:
-    """'मैं Imran, Hyderabad से', 'this is Kavya', 'Arjun here': a cue word within a few words of the name."""
-    window = text[max(0, at - 20):at + len(spelling) + 25].lower()
-    return any(cue in window for cue in INTRO_CUES)
+def with_someone(after: str, others: list[str]) -> bool:
+    """True for 'मैं Kavya और Imran को भेज दूँगा', but not for 'मैं Priya और Arjun मेरे साथ हैं' or 'मैं Kavya और मैं Pune से'."""
+    second = re.match(r"\s*(?:और|aur|and)\s+(.*)", after, re.I | re.S)
+    if not second or not any(second[1].lower().startswith(name.lower()) for name in others):
+        return False
+    return not re.search(r"मेरे साथ|mere saath|with me|यहाँ|यहां|room|\bhere\b", second[1][:60], re.I)
+
+
+def is_intro(text: str, at: int, spelling: str, others: list[str] = ()) -> bool:
+    """'मैं Imran, Hyderabad से', 'this is Kavya', 'Arjun here': the cue touches the name.
+
+    'Kavya, मैं numbers share करता हूँ' has a cue too, but it is someone else talking to Kavya."""
+    before, after = text[:at], text[at + len(spelling):]
+    if NOT_INTRO.search(after) or with_someone(after, others):
+        return False
+    return bool(CUE_BEFORE.search(before) or CUE_AFTER.search(after))
+
+
+def intro_at(text: str, spelling: str, others: list[str] = ()) -> int:
+    """Where someone introduces themselves by this name near the start of a turn, or -1. others: the rest of the team."""
+    at = find_name(text, spelling)
+    while 0 <= at < 80:
+        if is_intro(text, at, spelling, others):
+            return at
+        rest = find_name(text[at + len(spelling):], spelling)
+        at = at + len(spelling) + rest if rest >= 0 else -1
+    return -1
 
 
 def name_speakers(turns: list[dict], members: list[dict]) -> tuple[dict[int, str], dict[int, str]]:
@@ -389,7 +420,9 @@ def name_speakers(turns: list[dict], members: list[dict]) -> tuple[dict[int, str
         addressed, introduced = [], False
         for at, name, spelling in sorted(hits):
             # People introduce themselves near the start of their turn, and only once per turn.
-            if not introduced and at < 80 and is_intro(turn["text"], at, spelling):
+            member = next(m for m in members if m["name"] == name)
+            others = [s for m in members if m["name"] != name for s in spellings(m)]
+            if not introduced and any(intro_at(turn["text"], s, others) >= 0 for s in spellings(member)):
                 score[turn["speaker_id"]][name] += 3
                 introduced = True
             else:
@@ -397,12 +430,18 @@ def name_speakers(turns: list[dict], members: list[dict]) -> tuple[dict[int, str
                 addressed.append(name)
         if len(addressed) == 1 and i + 1 < len(turns) and turns[i + 1]["speaker_id"] != turn["speaker_id"]:
             score[turns[i + 1]["speaker_id"]][addressed[0]] += 1
-    names, why = {}, {}
+    names, why, unclear = {}, {}, set()
     pairs = sorted(((s, spk, name) for spk, row in score.items() for name, s in row.items() if s > 0), reverse=True)
     for s, spk, name in pairs:  # strongest evidence first, each name used once
-        if spk not in names and name not in names.values():
-            names[spk] = name
-            why[spk] = "introduced themselves" if s >= 3 else f"answered when addressed by name ({s}x)"
+        if spk in names or name in names.values() or spk in unclear or name in unclear:
+            continue
+        rivals = [(spk2, name2) for s2, spk2, name2 in pairs if s2 == s and (spk2 == spk) != (name2 == name)
+                  and spk2 not in names and name2 not in names.values()]
+        if rivals:  # equal evidence, such as two people for one name: leave them for you to fill in
+            unclear.update((spk, name), *rivals)
+            continue
+        names[spk] = name
+        why[spk] = "introduced themselves" if s >= 3 else f"answered when addressed by name ({s}x)"
     left_spk = [spk for spk in score if spk not in names]
     left_names = [m["name"] for m in members if m["name"] not in names.values()]
     if len(left_spk) == 1 and len(left_names) == 1 and score[left_spk[0]][left_names[0]] >= -2:

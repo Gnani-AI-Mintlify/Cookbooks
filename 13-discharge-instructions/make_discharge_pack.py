@@ -12,6 +12,7 @@ refuses to voice or print anything that has not been approved or was edited afte
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import html
 import io
@@ -20,6 +21,7 @@ import logging
 import os
 import re
 import secrets
+import unicodedata
 import wave
 from datetime import datetime, timezone
 from pathlib import Path
@@ -271,12 +273,192 @@ PROMPT = (
     "read them on a printed sheet. Translate into simple, warm, everyday {language}, as a nurse would "
     "say it to an elderly patient. Do not add, drop or change any medical fact. Write medicine names "
     "the way they sound, in {language} script. Write every number with the digits 0-9, exactly as in "
-    "the English. Reply with one JSON object that has exactly the same keys, and nothing else."
+    "the English, in the same order, each followed by its unit. Reply with one JSON object that has exactly the same keys, and nothing else."
 )
 
 
+# What a number counts, in every language above. The check looks at the word right after the number, so
+# "30 दिन" is days and "1 गोली" is tablets. Indian-language words also match with endings (दिन, दिनों).
+UNITS = {
+    "mg": "mg mgs milligram milligrams मिलीग्र मिलिग्र मिली ग्र मिग्रा एमजी মিলিগ্র মিগ্রা এমজি மில்லிகிரா மிகி எம்ஜி "
+          "మిల్లీగ్రా మిల్లిగ్రా మిగ్రా ఎంజి ఎంజీ ಮಿಲಿಗ್ರಾ ಮಿಲ್ಲಿಗ್ರಾ ಮಿಲೀಗ್ರಾ ಮಿಗ್ರಾ ಎಂಜಿ മില്ലിഗ്രാ മിഗ്രാ എംജി "
+          "મિલિગ્રા મિલીગ્રા મિગ્રા એમજી ਮਿਲੀਗ੍ਰਾ ਮਿਲੀਗਰਾ ਮਿਲਿਗ੍ਰਾ ਮਿਗ੍ਰਾ ਐਮਜੀ ਐੱਮਜੀ",
+    "mcg": "mcg µg μg ug microgram micrograms माइक्रोग्र मायक्रोग्र एमसीजी মাইক্রোগ্র এমসিজি மைக்ரோகிரா எம்சிஜி మైక్రోగ్రా "
+           "ఎంసిజి ಮೈಕ್ರೋಗ್ರಾ ಮೈಕ್ರೊಗ್ರಾ ಎಂಸಿಜಿ മൈക്രോഗ്രാ എംസിജി માઇક્રોગ્રા માઈક્રોગ્રા એમસીજી ਮਾਈਕ੍ਰੋਗ੍ਰਾ ਮਾਇਕ੍ਰੋਗ੍ਰਾ ਐਮਸੀਜੀ",
+    "grams": "g gm gms gram grams ग्राम ग्रॅम গ্রাম கிராம் గ్రాము గ్రాములు ಗ್ರಾಂ ಗ್ರಾಮ್ ഗ്രാ ગ્રામ ਗ੍ਰਾਮ",
+    "ml": "ml mls millilitre millilitres milliliter milliliters मिली मिलि एमएल মিলি এমএল மில்லி மிலி எம்எல் మిల్లీ మిల్లి మిలీ "
+          "ఎంఎల్ ಮಿಲಿ ಮಿಲೀ ಎಂಎಲ್ മില്ലി മിലി എംഎൽ મિલી મિલિ એમએલ ਮਿਲੀ ਮਿਲਿ ਐਮਐਲ ਐੱਮਐੱਲ",
+    "units": "unit units iu यूनिट युनिट आईयू आयू इकाई ইউনিট আইইউ யூனிட் ஐயு యూనిట్ ఐయూ ಯೂನಿಟ್ ಯುನಿಟ್ ಐಯು യൂണിറ്റ് ഐയു યુનિટ આઈયુ "
+             "ਯੂਨਿਟ ਆਈਯੂ",
+    "tablets": "tablet tablets tab tabs pill pills capsule capsules cap caps गोली गोलि गोळी गोळ्य टैबलेट टेबलेट टॅबलेट टैब्लेट टॅब्लेट "
+               "कैप्सूल कॅप्सूल ট্যাবলেট বড়ি ক্যাপসুল মাত্রা மாத்திரை டேப்லெட் கேப்சூல் காப்ஸ்யூல் టాబ్లెట్ ట్యాబ్లెట్ టాబ్లెట "
+               "మాత్ర బిళ్ల క్యాప్సూల్ ಮಾತ್ರೆ ಟ್ಯಾಬ್ಲೆಟ್ ಗುಳಿಗೆ ಕ್ಯಾಪ್ಸುಲ್ ಕ್ಯಾಪ್ಸೂಲ್ ഗുളിക ടാബ്ലെറ്റ് ടാബ്‌ലറ്റ് കാപ്സ്യൂൾ ക്യാപ്സ്യൂൾ "
+               "ગોળી ટેબ્લેટ ટેબલેટ કેપ્સ્યુલ કેપ્સૂલ ਗੋਲੀ ਟੈਬਲੇਟ ਟੈਬਲੈਟ ਟੈਬਲੈੱਟ ਕੈਪਸੂਲ",
+    "drops": "drop drops बूंद थेंब ফোঁটা சொட்டு துளி చుక్క ಹನಿ തുള്ളി ટીપ ਬੂੰਦ ਤੁਪਕ",
+    "spoons": "spoon spoons spoonful spoonfuls teaspoon teaspoons tablespoon tablespoons चम्मच चमच टीस्पून চামচ কচামচ ஸ்பூன் தேக்கரண்டி "
+              "స్పూన్ చెంచా టీస్పూన్ ಚಮಚ ಸ್ಪೂನ್ ಟೀಚಮಚ സ്പൂൺ ടീസ്പൂൺ ચમચી ચમચા ਚਮਚ ਚੱਮਚ",
+    "puffs": "puff puffs पफ পাফ பஃப் పఫ్ ಪಫ್ പഫ് પફ ਪਫ",
+    "times": "time times बार वेळा वेळ বার முறை தடவை సార్లు సారి ಬಾರಿ ಸಲ തവണ പ്രാവശ്യ વખત વાર ਵਾਰ",
+    "minutes": "minute minutes min mins मिनट मिनिट মিনিট நிமிட నిమిష ನಿಮಿಷ മിനിറ്റ മിനിട്ട മിനുട്ട મિનિટ ਮਿੰਟ",
+    # Several languages use one word for "hours" and "o'clock", so the two are not told apart.
+    "hours or o'clock": "hour hours hr hrs am pm oclock o'clock घंट घण्ट बजे तास वाज ঘণ্ট ঘন্ট টায় টার বাজে மணி గంట ಗಂಟೆ ഗണ്ടೆ മണി કલાક વાગ "
+                        "ਘੰਟ ਵਜੇ",
+    "days": "day days दिन दिवस দিন நாள் நாட்க రోజు దినా ದಿನ ദിവസ દિવસ ਦਿਨ",
+    "weeks": "week weeks हफ्त सप्ताह आठवड সপ্তাহ வார வாரம் వార ವಾರ ആഴ്ച അഴ്ച અઠવાડ સપ્તાહ ਹਫਤ ਹਫ਼ਤ",
+    "months": "month months महीन महिन माह মাস மாத நெல నెల ತಿಂಗಳ മാസ മാസം મહિન માસ ਮਹੀਨ",
+    "years": "year years साल वर्ष বছর வருட ஆண்டு సంవత్సర ವರ್ಷ വർഷ વર્ષ ਸਾਲ",
+    "a date": "january february march april may june july august september october november december "
+              "jan feb mar apr jun jul aug sep sept oct nov dec "
+              "तारीख तारखे जनवरी फरवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर सितम्बर अक्टूबर अक्तूबर नवंबर नवम्बर दिसंबर दिसम्बर "
+              "जानेवारी फेब्रुवारी एप्रिल मे जुलै ऑगस्ट सप्टेंबर ऑक्टोबर नोव्हेंबर डिसेंबर "
+              "তারিখ জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর "
+              "தேதி ஜனவரி பிப்ரவரி மார்ச் ஏப்ரல் மே ஜூன் ஜூலை ஆகஸ்ட் செப்டம்பர் அக்டோபர் நவம்பர் டிசம்பர் "
+              "తేదీ జనవరి ఫిబ్రవరి మార్చి ఏప్రిల్ మే జూన్ జూలై జులై ఆగస్టు సెప్టెంబర్ అక్టోబర్ నవంబర్ డిసెంబర్ "
+              "ತಾರೀಖ ಜನವರಿ ಫೆಬ್ರವರಿ ಮಾರ್ಚ್ ಏಪ್ರಿಲ್ ಮೇ ಜೂನ್ ಜುಲೈ ಆಗಸ್ಟ್ ಸೆಪ್ಟೆಂಬರ್ ಅಕ್ಟೋಬರ್ ನವೆಂಬರ್ ಡಿಸೆಂಬರ್ "
+              "തീയതി തിയതി ജനുവരി ഫെബ്രുവരി മാർച്ച് ഏപ്രിൽ മേയ് മെയ് ജൂൺ ജൂലൈ ഓഗസ്റ്റ് സെപ്റ്റംബർ ഒക്ടോബർ നവംബർ ഡിസംബർ "
+              "તારીખ જાન્યુઆરી ફેબ્રુઆરી માર્ચ એપ્રિલ મે જૂન જુલાઈ ઓગસ્ટ સપ્ટેમ્બર ઓક્ટોબર નવેમ્બર ડિસેમ્બર "
+              "ਤਾਰੀਖ ਜਨਵਰੀ ਫਰਵਰੀ ਮਾਰਚ ਅਪ੍ਰੈਲ ਮਈ ਜੂਨ ਜੁਲਾਈ ਅਗਸਤ ਸਤੰਬਰ ਅਕਤੂਬਰ ਨਵੰਬਰ ਦਸੰਬਰ",
+    "a year": "",  # found by number_kinds: 2026 next to a month
+    "degrees": "degree degrees f fahrenheit c celsius डिग्री अंश फारेनहाइट फॅरेनहाइट ডিগ্রি ডিগ্রী ফারেনহাইট டிகிரி பாரன்ஹீட் డిగ్రీ డిగ్రి ఫారెన్‌హీట్ "
+               "ಡಿಗ್ರಿ ಫ್ಯಾರನ್‌ಹೀಟ್ ഡിഗ്രി ഫാരൻഹീറ്റ് ડિગ્રી ફેરનહીટ ਡਿਗਰੀ ਫਾਰਨਹੀਟ ਫਾਰਨਹਾਈਟ",
+    "percent": "percent प्रतिशत फीसदी टक्क শতাংশ சதவீத சதவிகித శాతం ಶೇಕಡಾ ಪ್ರತಿಶತ ശതമാന ટકા ਪ੍ਰਤੀਸ਼ਤ ਫੀਸਦੀ",
+    "kg": "kg kgs kilo kilos kilogram kilograms किलो किग्रा केजी কেজি কিলো கிலோ கேஜி కిలో కేజీ కేజి ಕಿಲೋ ಕೆಜಿ ಕೆ.ಜಿ കിലോ കെജി કિલો કિગ્રા કેજી ਕਿਲੋ ਕਿਗ੍ਰਾ",
+    "litres": "l litre litres liter liters लीटर लिटर লিটার லிட்டர் లీటర్ లీటరు ಲೀಟರ್ ലിറ്റർ ലീറ്റർ લિટર લીટર ਲੀਟਰ ਲਿਟਰ",
+    "glasses": "glass glasses cup cups गिलास ग्लास कप पेल গ্লাস গেলাস কাপ கிளாஸ் டம்ளர் கப் గ్లాసు గ్లాస్ కప్పు ಗ್ಲಾಸ್ ಲೋಟ ಕಪ್ ഗ്ലാസ് കപ്പ് ગ્લાસ પ્યાલ કપ ਗਲਾਸ ਗਿਲਾਸ ਕੱਪ",
+}
+# Meals and going to sleep say the time of day too.
+TIME_OF_DAY = {
+    "morning": "morning breakfast am सुबह सवेर नाश्त ब्रेकफास्ट सकाळ न्याहारी সকাল নাস্তা নাশতা নাশ্তা প্রাতরাশ জলখাবার ব্রেকফাস্ট காலை சிற்றுண்டி ப்ரேக்பாஸ்ட் "
+               "ఉదయ పొద్దున అల్పాహార టిఫిన్ బ్రేక్‌ఫాస్ట్ ಬೆಳಗ ಬೆಳಿಗ್ಗ ಮುಂಜಾನೆ ಉಪಾಹಾರ ಉಪಹಾರ ತಿಂಡಿ രാവിലെ കാലത്ത് പ്രഭാത പ്രാതൽ "
+               "ബ്രേക്ക്ഫാസ്റ്റ് સવાર નાસ્ત બ્રેકફાસ્ટ ਸਵੇਰ ਨਾਸ਼ਤ",
+    "afternoon": "afternoon noon midday lunch दोपहर लंच दुपार দুপুর মধ্যাহ্ন লাঞ্চ மதிய நண்பகல் பகல் மத்தியான లంచ్ మధ్యాహ్న ಮಧ್ಯಾಹ್ನ ಲಂಚ್ "
+                 "ഉച്ച ലഞ്ച് બપોર લંચ ਦੁਪਹਿਰ ਲੰਚ",
+    "evening": "evening शाम सायंकाल सायंकाळ संध्या সন্ধ্যা সন্ধ্যে সন্ধে বিকেল বিকাল மாலை சாயங்கால சாயந்திர సాయంత్ర సాయంకాల ಸಂಜೆ ಸಾಯಂಕಾಲ "
+               "വൈകുന്ന വൈകിട്ട് വൈകീട്ട് സന്ധ്യ સાંજ ਸ਼ਾਮ",
+    "night": "night dinner supper bedtime sleep रात डिनर सोते सोने सोना सोए नींद झोप রাত ডিনার নৈশভোজ ঘুম শোবার শোয়ার இரவ டின்னர் தூங்க உறங்க தூக்க படுக்க "
+             "రాత్ర డిన్నర్ పడుకు పడుకో పడుకొ నిద్ర ರಾತ್ರ ಮಲಗ ನಿದ್ರ രാത്ര അത്താഴ ഉറങ്ങ ഉറക്ക കിടക്ക રાત ડિનર સૂત સૂવ ઊંઘ ਰਾਤ ਡਿਨਰ ਸੌਣ ਸੌਂ ਨੀਂਦ",
+}
+NOT_TIMES = ("शामिल", "ਸ਼ਾਮਲ", "ਸ਼ਾਮਿਲ")  # "included", which starts like शाम (evening)
+CLOCK = "hours or o'clock"
+NUMBER_RE = re.compile(r"\d+(?:[.,:/]\d+)*[½¼¾]?|[½¼¾]")  # 2.5, 10:30 and 140/90 are each one number
+SKIP_RE = re.compile(  # what can stand between a number and its unit: "7th December", "1টি বড়ি", "7-ஆம் தேதி"
+    r"[\s\-–°]*(?:(?:st|nd|rd|th|more|full|whole|और|पूरे|पूरी|पूरा|वीं|वें|व्या|টি|টা|টো|ই|ஆம்|ம்|வது|వ|ನೇ|ാം|મી|ਵੀਂ)(?=\s))?\s*")
+RANGE_RE = re.compile(r"\s*(?:[-–—]|to|or|से|या|ते|किंवा|থেকে|বা|முதல்|அல்லது|నుండి|నుంచి|లేదా|ರಿಂದ|ಅಥವಾ|മുതൽ|അല്ലെങ്കിൽ|થી|અથવા|ਤੋਂ|ਜਾਂ)\s*")
+
+
+CHILLU = str.maketrans("ൺൻർൽൾ", "ണനരലള")  # Malayalam letters that change shape before an ending: സ്പൂൺ, സ്പൂണും
+
+
+def plain(text: str) -> str:
+    """One spelling for letters that can be typed in more than one way (फ़ and फ, बूँद and बूंद)."""
+    text = unicodedata.normalize("NFD", text.lower().replace("’", "'")).replace("%", " percent ")
+    text = re.sub(r"\b([ap])\.m\b\.?", r"\1m", text)  # a.m. and p.m.
+    text = re.sub(r"[\u093C\u09BC\u0A3C\u0ABC\u0CBC\u200c\u200d]", "", text).replace("\u0901", "\u0902")
+    return re.sub(r"(\d\s*[^\s.\da-z]{1,3})\.\s(?=[^\s.\da-z]{1,4}\.)", r"\1.", text).translate(CHILLU)  # "5 मि. ली." is मि.ली.
+
+
+@functools.lru_cache(maxsize=None)
+def stems(words: str) -> list[tuple[str, bool]]:
+    """Each word of a list, ready to compare, and whether it must match whole. Words are cut before a silent last
+    letter's mark (యూనిట్, യൂണിറ്റ്), because the mark goes away when an ending is added."""
+    return [(re.sub(r"[\u094D\u09CD\u0A4D\u0ACD\u0BCD\u0C4D\u0CCD\u0D4D]$", "", w), w[0].isascii() or len(w) < 3)
+            for w in plain(words).split()]  # short words match whole: मे (May) is not में (in)
+
+
+def kind_of(text: str, table: dict[str, str]) -> str:
+    """What the first word of the text means, or ''. English must match the whole word, other scripts its start."""
+    english = re.match(r"[a-zµμ']+", text)
+    first = english[0] if english else re.split(r"[\s\d\-–/,.;:()।]", text)[0]
+    found = [(len(word), kind) for kind, words in table.items() for word, whole in stems(words)
+             if (first == word if whole or english else first.startswith(word))]
+    return max(found)[1] if found else ""  # the longest: मिलीग्राम is mg, not मिली (ml)
+
+
+def number_kinds(text: str) -> list[tuple[str, str]]:
+    """Every number in the text with what it counts: [("500", "mg"), ("30", "days"), ("1", "tablets")]. '' if unknown."""
+    text, dates, spoons = plain(text), {"a date": UNITS["a date"]}, {"spoons": UNITS["spoons"]}
+    found = list(NUMBER_RE.finditer(text))
+    numbers = [m[0].replace(",", "") if re.fullmatch(r"\d{1,3}(,\d{2,3})*,\d{3}", m[0]) else m[0] for m in found]
+    kinds = []
+    for i, m in enumerate(found):
+        rest = text[m.end():found[i + 1].start() if i + 1 < len(found) else len(text)]
+        rest = re.split(r"\.(?=\s|$)|[।॥,;:()]", rest)[0].replace(".", "")  # stop at the end of the phrase; मि.ग्रा is मिग्रा
+        rest = rest[SKIP_RE.match(rest).end():]
+        before = text[found[i - 1].end() if i else 0:m.start()]
+        last = (before.split() or [""])[-1]
+        kind = kind_of(rest, UNITS)
+        kind = kind or next((k for word in rest.split()[1:3] if (k := kind_of(word, spoons))), "")  # 2 छोटे चम्मच
+        if not kind and kind_of(last, dates):  # "December 7"
+            kind = "a date"
+        if not kind and (re.fullmatch(r"\d{1,2}:\d\d", m[0]) or last == "at" and re.fullmatch(r"1?\d|2[0-4]", m[0])):
+            kind = CLOCK  # 10:30, "at 8"
+        if kind in ("", "a date", "years") and re.fullmatch(r"(?:19|20)\d\d", m[0]) and (
+                kind == "a date" or i and kinds[-1] == "a date" and re.fullmatch(r"[\s,]*", before)):
+            kind = "a year"  # "7 December 2026", "December 7, 2026", "2026 டிசம்பர் 7"
+        kinds.append(kind)
+    for i in range(len(found) - 2, -1, -1):  # "5 to 7 days": the 5 is days too
+        if not kinds[i] and RANGE_RE.fullmatch(text[found[i].end():found[i + 1].start()]):
+            kinds[i] = kinds[i + 1]
+    for i in range(1, len(found)):  # "2 tablets after lunch and 1 after dinner": the 1 is tablets too
+        if not kinds[i] and re.search(r"(?:\band|\bthen|,)\s*$", text[found[i - 1].end():found[i].start()]) \
+                and re.match(r"\s+(?:in|at|after|before|with|on)\b", text[found[i].end():]):
+            kinds[i] = next((k for k in reversed(kinds[:i]) if k not in ("", CLOCK, "a date", "a year")), "")
+    return list(zip(numbers, kinds))
+
+
 def digits(text: str) -> list[str]:
-    return sorted(re.findall(r"\d+", text))
+    return sorted(number for number, _ in number_kinds(text))
+
+
+def times_of_day(text: str) -> list[str]:
+    """The times of day in the order they are said, without repeats: ["morning", "night"]. pm stays "pm"."""
+    text = re.sub(r"(?:before|to|in) bed\b(?! rest)", "bedtime", plain(text))
+    text = re.sub(r"\bsleeping\b", "sleep", text)
+    said = ["pm" if word == "pm" else kind_of(word, TIME_OF_DAY) for word in re.sub(r"[\d\-–/(),.;:।]", " ", text).split()
+            if not word.startswith(tuple(plain(w) for w in NOT_TIMES))]
+    said = [t for t in said if t]
+    return [t for i, t in enumerate(said) if i == 0 or t == "pm" or said[i - 1] != t]
+
+
+def same_times(english: str, text: str) -> bool:
+    """Are the times of day in the same order in both? Evening and night only count as different when the English
+    has both, because many people say रात for evening doses."""
+    want, got = times_of_day(english), times_of_day(text)
+    if not {"evening", "night"} <= set(want):
+        want, got = ([("night" if t == "evening" else t) for t in side] for side in (want, got))
+        want, got = ([t for i, t in enumerate(s) if i == 0 or t == "pm" or s[i - 1] != t] for s in (want, got))
+    return len(want) == len(got) and all(w == g or w == "pm" and g != "morning" for w, g in zip(want, got))
+
+
+def swapped_numbers(english: str, text: str) -> str:
+    """Why the numbers may be in the wrong places, or ''. Both texts must have the same numbers already."""
+    want, got = number_kinds(english), number_kinds(text)
+    if len({number for number, _ in want}) < 2 and all(not k or (n, k) in want or (n, "") in want for n, k in got):
+        return ""
+    used = {kind for _, kind in want}
+    for number in sorted({n for n, _ in want}):
+        left = [kind for n, kind in want if n == number]
+        for kind in [k for n, k in got if n == number and k]:
+            if kind in left:
+                left.remove(kind)
+            elif "" in left and kind not in used:  # the English names no unit and the translation adds one
+                left.remove("")
+            else:
+                meant = next((k for k in left if k), "something else")
+                return f"{number} counts {meant} in the English but {kind} here"
+    # A number with no known word after it can still be placed if it is the only one left over.
+    unknown = sorted({n for n, k in got if not k})
+    if len({k for n, k in want if n in unknown}) > 1 and len(unknown) > 1:
+        return f"can't tell what {' and '.join(unknown)} count here. Put each number right before its unit, like 30 days"
+    for kind in used:  # two numbers of the same kind, like "2 tablets in the morning and 1 tablet at night"
+        same = [n for n, k in want if k == kind]
+        if len(set(same)) > 1:
+            here = [n for n, k in got if k == kind or (k not in used or not k) and n in same]
+            timed = kind not in (CLOCK, "a date", "a year")  # "10 am" may become सुबह 10 बजे, which adds a time of day
+            if here != same or timed and not same_times(english, text):
+                return (f"can't tell whether {' and '.join(same)} are swapped. Say the numbers and the times of day "
+                        "in the same order as the English")
+    return ""
 
 
 def medicine_sentence(med: dict) -> str:
@@ -328,6 +510,11 @@ def llm_api_key() -> str:
     return os.getenv("GNANI_API_KEY", "").strip()
 
 
+def plain_digits(text: str) -> str:
+    """Evon sometimes writes ৫০০ or ५०० for 500. Same number, so write it with 0 to 9 like everything else."""
+    return re.sub(r"\d", lambda digit: str(unicodedata.digit(digit[0])), text)
+
+
 def ask_evon(llm, source: dict[str, str], language: str, usage: dict) -> dict[str, str]:
     system = PROMPT.format(language=LANGUAGE_NAMES[language])
     nums = sorted({d for text in source.values() for d in digits(text)})
@@ -349,7 +536,7 @@ def ask_evon(llm, source: dict[str, str], language: str, usage: dict) -> dict[st
         data = json.loads(match.group(0)) if match else {}
     except json.JSONDecodeError:
         data = {}
-    return {k: str(v).strip() for k, v in data.items() if k in source and str(v).strip()}
+    return {k: plain_digits(str(v)).strip() for k, v in data.items() if k in source and str(v).strip()}
 
 
 def problems(line: dict) -> str:
@@ -360,7 +547,7 @@ def problems(line: dict) -> str:
         return "has an audio tag; the script adds tags itself"
     if digits(line["text"]) != digits(line["en"]):
         return f"numbers differ from the English ({' '.join(digits(line['en'])) or 'none'})"
-    return ""
+    return swapped_numbers(line["en"], line["text"])
 
 
 def approval_hash(draft: dict) -> str:
@@ -526,6 +713,9 @@ def cmd_render(args) -> None:
         raise ValueError(f"{args.draft.name} has not been approved. A clinician must run: approve --by \"Name\"")
     if approval["sha256"] != approval_hash(draft):
         raise ValueError(f"{args.draft.name} was edited after {approval['by']} approved it. Approve it again before rendering.")
+    for line in draft["lines"]:  # a draft approved before the swapped-number check was added is checked here too
+        if issue := problems(line):
+            raise ValueError(f"{line['id']}: {issue}. Fix its text in {args.draft} and approve again.")
     check_folder(args.out, draft["patient_ref"])
 
     again = next(line["text"] for line in draft["lines"] if line["id"] == "label_again")

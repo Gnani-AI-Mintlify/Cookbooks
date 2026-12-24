@@ -14,6 +14,7 @@ import csv
 import datetime as dt
 import difflib
 import hashlib
+import io
 import json
 import math
 import os
@@ -284,7 +285,7 @@ def post(send, what: str):
 
 
 def seconds(path: Path) -> float:
-    with wave.open(str(path)) as w:
+    with wave.open(io.BytesIO(fix_wav_header(path.read_bytes()))) as w:  # some recorders leave a wrong length in the header
         return w.getnframes() / w.getframerate()
 
 
@@ -422,11 +423,43 @@ def translate(llm, text: str, language: str, brand: str, brand_name: str | None)
     return response.choices[0].message.content.strip(), tokens
 
 
+def translation_state(text: str | None, record: dict | None, source: str, brand_name: str | None, checked: bool) -> str:
+    """Does a saved translation still belong to the source line? "ok", "translate" (Evon can redo it) or "check" (a person must)."""
+    if text is None:
+        return "translate"
+    by_evon = bool(record) and text == record.get("evon")
+    if not record or checked:
+        return "ok"
+    if record["source"] == source:
+        return "translate" if by_evon and record.get("brand_name") != brand_name else "ok"
+    if text != record["used"]:
+        return "ok"  # you changed the translation too
+    return "translate" if by_evon else "check"
+
+
+def first_sources(rows: list[dict], source_language: str) -> dict[tuple[str, str], dict]:
+    """For a folder made before translation_sources.json existed: the last translation of each line in the usage log,
+    and the source line it was first voiced with."""
+    runs, found = [{}], {}
+    for row in rows:
+        if (row["language"], row["key"]) in runs[-1]:  # the log starts this line again, so this is the next run
+            runs.append({})
+        runs[-1][row["language"], row["key"]] = row["text"]
+    for run in runs:
+        for (lang, key), text in run.items():
+            source = run.get((source_language, key))
+            if text and source and lang != source_language and found.get((lang, key), {}).get("used") != text:
+                found[lang, key] = {"source": source, "used": text}
+    return found
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--consent", type=Path, default=HERE / "consent.json")
     parser.add_argument("--campaign", type=Path, default=HERE / "campaign.json")
     parser.add_argument("--translations", type=Path, help="reuse saved translations, skip the LLM")
+    parser.add_argument("--checked", action="store_true",
+                        help="you have checked that the translations still fit the source lines you changed")
     parser.add_argument("--out", type=Path, default=HERE / "out/brand_voice")
     args = parser.parse_args()
 
@@ -467,15 +500,39 @@ def main() -> None:
     ref_vector = vector(embedding)
     embedding_sha = sha256(embedding["embedding"].encode())
 
+    # Clips already rendered and passed with this exact text and voice: not paid for twice.
+    log_path = args.out / "usage_log.jsonl"
+    done, logged = {}, []
+    if log_path.exists():
+        logged = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+        for row in logged:
+            if row["status"] in ("ok", "ok, reused"):
+                done[(row["language"], row["key"])] = row
+            elif row["file"]:  # a later clip was made and rejected, and it replaced the good one
+                done.pop((row["language"], row["key"]), None)
+
     # 3. Adapt the copy into each language with Evon (cached), or load saved translations.
-    cache_path = args.out / "translations.json"
+    # translation_sources.json remembers which source line each translation belongs to, so an old offer can't stay live.
+    cache_path, sources_path = args.out / "translations.json", args.out / "translation_sources.json"
+    records = json.loads(sources_path.read_text(encoding="utf-8")) if sources_path.exists() else {}
+    brand_names = campaign.get("brand_names", {})
     tokens, llm = 0, None
     if args.translations:
         translations = json.loads(args.translations.read_text(encoding="utf-8"))
     else:
         translations = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    states, old_sources = {}, first_sources(logged, campaign["source_language"])
+    for lang in languages:
+        for line in campaign["lines"]:
+            text, record = translations.get(lang, {}).get(line["key"]), records.get(lang, {}).get(line["key"])
+            if text is not None and not record and (lang, line["key"]) in old_sources:
+                record = records.setdefault(lang, {})[line["key"]] = old_sources[lang, line["key"]]
+            state = translation_state(text, record, line["text"], brand_names.get(lang), args.checked)
+            states[lang, line["key"]] = "check" if args.translations and state == "translate" and text is not None else state
+    sources_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not args.translations:
         todo = [lang for lang in languages if lang != campaign["source_language"]
-                and any(line["key"] not in translations.get(lang, {}) for line in campaign["lines"])]
+                and any(states[lang, line["key"]] == "translate" for line in campaign["lines"])]
         if todo:
             llm_key = llm_api_key()
             missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()]
@@ -489,12 +546,6 @@ def main() -> None:
             llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
     # 4. Render every line in the cloned voice, then check it: words with Prisma, voice with a fresh embedding.
-    log_path = args.out / "usage_log.jsonl"
-    done = {}  # clips already rendered and passed with this exact text and voice: not paid for twice
-    if log_path.exists():
-        for row in map(json.loads, log_path.read_text(encoding="utf-8").splitlines()):
-            if row["status"] in ("ok", "ok, reused"):
-                done[(row["language"], row["key"])] = row
     report, billable = [], 0
     prisma_seconds = 0.0 if os.getenv("TIMBRE_DRY_RUN") else length  # the statement check sent the reference
     topic = f"{campaign['brand']} radio ad"
@@ -508,17 +559,25 @@ def main() -> None:
                 elif lang == campaign["source_language"]:
                     text = source
                 else:
-                    text = translations.get(lang, {}).get(line["key"])
-                    if text is None and llm is not None:
-                        brand_name = campaign.get("brand_names", {}).get(lang)
+                    text, state = translations.get(lang, {}).get(line["key"]), states[lang, line["key"]]
+                    record = records.setdefault(lang, {}).setdefault(line["key"], {})
+                    if state == "translate" and llm is not None:
+                        brand_name = brand_names.get(lang)
                         for _ in range(2):  # one retry if the reply mixes scripts or loses a tag
                             text, used = translate(llm, source, lang, campaign["brand"], brand_name)
                             tokens += used
                             if not wrong_script(text, lang) and TAG_RE.findall(text) == TAG_RE.findall(source):
                                 break
                         translations.setdefault(lang, {})[line["key"]] = text
+                        cache_path.write_text(json.dumps(translations, ensure_ascii=False, indent=2), encoding="utf-8")
+                        record.update(evon=text, brand_name=brand_name)
+                    if text is not None and state != "check":
+                        record.update(source=source, used=text)
+                        sources_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
                     if text is None:
                         status, text = "missing translation", ""
+                    elif state == "check":
+                        status = "source line changed, check the translation, needs review"
                     elif wrong_script(text, lang):
                         status = f"wrong script {''.join(wrong_script(text, lang))}, needs review"
                     elif TAG_RE.findall(text) != TAG_RE.findall(source):
@@ -527,7 +586,8 @@ def main() -> None:
                         check_tags(text)
                 path = args.out / lang / f"{line['key']}.wav"
                 old = done.get((lang, line["key"]))
-                if status == "ok" and old and old["text"] == text and old["embedding_sha256"] == embedding_sha and path.exists():
+                if status == "ok" and old and old["text"] == text and old["embedding_sha256"] == embedding_sha \
+                        and path.exists() and old.get("file_sha256", "") in ("", sha256(path.read_bytes())):
                     status, file = "ok, reused", old["file"]
                     voice_score, words_score = old["voice_match"], old["words_match"]
                     print(f"  {lang} {line['key']:<8} unchanged, reusing {file}")
@@ -554,12 +614,11 @@ def main() -> None:
                        "campaign": campaign["campaign"], "consent_id": consent["consent_id"],
                        "reference_sha256": ref_sha, "embedding_sha256": embedding_sha, "model": CLONE_MODEL,
                        "language": lang, "key": line["key"], "text": text, "file": file,
+                       "file_sha256": sha256(path.read_bytes()) if file else "",
                        "voice_match": voice_score, "words_match": words_score, "status": status}
                 log.write(json.dumps(row, ensure_ascii=False) + "\n")  # append-only: one line per render or refusal
                 report.append(row)
 
-    if llm is not None:
-        cache_path.write_text(json.dumps(translations, ensure_ascii=False, indent=2), encoding="utf-8")
     with open(args.out / "report.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=["language", "key", "status", "voice_match", "words_match", "file", "text"],
                                 extrasaction="ignore")

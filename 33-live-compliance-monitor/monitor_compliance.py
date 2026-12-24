@@ -22,6 +22,7 @@ import unicodedata
 import wave
 import webbrowser
 from array import array
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -519,16 +520,25 @@ def gnani_key() -> str:
     return key
 
 
+MAX_CALL_S = 15 * 60 - 5  # one Prisma session lasts up to 15 minutes; 5 s are kept for the end of the last sentence
+
+
 def read_channels(path: Path, labels: list[str]) -> tuple[int, dict[str, bytes]]:
-    """Split a call recording into one mono PCM stream per side."""
-    with wave.open(str(path)) as w:
+    """Split a call recording into one mono PCM stream per side. Too long a call is refused before anything is sent."""
+    # A recorder that streams or was cut off leaves no real length in the header, so it is worked out from the data.
+    with wave.open(io.BytesIO(fix_wav_header(path.read_bytes()))) as w:
         rate, channels, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
-        samples = array("h", w.readframes(w.getnframes()))
+        seconds, data = w.getnframes() / rate, w.readframes(w.getnframes())
+    if seconds > MAX_CALL_S:
+        raise ValueError(f"{path.name} is {seconds / 60:.1f} minutes long, and one Prisma session lasts up to 15. Cut it "
+                         f'into parts first: ffmpeg -i "{path.name}" -f segment -segment_time 840 -c copy "{path.stem}_%d.wav". '
+                         "Then run each part with its own --out folder.")
     if width != 2 or rate not in STREAM_RATES:
         raise ValueError(f"{path.name} must be 16-bit PCM at one of {STREAM_RATES} Hz "
                          f"(it is {8 * width}-bit, {rate} Hz).")
     if channels > len(labels):
         raise ValueError(f"{path.name} has {channels} channels; name each one with --speakers.")
+    samples = array("h", data)
     return rate, {labels[c]: samples[c::channels].tobytes() for c in range(channels)}
 
 
@@ -732,12 +742,31 @@ RESULT_WORDS = {"kept": "Kept", "late": "Said late", "missed": "Missed", "waitin
                 "clear": "Not said", "broken": "Said"}
 
 
-def write_outputs(mon: Monitor, out: Path, source: Path) -> list[Path]:
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    old = [out / n for n in names if (out / n).exists()]
+    if not old:
+        return
+    when, n = datetime.fromtimestamp(max(p.stat().st_mtime for p in old)), 1
+    kept = out / f"earlier_{when:%Y%m%d-%H%M%S}"
+    while kept.exists():
+        n += 1
+        kept = out / f"earlier_{when:%Y%m%d-%H%M%S}_{n}"
+    kept.mkdir()
+    for path in old:
+        path.replace(kept / path.name)
+    print(f"Note: the earlier {', '.join(p.name for p in old)} moved to {kept}.")
+
+
+def write_outputs(mon: Monitor, out: Path, source: Path, cut_short: bool = False) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
+    # A call that was cut short gets its own file names, so it never replaces the report of a whole call.
+    whole = ["compliance_report.md", "alerts.jsonl", "captions.jsonl"]
+    cut = ["compliance_report_cut_short.md", "alerts_cut_short.jsonl", "captions_cut_short.jsonl"]
+    keep_earlier(out, cut if cut_short else whole + cut)
+    report, alerts, captions = (out / name for name in (cut if cut_short else whole))
     caps = sorted(mon.captions, key=lambda c: c["call_time_s"])
-    captions = out / "captions.jsonl"
     captions.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in caps), encoding="utf-8")
-    alerts = out / "alerts.jsonl"
     alerts.write_text("".join(json.dumps(a, ensure_ascii=False) + "\n" for a in mon.alerts), encoding="utf-8")
 
     def cell(text: str | None) -> str:
@@ -747,14 +776,18 @@ def write_outputs(mon: Monitor, out: Path, source: Path) -> list[Path]:
     banned = [r for r in mon.rules if r["type"] == "banned"]
     kept = sum(mon.state[r["id"]]["status"] == "kept" for r in required)
     said = sum(mon.state[r["id"]]["status"] == "broken" for r in banned)
-    lines = [f"# Compliance report: {source.name}", "",
-             f"Required disclosures made in time: **{kept} of {len(required)}**. "
-             f"Banned phrases heard: **{said} of {len(banned)}**. Alerts sent: **{len(mon.alerts)}**.", "",
-             "| Rule | Kind | Result | When | What the agent said |", "|---|---|---|---|---|"]
+    lines = [f"# Compliance report: {source.name}", ""]
+    if cut_short:
+        lines += ["**Not a full report. The connection stopped before the end of the call, so only the part in the "
+                  "transcript below was checked.**", ""]
+    lines += [f"Required disclosures made in time: **{kept} of {len(required)}**. "
+              f"Banned phrases heard: **{said} of {len(banned)}**. Alerts sent: **{len(mon.alerts)}**.", "",
+              "| Rule | Kind | Result | When | What the agent said |", "|---|---|---|---|---|"]
     for r in mon.rules:
         st, view = mon.state[r["id"]], mon.rule_view(r)
         kind = f"Required {view['due']}" if r["type"] == "required" else "Banned"
-        lines.append(f"| {cell(r['name'])} | {kind} | **{RESULT_WORDS[st['status']]}** | {view['at']} | {cell(st['heard'])} |")
+        result = "Not said so far" if cut_short and st["status"] == "clear" else RESULT_WORDS[st["status"]]
+        lines.append(f"| {cell(r['name'])} | {kind} | **{result}** | {view['at']} | {cell(st['heard'])} |")
     lines += ["", "## Alerts sent to the supervisor", ""]
     if mon.alerts:
         lines += ["| Time | Alert | Why |", "|---|---|---|"]
@@ -767,7 +800,6 @@ def write_outputs(mon: Monitor, out: Path, source: Path) -> list[Path]:
     for c in caps:
         flag = ", ".join(f"**{f}**" for f in c["flags"])
         lines.append(f"| {clock(c['call_time_s'])} | {c['speaker']} | {cell(c['text'])} | {flag} |")
-    report = out / "compliance_report.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return [report, alerts, captions]
 
@@ -802,7 +834,14 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
     print(f"Streaming {len(sides)} side(s) of {audio.name} at {rate} Hz to {STT_MODEL}, in real time. "
           f"Checking {labels[0]} against {len(doc['rules'])} rules:")
     mon.set_status("Call in progress")
-    seconds = asyncio.run(monitor_call(sides, rate, headers, mon, silence_ms))
+    try:
+        seconds = asyncio.run(monitor_call(sides, rate, headers, mon, silence_ms))
+    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep what was already paid for
+        if mon.captions or mon.alerts:
+            report, _, captions = write_outputs(mon, out, audio, cut_short=True)
+            print(f"The call was cut short. Saved the {len(mon.captions)} captions and {len(mon.alerts)} alert(s) so far to "
+                  f"{report} and {captions.name}.")
+        raise
     mon.set_status("Call ended")
 
     report, alerts, captions = write_outputs(mon, out, audio)

@@ -84,9 +84,17 @@ def main() -> None:
         if play:
             play(audio, 24000)
 
+    print(f"Written feedback is saved after each question, in {out_dir}")
     say(iv.get("intro", "Hello, I'm an AI practice interviewer."))
     report = [f"# Mock interview: {iv.get('role', path.stem)}", "", f"Date: {time.strftime('%Y-%m-%d %H:%M')}", ""]
+    asked = len(iv["questions"])
+    report_path = out_dir / f"{path.stem}_{time.strftime('%Y%m%d-%H%M%S')}.md"
     total = 0
+
+    def save(result: str) -> None:
+        """Save after every question, so a run that stops halfway keeps the feedback you already have."""
+        report_path.write_text("\n".join(report[:3] + [f"**{result}**\n"] + report[3:]), encoding="utf-8")
+
     for n, q in enumerate(iv["questions"], 1):
         say(q["ask"])
         if args.mic:
@@ -102,6 +110,8 @@ def main() -> None:
             mock = gnani.ref_text_for(f)
         answer = transcribe(client, audio, language, mock)
         print(f"  you: {answer}")
+        report += [f"## {n}. {q['ask']}", "", f"**Your answer:** {answer or '(nothing heard)'}", ""]
+        save(f"Not finished: stopped at question {n} of {asked}")
         fb = llm.chat_json([
             {"role": "system", "content": (
                 f"You are an encouraging but honest interview coach for the role: {iv.get('role')}. "
@@ -116,16 +126,13 @@ def main() -> None:
         except (TypeError, ValueError):
             score = 1
         total += score
-        say(gnani.ensure_language(llm, fb.get("spoken_feedback") or f"That answer scores {score} out of 5.", language))
-        report += [f"## {n}. {q['ask']}", "", f"**Your answer:** {answer or '(nothing heard)'}", "",
-                   f"**Score:** {score}/5", "", f"**What went well:** {fb.get('went_well', '')}", "",
+        report += [f"**Score:** {score}/5", "", f"**What went well:** {fb.get('went_well', '')}", "",
                    f"**To improve:** {fb.get('improve', '')}", "", f"**A stronger answer:** {fb.get('better_answer', '')}", ""]
-    asked = len(iv["questions"])
+        save(f"Not finished: stopped after question {n} of {asked}")
+        say(gnani.ensure_language(llm, fb.get("spoken_feedback") or f"That answer scores {score} out of 5.", language))
+    save(f"Overall: {total}/{5 * asked}")
     say(f"That's the end of the practice. Your overall score is {total} out of {5 * asked}. Your written feedback is saved.")
-    report.insert(3, f"**Overall: {total}/{5 * asked}**\n")
-    name = f"{path.stem}_{time.strftime('%Y%m%d-%H%M')}.md"
-    (out_dir / name).write_text("\n".join(report), encoding="utf-8")
-    print(f"Overall {total}/{5 * asked}. Written feedback: {out_dir / name}")
+    print(f"Overall {total}/{5 * asked}. Written feedback: {report_path}")
     gnani.print_usage(client.usage, args.dry_run)
 
 

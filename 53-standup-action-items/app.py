@@ -21,7 +21,7 @@ import argparse
 import json
 import os
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import gnani
@@ -75,8 +75,21 @@ def slack_blocks(data: dict, title: str, today: date) -> list[dict]:
         blocks.append(section("*Blockers*\n" + "\n".join(f"• {b['text']} _({b.get('owner', '')}, {b.get('ts', '')})_" for b in data["blockers"])))
     if data.get("tasks"):
         blocks.append(section("*Tasks*\n" + "\n".join(
-            f"• *{t.get('owner', '?')}*: {t['title']}" + (f" (due {t['due']})" if t.get("due") else "") for t in data["tasks"])))
+            f"• *{t.get('owner') or '?'}*: {t['title']}" + (f" (due {t['due']})" if t.get("due") else "")
+            + (f" _({t['ts']})_" if t.get("ts") else "") for t in data["tasks"])))
     return blocks
+
+
+def said_at(task: dict) -> str:
+    """Where a ticket came from, so anyone can find it in the recording."""
+    return f"From standup at {task.get('ts') or 'an unknown time'}. Owner: {task.get('owner') or 'not clear'}."
+
+
+def linear_issues(data: dict) -> list[dict]:
+    """What is saved in linear_issues.json, and exactly what --post sends."""
+    return [{"title": t["title"], "description": f"{t.get('description') or ''}\n\n{said_at(t)}".strip(),
+             "priority": {"high": 2, "medium": 3, "low": 4}.get(t.get("priority"), 0),
+             **({"dueDate": t["due"]} if t.get("due") else {})} for t in data.get("tasks", [])]
 
 
 def post_all(data: dict, blocks: list[dict], title: str) -> list[str]:
@@ -87,12 +100,12 @@ def post_all(data: dict, blocks: list[dict], title: str) -> list[str]:
         r = requests.post(os.environ["SLACK_WEBHOOK_URL"], json={"text": title, "blocks": blocks}, timeout=15)
         done.append(f"Slack: {r.status_code}")
     if os.environ.get("LINEAR_API_KEY") and os.environ.get("LINEAR_TEAM_ID"):
-        for t in data.get("tasks", []):
+        for issue in linear_issues(data):
             q = {"query": "mutation($i: IssueCreateInput!){issueCreate(input:$i){success issue{identifier}}}",
-                 "variables": {"i": {"teamId": os.environ["LINEAR_TEAM_ID"], "title": t["title"], "description": t.get("description", ""),
-                                     **({"dueDate": t["due"]} if t.get("due") else {})}}}
+                 "variables": {"i": {"teamId": os.environ["LINEAR_TEAM_ID"], **issue}}}
             r = requests.post("https://api.linear.app/graphql", json=q, headers={"Authorization": os.environ["LINEAR_API_KEY"]}, timeout=15)
-            done.append(f"Linear '{t['title'][:30]}': {r.status_code}")
+            refused = '"errors"' in r.text  # Linear can answer 200 and still refuse the issue
+            done.append(f"Linear '{issue['title'][:30]}': " + (f"NOT created: {r.text[:200]}" if refused else str(r.status_code)))
     if all(os.environ.get(k) for k in ("JIRA_BASE_URL", "JIRA_EMAIL", "JIRA_API_TOKEN")):
         for body in jira_issues(data):
             r = requests.post(os.environ["JIRA_BASE_URL"].rstrip("/") + "/rest/api/3/issue", json=body,
@@ -105,7 +118,7 @@ def jira_issues(data: dict) -> list[dict]:
     key = os.environ.get("JIRA_PROJECT_KEY", "ENG")
     out = []
     for t in data.get("tasks", []):
-        desc = f"From standup at {t.get('ts', '')}. Owner: {t.get('owner', '')}. {t.get('description', '')}".strip()
+        desc = f"{said_at(t)} {t.get('description') or ''}".strip()
         fields = {"project": {"key": key}, "summary": t["title"], "issuetype": {"name": "Task"},
                   "description": {"type": "doc", "version": 1, "content": [{"type": "paragraph", "content": [{"type": "text", "text": desc}]}]}}
         if t.get("due"):
@@ -126,6 +139,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="out", help="output folder (default out)")
     p.add_argument("--dry-run", action="store_true", help="simulate Prisma and Evon; spend nothing")
     return p
+
+
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    old = [out / n for n in names if (out / n).exists()]
+    if not old:
+        return
+    when, n = datetime.fromtimestamp(max(p.stat().st_mtime for p in old)), 1
+    kept = out / f"earlier_{when:%Y%m%d-%H%M%S}"
+    while kept.exists():
+        n += 1
+        kept = out / f"earlier_{when:%Y%m%d-%H%M%S}_{n}"
+    kept.mkdir()
+    for path in old:
+        path.replace(kept / path.name)
+    print(f"Note: the earlier {', '.join(p.name for p in old)} moved to {kept}.")
 
 
 def main() -> None:
@@ -177,13 +206,12 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     blocks = slack_blocks(data, args.title, today)
     digest = "\n\n".join(b["text"]["text"] if b["type"] == "section" else f"*{b['text']['text']}*" for b in blocks)
+    keep_earlier(out_dir, ["transcript.txt", "notes.json", "slack_digest.md", "slack_payload.json", "linear_issues.json", "jira_issues.json"])
     (out_dir / "transcript.txt").write_text(transcript + "\n", encoding="utf-8")
     (out_dir / "notes.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "slack_digest.md").write_text(digest + "\n", encoding="utf-8")
     (out_dir / "slack_payload.json").write_text(json.dumps({"text": args.title, "blocks": blocks}, ensure_ascii=False, indent=2), encoding="utf-8")
-    (out_dir / "linear_issues.json").write_text(json.dumps([{"title": x["title"], "description": f"{x.get('description', '')}\n\nFrom standup at {x.get('ts')}, owner {x.get('owner')}.".strip(),
-                                                            "dueDate": x.get("due"), "priority": {"high": 2, "medium": 3, "low": 4}.get(x.get("priority"), 0)}
-                                                           for x in data.get("tasks", [])], ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "linear_issues.json").write_text(json.dumps(linear_issues(data), ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "jira_issues.json").write_text(json.dumps(jira_issues(data), ensure_ascii=False, indent=2), encoding="utf-8")
 
     print("\n" + digest)

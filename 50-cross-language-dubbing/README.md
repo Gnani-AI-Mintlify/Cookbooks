@@ -312,7 +312,7 @@ In the window that opens, paste your key straight after `GNANI_API_KEY=` with no
 
 On a Mac, type `python3` wherever this section says `python`.
 
-Run `python dub.py my-video.mp4 --to te-IN`. Videos need ffmpeg (see Troubleshooting); you get `my-video_te-IN.mp4`.
+Run `python dub.py my-video.mp4 --to te-IN`. Videos need ffmpeg (see Troubleshooting); you get `my-video_te-IN.mp4`. The limit is about 40 minutes with ffmpeg.
 
 - **Keep terms as they are.** `--glossary "Gnani=Gnani, EMI=EMI, UPI=UPI"`.
 - **Two speakers.** Voices are given out in order from `--voices`; for a male and a female speaker try `--voices Devansh,Lakshmi`.
@@ -342,13 +342,15 @@ Run `python dub.py my-video.mp4 --to te-IN`. Videos need ffmpeg (see Troubleshoo
 | `Error: the Gnani API returned 403` | The message says which: the key is no longer active (copy a fresh one from app.gnani.ai into `.env`), or it has no access to this service (ask Gnani to turn it on). If neither helps, check your credits there. |
 | `Error: the Gnani API returned 429` | Too many requests at once. The script already retries; wait a minute and run it again. |
 | `Error: could not reach the Gnani API` | Check your internet connection, VPN or office proxy, then run it again. |
+| `Error: this recording is over about 5 minutes, too big to send to Prisma as a WAV` | ffmpeg isn't installed, so the program can't make the file smaller. Install it as in the next row, or cut the recording into parts under 5 minutes. |
+| `Error: this recording is over about 40 minutes` | Cut it into parts and dub each one. |
 | `Error: ... ffmpeg is not installed` | Install ffmpeg. Windows: run `winget install ffmpeg` in Command Prompt. Mac: install Homebrew from brew.sh, then run `brew install ffmpeg`. Close the terminal, open a new one, and redo the activate step (Step 4.2). |
 
 ## For developers
 
 ### How it works
 
-1. For a video, the audio track is pulled out with ffmpeg and saved as a 16 kHz WAV. It goes to Prisma v3.0 Batch with `with_diarization`.
+1. For a video, the audio track is pulled out with ffmpeg and saved as a 16 kHz WAV. Prisma takes files up to 10 MB, so audio over about 5 minutes is then made into a 32 kbps MP3 (about 40 minutes fit). An audio file under 9.5 MB is sent as it is. It goes to Prisma v3.0 Batch with `with_diarization`.
 2. Each segment's character limit is its length times about 13 to 15 characters a second, plus 10%.
 3. `translate` sends all segments to Evon (`evon-v3.5`) in one JSON request with their limits. Any line more than 15% over, or with a word left in another Indian script, is sent back once. If a word is still in another script, that line is sent back one last time with the word named; if that fails too, a `CHECK line` message tells you.
 4. Each line is spoken by Timbre (`timbre-v3.0`) in its speaker's voice. If it's longer than the slot, it is spoken again at speed 1.2, then stretched up to 1.25 times with ffmpeg if still long. With `--clone-voice`, the embedding comes from `POST /api/v1/tts/voice-clone/embeddings` and lines are spoken with it.
@@ -391,7 +393,7 @@ Run `python dub.py --help` for the same list.
 
 - **Consent.** Cloning needs `--i-have-consent`; keep the written consent with the project.
 - **Review.** Have a native speaker check translations for brand terms and tone before publishing.
-- **Long videos.** For videos over about 20 minutes, split them into parts so each translation request stays manageable.
+- **Long videos.** The upload limit stops recordings over about 40 minutes. Before that, all lines are translated in one request, which has not been tested on long videos, so for videos over about 20 minutes split them into parts.
 
 The shared client `gnani.py` paces requests to the plan limit, retries 429 and 5xx responses with backoff, and turns API errors into one-line messages. The same file is copied into cookbooks 46 to 57: if you fix it in one, copy the fix to the others.
 

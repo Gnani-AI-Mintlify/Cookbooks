@@ -88,7 +88,7 @@ You can put small **audio tags** in the text, like `<slow>` or `<whispers>`, for
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the finished announcements sound like, so you know what to expect. | No |
-| `cache/` | Appears after [Step 5](#step-5-make-the-announcements-for-real). Holds every audio clip (`cache/clips/`), a list of them (`index.json`), and the settings to paste into Home Assistant (`home_assistant_scripts.yaml`). | No. Delete a clip from `cache/clips/` to forget it. |
+| `cache/` | Appears after [Step 5](#step-5-make-the-announcements-for-real). Holds every audio clip (`cache/clips/`), a list of them (`index.json`), the settings to paste into Home Assistant (`home_assistant_scripts.yaml`), and the server's password (`server_password.txt`). | No. [Forgetting a clip](#security-and-privacy) says what you can delete. |
 | `out/` | Appears after the free test in [Step 4](#step-4-test-it-for-free). Holds only test files. | No. You can delete it. |
 | `.venv/` | Appears after [Step 1](#step-1-make-a-private-python-space). Python's private copy of the add-ons. | No |
 
@@ -299,9 +299,10 @@ python dry_run.py announce_proxy.py prerender --cache out/test_cache
 python3 dry_run.py announce_proxy.py prerender --cache out/test_cache
 ```
 
-**You should see** one line per clip, then a total:
+**You should see** a line with a password for the server (yours will be different), one line per clip, then a total:
 
 ```text
+Made a password for the server and saved it in out\test_cache\server_password.txt: k3Vt9QmZx1LwB7rA
   rendered  hi-IN/doorbell          3.5 s  कोई दरवाज़े पर है। <pauses> कृपया देख लीजिए।
   rendered  ta-IN/doorbell          4.7 s  வாசலில் யாரோ இருக்கிறார்கள். <pauses> தயவுசெ
   rendered  hi-IN/water_tank_full   3.5 s  पानी की टंकी भर गई है। मोटर बंद कर दी गई है।
@@ -405,6 +406,8 @@ Saved C:\Users\you\cookbooks\12-smart-home-announcements\cache/index.json and ho
 
 (The `Saved` line shows the full path to this folder on your computer.)
 
+**The first run also prints a line starting `Made a password for the server`.** The server uses it in [Step 7](#step-7-start-the-server), and the Home Assistant settings already have it in every address. To choose your own, put it in `cache/server_password.txt` (at least 8 letters or numbers) and run this step again.
+
 **If it stops partway with an error about the API, wait a minute and run the same command again.** It picks up where it stopped and never pays for a clip twice.
 
 ### Step 6: Check the round trip
@@ -449,37 +452,40 @@ The two prerender runs together billed 739 characters for the 14 clips (203 + 53
 
 ### Step 7: Start the server
 
-**The server has no login.** Anyone on the same Wi-Fi can play your announcements and make it say new things, which uses your credits (up to the [limits](#change-the-servers-limits)). Only run it on a home network you trust, not on office, café or hotel Wi-Fi, and never open port 8765 to the internet.
+By default only this computer can reach the server. Your speakers are other devices, so the command below adds `--host 0.0.0.0`, which opens it to your Wi-Fi. **Every address then needs the password** from `cache/server_password.txt`. Without it, nobody can play your announcements or use your credits.
+
+**The password travels in plain text**, because home speakers can't use anything stronger. Only run the server on a home network you trust, not on office, café or hotel Wi-Fi, and never open port 8765 to the internet.
 
 Same terminal, line starts with `(.venv)`:
 
 **Windows:**
 
 ```powershell
-python announce_proxy.py serve --port 8765
+python announce_proxy.py serve --port 8765 --host 0.0.0.0
 ```
 
 **Mac:**
 
 ```bash
-python3 announce_proxy.py serve --port 8765
+python3 announce_proxy.py serve --port 8765 --host 0.0.0.0
 ```
 
 **You should see:**
 
 ```text
 Serving 14 announcements on http://0.0.0.0:8765 (live + cache). Ctrl+C to stop.
+Every address needs the password in C:\Users\you\cookbooks\12-smart-home-announcements\cache\server_password.txt, like this: ...wav?password=...
 ```
 
 The server is now waiting. **Leave this window open.** If you close it, the announcements stop. (Windows may ask whether to let Python use the network. Allow it on **private networks**, so your speakers can reach it.)
 
-**To check it, open these addresses in a web browser** on the same computer:
+**To check it, open these addresses in a web browser** on the same computer. Replace `YOURPASSWORD` with the one in `cache/server_password.txt`:
 
 | Open this address | What you get |
 |---|---|
-| [http://localhost:8765/health](http://localhost:8765/health) | A short line showing how many announcements and clips it has |
-| [http://localhost:8765/a/hi-IN/doorbell.wav](http://localhost:8765/a/hi-IN/doorbell.wav) | The doorbell announcement in Hindi. It plays in the browser. |
-| `http://localhost:8765/say.wav?lang=hi-IN&text=नमस्ते` | Any text you like, made once and then kept (paid for the first time) |
+| `http://localhost:8765/health?password=YOURPASSWORD` | A short line showing how many announcements are ready, how many are missing, and how many clips it has. Without the password it only says `{"ok": true}`. |
+| `http://localhost:8765/a/hi-IN/doorbell.wav?password=YOURPASSWORD` | The doorbell announcement in Hindi. It plays in the browser. |
+| `http://localhost:8765/say.wav?password=YOURPASSWORD&lang=hi-IN&text=नमस्ते` | Any text you like, made once and then kept (paid for the first time) |
 
 From a phone or another computer on the same Wi-Fi, use this computer's address instead of `localhost`, for example `http://192.168.1.20:8765/health`.
 
@@ -523,9 +529,11 @@ announce_doorbell_hi:
       target:
         entity_id: media_player.living_room_speaker
       data:
-        media_content_id: "http://homeassistant.local:8765/a/hi-IN/doorbell.wav"
+        media_content_id: "http://homeassistant.local:8765/a/hi-IN/doorbell.wav?password=YOURPASSWORD"
         media_content_type: music
 ```
+
+The file already has your real password in each address, so **don't share it or post it online.**
 
 **8c. Call them from automations.** For example, when the tank sensor says full:
 
@@ -703,24 +711,24 @@ For example, to allow only 10 new phrases an hour:
 **Windows:**
 
 ```powershell
-python announce_proxy.py serve --max-new-per-hour 10
+python announce_proxy.py serve --host 0.0.0.0 --max-new-per-hour 10
 ```
 
 **Mac:**
 
 ```bash
-python3 announce_proxy.py serve --max-new-per-hour 10
+python3 announce_proxy.py serve --host 0.0.0.0 --max-new-per-hour 10
 ```
 
 **To never call Gnani at all** and play saved clips only, add `--offline` to the `serve` command. The proxy also switches to saved clips only by itself if it can't find a key.
 
-The server answers three kinds of address:
+The server answers three kinds of address. When it is open to your Wi-Fi, add `?password=...` to each (or `&password=...` if there is already a `?`):
 
 | Address | What it does | Needs internet |
 |---|---|---|
 | `/a/hi-IN/doorbell.wav` | A pre-made announcement | No |
 | `/say.wav?lang=hi-IN&text=...` | Any text; made once, then kept | First time only |
-| `/health` | Counts of announcements and saved clips | No |
+| `/health` | Counts of announcements and saved clips. Without the password: only that the server is running | No |
 
 Each answer carries a label called `X-Cache`: `hit`, `miss` (just made) or `fallback`.
 
@@ -754,7 +762,10 @@ The program checks your announcements before it sends anything, so most mistakes
 | `No announcement 'doorbel' in hi-IN. Run prerender after editing announcements.json.` | The address asks for an announcement that doesn't exist. | Check the spelling in the address, or run [Step 5](#step-5-make-the-announcements-for-real) after adding it. |
 | `Text is 240 characters; the limit is 200.` | The text sent to `/say.wav` is too long. | Shorten it, or start the server with a bigger `--max-chars`. |
 | `fallback  hi-IN  (over 30 new phrases this hour)` | The hourly limit on new phrases was reached, so the backup line played. | Wait, or start the server with a bigger `--max-new-per-hour`. |
-| The speaker plays nothing | The speaker can't reach this computer. | Open `http://<this computer's address>:8765/health` from a phone on the same Wi-Fi. If it doesn't load, check the address in `--base-url`, that the server window is still open, and that your firewall allows it. |
+| `401  Wrong or missing password...` | The address has no password, or an old one. | Run [Step 5](#step-5-make-the-announcements-for-real) again and paste the new `home_assistant_scripts.yaml` into Home Assistant ([Step 8](#step-8-connect-home-assistant)). |
+| `Only this computer can reach it...` | The server was started without `--host 0.0.0.0`. | Fine for trying it out. For speakers, use the [Step 7](#step-7-start-the-server) command. |
+| `fallback  hi-IN  (the clip for doorbell is gone...)` | That announcement's file was deleted, so the backup line played. | Run [Step 5](#step-5-make-the-announcements-for-real) again. |
+| The speaker plays nothing | The speaker can't reach this computer. | Open `http://<this computer's address>:8765/health` from a phone on the same Wi-Fi. If it doesn't load, check the address in `--base-url`, that the server window is still open, that you started it with `--host 0.0.0.0`, and that your firewall allows it. |
 
 ## How it works, in one picture
 
@@ -793,6 +804,7 @@ Everything is in one file, [announce_proxy.py](announce_proxy.py). The main piec
 | `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `cache_key()`, `Cache` | Names each clip by a hash of model, voice, language and text, and renders only what is missing. |
 | `load_announcements()` | Reads and checks `announcements.json`. |
+| `server_password()` | Reads the server's password from the cache folder, or makes one the first time. |
 | `ha_scripts()` | Writes `home_assistant_scripts.yaml`. |
 | `prerender()` | Renders every announcement into the cache and writes `index.json`. |
 | `Proxy`, `Handler` | The web server: `/health`, `/a/...` and `/say.wav`, with the length limit, hourly cap and fallback. |
@@ -845,16 +857,16 @@ python announce_proxy.py prerender --base-url http://192.168.1.20:8765 --media-p
 ### Step 3: Serve on your network
 
 ```bash
-python announce_proxy.py serve --port 8765
+python announce_proxy.py serve --port 8765 --host 0.0.0.0
 ```
 
-The proxy answers three URLs:
+The default `--host` is `127.0.0.1`, which only this computer can reach. On any other host, every URL needs `password=`, compared with `hmac.compare_digest`. The proxy answers three URLs:
 
 | URL | What it does | Needs internet |
 |---|---|---|
 | `/a/hi-IN/doorbell.wav` | A pre-rendered announcement | No |
 | `/say.wav?lang=hi-IN&text=...` | Any text; rendered once, then cached | First time only |
-| `/health` | Counts of announcements and cached clips | No |
+| `/health` | Counts of announcements and cached clips; just `{"ok": true}` without the password | No |
 
 Each response has an `X-Cache` header: `hit`, `miss` (just rendered) or `fallback`. `/say.wav` refuses text over 200 characters and unknown tags, and allows at most 30 new phrases an hour (`--max-chars`, `--max-new-per-hour`), so a looping automation can't drain your credits. `--offline` never calls the API at all; the proxy also drops to cache-only on its own if no key is set.
 
@@ -877,7 +889,7 @@ The script has three subcommands: `prerender`, `serve` and `selftest`.
 | `serve`, `selftest` | `--cache` | `cache` | The cache folder made by `prerender` |
 | `serve`, `selftest` | `--max-chars` | `200` | Longest text `/say.wav` accepts |
 | `serve`, `selftest` | `--max-new-per-hour` | `30` | Cap on new (billed) phrases per hour |
-| `serve` | `--host` | `0.0.0.0` | `0.0.0.0` so speakers on your Wi-Fi can fetch clips |
+| `serve` | `--host` | `127.0.0.1` | This computer only. `0.0.0.0` lets speakers on your Wi-Fi fetch clips, with the password |
 | `serve` | `--port` | `8765` | The port to listen on |
 | `serve` | `--offline` | off | Never call the API; cached clips only |
 | `selftest` | `--language` | `hi-IN` | Language to test |
@@ -887,9 +899,10 @@ Defaults are found next to the script, so it runs from any folder.
 
 ## Security and privacy
 
-- The key is read from `.env` on the proxy only. Home Assistant, the speakers and the generated YAML hold nothing but local URLs.
-- The proxy has no login, so keep it on your home network. Don't port-forward 8765 to the internet; use Home Assistant's own remote access instead.
-- Announcement text (names, who is at the door) is sent to the Timbre API the first time it is rendered, and kept in `cache/` after. Delete a clip from `cache/clips/` to forget it.
+- The key is read from `.env` on the proxy only. Home Assistant, the speakers and the generated YAML hold only local URLs with the server's own password, which can't be used with Gnani.
+- Other devices need the password in `cache/server_password.txt`. It is sent unencrypted, and Home Assistant may write the addresses in its own logs, so keep the proxy on your home network. Don't port-forward 8765 to the internet; use Home Assistant's own remote access instead.
+- **To change the password**, delete `server_password.txt`, run [Step 5](#step-5-make-the-announcements-for-real) again, paste the new scripts into Home Assistant and restart the server.
+- Announcement text (names, who is at the door) is sent to the Timbre API the first time it is rendered, and kept in `cache/` after. To forget something said through `/say.wav`, delete its clip from `cache/clips/`; asked for again, it is made (and billed) again. To forget an announcement, take it out of `announcements.json`, delete its clip and run prerender. If you only delete the clip, the server plays the fallback line instead.
 
 ## Cost
 
@@ -923,7 +936,7 @@ Pre-render the common announcements once (needs internet and a Gnani API key):
     python3 announce_proxy.py prerender --announcements announcements.json --cache cache
 
 Serve them on your home network (cached clips keep working with no internet):
-    python3 announce_proxy.py serve --cache cache --port 8765
+    python3 announce_proxy.py serve --cache cache --port 8765 --host 0.0.0.0
 
 Check the whole round trip without Home Assistant:
     python3 announce_proxy.py selftest --cache cache
@@ -933,10 +946,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import io
 import json
 import os
 import re
+import secrets
 import threading
 import time
 import urllib.error
@@ -1216,10 +1231,26 @@ def load_announcements(path: Path) -> dict:
     return config
 
 
-def ha_scripts(index: dict, base_url: str, media_player: str) -> str:
+def server_password(folder: Path) -> str:
+    """The password every web address needs when the server is open to your network. Made once, then kept."""
+    path = folder / "server_password.txt"
+    password = path.read_text(encoding="utf-8-sig").strip() if path.exists() else ""
+    if not password:
+        password = secrets.token_urlsafe(12)
+        folder.mkdir(parents=True, exist_ok=True)
+        path.write_text(password + "\n", encoding="utf-8")
+        print(f"Made a password for the server and saved it in {path}: {password}")
+    if len(password) < 8:
+        raise ValueError(f"The password in {path} is too short. Use at least 8 letters or numbers, "
+                         "or delete the file to get a new one.")
+    return password
+
+
+def ha_scripts(index: dict, base_url: str, media_player: str, password: str) -> str:
     """Home Assistant scripts.yaml: one script per announcement and language, plus one for any text."""
     out = ["# Generated by announce_proxy.py. Paste into scripts.yaml (or under script: in configuration.yaml).",
-           "# Home Assistant only ever sees these URLs. The Gnani API key stays on the proxy.", ""]
+           "# The password in each URL is the proxy's own. The Gnani API key stays on the proxy.", ""]
+    password = urllib.parse.quote(password, safe="")
 
     def play(url: str) -> list[str]:
         return ["  sequence:",
@@ -1233,17 +1264,18 @@ def ha_scripts(index: dict, base_url: str, media_player: str) -> str:
     for entry in index["announcements"].values():
         script_id = f"announce_{entry['name']}_{entry['language'][:2]}"
         out += [f"{script_id}:", f'  alias: "Announce: {entry["name"]} ({entry["language"]})"']
-        out += play(f"{base_url}/a/{entry['language']}/{entry['name']}.wav")
+        out += play(f"{base_url}/a/{entry['language']}/{entry['name']}.wav?password={password}")
     for language in index["voices"]:
         out += [f"announce_text_{language[:2]}:", f'  alias: "Announce any text ({language})"',
                 "  fields:", "    message:", "      description: What to say", "      required: true"]
-        out += play(f"{base_url}/say.wav?lang={language}&text={{{{ message | urlencode }}}}")
+        out += play(f"{base_url}/say.wav?password={password}&lang={language}&text={{{{ message | urlencode }}}}")
     return "\n".join(out)
 
 
 def prerender(args) -> None:
     config = load_announcements(args.announcements)
     cache = Cache(args.cache, TimbreClient())
+    password = server_password(args.cache)
     index = {"model": MODEL, "voices": config["voices"], "announcements": {}}
     rendered = 0
     for name, by_language in config["announcements"].items():
@@ -1261,18 +1293,21 @@ def prerender(args) -> None:
     args.cache.mkdir(parents=True, exist_ok=True)
     (args.cache / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
     yaml_path = args.cache / "home_assistant_scripts.yaml"
-    yaml_path.write_text(ha_scripts(index, args.base_url.rstrip("/"), args.media_player), encoding="utf-8")
+    yaml_path.write_text(ha_scripts(index, args.base_url.rstrip("/"), args.media_player, password), encoding="utf-8")
     print(f"Rendered {rendered} new clip(s), {len(index['announcements']) - rendered} already cached.")
     print(f"Saved {args.cache}/index.json and {yaml_path.name}. Billable characters: {cache.billable}")
 
 
 class Proxy(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 128  # the usual 5 is too few when every speaker asks at the same moment
 
-    def __init__(self, address, cache: Cache, index: dict, max_chars: int, max_new_per_hour: int):
+    def __init__(self, address, cache: Cache, index: dict, max_chars: int, max_new_per_hour: int,
+                 password: str | None = None):
         super().__init__(address, Handler)
         self.cache, self.index = cache, index
         self.max_chars, self.max_new_per_hour = max_chars, max_new_per_hour
+        self.password = password  # None: only this computer can reach the server, so none is needed
         self.recent_renders: dict[str, float] = {}  # phrase key: when it was made
         self.limit_lock = threading.Lock()
 
@@ -1312,6 +1347,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def send_json(self, answer: dict) -> None:
+        body = json.dumps(answer).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def fail(self, code: int, message: str) -> None:
         body = json.dumps({"error": message}, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
@@ -1324,22 +1367,26 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         url = urllib.parse.urlsplit(self.path)
         index, cache = self.server.index, self.server.cache
+        query = urllib.parse.parse_qs(url.query)
+        given = query.get("password", [""])[0].encode("utf-8")
+        allowed = self.server.password is None or hmac.compare_digest(given, self.server.password.encode("utf-8"))
+        if url.path == "/health" and not allowed:  # enough to see that the server is reachable, and nothing more
+            return self.send_json({"ok": True})
+        if not allowed:
+            return self.fail(401, "Wrong or missing password. Add ?password=... from server_password.txt to the address.")
         if url.path == "/health":
-            body = json.dumps({"announcements": len(index["announcements"]),
+            ready = sum((cache.folder / e["file"]).is_file() for e in index["announcements"].values())
+            return self.send_json({"ok": True, "announcements": ready, "missing": len(index["announcements"]) - ready,
                                "cached_clips": len(list((cache.folder / "clips").glob("*.wav"))),
-                               "live": cache.client is not None}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
+                               "live": cache.client is not None})
 
         named = re.fullmatch(r"/a/([a-z]{2}-[A-Z]{2})/([a-z0-9_]+)\.wav", url.path)
         if named:  # a pre-rendered announcement: always served from disk, works offline
             entry = index["announcements"].get(f"{named[1]}/{named[2]}")
             if not entry:
                 return self.fail(404, f"No announcement {named[2]!r} in {named[1]}. Run prerender after editing announcements.json.")
+            if not (cache.folder / entry["file"]).is_file():  # deleted by hand, for example
+                return self.fallback(named[1], f"the clip for {named[2]} is gone; run prerender to make it again")
             print(f"  hit       {named[1]}/{named[2]}")
             return self.send_clip(cache.folder / entry["file"], "hit")
 
@@ -1347,7 +1394,6 @@ class Handler(BaseHTTPRequestHandler):
             return self.fail(404, "Use /a/{language}/{name}.wav, /say.wav?lang=..&text=.. or /health")
 
         # Any text, for messages that change (names, guests, deliveries). Cached after the first time.
-        query = urllib.parse.parse_qs(url.query)
         text = " ".join(query.get("text", [""])[0].split())
         language = query.get("lang", ["hi-IN"])[0]
         voice = index["voices"].get(language)
@@ -1379,13 +1425,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def fallback(self, language: str, reason: str) -> None:
         entry = self.server.index["announcements"].get(f"{language}/fallback")
-        if not entry:
-            return self.fail(503, f"Could not render ({reason}) and no 'fallback' announcement for {language}.")
+        if not entry or not (self.server.cache.folder / entry["file"]).is_file():
+            return self.fail(503, f"No clip to play ({reason}) and no 'fallback' clip for {language}.")
         print(f"  fallback  {language}  ({reason[:70]})")
         self.send_clip(self.server.cache.folder / entry["file"], "fallback")
 
 
-def open_proxy(args, host: str, port: int, live: bool) -> Proxy:
+def open_proxy(args, host: str, port: int, live: bool, password: str | None = None) -> Proxy:
     index_path = args.cache / "index.json"
     if not index_path.exists():
         raise ValueError(f"{index_path} not found. Run prerender first.")
@@ -1396,14 +1442,25 @@ def open_proxy(args, host: str, port: int, live: bool) -> Proxy:
             client = TimbreClient()
         except TimbreError as err:
             print(f"No usable API key ({err}). Serving cached clips only.")
-    return Proxy((host, port), Cache(args.cache, client), index, args.max_chars, args.max_new_per_hour)
+    return Proxy((host, port), Cache(args.cache, client), index, args.max_chars, args.max_new_per_hour, password)
 
 
 def serve(args) -> None:
-    proxy = open_proxy(args, args.host, args.port, live=not args.offline)
+    private = args.host in ("127.0.0.1", "localhost")  # only programs on this computer can connect
+    if not (args.cache / "index.json").exists():
+        raise ValueError(f"{args.cache / 'index.json'} not found. Run prerender first.")
+    password = None if private else server_password(args.cache)
+    proxy = open_proxy(args, args.host, args.port, live=not args.offline, password=password)
     mode = "live + cache" if proxy.cache.client else "cache only"
     print(f"Serving {len(proxy.index['announcements'])} announcements on http://{args.host}:{args.port} ({mode}). "
           "Ctrl+C to stop.")
+    if private:
+        print("Only this computer can reach it. For speakers on your Wi-Fi, stop it and add --host 0.0.0.0")
+    else:
+        print(f"Every address needs the password in {args.cache / 'server_password.txt'}, like this: ...wav?password=...")
+        scripts = args.cache / "home_assistant_scripts.yaml"
+        if not scripts.exists() or urllib.parse.quote(password, safe="") not in scripts.read_text(encoding="utf-8"):
+            print("The Home Assistant scripts don't have this password yet. Run prerender again and paste them in again.")
     try:
         proxy.serve_forever()
     finally:
@@ -1459,7 +1516,8 @@ def main() -> None:
         s.add_argument("--max-chars", type=int, default=200, help="longest text /say.wav accepts")
         s.add_argument("--max-new-per-hour", type=int, default=30, help="cap on new (billed) phrases per hour")
         if name == "serve":
-            s.add_argument("--host", default="0.0.0.0", help="0.0.0.0 so speakers on your Wi-Fi can fetch clips")
+            s.add_argument("--host", default="127.0.0.1", help="this computer only; 0.0.0.0 lets speakers on your "
+                           "Wi-Fi fetch clips, with the password")
             s.add_argument("--port", type=int, default=8765)
             s.add_argument("--offline", action="store_true", help="never call the API; cached clips only")
         else:

@@ -20,6 +20,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import wave
 from pathlib import Path
 
@@ -440,6 +441,7 @@ SYSTEM = (
     "- Keep every fact from the JSON: who batted, who bowled, who took the catch, whether it was out, "
     "whether it was a four or a six, whether the match is won. You may describe the shot and the crowd in general words. "
     "Don't say who is ahead or how close the match is; the scorer does that.\n"
+    "- Unless match_won is true, never say that anyone has won or lost.\n"
     "- If batter_out is false, nobody is out: never use the words for out, wicket or catch.\n"
     "- Mention the batter by name. Don't repeat words or phrases from the previous lines.\n"
     "- No English letters, quotes, emoji or markdown.\n"
@@ -452,7 +454,11 @@ EVON_GAP = 1.1  # seconds between Evon requests: Evon allows about 1 request per
 CHARS_PER_WORD = 9  # Evon is asked for words, not characters: max_line_chars // 9 words
 LAST_EVON = [0.0]  # when the last Evon call went out
 LATIN_RE = re.compile(r"[A-Za-z]")
-DIGIT_RE = re.compile(r"[0-9०-९]")
+DIGIT_RE = re.compile(r"\d")  # 0-9 and the digits of every Indian script
+# Counts that are not in the 0 to 99 table, and short spellings that number_key() leaves alone.
+OTHER_COUNTS = {"hi-IN": "छः छे छ डेढ़ ढाई दर्जन सैकड़ा शतक अर्धशतक पचासा".split()}
+# 'एक' also means 'a' ('एक शानदार शॉट'), so it is only a count right before something the scorer counts.
+ONE_RE = {"hi-IN": re.compile(r"(?<![\u0900-\u097F])एक\s+(?:(?:ही\s+)?(?:रन|गेंद|बॉल|विकेट|ओवर)|और\s+रन)")}
 
 
 class EvonSkipped(Exception):
@@ -471,10 +477,32 @@ def parse_json(text: str) -> dict:
         return json.loads(found.group(0))
 
 
+def number_key(word: str) -> str:
+    """One key for the spellings of a Hindi number: पाँच/पांच, पंद्रह/पन्द्रह, बाईस/बाइस, सत्ताईस/सताईस."""
+    word = unicodedata.normalize("NFD", word).replace("\u093c", "")  # the dot in ढ़
+    word = re.sub(r"न्(?=[क-ह])", "ं", word).replace("ँ", "ं")
+    if len(word) < 4:  # too short to loosen: 'नो बॉल' must not count as नौ
+        return word
+    word = re.sub(r"([क-ह])्(?=\1)|ट्(?=ठ)|ठ्(?=ठ)", "", word).replace("ं", "")
+    return word.translate(str.maketrans("ीूैौई", "िुेोइ"))
+
+
 def number_words(language: str) -> set[str]:
-    """Number words Evon must not say. 'एक' stays allowed: it also means 'a' ('एक शानदार शॉट')."""
+    """Keys of the number words Evon must not say. 'एक' is checked apart, by ONE_RE."""
     nums = NUMBERS.get(language)
-    return set(nums["words"][2:]) | {nums["hundred"]} if nums else set()
+    words = [*nums["words"][2:], nums["hundred"], *OTHER_COUNTS.get(language, [])] if nums else []
+    return {number_key(w) for w in words}
+
+
+def says(text: str, words: list[str], whole: bool = False) -> list[str]:
+    """Which of these words the text has, at the start of a word: 'जीत' is in 'जीतने' but not in 'अजीत'."""
+    end = r"(?![\w\u0900-\u0DFF])" if whole else ""
+    return [w for w in words if re.search(rf"(?<![\w\u0900-\u0DFF]){re.escape(w)}{end}", text)]
+
+
+# "Won hearts", "didn't give up" and "close to a win" don't say who won the match.
+NOT_A_RESULT_RE = {"hi-IN": re.compile(r"(?:दिल|दिलों|भरोसा|महफ़िल|महफिल)(?: को| भी)? जीत\S*|हार (?:नहीं|न|ना) मान\S*"
+                                       r"|जीत (?:की|के) (?:ओर|तरफ़|तरफ|क़रीब|करीब|नज़दीक|नजदीक|उम्मीद|उम्मीदें|राह)")}
 
 
 def check_line(line, ball_info: dict, match: dict, previous: list[str]) -> str:
@@ -496,20 +524,35 @@ def check_line(line, ball_info: dict, match: dict, previous: list[str]) -> str:
         return "use no English letters"
     if DIGIT_RE.search(plain):
         return "say no numbers"
-    said = set(re.findall(r"[\wऀ-ॿ]+", plain))
-    numbers = sorted(said & number_words(match["language"]))
+    counts = number_words(match["language"])
+    numbers = sorted({w for w in re.findall(r"[\wऀ-ॿ]+", plain) if number_key(w) in counts})
+    one = ONE_RE[match["language"]].search(plain) if match["language"] in ONE_RE else None
+    if one:
+        numbers.append(one.group())
     if numbers:
         return f"say no numbers (you said {', '.join(numbers)})"
     if ball_info["batter"] not in plain and ball_info["batter"].split()[0] not in plain:
         return f"mention the batter {ball_info['batter']}"
     # The facts a listener must never hear wrong: out or not out, four or six, won or not.
-    facts = match["facts"]
+    facts, must = match["facts"], ball_info["must_say"]
+    for name in sorted([*match["players"].values(), match["batting_team"], match["bowling_team"]], key=len, reverse=True):
+        for part in (name, name.split()[0]):  # a player called जीतेंद्र or a team called विजेता is not a result
+            plain = re.sub(rf"(?<![\w\u0900-\u0DFF]){re.escape(part)}(?![\w\u0900-\u0DFF])", " ", plain)
+    if match["language"] in NOT_A_RESULT_RE:
+        plain = NOT_A_RESULT_RE[match["language"]].sub(" ", plain)
+    if "win" not in must:
+        wrong = says(plain, facts["win"]) + says(plain, facts.get("result_words", []), whole=True)
+        if wrong:
+            return f"this ball does not win the match, so say nothing about winning or losing (you said {', '.join(wrong)})"
+    for kind, other in (("four", "six"), ("six", "four")):
+        if kind in must and says(plain, facts[other]):
+            return f"this ball is a {kind}, so don't say {', '.join(says(plain, facts[other]))}"
     if not ball_info["batter_out"]:
         wrong = [w for w in facts["out_words"] if w in plain]
         if wrong:
             return f"nobody is out on this ball, so don't say {', '.join(wrong)}"
-    for kind in ball_info["must_say"]:
-        if not any(w in plain for w in facts[kind]):
+    for kind in must:
+        if not (says(plain, facts[kind]) if kind == "win" else any(w in plain for w in facts[kind])):  # also in रनआउट
             return f"say that it is a {kind}, using one of: {', '.join(facts[kind])}"
     if line in previous:
         return "say something new"
@@ -678,7 +721,10 @@ class Commentator:
         bid = str(ball["id"])
         if kind not in self.match["evon_for"]:
             return self.fixed(kind, ball), "fixed", ""
-        if bid in self.replay:
+        if bid in self.replay:  # a saved line must fit this ball: ids such as 19.4 come up in every match
+            problem = check_line(self.replay[bid], self.evon_info(ball, kind, before, result), self.match, [])
+            if problem:
+                return self.fixed(kind, ball), "fixed", f"the saved line doesn't fit this ball: {problem}"
             return self.replay[bid], "saved", ""
         if self.llm is None:
             return self.fixed(kind, ball), "fixed", ""
@@ -749,9 +795,9 @@ def connect_evon():
     return OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_api_key(), max_retries=0)
 
 
-def load_replay(path: Path) -> dict:
+def load_replay(path: Path | None) -> dict:
     """Evon's saved lines for --no-llm, keyed by ball id. No file means fixed lines only."""
-    if not path.exists():
+    if path is None or not path.exists():
         return {}
     replay = json.loads(path.read_text(encoding="utf-8"))
     for text in replay.values():
@@ -778,8 +824,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out", help="where to save the clips and the log")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
                         help="--no-llm replays --replay (and fixed lines) instead of asking Evon (free)")
-    parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_lines.json")
+    parser.add_argument("--replay", type=Path, help="saved Evon lines for --no-llm, such as out/evon_lines.json "
+                        "(default: the sample's lines for the sample match, none for your own)")
     args = parser.parse_args()
+    own = args.match.resolve() != HERE / "match.json" or args.balls.resolve() != HERE / "balls.json"
+    if args.replay is None and not own:  # the sample's lines name the sample's players
+        args.replay = HERE / "sample_evon_lines.json"
 
     match = load_match(args.match)
     balls = load_balls(args.balls, match)

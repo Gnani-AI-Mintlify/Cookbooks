@@ -403,7 +403,7 @@ def ask_evon(llm, usage: dict, system: str, user: str) -> dict:
             )
             break
         except (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError) as err:
-            if "quota" in str(err):  # a daily quota, not a busy key: waiting a minute won't help
+            if "quota" in f"{err} {getattr(err, 'body', '')}".lower():  # a daily quota, not a busy key: waiting a minute won't help
                 raise ValueError("Evon's daily token quota is used up. Notes indexed so far are saved; run index "
                                  "again after it resets to add summaries, or pass --no-llm.") from None
             if attempt == EVON_TRIES:  # Evon runs one request at a time per key, so wait for the other one to finish
@@ -555,6 +555,8 @@ def index(args) -> None:
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (path.name, sha1, chat_name, info.get("sender", ""), sent_at, round(seconds, 1), language, text,
                  datetime.now().isoformat(" ", "seconds"))).lastrowid
+            save_fts(db, note_id)
+            db.commit()  # Prisma is paid for now: if Evon fails next, the next run asks only Evon
         if llm and text:
             extra = enrich(llm, usage, LANGUAGES.get(language, "an Indian language"), names, chat_name, text)
             keywords = extra.get("keywords") or []

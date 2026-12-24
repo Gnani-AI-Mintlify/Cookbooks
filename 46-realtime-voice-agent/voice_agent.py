@@ -153,12 +153,14 @@ class Agent:
                         pending = pending[m.end():]
                 for sentence in sentences:
                     stats.setdefault("first_sentence_s", round(self.player.now() - heard_at, 3))
+                    heard = False
                     async for pcm in tts.speak(sentence):
+                        if not heard:                     # in the history from its first sound, even if it is cut off
+                            heard, said = True, said + sentence + " "
                         if "first_audio_s" not in stats:
                             stats["first_audio_s"] = round(self.player.now() - heard_at, 3)
                             print(f"  [latency] turn {stats['turn']}: first audio {stats['first_audio_s']:.2f} s after the caller stopped")
                         self.player.play(pcm)
-                    said += sentence + " "
                     print(f"  agent: {sentence}")
                 if piece is None:
                     break
@@ -170,20 +172,28 @@ class Agent:
             if said.strip():
                 self.history.append({"role": "assistant", "content": said.strip() + (" [interrupted]" if stats.get("interrupted") else "")})
 
+    def interrupt(self) -> None:
+        """Stop talking, and mark the reply as interrupted in latency.csv and in the conversation history."""
+        self.player.stop()
+        if self.turn_task and not self.turn_task.done():
+            self.turn_task.cancel()                       # still being written: the turn marks itself as it stops
+        elif self.turns:                                  # already written, but its audio was still playing
+            self.turns[-1]["interrupted"] = True
+            last = self.history[-1]
+            if last["role"] == "assistant" and not last["content"].endswith("[interrupted]"):
+                last["content"] += " [interrupted]"
+
     async def on_event(self, event: dict, tts) -> None:
         kind = event.get("type")
         if kind == "speech_start" and (self.player.speaking or (self.turn_task and not self.turn_task.done())):
             self.barge_ins += 1
             print("  [barge-in] caller started speaking: agent stops")
-            self.player.stop()
-            if self.turn_task and not self.turn_task.done():
-                self.turn_task.cancel()
+            self.interrupt()
         elif kind == "transcript" and event.get("text", "").strip():
             text = event["text"].strip()
             print(f"  caller: {text}")
             if self.turn_task and not self.turn_task.done():
-                self.turn_task.cancel()
-                self.player.stop()
+                self.interrupt()
             self.turn_task = asyncio.create_task(self.speak_turn(text, self.player.now(), tts))
 
 
@@ -271,11 +281,19 @@ def save_call(args, client, agent: Agent, player: Player, caller, out_dir: Path)
 
 
 async def agent_greet(agent: Agent, tts) -> None:
-    agent.turns.append({"turn": 1, "caller": "(greeting)", "heard_at_s": 0.0})
-    async for pcm in tts.speak(agent.args.greeting):
-        agent.player.play(pcm)
-    agent.history.append({"role": "assistant", "content": agent.args.greeting})
-    print(f"  agent: {agent.args.greeting}")
+    stats, heard = {"turn": 1, "caller": "(greeting)", "heard_at_s": 0.0}, False
+    agent.turns.append(stats)
+    try:
+        async for pcm in tts.speak(agent.args.greeting):
+            heard = True
+            agent.player.play(pcm)
+        print(f"  agent: {agent.args.greeting}")
+    except asyncio.CancelledError:
+        stats["interrupted"] = True
+        raise
+    finally:
+        if heard:
+            agent.history.append({"role": "assistant", "content": agent.args.greeting + (" [interrupted]" if stats.get("interrupted") else "")})
 
 
 async def stream_mic(stt) -> None:

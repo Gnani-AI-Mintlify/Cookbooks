@@ -129,14 +129,17 @@ def main() -> None:
     for t in transcripts:
         call_id = Path(t.get("original_path", "call")).stem
         labels = t.get("speaker_labels") or (["Agent", "Customer"] if not args.mono else ["Speaker 1", "Speaker 2"])
-        lines = []
+        lines, said = [], []
         for seg in t.get("segments", []):
             sid = gnani.speaker_index(seg)          # Prisma counts speakers from 1; None = silence
             if sid is None:
                 continue
             who = labels[sid] if sid < len(labels) and labels[sid] else f"Speaker {sid + 1}"
             ts = int(seg.get("start_time") or 0)
-            lines.append(f"[{ts // 60:02d}:{ts % 60:02d}] {who}: {pii.redact(seg.get('text', ''), names)[0]}")
+            text = seg.get("text") or ""
+            masked = pii.redact(text, names, pii.last_ask(said))[0]     # a bare "4719" is an OTP if the agent just asked for one
+            said.append(text)
+            lines.append(f"[{ts // 60:02d}:{ts % 60:02d}] {who}: {masked}")
         result = score_call(llm, rubric, "\n".join(lines), args.pass_mark)
         result["call_id"] = call_id
         results.append(result)

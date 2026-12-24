@@ -45,7 +45,7 @@ A railway station gets a fresh list of train updates every minute: this train is
 **For each train, it:**
 
 1. Fills in the English wording, like "Train number 1 2 6 2 8, Karnataka Express, ... is arriving on platform number 5."
-2. Asks **Evon** (Gnani's AI writing model) to write the same announcement in Hindi and Kannada. The program then **checks that every number** (platform, time, train number) is exactly the same as in the English. If a number is wrong, that language is left out rather than announcing a wrong platform.
+2. Asks **Evon** (Gnani's AI writing model) to write the same announcement in Hindi and Kannada. The program then **checks that every number** (platform, time, train number) is the same as in the English, and that the words next to each number fit it, so the new platform and the old one haven't changed places. If a check fails or can't tell, that language is left out rather than announcing a wrong platform.
 3. Sends each piece of text to Gnani's text-to-speech service (called **Timbre 3**), which turns it into spoken audio.
 4. Joins a chime and the three languages into one audio file per train.
 5. Writes a play plan that says at what time each announcement should play on the loudspeakers.
@@ -94,6 +94,7 @@ For any other language code, the program can't ask Evon and stops with `Missing 
 | Train details in [train_status.json](train_status.json) | English letters | `"train_name": "Karnataka Express"` |
 | The wording (`templates`) in [station.json](station.json) | English | `"... is arriving on platform number {platform}."` |
 | The opening lines (`intro`) in [station.json](station.json) | Each language, in its own script | `"hi-IN": "<slow> यात्रीगण कृपया ध्यान दें।"` |
+| The words that show which number is which (`number_words`) | Each language except English, in its own script | `"old_platform": ["# नहीं", "# के बजाय"]` |
 | The words for "train number" (`train_number_words`) | Each language except English, in its own script | `"kn-IN": "ರೈಲು ಸಂಖ್ಯೆ"` |
 
 > **Tip: typing in Hindi or Kannada script without that keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the keyboard built into Windows, Mac or your phone. You type the sounds in English letters and it turns them into the right script as you go.
@@ -524,6 +525,7 @@ Open [station.json](station.json). This is what a station manager signs off on:
     "kn-IN": "<slow> ಪ್ರಯಾಣಿಕರೇ ದಯವಿಟ್ಟು ಗಮನಿಸಿ."
   },
   "train_number_words": {"hi-IN": "गाड़ी संख्या", "kn-IN": "ರೈಲು ಸಂಖ್ಯೆ"},
+  "number_words": { ... },
   "templates": {
     "arriving": "Train number {train_no}, {train_name}, from {from} to {to}, is arriving on platform number {platform}.",
     "delayed": "Train number {train_no}, {train_name}, from {from} to {to}, is running late by {delay_min} minutes and is now expected at {expected}. We regret the inconvenience.",
@@ -542,11 +544,34 @@ Open [station.json](station.json). This is what a station manager signs off on:
 | `voices` | Which voice reads each language. | One line per language in `order`. Each name must be one of the [13 voices](#the-13-voices). Spelling and capital letters matter. |
 | `intro` | The short opening line in each language. People write these, not Evon. They are spoken once and reused for every announcement. | One line per language in `order`, in that language's own script. |
 | `train_number_words` | How "train number" is said in each language. If Evon leaves those words out, the program puts them back. | One line per language except English. Optional. |
+| `number_words` | The words that stand next to each number, per language. `#` marks the number: `"# के बजाय"` ("instead of #") marks the old platform. The program uses them to see that two numbers haven't changed places. | See [Words that show which number is which](#words-that-show-which-number-is-which). |
 | `templates` | The English wording for each kind of event. Words in curly brackets, like `{platform}`, are filled in from the train's details. | Any field name from the train can go in `{...}`, and every train with that event must then have that field. |
 | `schedule` | When each kind of announcement plays. | See [Change when announcements play](#change-when-announcements-play). |
 | `horizon_minutes` | How far ahead the play plan goes. `60` means one hour from the `as_of` time. | Any number of minutes. |
 
-**For a station in Chennai or Kolkata,** change `order` to `["hi-IN", "en-IN", "ta-IN"]` or use `bn-IN`, and write that language's `voices`, `intro` and `train_number_words`. These languages are **not tested**, so have a native speaker listen first.
+**For a station in Chennai or Kolkata,** change `order` to `["hi-IN", "en-IN", "ta-IN"]` or use `bn-IN`, and write that language's `voices`, `intro`, `train_number_words` and `number_words`. These languages are **not tested**, so have a native speaker listen first.
+
+#### Words that show which number is which
+
+"From platform 7, not platform 3" has two numbers that look alike, and word order changes between languages. So the program looks at the words beside each number, up to the next number, comma or full stop:
+
+```json
+"number_words": {
+  "hi-IN": {
+    "platform": ["प्लेटफॉर्म #", "# प्लेटफॉर्म"],
+    "old_platform": ["# नहीं", "# के बजाय", "# की जगह", "न कि #"],
+    "delay_min": ["# मिनट"]
+  }
+}
+```
+
+- The names on the left are the train's fields, as in `templates`. For a field called `X`, `old_X` holds the words for the value that no longer counts.
+- **An announcement with two platforms is only played when these words show which is the new one.** Otherwise that language is skipped with `can't tell which number is which`. So a language without `number_words` never plays a platform change, but plays the other announcements.
+- If a correct translation is skipped, add the words it uses to this list.
+
+A platform with a letter may be written as `7A`, `7 A`, `7-A` or with the letter in the language's own script (`7ए`, `7 ಎ`), for the letters A to D.
+
+This is a check on words, not on meaning. An unusual sentence can still get past it, so have a native speaker read the first translations.
 
 #### The 13 voices
 
@@ -604,7 +629,8 @@ Open [sample_translations.json](sample_translations.json). It has one section pe
 | Rule | Why |
 |---|---|
 | The English on the left must match the filled-in English wording **exactly**, including the spaced-out train number (`1 2 6 2 8`). | Otherwise the program can't find it and says `skipped: no translation`. |
-| **Every number on the right must match the English.** | If it doesn't, that language is skipped for that train, so a wrong platform is never announced. |
+| **Every number on the right must match the English.** | If it doesn't, that language is skipped for that train, so a changed platform number is not announced. |
+| **The words next to two platforms must show which is new and which is old.** | Otherwise that language is skipped for that train. See [Words that show which number is which](#words-that-show-which-number-is-which). |
 | A train with no translation in the file | That language is skipped and you'll see `skipped: no translation`. English still plays. |
 
 **The easiest way to get it right:** run once with Evon, then copy `out/announcements/translations.json`, check it with a native speaker, and use that file. Then run with `--translations` and your file name:
@@ -640,7 +666,7 @@ LLM_REASONING_EFFORT=
 | `LLM_REASONING_EFFORT` | Leave it empty if the model rejects this setting. |
 
 - **Your Gnani key only goes to Gnani.** If `LLM_BASE_URL` isn't a Gnani address and `LLM_API_KEY` is empty, the program stops and asks for `LLM_API_KEY`. A model on your own computer (a `localhost` address, such as Ollama) needs no key.
-- **The instructions were tuned on Evon,** for Hindi and Kannada. Other models were not tested with this cookbook, so have the first translations checked. The number check still protects you from wrong platforms and times.
+- **The instructions were tuned on Evon,** for Hindi and Kannada. Other models were not tested with this cookbook, so have the first translations checked. The number checks still catch changed and swapped platforms and times.
 
 ### Audio tags for station announcements
 
@@ -683,7 +709,7 @@ This player is a sketch and was **not tested** on real station loudspeakers. A r
 
 ## Before it goes on air
 
-- **Have a native speaker check `translations.json`** once for every new kind of announcement and every new train name. In testing, Evon once translated the meaning of "Island Express" into Kannada (ದ್ವೀಪ ಎಕ್ಸ್‌ಪ್ರೆಸ್) before its instructions were tightened. The number check catches wrong numbers, not wrong names.
+- **Have a native speaker check `translations.json`** once for every new kind of announcement and every new train name. In testing, Evon once translated the meaning of "Island Express" into Kannada (ದ್ವೀಪ ಎಕ್ಸ್‌ಪ್ರೆಸ್) before its instructions were tightened. The number checks catch changed and swapped numbers, not wrong names.
 - **Read `needs_review` in `schedule.json` after every run.** A skipped language means passengers who rely on it hear only Hindi and English for that train.
 - **Check the station's language order** with the railway or transport authority. Many states play the regional language first. Change `order` to suit.
 
@@ -714,6 +740,9 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Unknown audio tag(s) ['slo']` | A tag is misspelled or not supported. | Fix it using the [list of 13 tags](#audio-tags-for-station-announcements). |
 | `kn-IN skipped: no translation` (in the train's line) | You used `--translations` and that file has no translation for this announcement. | Add it to your translations file ([how](#use-your-own-translations-instead-of-evon)), or run without `--translations` so Evon writes it. |
 | `kn-IN skipped: numbers changed in translation, needs review` | Evon got a number wrong twice, so that language was left out rather than announce a wrong platform or time. | Write that translation yourself in `out/announcements/translations.json`, with the numbers matching the English, and run again. |
+| `kn-IN skipped: can't tell which number is which, needs review` | Two numbers, such as the new platform and the old one, may have changed places, or the translation uses words the program doesn't know. | Read the line in `out/announcements/translations.json`. If it is wrong, correct it. If it is right, add its words to `number_words` in station.json ([how](#words-that-show-which-number-is-which)). Then run again. |
+| `kn-IN skipped: unknown audio tag in translation, needs review` | The translation has a tag that isn't one of the 13. | Remove or correct it in the translations file, and run again. |
+| `Error: 'xx-IN' in station.json is not a language this cookbook uses.` | A code in `order` is misspelled or not supported. | Use a code from the list in the message. |
 | `Error: ... is not 24000 Hz 16-bit mono; delete the phrase cache and re-run.` | A saved audio piece in `phrase_cache` is in the wrong format. | Delete the `out/announcements/phrase_cache` folder and run again. It will re-speak (and re-bill) those pieces. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -724,7 +753,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 flowchart LR
   A[train_status.json<br/>live feed] --> B[English wording<br/>per event]
   B --> C[Evon writes Hindi<br/>and Kannada]
-  C --> D{numbers match<br/>the English?}
+  C --> D{same numbers, each<br/>in its own place?}
   D -- yes --> E[phrase cache<br/>Timbre 3 speaks new text only]
   D -- no, after one retry --> F[skip that language<br/>needs review]
   E --> G[chime + hi + en + kn<br/>one WAV per train]
@@ -736,8 +765,8 @@ Reading it left to right:
 1. **train_status.json** is the list of train updates you give it.
 2. **English wording per event.** For each train, the program picks the English wording for its event from [station.json](station.json) and fills in the details. Before spending anything, it checks every train has wording and a play rule, every language has a voice and an opening line, and every tag is allowed.
 3. **Evon writes Hindi and Kannada.** Each English announcement goes to Evon, which rewrites it in the standard wording used at Indian stations. With `--translations`, this step is skipped and your own translations are used.
-4. **Numbers match the English?** The program compares every number in the translation with the English. If one is missing or changed, it asks Evon once more.
-5. **Skip that language.** If the numbers are still wrong, that language is left out for that train and listed under `needs_review`. English always plays.
+4. **Same numbers, each in its own place?** The program compares every number in the translation with the English, and checks the words beside them, so a new and an old platform can't swap unnoticed. It also checks that the reply isn't still in English. If a check fails, it asks Evon once more.
+5. **Skip that language.** If it still fails, that language is left out for that train and listed under `needs_review`. English always plays.
 6. **Phrase cache.** Each opening line and each announcement in each language is sent to Timbre 3 only if it hasn't been spoken before. Anything already spoken comes from the saved copy, for free.
 7. **One WAV per train.** A chime, a short silence, then each language's opening line and announcement, with 0.8 s between languages. The chime is made by the program, so there is no sound file to license.
 8. **schedule.json** says when to play each announcement, using the play rules in [station.json](station.json).
@@ -753,7 +782,7 @@ Everything is in one file, [make_announcements.py](make_announcements.py). The m
 | `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
 | `LANGUAGE_NAMES`, `PROMPT` | The languages Evon can write, and the instructions it gets. |
 | `body_text()` | Fills an English template and spaces out the train number. |
-| `numbers()`, `tidy()` | The number check, and the fix for Evon's two common slips. |
+| `join_letters()`, `numbers()`, `beside()`, `swapped()`, `problem()`, `tidy()` | The checks on numbers and on the words beside them, and the fix for Evon's two common slips. |
 | `thinking_off()`, `llm_api_key()`, `translate()` | Evon settings and the translation request. |
 | `PhraseCache` | Speaks each (voice, language, speed, text) once and keeps the WAV. |
 | `chime()`, `silence()`, `read_pcm()`, `write_wav()` | Builds the audio for each announcement. |
@@ -793,6 +822,7 @@ The sample is a snapshot of a status feed at KSR Bengaluru at 14:20. Each train 
     "kn-IN": "<slow> ಪ್ರಯಾಣಿಕರೇ ದಯವಿಟ್ಟು ಗಮನಿಸಿ."
   },
   "train_number_words": {"hi-IN": "गाड़ी संख्या", "kn-IN": "ರೈಲು ಸಂಖ್ಯೆ"},
+  "number_words": { ... },
   "templates": {
     "arriving": "Train number {train_no}, {train_name}, from {from} to {to}, is arriving on platform number {platform}.",
     ...
@@ -800,7 +830,7 @@ The sample is a snapshot of a status feed at KSR Bengaluru at 14:20. Each train 
 }
 ```
 
-For a station in Chennai or Kolkata, change `order` to `["hi-IN", "en-IN", "ta-IN"]` or `bn-IN`, and write that language's intro and train-number words.
+For a station in Chennai or Kolkata, change `order` to `["hi-IN", "en-IN", "ta-IN"]` or `bn-IN`, and write that language's intro, train-number words and `number_words`.
 
 ### Step 3: Fill the English template
 
@@ -813,11 +843,11 @@ return template.format(**fields)
 
 ### Step 4: Write Hindi and Kannada with Evon, and check the numbers
 
-Evon rewrites each English body in the standard wording for Hindi and Kannada announcements. A wrong platform or time is worse than no announcement, so the script compares every number in the reply with the English. If a number is missing or changed it asks once more, and if it is still wrong it skips that language for that train and lists it under `needs_review` in `schedule.json`. English always plays, because it comes straight from the template.
+Evon rewrites each English body in the standard wording for Hindi and Kannada announcements. A wrong platform or time is worse than no announcement, so the script compares every number in the reply with the English, and `swapped()` checks the words beside them against `number_words`. Each pair of values is tried both ways round: the right way must fit the words better than the swapped way when the values look alike (two platforms), and must not fit worse when they don't (a platform and a train number). If a check fails it asks once more, and if it fails again it skips that language for that train and lists it under `needs_review` in `schedule.json`. English always plays, because it comes straight from the template.
 
 ```python
-if numbers(text) != numbers(body):  # never announce a wrong platform or time
-    notes.append(f"{language} skipped: numbers changed in translation, needs review")
+if why := problem(text, body, template, train, number_words[language]):  # never announce a doubtful line
+    notes.append(f"{language} skipped: {why}, needs review")
     continue
 ```
 
@@ -900,11 +930,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import os
 import re
 import struct
+import unicodedata
 import wave
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -1131,6 +1163,7 @@ BODY_SPEED = 1.0  # 0.8, 1.0 or 1.2; try 0.8 if the platform is noisy
 GAP_AFTER_CHIME, GAP_BETWEEN_LANGUAGES, GAP_BETWEEN_ANNOUNCEMENTS = 0.4, 0.8, 5.0  # seconds
 
 PROMPT = (
+    "Translate the railway announcement into {language}, in the {language} script. "
     "You write Indian Railways station announcements. Rewrite the announcement in {language}, "
     "using the standard wording Indian Railways uses for {language} announcements. "
     "Keep every part of it, starting with the words for 'train number'. "
@@ -1138,15 +1171,102 @@ PROMPT = (
     "Train and station names are names: write them in the {language} script as they sound, never translate their meaning. "
     "Do not add a greeting or anything else. Reply with the announcement only."
 )
-DIGITS_RE = re.compile(r"\d+")
+# One value in a line: a time (15:25), or a number such as 12628, 5 or platform 3A.
+VALUE_RE = re.compile(r"(?<!\d)\d{1,2}[:.]\d{2}(?!\d)|\d+(?:[A-Z](?![A-Za-z]))?")
+
+
+def join_digits(text: str) -> str:
+    """Spaced digits are joined, so "1 2 6 2 8" and "12628" count as the same train number."""
+    return re.sub(r"(?<=\d) +(?=\d)", "", text)
+
+
+# How A, B, C and D are written in the scripts of LANGUAGE_NAMES, for platforms such as 7A ("7ए", "7 ಎ").
+LETTERS = {"A": "ए ಎ ஏ ఎ ఏ എ এ એ ਏ", "B": "बी ಬಿ பி బి ബി বি બી ਬੀ", "C": "सी ಸಿ சி సి സി সি સી ਸੀ", "D": "डी ಡಿ டி డి ഡി ডি ડી ਡੀ"}
+
+
+def join_letters(text: str, train: dict) -> str:
+    """This train's platforms with a letter, always written as 7A: "7ए", "7 A" and "7-A" are the same platform."""
+    for value in map(str, train.values()):
+        if match := re.fullmatch(r"(\d+)[ -]?([A-Za-z])", value.strip()):
+            number, letter = match[1], match[2].upper()
+            ways = "|".join([letter, letter.lower(), *LETTERS.get(letter, "").split()])
+            text = re.sub(rf"(?<!\d){number}[\s\u200c-]*(?:{ways})(?![^\W\d_]|[\u0900-\u0DFF])", number + letter, text)
+    return text
 
 
 def numbers(text: str) -> list[str]:
-    """Every number in a line, sorted, so word order can change between languages but values cannot.
+    """Every number in a line, sorted, so word order can change between languages but values cannot."""
+    return sorted(value.replace(".", ":") for value in VALUE_RE.findall(join_digits(text)))
 
-    Spaced digits are joined first, so "1 2 6 2 8" and "12628" count as the same train number.
+
+def plain(text: str) -> str:
+    """Text for comparing words: without the Hindi dot (फ़ = फ) and the invisible joiners in Kannada and other scripts."""
+    text = unicodedata.normalize("NFD", text).replace("\u093c", "").replace("\u200c", "").replace("\u200d", "")
+    return unicodedata.normalize("NFC", text).lower()
+
+
+def beside(text: str, value: str, words: list[str]) -> bool:
+    """True if one of these words stands beside this number. "#" marks where the number goes: "# के बजाय", "platform #".
+
+    Only the same part of the sentence counts: up to the next number, comma or full stop.
     """
-    return sorted(DIGITS_RE.findall(re.sub(r"(?<=\d) +(?=\d)", "", text)))
+    text = plain(join_digits(text))
+    found = list(VALUE_RE.finditer(text.upper()))  # upper() finds the A in "3a"; it changes no Indian script
+    for i, match in enumerate(found):
+        if match.group().replace(".", ":") != value:
+            continue
+        before = re.split(r"[,;|।.!?]", text[found[i - 1].end() if i else 0:match.start()])[-1]
+        after = re.split(r"[,;|।.!?]", text[match.end():found[i + 1].start() if i + 1 < len(found) else None])[0]
+        for word in map(plain, words):
+            if word.strip("# ") in (after if word.startswith("#") else before):
+                return True
+    return False
+
+
+def swapped(text: str, template: str, train: dict, words: dict[str, list[str]]) -> bool:
+    """True if two values may have changed places, such as the new platform and the old one.
+
+    Word order differs between languages, so the order proves nothing. The words beside each number do:
+    station.json lists them per language in "number_words". When they can't settle it, the answer is True.
+    """
+    fields = {name: join_letters(str(value).strip(), train) for name, value in train.items() if "{" + name + "}" in template}
+    fields = {name: value for name, value in fields.items() if re.fullmatch(r"\d+[A-Z]?|\d{1,2}:\d{2}", value)}
+
+    def shape(value: str) -> str:  # a time, a train number and a platform don't look alike
+        return "time" if ":" in value else "long" if len(value) > 3 else "short"
+
+    def fits(name: str, value: str) -> bool:
+        if beside(text, value, words.get(f"old_{name}", [])):  # "platform 3 नहीं" is the old platform, not the new one
+            return False
+        return beside(text, value, words.get(name, []))
+
+    for (a, value_a), (b, value_b) in itertools.combinations(fields.items(), 2):
+        if value_a == value_b:
+            continue
+        right = fits(a, value_a) + fits(b, value_b)
+        wrong = fits(a, value_b) + fits(b, value_a)
+        if wrong > right or (wrong == right and shape(value_a) == shape(value_b)):
+            return True
+    return False
+
+
+def in_script_of(text: str, language: str) -> bool:
+    """False for a reply left in English. A name or two in English letters is fine."""
+    script = "DEVANAGARI" if language in ("hi-IN", "mr-IN") else {"pa-IN": "GURMUKHI"}.get(language, LANGUAGE_NAMES[language].upper())
+    letters = [unicodedata.name(c, "") for c in text if c.isalpha()]
+    return language == "en-IN" or 2 * sum(name.startswith(script) for name in letters) > len(letters)
+
+
+def problem(text: str, body: str, template: str, train: dict, words: dict[str, list[str]]) -> str:
+    """Why a translation must not be announced, or ""."""
+    text, body = join_letters(text, train), join_letters(body, train)
+    if numbers(text) != numbers(body):
+        return "numbers changed in translation"
+    if swapped(text, template, train, words):
+        return "can't tell which number is which"
+    if any(tag not in ALLOWED_TAGS for tag in TAG_RE.findall(text)):
+        return "unknown audio tag in translation"
+    return ""
 
 
 def tidy(text: str, train_no: str, words: str | None) -> str:
@@ -1156,6 +1276,8 @@ def tidy(text: str, train_no: str, words: str | None) -> str:
     It often drops the words "train number"; the station's own phrase goes back in front.
     """
     text = re.sub(r"(?<!\d)" + r" *".join(train_no) + r"(?!\d)", " ".join(train_no), text)
+    if words:  # "train number 1 2 6 2 8, ..." with the rest in Kannada
+        text = re.sub(r"^train (?:number|no\.?)(?= )", lambda found: words, text, flags=re.I)
     if words and words not in text and text.startswith(" ".join(train_no)):
         text = f"{words} {text}"
     return text
@@ -1190,14 +1312,14 @@ def llm_api_key() -> str:
     return os.getenv("GNANI_API_KEY", "").strip()
 
 
-def translate(llm, text: str, language: str) -> tuple[str, int]:
+def translate(llm, text: str, language: str, note: str = "") -> tuple[str, int]:
     response = llm.chat.completions.create(
         model=os.environ["LLM_MODEL"],
         temperature=0.2,
         **thinking_off(),  # Evon thinks by default; a two-sentence rewrite does not need it
         messages=[
-            {"role": "system", "content": PROMPT.format(language=LANGUAGE_NAMES[language])},
-            {"role": "user", "content": text},
+            {"role": "system", "content": PROMPT.format(language=LANGUAGE_NAMES[language]) + note},
+            {"role": "user", "content": f"Translate into {LANGUAGE_NAMES[language]}:\n{text}"},
         ],
     )
     tokens = response.usage.total_tokens if response.usage else 0
@@ -1296,6 +1418,9 @@ def main() -> None:
     station = json.loads(args.station.read_text(encoding="utf-8"))
     order, voices = station["order"], station["voices"]
     words = station.get("train_number_words", {})
+    number_words = {language: {**station.get("number_words", {}).get(language, {}),
+                               **({"train_no": [f"{words[language]} #"]} if words.get(language) else {})}
+                    for language in order}  # the words that show which number is which
     as_of = datetime.fromisoformat(feed["as_of"])
     horizon = as_of + timedelta(minutes=station.get("horizon_minutes", 60))
 
@@ -1309,7 +1434,15 @@ def main() -> None:
     for language in order:
         if language not in voices or language not in station["intro"]:
             raise ValueError(f"station.json needs a voice and an intro for {language}.")
+        if language not in LANGUAGE_NAMES:
+            raise ValueError(f"'{language}' in station.json is not a language this cookbook uses. "
+                             f"Choose from: {', '.join(LANGUAGE_NAMES)}.")
+        if voices[language] not in VOICES:  # every voice now, so a typing mistake never stops a half-paid run
+            raise ValueError(f"'{voices[language]}' ({language}) is not a voice this cookbook uses. "
+                             f"Choose one of: {', '.join(VOICES)}.")
         check_tags(station["intro"][language])
+    if BODY_SPEED not in SPEEDS:
+        raise ValueError(f"BODY_SPEED {BODY_SPEED} is not supported. Use {', '.join(map(str, SPEEDS))}.")
     for _, body in jobs:
         check_tags(body)
 
@@ -1342,6 +1475,7 @@ def main() -> None:
     rendered = []
     for train, body in jobs:
         parts, notes = [ding, silence(rate, GAP_AFTER_CHIME)], []
+        template = station["templates"][train["event"]]
         for language in order:
             if language == SOURCE_LANGUAGE:
                 text = body
@@ -1351,8 +1485,9 @@ def main() -> None:
                     text, used = translate(llm, body, language)
                     evon_calls, evon_tokens = evon_calls + 1, evon_tokens + used
                     text = tidy(text, str(train["train_no"]), words.get(language))
-                    if numbers(text) != numbers(body):  # a number lost or changed: ask once more
-                        text, used = translate(llm, body, language)
+                    if not in_script_of(text, language) or problem(text, body, template, train, number_words[language]):
+                        text, used = translate(llm, body, language, " Write the whole announcement in the "  # ask once more
+                                               f"{LANGUAGE_NAMES[language]} script, not in English.")
                         evon_calls, evon_tokens = evon_calls + 1, evon_tokens + used
                     text = tidy(text, str(train["train_no"]), words.get(language))
                     translations.setdefault(language, {})[body] = text
@@ -1361,10 +1496,12 @@ def main() -> None:
                 if text is None:
                     notes.append(f"{language} skipped: no translation")
                     continue
-                if numbers(text) != numbers(body):  # never announce a wrong platform or time
-                    notes.append(f"{language} skipped: numbers changed in translation, needs review")
+                if not in_script_of(text, language):
+                    notes.append(f"{language} skipped: not translated, needs review")
                     continue
-                check_tags(text)
+                if why := problem(text, body, template, train, number_words[language]):  # never announce a doubtful line
+                    notes.append(f"{language} skipped: {why}, needs review")
+                    continue
             intro = cache.get(station["intro"][language], voices[language], language)
             spoken = cache.get(text, voices[language], language, speed=BODY_SPEED)
             parts += [read_pcm(intro, rate), silence(rate, 0.2), read_pcm(spoken, rate),

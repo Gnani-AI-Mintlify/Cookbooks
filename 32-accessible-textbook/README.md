@@ -394,8 +394,8 @@ Open the `out` folder inside this folder, then the `book` folder. You'll find:
 |---|---|---|
 | `ncc.html` | **The navigation page.** Headings, the text of every part, and a play button under each. | Double-click to open it in a web browser. With a screen reader (NVDA, JAWS, VoiceOver or TalkBack), press **H** to jump from heading to heading. |
 | `chapter.m3u8` | The whole chapter as a playlist. | Open it in VLC (free) or another player that opens playlists. **Next** and **previous** move one part at a time. |
-| `sections/` | One playlist per heading, such as `03_8-2.m3u8` for "8.2 दाब" and everything under it. | The same way as `chapter.m3u8`. |
-| `audio/` | The 14 clips, numbered in reading order. `manifest.json` in here remembers what each clip says, so unchanged clips aren't made again. | Double-click a clip to play it. |
+| `sections/` | One playlist per heading, such as `03_8-2.m3u8` for "8.2 दाब" and everything under it. Each render deletes the playlists the last one made (they are listed in `navigation.json`), so none is left from a heading you renamed or removed. A playlist you made or copied yourself stays. | The same way as `chapter.m3u8`. |
+| `audio/` | The 14 clips, numbered in reading order. `manifest.json` in here remembers what each clip says, so unchanged clips aren't made again. Clips you no longer need stay here until you delete them. | Double-click a clip to play it. |
 | `spoken.json` | The words of every clip, from Step 5a. | Any text editor. It looks best in VS Code. |
 | `navigation.json` | Every heading, page and clip with its start time. | For developers ([Share it with students](#share-it-with-students)). |
 
@@ -561,7 +561,7 @@ When you're happy, run the same render command without `dry_run.py`.
 | `page` | The printed page that starts here. Said before the text. | Yes, or remove the line |
 | `text` | What is spoken. | **Yes.** Keep the quotes around it. Don't leave `$`, `\` or `\|` in it. |
 
-Changes you make here are lost if you run prepare again on the same folder, so fix the chapter itself too if you'll reuse it.
+If you run prepare again on the same folder, it writes a new `spoken.json` without your changes. The old one is kept as `spoken_DATE-TIME.json`, so you can copy your changes back. Fix the chapter itself too if you'll reuse it.
 
 ### Change the voice or speed
 
@@ -713,6 +713,7 @@ Everything is in one file, [make_talking_book.py](make_talking_book.py). The mai
 | `clean_inline()`, `spoken_text()`, `with_page()` | The words for each block, with inline maths swapped in and the page said first. |
 | `prepare()` | Writes `spoken.json`. Sends nothing. |
 | `render_clip()`, `split_long()` | Voices one block, splitting text over 800 characters at sentence ends, and skips text already in `audio/manifest.json`. |
+| `remove_old_playlists()` | Deletes the section playlists that the last render listed in `navigation.json`. Other files in `sections/` stay. |
 | `load_spoken()`, `render()`, `m3u8()`, `write_ncc()` | Check `spoken.json`, make the clips, then the playlists, `navigation.json` and `ncc.html`. |
 | `main()` | The two commands and their options. |
 
@@ -857,6 +858,7 @@ import os
 import re
 import time
 import wave
+from datetime import datetime
 from pathlib import Path
 
 
@@ -1506,7 +1508,12 @@ def prepare(args) -> None:
                        "text, keeping the quotes, then run render.",
               "chapter": args.chapter.name, "title": title, "language": args.language, "blocks": out_blocks}
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "spoken.json").write_text(json.dumps(spoken, ensure_ascii=False, indent=2), encoding="utf-8")
+    path, text = args.out / "spoken.json", json.dumps(spoken, ensure_ascii=False, indent=2)
+    if path.exists() and path.read_text(encoding="utf-8") != text:  # a teacher may have corrected it: keep that copy
+        kept = path.with_name(f"spoken_{datetime.now():%Y%m%d-%H%M%S-%f}.json")
+        path.replace(kept)
+        print(f"Note: the spoken.json already there was different. It is kept as {kept.name}, with any corrections you made.")
+    path.write_text(text, encoding="utf-8")
     chars = sum(len(with_page(b, words)) for b in out_blocks)
     print(f"Saved spoken.json to {args.out}: {len(out_blocks)} clips to make, {maths_count} with maths, "
           f"about {chars} billable characters.")
@@ -1671,6 +1678,18 @@ def m3u8(title: str, clips: list[dict], prefix: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def remove_old_playlists(out: Path) -> None:
+    """Delete the section playlists of the last render: their names are old, but the clips they play are new.
+
+    Only the ones navigation.json lists are deleted, so a playlist you made or copied yourself stays."""
+    try:
+        sections = json.loads((out / "navigation.json").read_text(encoding="utf-8"))["sections"]
+    except (FileNotFoundError, ValueError, KeyError, TypeError):
+        return  # no earlier render, or not our file: leave everything
+    for section in sections:
+        (out / "sections" / Path(section["playlist"]).name).unlink(missing_ok=True)
+
+
 def render(args) -> None:
     spoken = load_spoken(args.spoken)
     check_voice(args.voice, "--voice")
@@ -1701,7 +1720,7 @@ def render(args) -> None:
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # A heading's part runs until the next heading at the same or a higher level, so 8.2 includes example 8.1.
-    sections = []
+    sections, playlists = [], {}
     (out / "sections").mkdir(exist_ok=True)
     for k, clip in enumerate(clips):
         if clip["kind"] != "heading":
@@ -1710,10 +1729,11 @@ def render(args) -> None:
                     if clips[j]["kind"] == "heading" and clips[j]["level"] <= clip["level"]), len(clips))
         part = clips[k:end]
         name = f"{len(sections) + 1:02d}{'_' + slug(clip['display']) if slug(clip['display']) else ''}.m3u8"
-        (out / "sections" / name).write_text(m3u8(clip["display"], part, "../"), encoding="utf-8")
+        playlists[name] = m3u8(clip["display"], part, "../")
         sections.append({"id": clip["id"], "level": clip["level"], "title": clip["display"],
                          "playlist": f"sections/{name}", "start": clip["start"],
                          "seconds": round(sum(c["seconds"] for c in part), 1), "clips": [c["id"] for c in part]})
+    remove_old_playlists(out)  # before navigation.json is written, because it lists them
     (out / "chapter.m3u8").write_text(m3u8(spoken["title"], clips, ""), encoding="utf-8")
 
     pages = [{"page": c["page"], "clip": c["id"], "start": c["start"]} for c in clips if c["page"]]
@@ -1722,6 +1742,8 @@ def render(args) -> None:
            "clips": [{k: v for k, v in c.items() if k not in ("label", "display") and v is not None}
                      | {"text": c["display"]} for c in clips]}
     (out / "navigation.json").write_text(json.dumps(nav, ensure_ascii=False, indent=2), encoding="utf-8")
+    for name, text in playlists.items():
+        (out / "sections" / name).write_text(text, encoding="utf-8")
     write_ncc(out / "ncc.html", args.template, spoken, clips, sections, words, cursor)
     print(f"Saved {len(clips)} clips, {len(sections)} section playlists, chapter.m3u8, ncc.html and "
           f"navigation.json to {out} ({cursor / 60:.1f} min). Billable characters: {billable}")

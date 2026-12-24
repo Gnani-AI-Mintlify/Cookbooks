@@ -24,7 +24,7 @@
 <body>
 <h1 id="title"></h1>
 <p>Target: <b id="target"></b> words correct per minute (WCPM).
-  <span class="skip">struck</span> skipped, <span class="sub">wavy<sup>heard</sup></span> read as another word,
+  <span class="skip">struck</span> skipped, <span class="sub">wavy<sup>heard</sup></span> read as another word (a <sup>?</sup> means nearly the same word: listen before you count it),
   <span class="extra">grey</span> extra word, <span class="unread">pale</span> not reached.</p>
 <p>Model reading <audio controls src="model_reading.wav"></audio></p>
 <table>
@@ -55,7 +55,7 @@ for (const s of RESULTS.students) {
   const passage = el("p", { class: "passage" });
   for (const w of s.words) {
     if (w.op === "ok" || w.op === "close") passage.append(w.word);
-    else if (w.op === "sub") passage.append(el("span", { class: "sub", title: `heard: ${w.heard}` }, w.word, el("sup", {}, w.heard)));
+    else if (w.op === "sub") passage.append(el("span", { class: "sub", title: `heard: ${w.heard}` + (w.check ? ". Nearly the same word: listen again" : "") }, w.word, el("sup", {}, w.heard + (w.check ? " ?" : ""))));
     else passage.append(el("span", { class: { skip: "skip", unread: "unread", extra: "extra" }[w.op] }, w.word));
     passage.append(" ");
   }

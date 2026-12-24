@@ -71,7 +71,7 @@
     play.appendChild(player(v.clip));
     const tr = row([el("td", v.time), el("td", v.language_name), el("td", v.heard_en || v.transcript),
                     el("td", v.phrase), el("td", v.status), play]);
-    tr.className = v.phrase === "emergency" ? "alert" : (v.status === "ok" ? "" : "check");
+    tr.className = v.status.startsWith("ALERT") ? "alert" : (v.status === "ok" ? "" : "check");
     visits.appendChild(tr);
   });
 </script>

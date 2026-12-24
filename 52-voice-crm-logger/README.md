@@ -38,7 +38,7 @@ and you get, in `out/crm/`:
 
 - **A CRM record** (`memo_....json`) with who you met, where, a one-line summary, action items and intros.
 - **Real due dates.** "Thursday" becomes the coming Thursday's date, worked out from today.
-- **A contacts sheet** (`contacts.csv`) with anyone new added.
+- **A contacts sheet** (`contacts.csv`): your contacts, plus everyone new from this memo and earlier ones.
 - **A follow-up email draft** (`.eml`) that opens in Outlook or Apple Mail, ready to edit and send.
 - **A calendar invite** (`.ics`) for the follow-up call.
 
@@ -320,7 +320,16 @@ On a Mac, type `python3` wherever this section says `python`.
 
 **Use a recording from your phone:** copy it into this folder and run `python app.py my-memo.m4a` (M4A and MP3 need ffmpeg; WAV works without).
 
-**Your contacts:** replace `data/contacts.csv` with an export from your CRM or phone (columns `name, company, email`). Emails from this file go into the draft's To line.
+**Your contacts:** replace `data/contacts.csv` with an export from your CRM or phone (columns `name, company, email`). Common names for these columns work too, such as `Full Name`, `First Name` and `Last Name`, `Organisation` or `E-mail`, and other columns are kept. Emails from this file go into the draft's To line, unless two people have that name.
+
+**The contacts sheet** is `out/crm/contacts.csv`. Each run brings your contacts file and the sheet together:
+
+- People added by earlier memos stay, and nobody is added twice. People are matched by name, so if a memo mentions a second "Rahul Jain", add that person yourself.
+- What you correct in either file is kept. If you changed the same detail in both, the sheet's value is used and a `Note:` tells you.
+- Someone you delete from the sheet stays deleted. Someone you delete from your contacts file leaves the sheet too, and a `Note:` names them.
+- If you use another contacts file (`--contacts`), people who are only in the first file are set aside, with your edits, and a `Note:` names them. They come back when you use the first file again. People added by memos stay in the sheet all the time.
+
+`contacts_last_run.json` in the same folder is a copy of your contacts file from the last run, plus the people set aside. The program needs it to tell which file you changed, so leave it there.
 
 **Your name on the email:** add `--me "Your Name"`.
 
@@ -337,6 +346,9 @@ On a Mac, type `python3` wherever this section says `python`.
 | `[notice] A new release of pip is available` | Nothing is wrong. You can ignore it. |
 | `SSL: CERTIFICATE_VERIFY_FAILED` (Mac) | Open Finder > Applications > the Python 3 folder, double-click **Install Certificates.command**, then run the command again. |
 | `It asks for the key again, or says the key was not accepted` | Use the settings-file method under "If the key step doesn't work" in Step 5. |
+| `Error: ... has no 'name' column` | Rename the column with people's names to `name` in the first line of your contacts file. Nothing was sent. If all the columns show as one name with `;` in it, save the file again with commas (**CSV UTF-8** in Excel). |
+| `Error: ... is not saved as UTF-8` | In Excel, use **Save As > CSV UTF-8**. |
+| `Error: ...contacts.csv is open in another program` | Close it in Excel and run again. |
 | `Error: memo not found` | Check the file name and that you are in this cookbook's folder (Step 3). |
 | `Error: no speech was heard in the memo` | Check the recording has speech, and the microphone is on (see Troubleshooting below). |
 | `Error: GNANI_API_KEY is not set` | Do Step 1 to get a key, then run the command again and paste it when asked. |
@@ -351,7 +363,7 @@ On a Mac, type `python3` wherever this section says `python`.
 
 ### How it works
 
-1. The memo is cut at pauses into pieces under 25 seconds and sent to `POST /stt/v3` (`model: prisma-v3.0`, `format: codemix`, `language_code: hi-IN,en-IN`) with the names and companies from `contacts.csv` as `keyterms`. Each piece carries the previous text as `previous_text`.
+1. The memo is cut at pauses into pieces under 25 seconds and sent to `POST /stt/v3` (`model: prisma-v3.0`, `format: codemix`, `language_code: hi-IN,en-IN`) with the names and companies from your contacts and the contacts sheet as `keyterms` (the first 200). Each piece carries the previous text as `previous_text`.
 2. Evon (`evon-v3.5`) gets the transcript, today's date and your known contacts, and returns one JSON object.
 3. Evon only copies the day as it was said. `resolve_date` turns weekdays and "next week" into real dates in code. If no time was said, the invite is set for 11:00 and the program tells you to check it.
 4. The record, contacts sheet, `.eml` draft (marked unsent) and `.ics` invite (in UTC, so every calendar app agrees) are written.

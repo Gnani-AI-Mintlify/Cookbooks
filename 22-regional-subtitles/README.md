@@ -343,6 +343,7 @@ This takes about 20 seconds and costs about ₹0.34. **You should see** each sub
 ```text
   Prisma job 01a20821-8b42-7efa-951f-d54d2f8f7cf8 started
   Prisma job completed in 6s
+  Words changed by "fixes" in video.json: keys -> कीस (1x)
   001  00:00:00,000   3.5 s  11.5 cps  नमस्ते दोस्तों, welcome back to the channel।
                                      Namaste doston, / welcome back to the channel.
   002  00:00:03,549   5.2 s  11.5 cps  आज हम आए हैं इंदौर के सराफा बाज़ार, / जो रात को 10:00 के बाद खुलता है।
@@ -412,6 +413,8 @@ An SRT file is plain text. Each subtitle looks like this:
 # Subtitle check: Indore Sarafa Bazaar food walk, part 1
 
 13 cues over 51.5 s. Rules: 42 characters a line, 2 lines, 17 characters a second, 1 to 7 s on screen.
+
+Words changed by `fixes` in video.json: keys -> कीस (1x).
 
 Every cue passes. Cue times inside a Prisma segment are shared out by length, so still watch the file once against the video.
 ```
@@ -533,7 +536,7 @@ Copy this into a new file, for example `my_video.json`, in this folder, then rep
   "keyterms": ["जयपुर", "प्याज़ कचौरी", "लस्सी"],
   "speakers": 2,
   "fixes": {},
-  "spellings": {"प्याज़ कचौरी": "pyaaz kachori"}
+  "spellings": {}
 }
 ```
 
@@ -567,7 +570,7 @@ python3 make_subtitles.py --max-line 32
 
 ### Fix a word Prisma keeps mishearing
 
-If Prisma mishears the same word in your videos, add it to `fixes` in [video.json](video.json): **the wrong word on the left, the right one on the right.** In the sample, Prisma heard the dish name "कीस" as the English word "keys", even with it in `keyterms`, so `"fixes": {"keys": "कीस"}` corrects it before the subtitles are made. English words only match as whole words, so `keys` won't change `monkeys`.
+If Prisma mishears the same word in your videos, add it to `fixes` in [video.json](video.json): **the wrong word on the left, the right one on the right.** In the sample, Prisma heard the dish name "कीस" as the English word "keys", even with it in `keyterms`, so `"fixes": {"keys": "कीस"}` corrects it before the subtitles are made. English words only match as whole words, so `keys` won't change `monkeys`. The program prints every fix that changed something, like `Words changed by "fixes" in video.json: keys -> कीस (1x)`, and lists it in `report.md`, so you notice a fix that doesn't belong to this video.
 
 **Keyterms make a word more likely. Fixes make it certain.**
 
@@ -651,7 +654,7 @@ ffmpeg -i my_video.mp4 -vn -ac 1 -ar 16000 -b:a 16k my_video.mp3
 
 If your video is already under 10 MB, you can skip this and use the video file itself. The program takes `.aac`, `.amr`, `.flac`, `.m4a`, `.mp3`, `.mp4`, `.ogg`, `.opus`, `.wav` and `.webm`.
 
-**2. Describe the video.** Copy [video.json](video.json) to `my_video.json` (or start from [the blank template](#a-blank-template-to-start-from)), write your own `topic` and `keyterms`, and set `speakers`.
+**2. Describe the video.** Copy [video.json](video.json) to `my_video.json` (or start from [the blank template](#a-blank-template-to-start-from)), write your own `topic` and `keyterms`, and set `speakers`. **Empty the sample's `fixes` and `spellings`** (`"fixes": {}, "spellings": {}`). They belong to the sample: its fix would turn the word "keys" into "कीस" in your subtitles. Add your own later if Prisma or Evon needs them.
 
 **3. Test it for free** (same terminal, line starts with `(.venv)`). The subtitles will be the pretend work meeting, but your files get checked:
 
@@ -771,7 +774,7 @@ The main program is one file, [make_subtitles.py](make_subtitles.py). The main p
 | `pace()`, `prisma()` | Keep Prisma and Evon calls about 1 second apart, and retry on 429 and 5xx. |
 | `transcribe()` | Creates a Prisma Batch job, starts it, polls until it's done, and downloads the transcript. |
 | `width()`, `split_to_fit()`, `halve()`, `break_lines()` | Count visible characters, cut text to fit, and break a cue into two balanced lines. |
-| `apply_fixes()`, `capitalise()` | Apply your `fixes` and start each sentence with a capital letter. |
+| `apply_fixes()`, `fixes_used()`, `capitalise()` | Apply your `fixes`, list the ones that changed something, and start each sentence with a capital letter. |
 | `segments_to_cues()`, `fix_timing()`, `check_cue()` | Turn Prisma segments into cues, adjust their timing, and list any rule a cue still breaks. |
 | `write_srt()`, `write_vtt()` | Write the subtitle files. |
 | `HINGLISH_PROMPT`, `ask_evon()`, `latin_problem()`, `to_hinglish()` | Ask Evon for Latin-script lines, check each one, and retry the ones that fail. |
@@ -1275,6 +1278,17 @@ def apply_fixes(text: str, fixes: dict[str, str]) -> str:
     return text
 
 
+def fixes_used(segments: list[dict], fixes: dict[str, str]) -> list[str]:
+    """Which of your fixes changed something, so one left over from another video is noticed: 'keys -> कीस (2x)'."""
+    used = []
+    text = "\n".join(" ".join((seg.get("text") or "").split()) for seg in segments)
+    for wrong, right in fixes.items():
+        found = len(re.findall(rf"\b{re.escape(wrong)}\b", text, re.I)) if wrong.isascii() else text.count(wrong)
+        used += [f"{wrong} -> {right} ({found}x)"] if found else []
+        text = apply_fixes(text, {wrong: right})
+    return used
+
+
 def capitalise(pieces: list[str]) -> list[str]:
     """Start each sentence with a capital: Prisma often writes 'guys, ...' or 'video ...'."""
     out, new_sentence = [], True
@@ -1535,6 +1549,9 @@ def main() -> None:
 
     # 3. Segments become cues that follow the rules.
     cues = segments_to_cues(segments, rules, video.get("fixes", {}))
+    used = fixes_used(segments, video.get("fixes", {}))
+    if used:
+        print(f"  Words changed by \"fixes\" in {args.video.name}: {', '.join(used)}")
     fix_timing(cues, rules, duration)
     for cue in cues:
         cue["hi"] = break_lines(cue["text"], rules["max_line"])
@@ -1586,6 +1603,8 @@ def main() -> None:
     report = [f"# Subtitle check: {video.get('title', args.audio.name)}", "",
               f"{len(cues)} cues over {duration:.1f} s. Rules: {rules['max_line']} characters a line, 2 lines, "
               f"{rules['max_cps']:g} characters a second, {rules['min_duration']:g} to {rules['max_duration']:g} s on screen.", ""]
+    if used:
+        report += [f"Words changed by `fixes` in {args.video.name}: {', '.join(used)}.", ""]
     if flagged:
         report += ["Watch these cues against the video before you publish:", "", "| # | Time | Text | Check |", "|---|---|---|---|"]
         report += [f"| {n} | {clock(cues[n - 1]['start'], ',')} | {cues[n - 1]['text']} | {'; '.join(cues[n - 1]['problems'])} |"

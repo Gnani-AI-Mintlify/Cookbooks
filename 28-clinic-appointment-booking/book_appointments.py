@@ -257,8 +257,22 @@ def load_clinic(path: Path) -> dict:
         bad = [d for d in doc["hours"] if d not in DAYS]
         if bad:
             raise ValueError(f"Doctor {doc_id}: unknown day(s) {bad} in hours; use {', '.join(DAYS)}.")
-    dt.date.fromisoformat(clinic["today"])
+    try:
+        clinic_now(clinic)
+    except ValueError:
+        raise ValueError('In the clinic file, "today" must be "auto" or a date like 2026-11-24, '
+                         'and "utc_offset" must look like +05:30.') from None
     return clinic
+
+
+def clinic_now(clinic: dict) -> dt.datetime:
+    """The date and time at the clinic, even if this computer's clock is set to another time zone.
+
+    A date written in "today" is a pretend day for testing: it always starts at midnight, so no time has passed yet."""
+    now = dt.datetime.now(dt.datetime.strptime(clinic.get("utc_offset", "+05:30"), "%z").tzinfo).replace(tzinfo=None)
+    if clinic["today"] in ("auto", now.date().isoformat()):
+        return now
+    return dt.datetime.combine(dt.date.fromisoformat(clinic["today"]), dt.time())
 
 
 # ---------------------------------------------------------------------------
@@ -277,9 +291,10 @@ def hhmm(total: int) -> str:
 class Calendar:
     """The clinic's appointments. Evon can only change them through these methods, and each one checks the rules."""
 
-    def __init__(self, data: dict, clinic: dict, phone: str):
+    def __init__(self, data: dict, clinic: dict, phone: str, now=None):
         self.data, self.clinic, self.phone = data, clinic, phone
-        self.today = dt.date.fromisoformat(clinic["today"])
+        self.now = now or (lambda: clinic_now(clinic))  # asked every time, because a call takes minutes
+        self.today = self.now().date()
         self.changes: list[dict] = []
 
     # --- helpers --------------------------------------------------------------
@@ -314,7 +329,10 @@ class Calendar:
 
     def _free(self, doctor_id: str, day: dt.date, ignore: str = "") -> list[str]:
         taken = self._taken(doctor_id, day, ignore)
-        return [s for s in self._slots(doctor_id, day) if s not in taken]
+        return [s for s in self._slots(doctor_id, day) if s not in taken and not self._passed(day, s)]
+
+    def _passed(self, day: dt.date, time_: str) -> bool:
+        return dt.datetime.combine(day, dt.time.fromisoformat(time_)) < self.now()
 
     def _nearest(self, doctor_id: str, day: dt.date, time_: str, ignore: str = "") -> list[str]:
         """The two free slots closest to the time asked for: how a receptionist resolves a clash."""
@@ -342,6 +360,9 @@ class Calendar:
         if not re.fullmatch(r"\d{2}:\d{2}", str(time_)) or str(time_) not in self._slots(doctor_id, day):
             return {"ok": False, "problem": "not_a_slot: the doctor sees patients at these times",
                     "free_slots": self._free(doctor_id, day, ignore)}
+        if self._passed(day, time_):
+            return {"ok": False, "problem": "time_already_passed", "free_slots": self._free(doctor_id, day, ignore),
+                    "next_days_with_free_slots": self._next_days(doctor_id, day, ignore)}
         if time_ in self._taken(doctor_id, day, ignore):
             return {"ok": False, "problem": "slot_taken", "nearest_free": self._nearest(doctor_id, day, time_, ignore)}
         return {}
@@ -365,8 +386,9 @@ class Calendar:
             return {"ok": False, "problem": doc if isinstance(doc, str) else day}
         free = self._free(doctor_id, day)
         if not free:
-            why = ("doctor_away" if day.isoformat() in doc["away"] else
-                   "fully_booked" if self._slots(doctor_id, day) else "doctor_not_working_that_day")
+            slots = self._slots(doctor_id, day)
+            why = ("doctor_away" if day.isoformat() in doc["away"] else "doctor_not_working_that_day" if not slots else
+                   "no_times_left_today" if all(self._passed(day, s) for s in slots) else "fully_booked")
             return {"ok": False, "problem": why, "next_days_with_free_slots": self._next_days(doctor_id, day)}
         # Two times to offer, closest to what the caller asked for: nobody remembers five times read out on a call.
         near = minutes(around) if re.fullmatch(r"\d{1,2}:\d{2}", str(around)) else minutes(free[0])
@@ -596,7 +618,7 @@ def transcribe(path: Path, clinic: dict, key: str) -> tuple[str, str]:
 
 SYSTEM = (
     "You are the phone receptionist of {clinic}. You speak as a woman (in Hindi, use feminine verb forms). "
-    "The caller's phone number is {phone}. Today is {today}. The next days are:\n{days}\n"
+    "Today is {today}. The next days are:\n{days}\n"
     "Doctors:\n{doctors}\n"
     "You can only find free slots, book, move and cancel appointments, using the tools. "
     "Never say a time is free unless find_slots or a tool result said so. "
@@ -606,6 +628,7 @@ SYSTEM = (
     "For medical questions, emergencies or anything else, call hand_to_staff. Never give medical advice. "
     "Reply to the caller in {language} only, in {language} script, in one or two short spoken sentences. "
     "Never say you will check or ask the caller to wait: use the tools in the same turn, then say what you found. "
+    "The tools already know the caller's phone number, so never ask for it. "
     "To move or cancel, call my_appointments first. A caller who asks to cancel has already agreed: call cancel. "
     "Move only to a time the caller has agreed to. "
     "Never say something is booked, moved or cancelled unless the tool result said ok. "
@@ -615,8 +638,9 @@ EVON_TRIES = 4
 LAST_EVON = [0.0]  # when the last Evon call went out
 
 
-def system_prompt(clinic: dict, phone: str, code: str) -> str:
-    today = dt.date.fromisoformat(clinic["today"])
+def system_prompt(clinic: dict, code: str) -> str:
+    """Evon's instructions. The caller's phone number stays here: the tools use it, and Evon doesn't need it."""
+    today = clinic_now(clinic).date()
     days = "\n".join(f"- {(today + dt.timedelta(days=i)).isoformat()} {(today + dt.timedelta(days=i)).strftime('%A')}"
                      + (" (today)" if i == 0 else " (tomorrow)" if i == 1 else "") for i in range(8))
     doctors = "\n".join(
@@ -624,7 +648,7 @@ def system_prompt(clinic: dict, phone: str, code: str) -> str:
         + ", ".join(f"{day} {h[0]}-{h[1]}" for day, h in d["hours"].items())
         + (f". Away on {', '.join(d['away'])}" if d["away"] else "")
         for doc_id, d in clinic["doctors"].items())
-    return SYSTEM.format(clinic=clinic["clinic"], phone=phone, today=f"{today.isoformat()} {today.strftime('%A')}",
+    return SYSTEM.format(clinic=clinic["clinic"], today=f"{today.isoformat()} {today.strftime('%A')}",
                          days=days, doctors=doctors, language=clinic["languages"][code]["name"])
 
 
@@ -766,6 +790,51 @@ def make_sample(calls_path: Path, out: Path) -> None:
 # answer: every call, turn by turn
 # ---------------------------------------------------------------------------
 
+CHANGE_COLUMNS = ["saved_at", "call", "action", "appointment", "patient", "phone", "doctor", "from", "to"]
+
+
+def save_json(path: Path, value) -> None:
+    """Write a new file, then swap it in, so stopping halfway can't leave a broken calendar."""
+    new = path.with_name(path.name + ".new")
+    new.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    new.replace(path)
+
+
+def changes_file(out: Path) -> Path:
+    """The list of changes only grows: every run adds rows. A file with other columns is left alone."""
+    n, path = 1, out / "changes.csv"
+    while path.exists():
+        with path.open("r+", newline="", encoding="utf-8-sig", errors="replace") as f:  # r+ also finds out if Excel has it open
+            if next(csv.reader(f), CHANGE_COLUMNS) == CHANGE_COLUMNS:
+                break
+        n += 1
+        path = out / f"changes_{n}.csv"
+    return path
+
+
+def add_changes(path: Path, call_id: str, changes: list[dict]) -> None:
+    new = not path.exists() or not path.stat().st_size
+    with path.open("a", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Indian scripts
+        writer = csv.DictWriter(f, fieldnames=CHANGE_COLUMNS)
+        if new:
+            writer.writeheader()
+        for change in changes:
+            writer.writerow({"saved_at": dt.datetime.now().isoformat(timespec="seconds"), "call": call_id, **change})
+
+
+def keep_last_calendar(source: Path, target: Path) -> None:
+    """This run starts from another calendar, so the one an earlier run saved gets a new name instead of being replaced."""
+    if not target.exists() or target.resolve() == source.resolve() or target.read_bytes() == source.read_bytes():
+        return
+    kept, n = target.with_name(f"calendar_{dt.datetime.now():%Y%m%d-%H%M%S}.json"), 1
+    while kept.exists():
+        n += 1
+        kept = target.with_name(f"calendar_{dt.datetime.now():%Y%m%d-%H%M%S}_{n}.json")
+    kept.write_bytes(target.read_bytes())
+    print(f"Note: this run starts from {source.name}. The calendar saved by the last run is kept as {kept.name}. "
+          f"To carry on from it instead, use --calendar with that file.")
+
+
 def answer(args) -> None:
     clinic = load_clinic(args.clinic)
     calls = json.loads(args.calls.read_text(encoding="utf-8"))["calls"]
@@ -792,11 +861,16 @@ def answer(args) -> None:
 
     client = TimbreClient()
     tools = tool_specs(clinic)
-    log, changes, evon_turns = [], [], {}
+    args.out.mkdir(parents=True, exist_ok=True)
+    changes_path = changes_file(args.out)
+    keep_last_calendar(args.calendar, args.out / "calendar.json")
+    if clinic["today"] != "auto":
+        print(f"Note: today is set to {clinic['today']} in {args.clinic.name}. For a real clinic, set it to \"auto\".")
+    log, change_count, evon_turns = [], 0, {}
     billable, prisma_seconds, everything = 0, 0.0, b""
     gap = bytes(int(0.5 * RATE) * 2)
     for call in calls:
-        calendar = Calendar(data, clinic, call["phone"])
+        calendar, saved = Calendar(data, clinic, call["phone"]), 0
         print(f"Call {call['id']} from {call['phone']}:")
         messages, code, conversation, status = [], "", b"", "open"
         for n in range(1, len(call["turns"]) + 1):
@@ -805,7 +879,7 @@ def answer(args) -> None:
             prisma_seconds += seconds_of(audio)
             if not code:  # the language of the first turn is the language of the call
                 code = pick_language(detected, transcript, clinic)
-                messages = [{"role": "system", "content": system_prompt(clinic, call["phone"], code)}]
+                messages = [{"role": "system", "content": system_prompt(clinic, code)}]
             messages.append({"role": "user", "content": transcript})
             if llm is not None:
                 made, reply = evon_turn(llm, usage, messages, tools, calendar, code, clinic)
@@ -816,6 +890,13 @@ def answer(args) -> None:
             evon_turns.setdefault(call["id"], []).append(
                 {"language": code, "tool_calls": [{"name": c["name"], "arguments": c["arguments"]} for c in made],
                  "reply": reply})
+
+            # Saved before the caller hears a word: a confirmation is only spoken for a change that is on disk.
+            if len(calendar.changes) > saved:
+                add_changes(changes_path, call["id"], calendar.changes[saved:])
+                save_json(args.out / "calendar.json", data)
+                change_count += len(calendar.changes) - saved
+                saved = len(calendar.changes)
 
             # What the caller hears: a fixed template once the calendar changed, so dates and times can't drift.
             writes = [c for c in made if c["name"] in WRITES and c["result"].get("ok")]
@@ -848,28 +929,24 @@ def answer(args) -> None:
             log.append({"call": call["id"], "phone": call["phone"], "turn": n, "language": code, "detected": detected,
                         "transcript": transcript, "tool_calls": made, "evon_reply": reply, "spoken": spoken,
                         "reply_file": str(reply_path.relative_to(args.out)), "status": status})
+            save_json(args.out / "calls.json", log)  # after every turn, so a stopped run keeps what happened
+            save_json(args.out / "evon_turns.json", evon_turns)
             rate, pcm = read_wav(audio)
             if rate == RATE:  # caller, then the clinic's reply: one file to hear the whole call
                 conversation += pcm + gap + read_wav(reply_path)[1] + gap
         if status == "open":  # the call ended with nothing booked, moved, cancelled or passed on
             status = log[-1]["status"] = "left open: staff should call back"
-        for change in calendar.changes:
-            changes.append({"call": call["id"], **change})
         write_wav(args.out / "calls" / call["id"] / "conversation.wav", conversation)
         everything += conversation + gap * 2
         print(f"  -> {status}")
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "calendar.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (args.out / "calls.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (args.out / "evon_turns.json").write_text(json.dumps(evon_turns, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with open(args.out / "changes.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Indian scripts
-        writer = csv.DictWriter(f, fieldnames=["call", "action", "appointment", "patient", "phone", "doctor", "from", "to"])
-        writer.writeheader()
-        writer.writerows(changes)
+    save_json(args.out / "calendar.json", data)
+    save_json(args.out / "calls.json", log)
+    if not changes_path.exists():
+        add_changes(changes_path, "", [])  # no changes yet: just the headings
     write_wav(args.out / "conversation.wav", everything)
-    print(f"Saved calendar.json, changes.csv, calls.json and conversation.wav to {args.out}. "
-          f"{len(changes)} change(s) to the calendar. Billable characters: {billable}. "
+    print(f"Saved calendar.json, {changes_path.name}, calls.json and conversation.wav to {args.out}. "
+          f"{change_count} change(s) to the calendar. Billable characters: {billable}. "
           f"Audio sent to Prisma: {prisma_seconds:.1f} s. Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 

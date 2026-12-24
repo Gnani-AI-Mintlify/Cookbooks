@@ -372,9 +372,35 @@ def display_words(text: str) -> list[str]:
     return PUNCT_RE.sub(" ", unicodedata.normalize("NFC", text)).split()
 
 
+def spelling_key(word: str) -> str:
+    """One key for the ways a word is spelled: गये/गए, पन्द्रह/पंद्रह, क्यूंकि/क्योंकि, चिठ्ठी/चिट्ठी, colour/color."""
+    word = re.sub("[ः\u200c\u200d]", "", word)
+    word = re.sub(r"[ङञणनम]्(?=[क-ह])", "ं", word)
+    for old, new in (("ये", "ए"), ("यी", "ई"), ("क्यू", "क्यो"), ("ृ", "्रि"), ("ठ्ठ", "ट्ठ"), ("छ्छ", "च्छ"), ("ध्ध", "द्ध"), ("थ्थ", "त्थ")):
+        word = word.replace(old, new)
+    word = re.sub(r"(?<=[a-z]{3})our(?=s?$|ed$|ing$|ful$|ite)", "or", word)  # colour, not four
+    return re.sub(r"(?<=[a-z]{3})is(?=(?:e[sd]?|ing)$)", "iz", word)  # realise, not wise
+
+
+def same_but_vowel_length(a: str, b: str) -> bool:
+    """पकौड़े / पकोड़े, ज़रूरत / ज़रुरत: only the long and short vowel signs differ."""
+    short = str.maketrans("ीूैौॉईऊऐऔ", "िुेोाइउएओ")
+    return spelling_key(a).translate(short) == spelling_key(b).translate(short)
+
+
 def close_enough(a: str, b: str) -> bool:
-    """Same word, spelled differently by the transcript (पकौड़े / पकोड़े). Short words must match exactly."""
-    return min(len(a), len(b)) >= 4 and SequenceMatcher(None, a, b).ratio() >= 0.8
+    """Same word, spelled differently by the transcript (पकौड़े / पकोड़े).
+
+    A long or short vowel sign is a spelling slip in a long word, but another word in a short one (पिता / पीता).
+    The nasal dot is left out just as easily (बच्चों / बच्चो), but in a short word it matters (कहां / कहा)."""
+    bare_a, bare_b, shorter = a.replace("ं", ""), b.replace("ं", ""), min(len(a), len(b))
+    return (spelling_key(a) == spelling_key(b) or shorter >= 4 and spelling_key(bare_a) == spelling_key(bare_b)
+            or shorter >= 5 and same_but_vowel_length(bare_a, bare_b))
+
+
+def sounds_near(a: str, b: str) -> bool:
+    """Another word that looks almost the same (बजाकर / बताकर): a misread, but the teacher should listen to it."""
+    return same_but_vowel_length(a, b) or min(len(a), len(b)) >= 4 and SequenceMatcher(None, a, b).ratio() >= 0.8
 
 
 def pair_cost(a: str, b: str) -> float:
@@ -451,7 +477,10 @@ def score(passage_words: list[str], heard: list[str], ops: list, seconds: float,
         "reading_seconds": round(seconds, 1), "wcpm": wcpm,
         "accuracy_pct": round(100 * correct / attempted) if attempted else 0, "band": band,
         "missed_words": missed,
-        "substitutions": [{"expected": passage_words[p], "heard": heard[q]} for op, p, q in ops if op == "sub"],
+        # check: the two words are nearly the same, so it may be the transcript's mistake and not the child's
+        "substitutions": [{"expected": passage_words[p], "heard": heard[q],
+                           "check": sounds_near(words(passage_words[p])[0], words(heard[q])[0])}
+                          for op, p, q in ops if op == "sub"],
         "skipped_words": [passage_words[p] for op, p, _ in ops if op == "skip"],
     }
 
@@ -507,17 +536,23 @@ def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str,
 def marked_passage(passage_words: list[str], heard: list[str], ops: list) -> list[dict]:
     """The passage word by word, each with what happened to it, for the HTML report to colour."""
     return [{"word": passage_words[p] if p is not None else heard[q], "op": op,
-             "heard": heard[q] if op == "sub" else None} for op, p, q in ops]
+             "heard": heard[q] if op == "sub" else None,
+             "check": op == "sub" and sounds_near(words(passage_words[p])[0], words(heard[q])[0])} for op, p, q in ops]
+
+
+def near_misses(result: dict) -> str:
+    """'बजाकर > बताकर': misreads so close that the teacher should listen before trusting them."""
+    return ", ".join(f"{s['expected']} > {s['heard']}" for s in result["substitutions"] if s["check"])
 
 
 def write_report(cls: dict, rows: list[dict], out: Path) -> None:
     fields = ["student_id", "name", "wcpm", "accuracy_pct", "band", "correct", "words_attempted", "skipped",
-              "substituted", "extra", "not_reached", "reading_seconds", "missed_words"]
+              "substituted", "extra", "not_reached", "reading_seconds", "missed_words", "listen_again"]
     with open(out / "report.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
         writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         for row in rows:
-            writer.writerow({**row, "missed_words": " ".join(row["missed_words"])})
+            writer.writerow({**row, "missed_words": " ".join(row["missed_words"]), "listen_again": near_misses(row)})
     results = {k: cls.get(k) for k in ("school", "class", "target_wcpm")} | {"passage": cls["passage"], "students": rows}
     data = json.dumps(results, ensure_ascii=False, indent=2)
     (out / "results.json").write_text(data + "\n", encoding="utf-8")
@@ -538,6 +573,8 @@ def make_sample(cls_path: Path, script_path: Path, noise_db: float, only: list[s
         check_tags(item["text"])
         if item["voice"] not in VOICES:
             raise ValueError(f"'{item['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+        if item["speed"] not in SPEEDS:
+            raise ValueError(f"Speed {item['speed']} is not supported. Use {', '.join(map(str, SPEEDS))}.")
     client, billable = TimbreClient(), 0
     rng, sigma = random.Random(50), 32768 * 10 ** (noise_db / 20)
     students = [s for s in cls["students"] if not only or s["id"] in only]
@@ -610,6 +647,8 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
               f"correct {result['correct']}/{result['words_attempted']}  skipped {result['skipped']}  "
               f"misread {result['substituted']}  extra {result['extra']}  {result['band']}")
         print(f"      heard: {transcript}")
+        if near_misses(result):
+            print(f"      listen again, nearly the same word: {near_misses(result)}")
     cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     billable = 0

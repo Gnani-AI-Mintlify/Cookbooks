@@ -508,6 +508,8 @@ Find the message you see, in the terminal or in Telegram:
 | `Error: Missing field 'style' in an input file.` (or `'voice'`) | A character line is missing that part, or it is misspelled. | Every character needs `voice`, `language`, `style` and `about`. See [The parts of each character line](#the-parts-of-each-character-line). |
 | `SyntaxError` and a line number in `indic_voice_bot.py` | A quote, comma, colon or bracket is missing or extra in a line you changed. | Compare that line with the lines above it, character by character. See [A line to copy](#a-line-to-copy-for-a-new-character). |
 | The bot doesn't answer at all | The program isn't running, or you're chatting with a different bot. | Check the terminal still shows the program running ([Step 5](#step-5-start-the-bot)). Open the exact link BotFather gave you. |
+| You edited a `/say` message and nothing happened | The bot answers new messages only, so an edit is never billed. | Send it again as a new message. |
+| Terminal: `voice note failed ... Timbre: returned 503` | Gnani's service was busy on all 4 tries. The log shows the sender's number, the length and the reason, never the text. | Try again in a minute. |
 | Telegram: `Try: /say dadi <whispers> एक बार की बात है...  (see /characters)` | The character name is wrong, or there was no text after it. | Send `/characters` to see the names, then `/say name your text`. |
 | Telegram: `One moment, try again in 7s.` | Each person must wait 10 seconds between voice notes. | Wait, then send it again. To change the wait, see [Change the limits](#change-the-limits). |
 | Telegram: `Please keep it under 300 characters.` | The message is longer than the limit. | Send a shorter message, or [change the limit](#change-the-limits). |
@@ -550,6 +552,7 @@ Everything is in one file, [indic_voice_bot.py](indic_voice_bot.py). The main pi
 | `ALLOWED_TAGS` | The 13 supported tags. |
 | `CHARACTERS` | The cast: voice, language, default style tag and description for each character. |
 | `prepare()` | Adds the character's style tag when the message has none, and lists unknown tags. |
+| `reason()` | Why a voice note failed, in a few words for the log. The full error can quote the message, so only the sender sees it. |
 | `characters()`, `tags()` | Reply to `/start`, `/characters` and `/tags`. Free. |
 | `say()` | Handles `/say`: checks, synthesis in a thread, and the voice note reply. |
 | `main()` | Reads the token, checks every character at start-up, registers the commands and starts polling Telegram. |
@@ -617,7 +620,7 @@ To port it to Discord, swap `python-telegram-bot` for `discord.py` and send the 
 
 ## Privacy
 
-The bot logs the sender's Telegram number and the message length only, never the message text. Keep it that way if you deploy it for a community, and tell users their messages are sent to Gnani's API to make the voice note.
+The bot logs the sender's Telegram number, the message length and, if a voice note fails, the reason. It never logs the message text. Keep it that way if you deploy it for a community, and tell users their messages are sent to Gnani's API to make the voice note.
 
 ## Cost
 
@@ -662,7 +665,7 @@ import time
 from pathlib import Path
 
 from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, ContextTypes, filters
 
 
 # --- gnani-key:start ---
@@ -890,6 +893,12 @@ def prepare(character: dict, text: str) -> tuple[str, list[str]]:
     return text, unknown
 
 
+def reason(err: Exception) -> str:
+    """Why Timbre failed, for the log. The full error can quote the user's message, so it is never logged."""
+    known = re.search(r"returned \d{3}|empty audio|Could not reach", str(err))
+    return known[0] if known else "other error"
+
+
 async def characters(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     lines = [f"/say {name} ... : {c['about']}" for name, c in CHARACTERS.items()]
     await update.message.reply_text("\n".join(lines))
@@ -927,7 +936,7 @@ async def say(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             language=character["language"], audio_config=VOICE_NOTE,
         )
     except TimbreError as err:
-        log.warning("TTS failed: %s", err)
+        log.warning("voice note failed | user=%s | chars=%d | Timbre: %s", user, len(text), reason(err))
         await update.message.reply_text(f"Sorry, I couldn't make that voice note.\n{err}")
         return
     await update.message.reply_voice(voice=audio)
@@ -948,9 +957,10 @@ def main() -> None:
         if check_unknown:
             raise ValueError(f"Character '{name}' has unknown tag(s) {check_unknown} in its style.")
     app = Application.builder().token(token).build()
-    app.add_handler(CommandHandler(["start", "characters"], characters))
-    app.add_handler(CommandHandler("tags", tags))
-    app.add_handler(CommandHandler("say", say))
+    new = filters.UpdateType.MESSAGE  # new messages only: an edited /say would be billed again
+    app.add_handler(CommandHandler(["start", "characters"], characters, filters=new))
+    app.add_handler(CommandHandler("tags", tags, filters=new))
+    app.add_handler(CommandHandler("say", say, filters=new))
     log.info("Bot running. Press Ctrl+C to stop.")
     app.run_polling()
 

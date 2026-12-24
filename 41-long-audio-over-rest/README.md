@@ -361,6 +361,7 @@ Open the `out` folder inside this folder. You'll find:
 |---|---|---|
 | `transcript.txt` | The whole report as text, in recording order. | Any text editor. Copy it into your story or content system. |
 | `pieces.json` | One entry per piece: `start_s` and `end_s` (where it sits in the recording), `cut_pause_s` (how long the pause it was cut at is), `context` (sent with `previous_text` or not), `sent_s` and `back_s` (timings), and `text`. | Any text editor. It looks best in VS Code. |
+| `earlier_...` folders | Only there if you ran it more than once: the files of each earlier run, with any corrections you made. The date and time in the name say when they were saved. Delete them when you don't need them. | |
 
 The start of `transcript.txt` from the run above:
 
@@ -446,9 +447,9 @@ Saved compare.md and compare.json to C:\...\41-long-audio-over-rest\out\compare.
 
 **What the sample shows:**
 
-- **REST pieces were 4 to 5 times faster than Batch**, with nearly the same words: 11 wrong against 9. Batch got the last words of the recording right ("मैं निधि श्रीवास्तव") and REST didn't; Batch joined "कुड़िया घाट" into one word and REST didn't.
+- **REST pieces were about 3 to 4.5 times faster than Batch**, with nearly the same words: 11 wrong against 9. Batch got the last words of the recording right ("मैं निधि श्रीवास्तव") and REST didn't; Batch joined "कुड़िया घाट" into one word and REST didn't.
 - **Context made no difference to the words on this recording.** `rest-none` and `rest-pairs` came back word for word the same. `rest-chain`, with the most context, joined "बालू अड्डा" into one word and scored a little worse. The cuts fall in pauses between sentences, so no piece starts in the middle of a thought. Context is there for recordings where that isn't true, such as fast talkers with few pauses.
-- **Batch's time is rounded up to the next check.** It checks every 10 seconds, so the job finished somewhere between 18.6 and 28.6 seconds after the upload began. The docs ask for 10 seconds or more between checks, so a desk waiting for Batch waits that long too.
+- **Batch's time is rounded up to the next check.** It checks every 10 seconds, so the job finished somewhere between 18.6 and 28.6 seconds after the upload began. Against the earliest finish, REST pieces were about 2 to 3 times faster. The docs ask for 10 seconds or more between checks, so a desk waiting for Batch waits that long too.
 
 In `out/compare` you'll also find `compare.md` (the same table, plus each way's full transcript, to read side by side), `compare.json` (the same for a program) and one `pieces_<way>.json` per REST way.
 
@@ -532,7 +533,7 @@ python3 transcribe_in_pieces.py transcribe --audio report.wav --out out/report
 | Rule | Example |
 |---|---|
 | **16-bit mono WAV**, 8,000 to 48,000 Hz (16,000 is plenty for speech) | The ffmpeg line above makes exactly this. |
-| **Up to 20 minutes.** Longer recordings belong in Batch ([why](#rest-pieces-or-batch-which-to-use)) | A 3-minute report becomes about 9 pieces. |
+| **Up to 20 minutes.** Longer recordings belong in Batch ([why](#rest-pieces-or-batch-which-to-use)): `compare --methods batch` takes MP3 too, in files up to 10 MB. That is about 40 minutes of speech as a small MP3, so a longer recording goes in parts, and the error message gives the commands | A 3-minute report becomes about 9 pieces. |
 | **Pauses between sentences** help the cutting | A reporter reading a report has plenty. Someone talking without stopping for 25 seconds is cut at the quietest moment instead. |
 
 **Check it for free first**, the same way as [Step 4](#step-4-test-it-for-free): put `dry_run.py` in front, as in `python dry_run.py transcribe_in_pieces.py transcribe --audio report.wav --out out/test_report`. It shows how many pieces your recording becomes and how many seconds a real run sends.
@@ -693,8 +694,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: report.wav must be 16-bit mono WAV. Convert it first: ...` | The WAV is stereo, or 8-bit or 24-bit. | Convert it with the ffmpeg line the message shows. |
 | `Error: report.wav is 96000 Hz; use 8,000 to 48,000 Hz (16,000 is plenty for speech).` | The recording's sample rate is unusual. | Convert it with the ffmpeg line in [Use your own recordings](#use-your-own-recordings). |
 | `Error: report.wav is 0.4 s long. Record at least a second of speech.` | The recording is almost empty. | Check you converted the right file. |
-| `Error: meeting.wav is 64 minutes long. Pieces over REST suit recordings up to 20 minutes; ...` | The recording is too long for this way of working. | Use Prisma Batch ([which to use](#rest-pieces-or-batch-which-to-use)), for example the **Transcripts for hour-long hybrid meetings** cookbook. |
-| `Error: report.wav is over 10 MB, the Batch upload limit. Leave out batch, or shrink it first: ...` | `compare` can't upload a file this big to Batch. | Shrink it with the ffmpeg line the message shows and give `compare` the MP3, or use `--methods rest-pairs rest-none`. |
+| `Error: meeting.wav is 64 minutes long. Pieces over REST suit recordings up to 20 minutes; ...` | The recording is too long for this way of working. | Run the commands in the message, with `python transcribe_in_pieces.py` in front of `compare`. If the file is over 10 MB, the message starts with an ffmpeg line. Up to 40 minutes, it makes one small MP3. For a longer recording it makes parts of up to 40 minutes (`meeting_part0.mp3`, `meeting_part1.mp3`...): run the `compare` command once for each part, changing the part's number in both places. A word right at a cut can be lost or split. If the last part is only a moment long, leave it out. See also [which to use](#rest-pieces-or-batch-which-to-use) and the **Transcripts for hour-long hybrid meetings** cookbook. |
+| `Error: report.wav is over 10 MB, the Batch upload limit. To use Batch, make it smaller: ...` | `compare` can't upload a file this big to Batch. | Run the commands in the message, with `python transcribe_in_pieces.py` in front of `compare`: ffmpeg makes a small MP3, or several parts for a recording over 40 minutes or one that isn't a WAV, and `--methods batch` sends each one. An MP3 works only with Batch alone, because the REST ways need a WAV to cut. To compare only the REST ways, use `--methods rest-pairs rest-none`. |
 | `Error: --max-piece must be between 10 and 29 seconds (one REST request takes up to 30 s).` | `--max-piece` is out of range. | Leave it out, or use a number from 10 to 29. |
 | `Error: --workers must be between 1 and 8.` | `--workers` is out of range. | Leave it out (4), or use 1 to 8. |
 | `Error: --language hindi is not a Prisma language. Use one of: bn-IN, en-IN, gu-IN, hi-IN, kn-IN, ml-IN, mr-IN, pa-IN, ta-IN, te-IN.` | The language code is wrong. | Use a code from the list, like `hi-IN`. |
@@ -806,7 +807,7 @@ while running:
 
 ### Batch, for the comparison
 
-`batch_transcribe()` is the flow from the Batch cookbooks: `POST .../batch/jobs` with a JSON `config` part and the file, `POST .../{job}/start`, poll `GET .../{job}` every `--poll` s (default 10, as the docs ask) until a done state, then `GET .../{job}/files` and the pre-signed `transcript_url` (no key). The text is the segments' `text` joined. The reported time runs from the upload to the downloaded transcript, so it includes up to one poll interval of idle time.
+`batch_transcribe()` is the flow from the Batch cookbooks: `POST .../batch/jobs` with a JSON `config` part and the file, `POST .../{job}/start`, poll `GET .../{job}` every `--poll` s (default 10, as the docs ask) until a done state, then `GET .../{job}/files` and the pre-signed `transcript_url` (no key). The text is the segments' `text` joined. With `--methods batch` alone the file is sent as it is, so it can be an MP3 or longer than 20 minutes; only the 10 MB limit is checked. The reported time runs from the upload to the downloaded transcript, so it includes up to one poll interval of idle time.
 
 ### Scoring
 
@@ -842,7 +843,7 @@ The program has three commands. Type the command name right after `transcribe_in
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--methods` | all four | Any of `rest-none`, `rest-pairs`, `rest-chain`, `batch` |
+| `--methods` | all four | Any of `rest-none`, `rest-pairs`, `rest-chain`, `batch`. `batch` alone also takes MP3 and recordings over 20 minutes |
 | `--reference` | `sample_report.json` for the sample, otherwise none | The right words: a `.txt` file, or a `.json` like [sample_report.json](sample_report.json) |
 | `--poll` | `10` | Seconds between Batch status checks (the docs ask for 10 or more) |
 | `--timeout` | `900` | Give up on Batch after this many seconds |
@@ -923,6 +924,7 @@ import unicodedata
 import wave
 from array import array
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from datetime import datetime
 from pathlib import Path
 
 
@@ -1152,6 +1154,7 @@ METHODS = ("rest-none", "rest-pairs", "rest-chain", "batch")
 DONE = {"COMPLETED", "PARTIAL_FAILURE", "FAILED", "START_FAILED", "CANCELLED"}
 REST_LIMIT_S = 30  # the longest clip one REST request takes
 MAX_UPLOAD_MB = 10  # Batch direct upload limit per file
+MP3_MINUTES = 40  # how much speech fits in one upload as a 32 kbps MP3 (9.6 MB)
 MAX_MINUTES = 20  # past this, Batch is the better tool (see the README)
 CONTEXT_CHARS = 1500  # how much of the earlier text goes in previous_text
 LAST_CALL = [0.0]  # when the last Prisma call went out
@@ -1172,7 +1175,7 @@ def clock(seconds: float) -> str:
 
 def read_wav(path: Path) -> tuple[int, array]:
     try:
-        w = wave.open(str(path))
+        w = wave.open(io.BytesIO(fix_wav_header(path.read_bytes())))  # also reads a WAV whose header has no real length
     except (EOFError, wave.Error):
         raise ValueError(f"{path.name} is not a WAV file this program can read. Convert it first: "
                          f"ffmpeg -i {path.name} -ac 1 -ar 16000 {path.stem}_16k.wav") from None
@@ -1250,14 +1253,41 @@ def plan_pieces(total_s: float, levels: list[float], pauses: list[tuple[float, f
     return pieces
 
 
+def wav_minutes(path: Path) -> float | None:
+    """How long a WAV is, from its size, so a wrong length in the header doesn't matter. None if it isn't a plain WAV."""
+    try:
+        with wave.open(str(path)) as w:
+            return path.stat().st_size / (w.getframerate() * w.getnchannels() * w.getsampwidth()) / 60
+    except (EOFError, wave.Error):
+        return None
+
+
+def batch_command(path: Path) -> str:
+    """The commands that send this file with Batch alone, made small enough for the upload limit first."""
+    if path.stat().st_size <= MAX_UPLOAD_MB * 1024 * 1024:
+        return f'compare --methods batch --audio "{path}"'
+    to_mp3, minutes = f'ffmpeg -i "{path}" -vn -ac 1 -ar 16000 -b:a 32k', wav_minutes(path)
+    # New names, so ffmpeg never writes over its own input.
+    if minutes and minutes <= MP3_MINUTES + 0.5:
+        small = path.with_name(path.stem + "_small.mp3")
+        return f'{to_mp3} "{small}" and then compare --methods batch --audio "{small}"'
+    parts, first = path.with_name(path.stem + "_part%d.mp3"), path.with_name(path.stem + "_part0.mp3")
+    seconds = MP3_MINUTES * 60
+    if minutes:  # equal parts, so there is no last part of only a moment
+        seconds = math.ceil(minutes * 60 / math.ceil(minutes / (MP3_MINUTES + 0.5))) + 1
+    return (f'{to_mp3} -f segment -segment_time {seconds} "{parts}" and then, for each part it makes, '
+            f'compare --methods batch --audio "{first}" --out "out/{first.stem}"')
+
+
 def split_recording(path: Path, max_s: float, min_pause_s: float) -> tuple[int, array, list[dict]]:
+    """Read the WAV and cut it for REST. Batch takes the file as it is, so it never needs this."""
     rate, samples = read_wav(path)
     total = len(samples) / rate
     if total < 1:
         raise ValueError(f"{path.name} is {total:.1f} s long. Record at least a second of speech.")
     if total > MAX_MINUTES * 60:
         raise ValueError(f"{path.name} is {total / 60:.0f} minutes long. Pieces over REST suit recordings up to "
-                         f"{MAX_MINUTES} minutes; send longer ones to Prisma Batch (compare --methods batch).")
+                         f"{MAX_MINUTES} minutes. Send this one to Prisma Batch only: {batch_command(path)}")
     levels = frame_levels(samples, rate)
     pieces = plan_pieces(total, levels, find_pauses(levels, min_pause_s), max_s, min_s=max_s / 3)
     for i, p in enumerate(pieces, 1):
@@ -1376,8 +1406,9 @@ def prisma(method: str, url: str, key: str | None, **kwargs):
         time.sleep(10 * attempt)
 
 
-def batch_transcribe(path: Path, language: str, fmt: str, key: str, poll: float, timeout: float) -> tuple[str, float]:
-    """Upload, start, poll, download. Returns the text and the seconds from upload to text."""
+def batch_transcribe(path: Path, language: str, fmt: str, key: str, poll: float, timeout: float) -> tuple[str, float, float]:
+    """Upload, start, poll, download. Returns the text, the seconds from upload to text, and the recording's length
+    as Prisma measured it (0 if it doesn't say)."""
     began = time.monotonic()
     config = {"model": STT_MODEL, "language_code": language, "format": fmt}
     with open(path, "rb") as f:
@@ -1399,7 +1430,8 @@ def batch_transcribe(path: Path, language: str, fmt: str, key: str, poll: float,
         raise ValueError(f"Prisma Batch could not transcribe {path.name} ({status}): {detail}")
     doc = prisma("get", files[0]["transcript_url"], None)  # the link works for 1 hour
     text = " ".join(s["text"].strip() for s in doc.get("segments", []) if s.get("text")) or doc.get("full_transcript", "")
-    return text.strip(), time.monotonic() - began
+    ends = [s.get("end_time") or 0 for s in doc.get("segments", [])]
+    return text.strip(), time.monotonic() - began, float(doc.get("duration_seconds") or max(ends, default=0))
 
 
 # ---------------------------------------------------------------------------
@@ -1514,6 +1546,22 @@ def save_pieces(pieces: list[dict], out: Path, name: str) -> None:
     (out / name).write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    old = [out / n for n in names if (out / n).exists()]
+    if not old:
+        return
+    when, n = datetime.fromtimestamp(max(p.stat().st_mtime for p in old)), 1
+    kept = out / f"earlier_{when:%Y%m%d-%H%M%S}"
+    while kept.exists():
+        n += 1
+        kept = out / f"earlier_{when:%Y%m%d-%H%M%S}_{n}"
+    kept.mkdir()
+    for path in old:
+        path.replace(kept / path.name)
+    print(f"Note: the earlier {', '.join(p.name for p in old)} moved to {kept}.")
+
+
 def transcribe(args) -> None:
     check_options(args)
     rate, samples, pieces = split_recording(args.audio, args.max_piece, args.min_pause)
@@ -1524,6 +1572,7 @@ def transcribe(args) -> None:
           f"(longest {max(p['end_s'] - p['start_s'] for p in pieces):.1f} s). Sending with carry '{args.carry}':")
     took = transcribe_pieces(pieces, args.language, args.format, args.carry, args.workers, key)
     text = " ".join(p["text"] for p in pieces if p["text"])
+    keep_earlier(args.out, ["transcript.txt", "pieces.json"])
     (args.out / "transcript.txt").write_text(text + "\n", encoding="utf-8")
     save_pieces(pieces, args.out, "pieces.json")
     print(f"Saved transcript.txt and pieces.json to {args.out}. Text ready {took:.1f} s after the first piece was "
@@ -1536,21 +1585,29 @@ def compare(args) -> None:
     if reference_path is None and args.audio.resolve() == (HERE / "sample_report.wav").resolve():
         reference_path = HERE / "sample_report.json"  # the sample's own script is the right answer
     reference, names = load_reference(reference_path) if reference_path else ("", [])
-    rate, samples, pieces = split_recording(args.audio, args.max_piece, args.min_pause)
-    total = len(samples) / rate
+    if not args.audio.is_file():
+        raise ValueError(f"File not found: {args.audio}")
+    pieces, total = [], 0.0
+    if args.methods != ["batch"]:  # Batch alone takes MP3 and long recordings, so there is nothing to cut or check
+        rate, samples, pieces = split_recording(args.audio, args.max_piece, args.min_pause)
+        total = len(samples) / rate
     if "batch" in args.methods and args.audio.stat().st_size > MAX_UPLOAD_MB * 1024 * 1024:
-        raise ValueError(f"{args.audio.name} is over {MAX_UPLOAD_MB} MB, the Batch upload limit. Leave out batch, "
-                         f"or shrink it first: ffmpeg -i {args.audio.name} -ac 1 -ar 16000 -b:a 32k {args.audio.stem}.mp3")
+        raise ValueError(f"{args.audio.name} is over {MAX_UPLOAD_MB} MB, the Batch upload limit. "
+                         f"To use Batch, make it smaller: {batch_command(args.audio)}"
+                         + (". To compare only the REST ways, leave batch out of --methods." if pieces else ""))
     key = gnani_key()
     args.out.mkdir(parents=True, exist_ok=True)
-    print(f"{args.audio.name}: {clock(total)} long, {len(pieces)} pieces for REST. "
-          f"Each way sends the whole recording once ({clock(total * len(args.methods))} of Prisma audio in all).")
-    results = []
+    if pieces:
+        print(f"{args.audio.name}: {clock(total)} long, {len(pieces)} pieces for REST. "
+              f"Each way sends the whole recording once ({clock(total * len(args.methods))} of Prisma audio in all).")
+    else:
+        print(f"{args.audio.name}: sending the whole recording to Prisma Batch.")
+    results, saved = [], ["compare.md", "compare.json"] + [f"pieces_{m}.json" for m in METHODS]
     for method in args.methods:
         if method == "batch":
             print(f"  batch      uploading, then checking every {args.poll:.0f} s until the job is done...")
-            text, took = batch_transcribe(args.audio, args.language, args.format, key, args.poll, args.timeout)
-            first = took
+            text, took, length = batch_transcribe(args.audio, args.language, args.format, key, args.poll, args.timeout)
+            first, total = took, total or length
         else:
             for p in pieces:
                 p["text"] = ""
@@ -1558,6 +1615,8 @@ def compare(args) -> None:
                                      quiet=True)
             text = " ".join(p["text"] for p in pieces if p["text"])
             first = min(p["back_s"] for p in pieces)
+            keep_earlier(args.out, saved)  # not before the first way has worked
+            saved = []
             save_pieces(pieces, args.out, f"pieces_{method}.json")
         row = {"method": method, "seconds": round(took, 1), "first_text_s": round(first, 1), "text": text}
         if reference:
@@ -1567,6 +1626,7 @@ def compare(args) -> None:
         results.append(row)
         print(f"  {method:<10} {row['seconds']:6.1f} s   {score_text(row)}")
 
+    keep_earlier(args.out, saved)
     (args.out / "compare.json").write_text(json.dumps({"recording": args.audio.name, "seconds": round(total, 1),
                                                        "results": results}, ensure_ascii=False, indent=2) + "\n",
                                            encoding="utf-8")
@@ -1584,7 +1644,7 @@ def score_text(row: dict) -> str:
 
 def write_compare_md(path: Path, name: str, total: float, n_pieces: int, results: list[dict], scored: bool) -> None:
     lines = [f"# {name}: REST pieces or Batch", "",
-             f"Recording: {clock(total)} long, cut into {n_pieces} pieces for REST.", "",
+             f"Recording: {clock(total)} long" + (f", cut into {n_pieces} pieces for REST." if n_pieces else "."), "",
              "| Way | Text ready after | First text after | Words wrong | Names right |",
              "|---|---|---|---|---|"]
     for r in results:

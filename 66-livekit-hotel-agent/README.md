@@ -55,7 +55,7 @@ It runs on **LiveKit Agents**, a free, open-source toolkit for voice agents. Liv
 
 **The AI never makes up a price.** Evon only chooses which step comes next. Python does the sums and fills in ready-made sentences. If Evon writes a sentence with a price in it, or says a booking is confirmed, Python doesn't let it be spoken.
 
-**Nothing is booked without a yes.** The agent reads back the name, room, dates, guests and total. Python, not the AI, then listens for a plain yes in Hindi or English. A no, a change, a cut-short read-back or an unclear answer books nothing, and the agent asks again.
+**Nothing is booked without a yes.** The agent reads back the name, room, dates, guests and total. Python, not the AI, then listens for a plain yes in Hindi or English. "That's correct" and "ठीक है" count as a yes; "please correct it" and "ठीक कर दीजिए" don't. A no, a change, a cut-short read-back or an unclear answer books nothing, and the agent asks again.
 
 **You get:**
 
@@ -779,7 +779,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: No call 'tamil' in sample_caller.json. ...` | `--only` has a name that isn't in the file. | Use one of the names the message lists. |
 | `Error: sample_caller is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was sent or charged. | Add `--out out/sample_caller` ([Step 8](#step-8-optional-make-the-sample-callers-again)). |
 | `Error: No bookings yet: ...` | You ran `bookings` before any `console`, `dev` or `start` call. | The sample calls keep theirs in `out/sample_bookings.sqlite`. Add `--db out/sample_bookings.sqlite` to list those. |
-| The agent keeps asking "Please say yes or no" | It heard a yes with other words it doesn't know, such as a date or a name. | Say just "yes" or "जी हाँ". To accept more words, add them to `YES` or `FILLER` in [hotel_agent.py](hotel_agent.py). |
+| The agent keeps asking "Please say yes or no" | It heard a yes with other words it doesn't know, such as a date or a name. | Say just "yes" or "जी हाँ". To accept more words, add them to `YES`, `RIGHT` or `FILLER` in [hotel_agent.py](hotel_agent.py). |
 | The caller spoke during the greeting and got no answer | The greeting can't be talked over, so LiveKit ignores what is said during it. | Say it again after the greeting. A shorter `greeting` helps. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -819,7 +819,7 @@ Everything is in one file, [hotel_agent.py](hotel_agent.py). The main pieces:
 | `Bookings` | Availability, prices, limits and the SQLite table. |
 | `say_offer()`, `say_read_back()`, `say_date()` | Build every sentence that has a fact in it. |
 | `HotelAgent` | The LiveKit `Agent`: greeting, language switch, two tools, and `llm_node()`, which handles the yes. |
-| `yes_or_no()` | Sorts an answer into yes, no or unclear, from word lists. |
+| `yes_or_no()`, `says_it_is_right()` | Sort an answer into yes, no or unclear, from word lists and, for "correct" and "ठीक", the words around them. |
 | `build_session()` | The `AgentSession` with Gnani's plugin for speech and Evon as the LLM. |
 | `answer_phone()` | The LiveKit entry point for real calls. |
 | `CallerLine`, `AgentLine`, `answer_call()` | Stand in for the phone line, so `call` runs the same agent on recordings. |
@@ -883,12 +883,13 @@ if answer == "yes" and draft["heard_in_full"] and not draft["refused"]:
 
 | The caller says | Result | What happens |
 |---|---|---|
-| "जी हाँ, पक्का कर दीजिए", "Yes, please confirm it" | yes | Booked |
+| "जी हाँ, पक्का कर दीजिए", "Yes, please confirm it", "that's correct", "ठीक है" | yes | Booked |
 | "नहीं", "Yes, but change the date", "हाँ, लेकिन तारीख बदल दीजिए" | no | Nothing is booked. The agent asks what to change, then reads the whole booking back again. |
-| "हम्म", "yes, three nights", "yes?", "हाँ, 26 दिसंबर" | unclear | Nothing is booked. The agent asks for a yes or no. |
+| "हम्म", "yes, three nights", "yes?", "हाँ, 26 दिसंबर", "please correct it", "ठीक कर दीजिए" | unclear | Nothing is booked. The agent asks for a yes or no. |
 | Nothing | | Nothing is booked. The agent waits. |
 
 - **Any word that isn't on a list makes a yes unclear.** A date, number or name after "yes" could be a change, so the agent asks again.
+- **"Correct", "ठीक" and "सही" can mean yes or "fix it".** `says_it_is_right()` looks at the words around them. If it isn't clearly a yes, the agent asks again, so "ठीक, कर दीजिए" (heard without its comma) costs one more question.
 - **A cut-short read-back is read again,** even if the caller said yes over it.
 - **`NOT_FOR_EVON` blocks Evon's own sentences** about prices or confirmed bookings, until Python has made one.
 - **After a "no", the next request names the tool** with `tool_choice`, because Evon can talk about a change without passing it on. On a live test it then passed on a new date and kept the other details. Text that comes with a tool call is dropped, because Evon can add a stray `tool_call` marker to it.
@@ -1486,8 +1487,10 @@ def say_read_back(books: Bookings, code: str, draft: dict) -> str:
 # ---------------------------------------------------------------------------
 
 # The spelling is simplified first (see plain_words): हाँ, हां and हॉं all become हा.
-YES = set("yes yeah yep yup sure ok okay confirm confirmed correct haan han ji book "
-          "हाँ हां जी यस ओके ठीक सही बिल्कुल बिलकुल पक्का पक्की कन्फर्म कंफर्म बुक".split())
+YES = set("yes yeah yep yup sure ok okay confirm confirmed haan han ji book "
+          "हाँ हां जी यस ओके बिल्कुल बिलकुल पक्का पक्की कन्फर्म कंफर्म बुक".split())
+# "That's correct" and "ठीक है" are a yes. "Please correct it" and "ठीक कर दीजिए" ask for a change. See says_it_is_right.
+RIGHT = set("correct theek thik sahi ठीक सही करेक्ट".split())
 NO = set("no nope not don't dont do'nt never wait stop but change changed instead actually cancel wrong different "
          "another other later maybe think hold nahi nahin mat ruko "
          "नहीं नही मत नो रुको रुकिए रुकिये ठहरिए लेकिन मगर पर परंतु किंतु बदल बदलो बदलना बदलिए बदलकर चेंज कैंसल कैंसिल रद्द "
@@ -1495,7 +1498,7 @@ NO = set("no nope not don't dont do'nt never wait stop but change changed instea
 # Words that change nothing. A word on none of these lists (a date, a number, a room) means: ask again.
 FILLER = set("please thank thanks you it's its it that that's is the this my booking room go ahead and do i would like to "
              "want for me all right fine good great perfect absolutely definitely of course hello sir madam ma'am um uh oh "
-             "kar dijiye do hai theek sahi "
+             "kar dijiye do hai "
              "कर दो दें दे दीजिए दीजिये करिए करिये कीजिए कीजिये करो करें है हैं हो सब यह ये इसे इसको मेरी मेरा बुकिंग कमरा रूम प्लीज़ प्लीज कृपया "
              "धन्यवाद शुक्रिया थैंक यू थैंक्यू मैडम सर तो बहुत अच्छा एकदम रहेगा".split())
 
@@ -1510,7 +1513,22 @@ def simplified(words: set[str]) -> set[str]:
     return {part for word in words for part in plain_words(word)}
 
 
-YES, NO, FILLER = simplified(YES), simplified(NO), simplified(FILLER)
+YES, RIGHT, NO, FILLER = simplified(YES), simplified(RIGHT), simplified(NO), simplified(FILLER)
+IS_RIGHT = simplified({"है", "हैं", "रहेगा", "hai"})  # ठीक है, सही रहेगा
+BEFORE_RIGHT = simplified(set("is that's it's all absolutely perfect यह ये सब बुकिंग एकदम तो".split()))  # that's correct, सब ठीक
+AFTER_RIGHT = simplified(set("thank thanks sir madam ma'am धन्यवाद शुक्रिया थैंक थैंक्यू सर मैडम".split()))
+
+
+def says_it_is_right(words: list[str], i: int) -> bool:
+    """Is words[i] ("correct", "ठीक") a yes, as in "that's correct"? Not in "please correct it" or "ठीक कर दीजिए"."""
+    before, after = words[i - 1] if i else "", words[i + 1:]
+    if after and after[0] in IS_RIGHT:
+        return True
+    if before and before not in YES | RIGHT | BEFORE_RIGHT | IS_RIGHT:
+        return False  # please correct, to correct, इसे ठीक
+    if not after or after[0] in YES | RIGHT | AFTER_RIGHT:
+        return True
+    return after[0] in ("please", "go") and any(w in YES or w == "ahead" for w in after)  # correct, please book it
 
 
 def yes_or_no(text: str) -> str:
@@ -1518,9 +1536,13 @@ def yes_or_no(text: str) -> str:
     words = plain_words(text)
     if any(w in NO for w in words):
         return "no"
-    if "?" in text or not any(w in YES for w in words):
+    if "?" in text or words[:1] == ["is"] or words[:2] in (["do", "you"], ["do", "i"], ["would", "you"]):
+        return "unclear"  # a question, even when the question mark is lost
+    if not all(w in YES or w in RIGHT or w in FILLER for w in words):
         return "unclear"
-    return "yes" if all(w in YES or w in FILLER for w in words) else "unclear"
+    if not all(says_it_is_right(words, i) for i, w in enumerate(words) if w in RIGHT):
+        return "unclear"  # "please correct it": ask again
+    return "yes" if any(w in YES or w in RIGHT for w in words) else "unclear"
 
 
 # ---------------------------------------------------------------------------

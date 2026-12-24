@@ -106,7 +106,7 @@ The `tools` folder holds files the cookbooks share:
 
 ## Pick a cookbook
 
-"Needs" tells you what you'll need besides Python and a Gnani key. "Evon" uses the same Gnani key, so it needs nothing extra. Each cookbook's README also shows how to run it without Evon.
+"Needs" tells you what you'll need besides Python and a Gnani key. "Evon" uses the same Gnani key, so it needs nothing extra. Most of the cookbooks that use Evon can also run without it: their READMEs show the flag or sample file. Cookbooks 46 to 57 need Evon for a real run (57 only to translate; `--no-translate` skips it), and so do 66 and 67. Without it, 46 to 57 only have a free preview, `--dry-run`, where the AI's answers are made up.
 
 ### Make audio from text (Timbre 3 only)
 
@@ -335,7 +335,7 @@ Good to know:
 - **The model must support JSON mode,** and tool calling for [cookbook 28](28-clinic-appointment-booking).
 - **The prompts were tuned on Evon,** including for Hindi and other Indian languages. Check the first results from another model carefully.
 - **Token counts and costs** in each README are Evon's. Other models count differently.
-- **Every cookbook also runs without any AI model.** Each README shows the flag or sample file to use.
+- **Most cookbooks also run without an AI model.** Their READMEs show the flag or sample file to use. Cookbooks 46 to 57 don't, apart from `--no-translate` in 57: their `--dry-run` is only a preview with made-up answers. The free tests of 66 and 67 replay saved Evon answers, but their real calls need a model.
 
 ## Good habits
 

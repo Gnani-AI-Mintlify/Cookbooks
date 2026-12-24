@@ -51,7 +51,7 @@ It is built for a sports app that streams district T20 matches with no TV commen
 | 2. **Writes the line** | An ordinary ball gets one of your fixed lines. A four, a six, a wicket or the winning ball goes to Evon, which writes one excited line. If Evon's line is wrong twice, the fixed line is used. | **Evon**, Gnani's AI writing model |
 | 3. **Speaks it** | The commentator says the line. After a wicket, each over and the result, a second voice, the scorer, reads the exact score. | **Timbre 3**, Gnani's text-to-speech service (it turns written text into speech) |
 
-**Numbers are never left to the AI.** The scorer says every score from a fixed table of Hindi number words ("एक सौ छप्पन रन, सात विकेट"), and an Evon line with a number in it is rejected, so a listener never hears a wrong score.
+**The score is never left to the AI.** The scorer says every score from a fixed table of Hindi number words ("एक सौ छप्पन रन, सात विकेट"). An Evon line with a digit or a Hindi number word in it is rejected, in every common spelling, and so is a line that says the match is won when it isn't.
 
 **You get** a clip for every ball, all the clips joined in one file, and a log of every line. Most balls are ready in under 2 seconds, and a wicket in about 3, long before the next ball.
 
@@ -332,7 +332,7 @@ Saved commentary.wav (82 s), commentary.json, evon_lines.json and 16 clips to ou
 | `2.5s` | How long it took from the ball arriving to the audio being ready: Evon's writing plus Timbre's speaking. |
 | `note: ...` | Evon's line failed a check twice, so the fixed line was spoken. The reason follows. |
 
-Three of the four big moments got an Evon line, and the four at 19.2 fell back to the fixed line because Evon said "चार" (four) twice. Every ordinary ball was ready in under 2 seconds and every big moment in under 3. The scores are all correct, because they come from the program. **Evon's lines can still get the match situation wrong.** At 20.1 it added "अब मैच बराबरी पर है" ("the match is level now"), with 6 still needed from 5 balls. The checks catch the facts that matter most (out or not out, four or six, won, and any number), not every opinion; see [Before it airs](#before-it-airs). Evon's wording changes on every run, so yours will differ.
+Three of the four big moments got an Evon line, and the four at 19.2 fell back to the fixed line because Evon said "चार" (four) twice. Every ordinary ball was ready in under 2 seconds and every big moment in under 3. The scores are all correct, because they come from the program. **Evon's lines can still get the match situation wrong.** At 20.1 it added "अब मैच बराबरी पर है" ("the match is level now"), with 6 still needed from 5 balls. The checks catch the facts that matter most (out or not out, four or six, won or lost, and numbers), not every opinion; see [Before it airs](#before-it-airs). Evon's wording changes on every run, so yours will differ.
 
 ### Step 6: Listen to your result
 
@@ -349,7 +349,7 @@ Open this cookbook's folder (`37-live-cricket-commentary`) in File Explorer (Mac
 
 ### Step 7 (optional): Run it without Evon
 
-To hear the real voices without paying for Evon, add `--no-llm`. Timbre runs for real, but the big moments use Evon's lines saved in [sample_evon_lines.json](sample_evon_lines.json), and any big moment without a saved line gets your fixed line.
+To hear the real voices without paying for Evon, add `--no-llm`. Timbre runs for real, but the big moments use Evon's lines saved in [sample_evon_lines.json](sample_evon_lines.json), and any big moment without a saved line that fits gets your fixed line.
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -484,7 +484,7 @@ python dry_run.py commentate_match.py --match my_match.json --balls my_balls.jso
 python3 dry_run.py commentate_match.py --match my_match.json --balls my_balls.json --no-llm --out out/test_mine
 ```
 
-This checks every voice, player, line, tag and ball, and plays the score through, without sending anything. Big moments use your fixed lines, unless a ball id matches one in [sample_evon_lines.json](sample_evon_lines.json); to avoid that, add `--replay none.json` (a file that doesn't exist), so only your fixed lines are used.
+This checks every voice, player, line, tag and ball, and plays the score through, without sending anything. Big moments use your fixed lines. The sample's saved Evon lines are only used for the sample match, because they name the sample's players. To replay the lines Evon wrote for your own match, add `--replay` and the `evon_lines.json` from that run.
 
 #### Run your own match
 
@@ -610,6 +610,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `note: Evon's line failed a check: the answer was not one JSON object, so the fixed line was used` | Evon's reply twice wasn't in the form the program asked for. | Nothing. The match carries on with the fixed line. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
 | `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Or use `--no-llm` ([Step 7](#step-7-optional-run-it-without-evon)). |
+| `note: the saved line doesn't fit this ball: ...` | With `--no-llm`, a saved Evon line names another player or says something that didn't happen on this ball. The fixed line was spoken. | Nothing, or use the `evon_lines.json` from a run of this same match. |
 | `Error: Missing field 'X' in an input file. Check that file for a missing or misspelled name.` | A field a ball needs (`id`, `bowler`, `batter`, `runs`, or `how` in `out`) is missing, or a fixed line has a word in curly brackets the program doesn't know, such as `{Batter}` instead of `{batter}`. | Compare your file with [Write the ball-by-ball feed](#write-the-ball-by-ball-feed) or [The fixed lines](#the-fixed-lines-say). |
 | `Error: match.json needs a 'target' field.` | A setting is missing from [match.json](match.json). | Add the field it names. See [The settings at the top](#the-settings-at-the-top). |
 | `Error: match.json needs a voice for the scorer in "voices".` | One of the two voices is missing. | Add both `commentator` and `scorer` under `voices`. |
@@ -664,7 +665,7 @@ Reading it left to right:
 1. **Ball from the feed**: one entry from [balls.json](balls.json), or from your scoring app.
 2. **Score kept by the program**: runs, balls and wickets are added up, so every number is exact.
 3. **Big moment?** A four, a six, a wicket or the winning ball goes to Evon; anything else gets a fixed line from [match.json](match.json).
-4. **Checks pass?** Evon's line must name the batter, use the right word for what happened (चौका, छक्का, आउट, जीत), not say "out" when nobody is out, and say no numbers. It gets one second chance, then the fixed line is used.
+4. **Checks pass?** Evon's line must name the batter, use the right word for what happened (चौका, छक्का, आउट, जीत), not say "out" when nobody is out, not call a four a six, not say anyone has won or lost before the winning ball ("दिल जीत लिया", won hearts, is fine), and say no numbers. It gets one second chance, then the fixed line is used.
 5. **Timbre 3 commentator voice** speaks the line.
 6. **Wicket, end of over or result?** Only then does the **scorer voice** read the score in number words.
 7. **Clips, commentary.wav, commentary.json** are saved in the `out` folder.
@@ -687,6 +688,7 @@ The main pieces:
 | `load_match()`, `load_balls()`, `check_feed()` | Read and check both files, fill every fixed line with dummy values to catch unknown `{fields}`, and play the feed through `Score` to catch balls after the result. |
 | `Score`, `kind_of()` | The chase state, and the kind of each ball: `dot`, `runs`, `wide`, `no_ball`, `four`, `six`, `wicket` or `win`. |
 | `SYSTEM`, `ask_evon()`, `check_line()`, `evon_line()` | Ask Evon for one JSON line, check it, ask once more with what to fix, and raise `EvonSkipped` when it can't be used. |
+| `number_key()`, `number_words()`, `says()` | Match number words however they are spelled (पाँच/पांच, पंद्रह/पन्द्रह), and find a fact word at the start of a word. |
 | `connect_evon()`, `load_replay()` | The Evon client from `.env`, or the saved lines for `--no-llm`. |
 | `Commentator` | `on_ball()` updates the score, gets the line from `line_for()` (fixed, saved or Evon, with `evon_info()` building what Evon is told), speaks it, adds the scorer's update, and times it. `fields()` builds the `{batter}`, `{runs}`, `{need}`… values for the fixed lines from the score. |
 | `join_clips()`, `print_entry()`, `main()` | Join the clips into `commentary.wav`, print one line per clip, write the log, and the command-line options. |
@@ -720,7 +722,10 @@ Evon's settings come from `.env`: `LLM_BASE_URL` and `LLM_MODEL` (needed unless 
 ```python
 if kind not in self.match["evon_for"]:
     return self.fixed(kind, ball), "fixed", ""
-if bid in self.replay:
+if bid in self.replay:  # a saved line must fit this ball: ids such as 19.4 come up in every match
+    problem = check_line(self.replay[bid], self.evon_info(ball, kind, before, result), self.match, [])
+    if problem:
+        return self.fixed(kind, ball), "fixed", f"the saved line doesn't fit this ball: {problem}"
     return self.replay[bid], "saved", ""
 if self.llm is None:
     return self.fixed(kind, ball), "fixed", ""
@@ -775,7 +780,7 @@ The outputs are listed in [Step 6](#step-6-listen-to-your-result). Clips are mon
 | `--balls` | `balls.json` | The ball-by-ball feed |
 | `--out` | `out` | Where to save the clips and the log |
 | `--llm` / `--no-llm` | `--llm` | `--no-llm` replays `--replay` (and fixed lines for any other big moment) instead of asking Evon (free) |
-| `--replay` | `sample_evon_lines.json` | The saved Evon lines used by `--no-llm`. A missing file means fixed lines only |
+| `--replay` | `sample_evon_lines.json` for the sample match, none for your own | The saved Evon lines used by `--no-llm`. A saved line that doesn't fit its ball is replaced by the fixed line. A missing file means fixed lines only |
 
 Defaults are found next to the script, so it runs from any folder.
 
@@ -820,7 +825,7 @@ Other Gnani cookbooks that build on this one:
 - **Can AI do live cricket commentary in Hindi?** Yes. Gnani's Evon writes the lines for fours, sixes, wickets and the win, and Gnani Timbre 3 text-to-speech speaks every ball, usually within 3 seconds of the ball arriving.
 - **Do I need to know how to code?** No. You copy and paste the commands in Steps 1 to 5, and write your match and its ball-by-ball feed in two settings files.
 - **How much does it cost?** The sample's two overs cost about ₹1.90: Gnani Timbre 3 charges ₹18 per 10,000 characters, and Evon under ₹0.16. A full 20-over innings is about 9,000 characters, about ₹16 for the voice plus a few paise per Evon line.
-- **Can the AI say the wrong score?** No. Every number is said by the scorer voice from fixed Hindi number words, and any Evon line with a number in it is rejected.
+- **Can the AI say the wrong score?** The score is always said by the scorer voice from fixed Hindi number words, never by the AI. An Evon line with a digit or a Hindi number word in it is rejected. For other languages, add the number words to `NUMBERS` first; until then only digits are caught.
 - **Which Timbre 3 voices are female?** Shivani, Lakshmi, Kalpana, Chetana, Vasudha, Riyaa and Tarika. The sample's scorer is Shivani; the commentator is Harshad, a male voice.
 - **Which languages work?** Hindi in Hindi script is tested. Other Indian languages that Timbre 3 speaks, like Marathi or Tamil, should work but are not tested; see [Which languages does this work with?](#which-languages-does-this-work-with)
 - **How do I call the Timbre 3 API from my own code?** See [Call the Gnani Timbre 3 API from Python](#call-the-gnani-timbre-3-api-from-python).
@@ -852,6 +857,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import wave
 from pathlib import Path
 
@@ -1272,6 +1278,7 @@ SYSTEM = (
     "- Keep every fact from the JSON: who batted, who bowled, who took the catch, whether it was out, "
     "whether it was a four or a six, whether the match is won. You may describe the shot and the crowd in general words. "
     "Don't say who is ahead or how close the match is; the scorer does that.\n"
+    "- Unless match_won is true, never say that anyone has won or lost.\n"
     "- If batter_out is false, nobody is out: never use the words for out, wicket or catch.\n"
     "- Mention the batter by name. Don't repeat words or phrases from the previous lines.\n"
     "- No English letters, quotes, emoji or markdown.\n"
@@ -1284,7 +1291,11 @@ EVON_GAP = 1.1  # seconds between Evon requests: Evon allows about 1 request per
 CHARS_PER_WORD = 9  # Evon is asked for words, not characters: max_line_chars // 9 words
 LAST_EVON = [0.0]  # when the last Evon call went out
 LATIN_RE = re.compile(r"[A-Za-z]")
-DIGIT_RE = re.compile(r"[0-9०-९]")
+DIGIT_RE = re.compile(r"\d")  # 0-9 and the digits of every Indian script
+# Counts that are not in the 0 to 99 table, and short spellings that number_key() leaves alone.
+OTHER_COUNTS = {"hi-IN": "छः छे छ डेढ़ ढाई दर्जन सैकड़ा शतक अर्धशतक पचासा".split()}
+# 'एक' also means 'a' ('एक शानदार शॉट'), so it is only a count right before something the scorer counts.
+ONE_RE = {"hi-IN": re.compile(r"(?<![\u0900-\u097F])एक\s+(?:(?:ही\s+)?(?:रन|गेंद|बॉल|विकेट|ओवर)|और\s+रन)")}
 
 
 class EvonSkipped(Exception):
@@ -1303,10 +1314,32 @@ def parse_json(text: str) -> dict:
         return json.loads(found.group(0))
 
 
+def number_key(word: str) -> str:
+    """One key for the spellings of a Hindi number: पाँच/पांच, पंद्रह/पन्द्रह, बाईस/बाइस, सत्ताईस/सताईस."""
+    word = unicodedata.normalize("NFD", word).replace("\u093c", "")  # the dot in ढ़
+    word = re.sub(r"न्(?=[क-ह])", "ं", word).replace("ँ", "ं")
+    if len(word) < 4:  # too short to loosen: 'नो बॉल' must not count as नौ
+        return word
+    word = re.sub(r"([क-ह])्(?=\1)|ट्(?=ठ)|ठ्(?=ठ)", "", word).replace("ं", "")
+    return word.translate(str.maketrans("ीूैौई", "िुेोइ"))
+
+
 def number_words(language: str) -> set[str]:
-    """Number words Evon must not say. 'एक' stays allowed: it also means 'a' ('एक शानदार शॉट')."""
+    """Keys of the number words Evon must not say. 'एक' is checked apart, by ONE_RE."""
     nums = NUMBERS.get(language)
-    return set(nums["words"][2:]) | {nums["hundred"]} if nums else set()
+    words = [*nums["words"][2:], nums["hundred"], *OTHER_COUNTS.get(language, [])] if nums else []
+    return {number_key(w) for w in words}
+
+
+def says(text: str, words: list[str], whole: bool = False) -> list[str]:
+    """Which of these words the text has, at the start of a word: 'जीत' is in 'जीतने' but not in 'अजीत'."""
+    end = r"(?![\w\u0900-\u0DFF])" if whole else ""
+    return [w for w in words if re.search(rf"(?<![\w\u0900-\u0DFF]){re.escape(w)}{end}", text)]
+
+
+# "Won hearts", "didn't give up" and "close to a win" don't say who won the match.
+NOT_A_RESULT_RE = {"hi-IN": re.compile(r"(?:दिल|दिलों|भरोसा|महफ़िल|महफिल)(?: को| भी)? जीत\S*|हार (?:नहीं|न|ना) मान\S*"
+                                       r"|जीत (?:की|के) (?:ओर|तरफ़|तरफ|क़रीब|करीब|नज़दीक|नजदीक|उम्मीद|उम्मीदें|राह)")}
 
 
 def check_line(line, ball_info: dict, match: dict, previous: list[str]) -> str:
@@ -1328,20 +1361,35 @@ def check_line(line, ball_info: dict, match: dict, previous: list[str]) -> str:
         return "use no English letters"
     if DIGIT_RE.search(plain):
         return "say no numbers"
-    said = set(re.findall(r"[\wऀ-ॿ]+", plain))
-    numbers = sorted(said & number_words(match["language"]))
+    counts = number_words(match["language"])
+    numbers = sorted({w for w in re.findall(r"[\wऀ-ॿ]+", plain) if number_key(w) in counts})
+    one = ONE_RE[match["language"]].search(plain) if match["language"] in ONE_RE else None
+    if one:
+        numbers.append(one.group())
     if numbers:
         return f"say no numbers (you said {', '.join(numbers)})"
     if ball_info["batter"] not in plain and ball_info["batter"].split()[0] not in plain:
         return f"mention the batter {ball_info['batter']}"
     # The facts a listener must never hear wrong: out or not out, four or six, won or not.
-    facts = match["facts"]
+    facts, must = match["facts"], ball_info["must_say"]
+    for name in sorted([*match["players"].values(), match["batting_team"], match["bowling_team"]], key=len, reverse=True):
+        for part in (name, name.split()[0]):  # a player called जीतेंद्र or a team called विजेता is not a result
+            plain = re.sub(rf"(?<![\w\u0900-\u0DFF]){re.escape(part)}(?![\w\u0900-\u0DFF])", " ", plain)
+    if match["language"] in NOT_A_RESULT_RE:
+        plain = NOT_A_RESULT_RE[match["language"]].sub(" ", plain)
+    if "win" not in must:
+        wrong = says(plain, facts["win"]) + says(plain, facts.get("result_words", []), whole=True)
+        if wrong:
+            return f"this ball does not win the match, so say nothing about winning or losing (you said {', '.join(wrong)})"
+    for kind, other in (("four", "six"), ("six", "four")):
+        if kind in must and says(plain, facts[other]):
+            return f"this ball is a {kind}, so don't say {', '.join(says(plain, facts[other]))}"
     if not ball_info["batter_out"]:
         wrong = [w for w in facts["out_words"] if w in plain]
         if wrong:
             return f"nobody is out on this ball, so don't say {', '.join(wrong)}"
-    for kind in ball_info["must_say"]:
-        if not any(w in plain for w in facts[kind]):
+    for kind in must:
+        if not (says(plain, facts[kind]) if kind == "win" else any(w in plain for w in facts[kind])):  # also in रनआउट
             return f"say that it is a {kind}, using one of: {', '.join(facts[kind])}"
     if line in previous:
         return "say something new"
@@ -1510,7 +1558,10 @@ class Commentator:
         bid = str(ball["id"])
         if kind not in self.match["evon_for"]:
             return self.fixed(kind, ball), "fixed", ""
-        if bid in self.replay:
+        if bid in self.replay:  # a saved line must fit this ball: ids such as 19.4 come up in every match
+            problem = check_line(self.replay[bid], self.evon_info(ball, kind, before, result), self.match, [])
+            if problem:
+                return self.fixed(kind, ball), "fixed", f"the saved line doesn't fit this ball: {problem}"
             return self.replay[bid], "saved", ""
         if self.llm is None:
             return self.fixed(kind, ball), "fixed", ""
@@ -1581,9 +1632,9 @@ def connect_evon():
     return OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_api_key(), max_retries=0)
 
 
-def load_replay(path: Path) -> dict:
+def load_replay(path: Path | None) -> dict:
     """Evon's saved lines for --no-llm, keyed by ball id. No file means fixed lines only."""
-    if not path.exists():
+    if path is None or not path.exists():
         return {}
     replay = json.loads(path.read_text(encoding="utf-8"))
     for text in replay.values():
@@ -1610,8 +1661,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out", help="where to save the clips and the log")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
                         help="--no-llm replays --replay (and fixed lines) instead of asking Evon (free)")
-    parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_lines.json")
+    parser.add_argument("--replay", type=Path, help="saved Evon lines for --no-llm, such as out/evon_lines.json "
+                        "(default: the sample's lines for the sample match, none for your own)")
     args = parser.parse_args()
+    own = args.match.resolve() != HERE / "match.json" or args.balls.resolve() != HERE / "balls.json"
+    if args.replay is None and not own:  # the sample's lines name the sample's players
+        args.replay = HERE / "sample_evon_lines.json"
 
     match = load_match(args.match)
     balls = load_balls(args.balls, match)

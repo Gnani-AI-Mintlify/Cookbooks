@@ -241,7 +241,7 @@ You should see something like this (numbers can differ slightly):
   you: I would tell them I cannot take the OTP and that the bank never asks for it.
   coach: (preview) That answer scores 2 out of 5. Add one specific example next time.
   coach: That's the end of the practice. Your overall score is 10 out of 15. Your written feedback is saved.
-Overall 10/15. Written feedback: out/dry-run/interviews/support_executive_20261208-1532.md
+Overall 10/15. Written feedback: out/dry-run/interviews/support_executive_20261208-153210.md
 [dry run] 11 request(s), 679 characters, 33.3 s of audio, 3 LLM call(s), about Rs 1.41 plus LLM tokens
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
 Get your free Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=49-mock-interview-coach , then run the same command without --dry-run.
@@ -265,7 +265,7 @@ python3 interview_coach.py samples/support_executive.json --mic
 
 The first time, it asks for your key. Paste the key from Step 1 and press **Enter**. Nothing shows while you paste, which is normal; on Windows, right-click to paste. It checks the key with Gnani and saves it in a file called `.env` in this folder, so you only do this once. Never share `.env` or upload it to GitHub.
 
-It asks the first question out loud. Answer it, then stay quiet for two seconds so it knows you've finished. After each answer you hear a score and a tip. At the end the written feedback is saved in `out/interviews/`; open the `.md` file to read it.
+It asks the first question out loud. Answer it, then stay quiet for two seconds so it knows you've finished. After each answer you hear a score and a tip. The written feedback is saved in `out/interviews/` after each question, so a practice that stops halfway keeps the answers you already gave. Open the `.md` file to read it.
 
 No microphone? Try the sample answers: `python interview_coach.py samples/support_executive.json --answers samples/answers`.
 
@@ -436,7 +436,7 @@ Yes. Set the interview's language to `hi-IN` and write the questions in Hindi.
 Yes, in its introduction.
 
 **Where is the written feedback?**
-In a Markdown file in `out/interviews/`, one per practice session.
+In a Markdown file in `out/interviews/`, one per practice session. It is updated after every question. If the practice stopped early, the file says "Not finished" and has no overall score.
 
 ---
 

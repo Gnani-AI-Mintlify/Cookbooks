@@ -14,7 +14,7 @@ Your key is asked for once, on the first real run, and saved in .env.
 
     python app.py --simulate --dry-run    # free self-test, no browser or microphone needed
     python app.py                         # start the server, open http://localhost:8790
-    python app.py --allowed-origins https://www.example.com
+    python app.py --allowed-origins https://www.example.com --behind-proxy    # on a public server, see Step 6
 """
 from __future__ import annotations
 
@@ -81,11 +81,19 @@ class Proxy:
         self.lock = threading.Lock()
 
     def allowed(self, origin: str | None) -> bool:
-        return origin is None or origin in self.args.allowed_origins
+        return origin in self.args.allowed_origins  # a browser always names the website on these requests
+
+    def visitor(self, address: str, forwarded: str | None) -> str:
+        """Who is asking, for the rate limit. Behind a web server every request comes from that server's address, so with
+        --behind-proxy use the last address in X-Forwarded-For: the one the web server added. Earlier ones can be made up."""
+        last = (forwarded or "").split(",")[-1].strip()
+        return last if self.args.behind_proxy and last else address
 
     def rate_ok(self, ip: str) -> bool:
         now = time.time()
         with self.lock:
+            for old in [k for k, times in self.hits.items() if now - times[-1] >= 60]:  # visitors who have left
+                del self.hits[old]
             recent = [t for t in self.hits[ip] if now - t < 60]
             recent.append(now)
             self.hits[ip] = recent
@@ -158,7 +166,8 @@ def make_handler(proxy: Proxy):
         def do_POST(self):
             if not proxy.allowed(self.headers.get("Origin")):
                 return self.error(403, "this website is not on the allowed list (--allowed-origins)")
-            if not proxy.rate_ok(self.client_address[0]):
+            forwarded = ",".join(self.headers.get_all("X-Forwarded-For") or [])
+            if not proxy.rate_ok(proxy.visitor(self.client_address[0], forwarded)):
                 return self.error(429, "too many requests; wait a minute")
             size = int(self.headers.get("Content-Length") or 0)
             if size > MAX_AUDIO_BYTES:
@@ -175,6 +184,10 @@ def make_handler(proxy: Proxy):
             except (ValueError, json.JSONDecodeError) as exc:
                 return self.error(400, str(exc))
     return Handler
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the usual 5 is too few when many visitors press Listen at the same moment
 
 
 def simulate(proxy: Proxy, port: int) -> None:
@@ -202,6 +215,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--allowed-origins",
                    help="comma-separated websites allowed to use this proxy (default: the local demo page, on the port you chose)")
     p.add_argument("--rate-limit", type=int, default=60, help="requests per minute per visitor (default 60)")
+    p.add_argument("--behind-proxy", action="store_true",
+                   help="a web server such as Caddy passes requests on to this one: count each visitor by the address it adds")
     p.add_argument("--no-translate", dest="translate", action="store_false", help="read the page as it is, without translating")
     p.add_argument("--simulate", action="store_true", help="run a self-test without a browser or microphone, then stop")
     p.add_argument("--no-browser", action="store_true", help="don't open the demo page automatically")
@@ -217,7 +232,7 @@ def main() -> None:
     args.allowed_origins = [o.strip().rstrip("/") for o in args.allowed_origins.split(",") if o.strip()]
     proxy = Proxy(args)
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(proxy))
+        server = Server(("127.0.0.1", args.port), make_handler(proxy))
     except OSError:
         raise gnani.GnaniError(f"Error: port {args.port} is busy. Close the other program or use --port {args.port + 1}.") from None
     threading.Thread(target=server.serve_forever, daemon=True).start()

@@ -310,6 +310,8 @@ Saved archive.jsonl (14 lines), calls.csv and 3 transcript(s) to out\test_archiv
 
 In a test run, the pretend Prisma sends back the same three-line placeholder transcript for every recording (a short meeting about a "payment API", not your calls). So nothing is found or masked. **That's expected.** What the test does check is your [calls.json](calls.json), every recording, the stereo split and the output files. `Prisma audio: 224.3 s` is what a real run would send.
 
+A `?` instead of a length means the recording isn't a WAV file. The free test can't measure those, so they are left out of the total, and it says so. Your phone or computer shows a file's length if you open it.
+
 **4b. Test the accuracy check:**
 
 **Windows:**
@@ -416,6 +418,8 @@ Open the `out` folder inside this folder, then the `archive` folder. You'll find
 |---|---|---|
 | **archive.jsonl** | The archive: one line per turn, with the masked text and what was found. | Any text editor. Each line is one turn. |
 | **calls.csv** | One row per call: its length, number of turns, amounts, account endings and what was masked. | Double-click to open in Excel. |
+| **calls** (folder) | The program's own copy of each finished, masked call. It is how the program knows what is already done, so leave it there. | You don't need to. |
+| **jobs.json** | The calls sent to Prisma but not collected yet. Usually just `{}`. | You don't need to. |
 | **transcripts** (folder) | `call_01.md` and so on: each call as a masked conversation with times. | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac, to see it formatted). |
 
 Two lines of `out/archive/archive.jsonl` from the run above:
@@ -426,6 +430,8 @@ Two lines of `out/archive/archive.jsonl` from the run above:
 ```
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
+
+**If it stops halfway,** run the same command again. Each call is saved as soon as it is finished, so the internet dropping, or one damaged recording out of fifty, never costs you the rest. The second run sends only the calls that are missing, and collects any that Prisma was still working on without paying again. A call is also sent again if you change its recording, `names`, `language_code`, `channels`, `first_speaker`, or the `keyterms` or `format` at the top. To send everything again on purpose, add `--again`.
 
 **Now search it.** Searching reads only `archive.jsonl`, so it is free and works without the internet. Find every line about NEFT:
 
@@ -660,7 +666,7 @@ python dry_run.py archive_calls.py archive --poll 0 --out out/test_mine
 python3 dry_run.py archive_calls.py archive --poll 0 --out out/test_mine
 ```
 
-This checks every call in [calls.json](calls.json) and every recording, without sending anything, and the `Prisma audio:` line tells you what a real run would cost. Then archive them for real with `python archive_calls.py archive` (Mac: `python3`).
+This checks every call in [calls.json](calls.json) and every recording, without sending anything, and the `Prisma audio:` line tells you how many seconds a real run would send. (Only WAV files can be measured; the program says how many it had to leave out.) Then archive them for real with `python archive_calls.py archive` (Mac: `python3`).
 
 ### Prepare your recordings
 
@@ -764,14 +770,15 @@ Masking uses plain rules, so you can predict exactly what it does:
 | 15 or 16 digits | `[CARD ending 1234]` | |
 | 10 digits starting with 6, 7, 8 or 9 | `[PHONE]` | |
 | 6 digits just after "पिन कोड" or "pin code" | `[PINCODE]` | |
-| 4 to 8 digits soon after "OTP" or "ओटीपी" | `[OTP]` | Also when one speaker asks for the OTP and the other only says the digits. |
+| 4 to 8 digits soon after "OTP" or "ओटीपी" | `[OTP]` | Also when one speaker asks for the OTP and the other only says the digits, even after a pause like "एक मिनट", or in two halves. English digits written in Hindi script ("फोर सेवन वन नाइन") count too. A warning ("OTP किसी को मत बताइए") is not a question, and once the OTP was given, later bills and dates stay readable. |
+| 4 or 5 digits said just after a question about an account, card or phone number | `[NUMBER]` | Half a number is still part of it. |
 | 12 digits, not after "account" | `[AADHAAR]` | |
-| A PAN like `ABCDE1234F`, or an email address | `[PAN]`, `[EMAIL]` | Spaced-out or spoken emails count too: "sunita @ gmail.com", "sunita at the rate gmail dot com". |
+| A PAN like `ABCDE1234F`, or an email address | `[PAN]`, `[EMAIL]` | Spaced-out or spoken ones count too: "ABCDE 1234 F", "ए बी सी डी ई एक दो तीन चार एफ", "sunita @ gmail.com", "sunita dot d at the rate gmail dot com", "सुनीता एट द रेट जीमेल डॉट कॉम". |
 | Any other number of 6 or more digits | `[NUMBER]` | Better masked than guessed. |
-| A word listed in the call's `names` | `[NAME]` | Only the names you list. |
-| An amount (a number followed by रुपये or rupees, or with हज़ार, लाख or thousand in it) | Kept as digits | Amounts are what auditors search for. |
+| A word listed in the call's `names` | `[NAME]` | Only the names you list. "Rohan's", "Mr.Kulkarni", "Kulkarni-ji", "सुनीताजी" and "Rameshbhai" (also -ben and -kumar) count too. |
+| An amount (a number followed by रुपये or rupees, or with हज़ार, लाख or thousand in it) | Kept as digits | Amounts are what auditors search for. "2.5 lakh", "साढ़े तीन लाख", "Rs.500" and "two point five lakh" are understood. Paise are left out of the amount but stay in the text. |
 
-**What it can't do:** mask every way a number can be split across a call, a name you didn't list, a name spelled differently from your list, or a number said in a language other than Hindi or English. **Spot-check the transcripts** before you share the archive, and keep the raw recordings locked away.
+**What it can't do:** turn a rough amount ("कुछ हज़ार", "2-3 lakh") into a figure, so it stays in the text and is not listed as an amount; mask every way a number can be split across a call (such as one digit per turn), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), a name you didn't list, a name spelled differently from your list, a number said in a language other than Hindi or English, or English tens written in Hindi script ("फोर्टी सेवन"). **Spot-check the transcripts** before you share the archive, and keep the raw recordings locked away.
 
 ### Prisma tips for call recordings
 
@@ -815,8 +822,12 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Timbre API returned 401` or `403` | The key is wrong or has expired (only when making sample calls). | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Prisma returned 401: ...` or `403` | Prisma did not accept the key. | Check the key in `.env`, or copy a fresh one from [app.gnani.ai](https://app.gnani.ai). |
 | `Retrying (1 of 3): Prisma returned 429. Waiting 10s.` | Your key is sending requests faster than Prisma allows, often because another program is using the same key. | Nothing. The program waits and tries again by itself. |
-| `Error: Prisma could not transcribe call_01_customer.wav (FAILED): ...` | Prisma could not read one recording. The rest of the line says why. | Play the file to check it isn't empty or damaged, then convert it again ([how](#prepare-your-recordings)). |
-| `Error: 2 Prisma job(s) still running after 900s. Run it again later.` | Gnani was slow to finish. | Run it again later, or add `--timeout 1800` to wait longer. |
+| `NOT ARCHIVED  call_01_customer.wav: Prisma could not transcribe it (FAILED): ...` | Prisma could not read one recording. The rest of the line says why. The other calls are saved. | Play the file to check it isn't empty or damaged, then convert it again ([how](#prepare-your-recordings)) and run the same command: only this call is sent. |
+| `NOT ARCHIVED  call_01_agent.wav: still running after 900s` | Gnani was slow to finish. | Run the same command again later: it collects the call without paying again. Or add `--timeout 1800` to wait longer. |
+| `Error: 1 call(s) were not archived (listed above). The others are saved. ...` | Some calls failed; the `NOT ARCHIVED` lines say which and why. They are not in `archive.jsonl` yet. | Fix what those lines say, then run the same command again. |
+| `Error: Every call is needed for the scores, and these did not finish: ...` | One call failed during `evaluate`. | Run the same command again. It collects the finished ones without paying again. |
+| `3 call(s) already archived, so not sent again.` | These calls are in the archive and nothing about them has changed. | Nothing. To send them again anyway, add `--again`. |
+| `Error: ... holds a real archive, and a free test would write over it.` | You ran `dry_run.py` on the folder with your real archive. | Give the test its own folder, like `--out out/test_mine`. |
 | `Error: Missing field 'language_code' in an input file. Check that file for a missing or misspelled name.` | A field the program needs is missing from [calls.json](calls.json) or [sample_calls.json](sample_calls.json), or is misspelled. | Compare your file with [Each call](#each-call) or [Change the sample calls](#change-the-sample-calls). |
 | `Error: calls.json needs a 'keyterms' field.` | The `keyterms` (or `calls`) list is missing. | Add `"keyterms": []` at the top if you have none. See [The settings in calls.json](#the-settings-in-callsjson). |
 | `Error: calls.json has no calls. Add at least one under "calls".` | The `calls` list is empty. | Add a call, using the [blank template](#a-blank-template-to-start-from). |
@@ -891,9 +902,11 @@ Everything is in one file, [archive_calls.py](archive_calls.py). The main pieces
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes: Timbre requests get a beep as long as the text, and Prisma Batch jobs finish at once with a fixed three-speaker transcript. Runs `archive_calls.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
 | `fold()`, `HINDI_0_99`, `word_kind()`, `piece_value()`, `ends_run()`, `to_digits()` | Number words (Hindi and English) to digits. |
-| `mask_kind()`, `process_turn()` | Amounts, account endings and masking for one turn. |
+| `split_money()`, `join_points()` | "Rs.500", "2.5lakh" and "two point five lakh" into words that `to_digits()` can read. |
+| `join_emails()`, `join_pan()`, `name_pieces()` | Spoken or spaced-out emails and PANs, and names with something attached ("Rohan's"). |
+| `last_ask()`, `mask_kind()`, `process_turn()` | Find the turn that asked for a number, then amounts, account endings and masking for one turn. |
 | `load_calls()`, `split_channels()` | Read and check `calls.json` and every recording; split stereo WAVs into one file per side. |
-| `prisma()`, `prisma_config()`, `run_jobs()`, `to_turns()`, `transcribe_calls()` | Prisma Batch: build each job's config, upload and start every job, poll until all finish, and merge segments into turns. |
+| `prisma()`, `prisma_config()`, `run_jobs()`, `to_turns()`, `transcribe_calls()` | Prisma Batch: build each job's config, upload and start every job, poll until all finish, and merge segments into turns. Each call is handed over as soon as it is complete, and `jobs.json` keeps the ids of the rest. |
 | `archive()`, `evaluate()`, `search()`, `make_sample()`, `main()` | The four commands and the command-line options. |
 
 ### The input
@@ -972,6 +985,8 @@ You get:
 - `out/archive/archive.jsonl`: one masked line per turn, with `call_id`, `turn`, `start`, `end`, `speaker`, `language`, `text`, `amounts`, `account_last4` and `masked`.
 - `out/archive/calls.csv`: one row per call (UTF-8 with BOM, so Excel shows Hindi).
 - `out/archive/transcripts/<call>.md`: masked, time-stamped transcripts.
+- `out/archive/calls/`: one masked JSON file per finished call, with a fingerprint of its recording and settings. A call whose fingerprint hasn't changed isn't sent again.
+- `out/archive/jobs.json`: the ids of Prisma jobs not collected yet.
 - `out/archive/raw/` (only with `--keep-raw`): Prisma's unmasked transcript JSON per file, for debugging. It contains personal data.
 - `out/eval/accuracy.md` and `accuracy.json`: the scores per setting and per call.
 
@@ -988,13 +1003,15 @@ The program has four commands. Type the command name right after `archive_calls.
 | `--out` | `out/archive` | Where to save everything |
 | `--poll` | `10` | Seconds between status checks (the docs ask for 10 or more) |
 | `--timeout` | `900` | Give up waiting after this many seconds |
-| `--keep-raw` | off | Also save Prisma's unmasked transcripts in `raw/` |
+| `--keep-raw` | off | Also save Prisma's unmasked transcripts in `raw/`, for the calls sent in this run |
+| `--again` | off | Send every call again, even if it is already archived. You pay for all of them again |
 
 `evaluate`: score Prisma on the labelled sample under several settings.
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--calls`, `--audio`, `--poll`, `--timeout` | as for `archive` | |
+| `--again` | off | Don't collect jobs left over from a run that stopped early; send everything again |
 | `--labels` | `sample_calls.json` | The correct words and labels for every call |
 | `--settings` | `plain,denoise,keyterms,both` | Which settings to compare |
 | `--out` | `out/eval` | Where to save the report |
@@ -1075,6 +1092,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import math
@@ -1349,10 +1367,11 @@ HINDI_0_99 = (
     "तीस इकतीस/इकत्तीस बत्तीस तैंतीस/तेंतीस चौंतीस/चौतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस/उन्तालीस "
     "चालीस इकतालीस बयालीस/ब्यालीस तैंतालीस/तिरालीस चवालीस/चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास/उन्चास "
     "पचास इक्यावन/इकयावन बावन तिरपन/तिरेपन चौवन/चौव्वन पचपन छप्पन सत्तावन अट्ठावन/अठावन उनसठ "
-    "साठ इकसठ बासठ तिरसठ/तिरेसठ चौंसठ पैंसठ छियासठ सड़सठ/सरसठ अड़सठ उनहत्तर "
+    "साठ इकसठ बासठ तिरसठ/तिरेसठ चौंसठ/चौसठ पैंसठ छियासठ सड़सठ/सरसठ अड़सठ उनहत्तर "
     "सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर/सतत्तर अठहत्तर उन्यासी/उनासी "
     "अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी/अठासी नवासी "
-    "नब्बे इक्यानवे बानवे/बानबे तिरानवे/तिरानबे चौरानवे/चौरानबे पचानवे/पंचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे"
+    "नब्बे इक्यानवे/इक्यानबे बानवे/बानबे तिरानवे/तिरानबे चौरानवे/चौरानबे पचानवे/पंचानवे/पचानबे/पंचानबे छियानवे/छियानबे "
+    "सत्तानवे/सत्तानबे अट्ठानवे/अट्ठानबे/अठानवे/अठानबे निन्यानवे/निन्यानबे"
 ).split()
 ENGLISH_UNITS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
                  "fifteen sixteen seventeen eighteen nineteen").split()
@@ -1368,9 +1387,9 @@ MULTIPLIERS = {fold(w): m for w, m in [("सौ", 100), ("हज़ार", 1000
 FRACTIONS = {fold("डेढ़"): 1.5, fold("ढाई"): 2.5}
 PLUS_PART = {fold("साढ़े"): 0.5, fold("साढे"): 0.5, fold("सवा"): 0.25, fold("पौने"): -0.25}  # साढ़े तीन हज़ार = 3,500
 REPEAT = {"double": 2, "triple": 3, fold("डबल"): 2, fold("ट्रिपल"): 3}
-CURRENCY = {fold(w) for w in ("रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए", "रुपीज़", "rupees", "rupee", "rs", "inr")}
+CURRENCY = {fold(w) for w in ("रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए", "रुपीज़", "रु", "rupees", "rupee", "rs", "inr")}
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
-DIGITS_RE = re.compile(r"₹?(\d[\d,]*)(?:/-)?")
+DIGITS_RE = re.compile(r"₹?(\d[\d,]*(?:\.\d+)?)(?:/-)?")
 PUNCT = ".,!?;:।\"'()[]{}…–—"
 SENTENCE_END = set(".?!।")
 
@@ -1380,7 +1399,8 @@ def word_kind(core: str) -> tuple[str, float] | None:
     key = fold(core)
     digits = DIGITS_RE.fullmatch(key.translate(DEVANAGARI_DIGITS))
     if digits:
-        return "digits", int(digits.group(1).replace(",", ""))
+        number = digits.group(1).replace(",", "")
+        return "digits", float(number) if "." in number else int(number)
     if key in NUMBER_WORDS:
         return "unit", NUMBER_WORDS[key]
     if key in MULTIPLIERS:
@@ -1394,6 +1414,37 @@ def word_kind(core: str) -> tuple[str, float] | None:
     if key == "and":
         return "and", 0
     return None
+
+POINT_WORDS = {fold(w) for w in ("point", "पॉइंट", "पॉइन्ट", "प्वाइंट", "दशमलव")}
+SOME_WORDS = {fold(w) for w in ("कुछ", "कई", "चंद", "few", "some", "several", "many")}  # 'कुछ हज़ार' is not 1,000
+
+
+def split_money(text: str) -> str:
+    """'Rs.500' -> 'Rs 500' and '2.5lakh' -> '2.5 lakh', so the amount is a word of its own."""
+    text = re.sub(r"(?<![A-Za-z\u0900-\u097f])(rs|inr|रु)\.? ?(?=\d)", lambda m: m[1] + " ", text, flags=re.I)
+    return re.sub(r"(?<=\d)(?=(?:rs|rupees?|lakhs?|lac|crores?|thousand|रुपये|रुपए|लाख|हज़ार|हजार|करोड़)(?![A-Za-z]))", " ", text, flags=re.I)
+
+
+def join_points(tokens: list[str]) -> list[str]:
+    """'दो दशमलव पाँच लाख' and 'two point five lakh' -> '2.5 लाख'. Only before a word like lakh or rupees."""
+    out, i = [], 0
+    while i < len(tokens):
+        whole = word_kind(out[-1]) if out and fold(tokens[i]) in POINT_WORDS else None
+        digits, j = "", i + 1
+        while whole and j < len(tokens) and (kind := word_kind(tokens[j])) and (kind[0] == "digits" or kind[0] == "unit" and kind[1] < 10):
+            digits, j = digits + str(int(kind[1])), j + 1
+        following = fold(tokens[j].strip(PUNCT)) if j < len(tokens) else ""
+        if whole and whole[0] in ("unit", "digits") and digits and (following in MULTIPLIERS or following in CURRENCY):
+            value = int(whole[1])
+            out.pop()
+            if out and value < 10 and fold(out[-1]) in ENGLISH_TENS:  # 'twenty two point five'
+                value += ENGLISH_TENS[fold(out.pop())]
+            out.append(f"{value}.{digits}")
+            i = j
+        else:
+            out.append(tokens[i])
+            i += 1
+    return out
 
 
 def is_compound(prev: tuple, word: tuple) -> bool:
@@ -1443,6 +1494,8 @@ def piece_value(words: list[tuple]) -> tuple[str, bool]:
 
 def ends_run(word: dict, nxt: dict) -> bool:
     """A full stop ends a number. A comma does too, except between single digits read out one by one."""
+    if word["decimal"] or nxt["decimal"]:
+        return True
     if set(word["trail"]) & SENTENCE_END:
         return True
     if "," not in word["trail"]:
@@ -1484,7 +1537,7 @@ def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[di
     A single word under 10 is left alone unless next to a currency word, so 'बता दो' stays
     'बता दो' and 'the new one' stays as it is. every_number=True converts those too (for scoring).
     """
-    tokens = text.split()
+    tokens = join_points(split_money(text).split())
     parsed = []
     for tok in tokens:
         core = tok.strip(PUNCT)
@@ -1492,7 +1545,18 @@ def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[di
         trail = tok[len(tok.rstrip(PUNCT)):]
         kind = word_kind(core) if core else None
         parsed.append({"tok": tok, "core": core, "lead": lead, "trail": trail, "key": fold(core),
-                       "kind": kind})
+                       "kind": kind, "decimal": False})
+    for i, p in enumerate(parsed):  # a decimal is a number before "lakh", or as money. "8.5 percent" and "10.30 बजे" stay as said
+        nxt, prev = parsed[i + 1]["key"] if i + 1 < len(parsed) else "", parsed[i - 1]["key"] if i else ""
+        if p["kind"] and p["kind"][0] == "digits" and "." in p["core"] and (nxt not in MULTIPLIERS or p["trail"]):
+            p["decimal"] = True
+            if nxt not in CURRENCY and prev not in CURRENCY and "₹" not in (p["core"] + prev):
+                p["kind"] = None
+        # 'कुछ हज़ार' or '2-3 lakh' is not one thousand or one lakh: leave it as it was said
+        couple = prev == "of" and i > 1 and parsed[i - 2]["key"] in ("couple", "lots", *SOME_WORDS)  # but 'a fee of hundred rupees' is 100
+        vague = prev in SOME_WORDS or couple or prev and not parsed[i - 1]["kind"] and re.search(r"\d", prev) and not parsed[i - 1]["trail"]
+        if p["kind"] and p["kind"][0] == "mult" and vague:
+            p["kind"] = None
     # "and", "double" and "डबल" only count between number words.
     for i, p in enumerate(parsed):
         if p["kind"] and p["kind"][0] in ("and", "repeat"):
@@ -1510,6 +1574,11 @@ def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[di
         j = i  # a run of number words, ended by a full stop or a non-number word
         while j + 1 < len(parsed) and parsed[j + 1]["kind"] and not ends_run(parsed[j], parsed[j + 1]):
             j += 1
+        if parsed[i]["decimal"]:  # '₹1,250.75': the paise stay in the text; the amount is in whole rupees
+            numbers.append({"index": len(words_out), "digits": str(int(parsed[i]["kind"][1])), "amount": True})
+            words_out.append(parsed[i]["core"] + parsed[i]["trail"])
+            i += 1
+            continue
         run = [(p["kind"][0], p["kind"][1], p["key"], p["core"]) for p in parsed[i:j + 1]]
         has_mult = any(w[0] in ("mult", "frac", "half") for w in run)
         pieces, current = [], []
@@ -1555,16 +1624,337 @@ def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[di
 ACCOUNT_WORDS = {fold(w) for w in ("account", "acount", "a/c", "खाता", "खाते", "अकाउंट", "एकाउंट", "अकाउन्ट")}
 OTP_WORDS = {fold(w) for w in ("otp", "ओटीपी")}
 PAN_RE = re.compile(r"[a-z]{5}\d{4}[a-z]")
-EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.\w+")
+EMAIL_RE = re.compile(r"[^@\s]*@[^@\s]*")
 # Transcripts often space an email out or spell it: "sunita @ gmail.com", "sunita at the rate gmail dot com".
-SPACED_EMAIL_RE = re.compile(r"([\w.+-]+) ?(?:@|at the rate|at) ?([\w-]+)((?: ?(?:\.|dot) ?(?:com|in|co|org|net|edu|gov|io))+)(?![\w])",
+SPACED_EMAIL_RE = re.compile(r"(?<![\w.+-])([\w.+-]+) ?(?:@|at the rate) ?([\w-]+)((?: ?(?:\.|dot) ?(?:com|in|co|org|net|edu|gov|io))+)(?![\w])",
                              re.IGNORECASE)
 PINCODE_WORDS = {fold(w) for w in ("कोड", "code", "pincode", "पिनकोड")}
+PAN_DIGITS = {w: str(n) for n, words in enumerate(HINDI_0_99[:10]) for w in words.split("/")}
+PAN_DIGITS.update({w: str(n) for n, w in enumerate(ENGLISH_UNITS[:10])})
+LETTER_NAMES = {hindi: "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] for i, names in enumerate(
+    "ए बी सी डी ई एफ/एफ़ जी एच आई जे के एल एम एन ओ पी क्यू आर एस टी यू वी डब्ल्यू एक्स वाई ज़ेड/जेड/ज़ैड".split()) for hindi in names.split("/")}
+_LETTER = r"(?:[A-Z]|" + "|".join(sorted(LETTER_NAMES, key=len, reverse=True)) + r")"
+_DIGIT = r"(?:\d|" + "|".join(PAN_DIGITS) + r")"
+SPACED_PAN_RE = re.compile(r"(?<!\S)(?:[A-Z]{5}|[A-Z]{3}[ -]?[A-Z]{2}|" + _LETTER + r"(?:[ ,-]+" + _LETTER + r"){4})[ ,-]*" + _DIGIT +
+                           r"(?:[ ,-]*" + _DIGIT + r"){3}[ ,-]*" + _LETTER + r"(?=[\s।,.?!]|$)")
+NAMED_PAN_RE = re.compile(r"((?:\bpan\b|पैन)\D{0,25}?)\b([A-Z]{5}[ -]?\d{4}[ -]?[A-Z])\b", re.I)
+NOT_PAN_RE = re.compile(r"(?:BLOCK|CLASS|FLOOR|PHASE|TOWER|HOUSE|ROUTE|GRADE|MODEL|MARCH|APRIL|INDIA|DELHI|TRAIN|ORDER)\b")
 
 
-def join_emails(text: str) -> str:
-    """Write a spaced-out or spoken email as one word, so it is masked like any other email."""
-    return SPACED_EMAIL_RE.sub(lambda m: f"{m[1]}@{m[2]}" + re.sub(r" ?(?:\.|dot) ?", ".", m[3], flags=re.I), text)
+def one_word_email(said: str) -> str:
+    said = re.sub(r"\s+" + DOT + r"\s+", ".", said, flags=re.I)
+    said = re.sub(r"\s+" + LINE + r"\s+", "_", said, flags=re.I)
+    said = re.sub(r"(?:^|\s+)(?:" + AT_RATE + r"|at|एट|ऐट)\s+", "@", said, flags=re.I)
+    said = re.sub(r"\s+", "", said)
+    return said if "@" in said else said + "@"
+
+
+def join_emails(text: str, asked: str = "") -> str:
+    """Write a spaced-out or spoken email as one word, so it is found like any other email."""
+    for start, end in reversed(spoken_emails(text, asked)):
+        text = text[:start] + one_word_email(text[start:end]) + text[end:]
+    text = SPACED_EMAIL_RE.sub(lambda m: f"{m[1]}@{m[2]}" + re.sub(r" ?(?:\.|dot) ?", ".", m[3], flags=re.I), text)
+    if "@" not in text:
+        for start, end in reversed(half_emails(text, asked)):
+            text = text[:start] + one_word_email(text[start:end]) + text[end:]
+    return text
+
+
+def join_pan(text: str) -> str:
+    """'ABCDE 1234 F' and 'ए बी सी डी ई एक दो तीन चार एफ' -> 'ABCDE1234F'."""
+    def join(m) -> str:
+        if NOT_PAN_RE.match(m[0]):  # 'BLOCK 1234 A' is an address
+            return m[0]
+        return "".join(LETTER_NAMES.get(p) or PAN_DIGITS.get(p) or p for p in re.split(r"[ ,-]+", m[0]))
+    text = NAMED_PAN_RE.sub(lambda m: m[1] + re.sub(r"[ -]", "", m[2]), text)
+    return SPACED_PAN_RE.sub(join, text)
+
+
+def said_digits(word: str) -> str:
+    """'सात' -> '7', 'सैंतालीस' -> '47', '4719' -> '4719', and '' for any other word."""
+    word = word.translate(DEVANAGARI_DIGITS)
+    return word if word.isdigit() else str(NUMBER_WORDS.get(fold(word), ""))
+
+
+# --- how people say an email, a PAN or a code ---
+
+# An email read out: "anita dot sharma at the rate gmail dot com", "राकेश डॉट वर्मा एट द रेट जीमेल डॉट कॉम".
+# Every repeat below is limited, and a word never contains the signs that join words, so odd text can't slow the search down.
+WORD = r"[^\s@।,.?!;:()\[\]\"'’|/_-]+"
+DOT = r"(?:dot|डॉट|डाट|डौट|डोट)"
+LINE = r"(?:underscore|अंडरस्कोर|hyphen|हाइफ़न|हाइफन|dash|डैश)"
+JOIN = r"(?:[._-]{1,3}|\s{1,3}(?:" + DOT + "|" + LINE + r")\s{1,3})"
+AT_RATE = r"(?:(?:at|एट|ऐट|अट)\s{1,3}(?:(?:the|द|दि|दी|डी)\s{1,3})?(?:rate|रेट))"
+MAILBOX = r"(?:gmail|yahoo|hotmail|outlook|rediffmail|जीमेल|जी\s?मेल|याहू|हॉटमेल|आउटलुक|रेडिफमेल|रेडिफ़मेल)"
+AT_SITE_RE = re.compile(r"\s{1,3}(?:(?:the|द|दि|दी|डी)\s|rate|रेट|" + MAILBOX + "|" + WORD + r"\s{1,3}" + DOT + r"\s)", re.I)  # "एट" is "at" before these
+EMAIL_SHAPE_RE = re.compile(r"(?<![^\s(\"'])(?P<local>" + WORD + "(?:" + JOIN + WORD + r"){0,8})(?:\s{1,3}(?P<rate>" + AT_RATE + r")\s{1,3}|\s{0,3}(?P<sign>@)\s{0,3}"
+                            r"|\s{1,3}(?:at|एट|ऐट)\s{1,3})(?P<site>(?:" + MAILBOX + "|" + WORD + ")(?:" + JOIN + WORD + r"){0,6})(?=[\s।,.?!;:)\"']|$)", re.I)
+# Half an email, when the turn before asked for one: "anita dot sharma", then "at the rate gmail dot com".
+HALF_EMAIL_RE = re.compile(r"(?<!\S)(?:(?:" + AT_RATE + r"|at|एट|ऐट|" + WORD + r")\s{1,3})?" + MAILBOX + "(?:" + JOIN + WORD + r"){0,6}(?!\w)"
+                           r"|(?<!\S)" + WORD + r"(?:(?:_|\.(?=[A-Za-z]{2})|\s{1,3}(?:" + DOT + r"|underscore|अंडरस्कोर)\s{1,3})" + WORD + "){1,8}", re.I)
+EMAIL_CUE_RE = re.compile(r"(?:e-?mail|ईमेल|ई-मेल|मेल आईडी|mail id)(?:\s(?:id|address|आईडी|आइडी|एड्रेस))?(?:\s(?:is|है))?[\s:,]{1,3}(?!(?:is|है|id|address|आईडी)\s)"
+                          r"((?:" + WORD + r"\s{1,3}){1,4})$", re.I)
+SITE_ENDS = {"com", "in", "co", "org", "net", "edu", "gov", "io", "info", "biz"}
+# "Pay me at ...", "The rate is at ...": the word before "at" is not half of an address.
+NOT_LOCAL = set("in me us it them him her you i we is am are was were be been now here there today tomorrow back online home office loan rate rates interest "
+                "available buy bought order ordered live lives living stay staying work working look arrive reach reached call visit shop "
+                "shopping meet meeting due open opens closes start starts login account booked price fixed flat house branch store stopped"
+                .split())
+
+
+# English digits that Prisma wrote in Hindi script: "फोर सेवन वन नाइन"
+LOAN_DIGITS = {"जीरो": "शून्य", "वन": "एक", "टू": "दो", "थ्री": "तीन", "थ्रि": "तीन", "फोर": "चार", "फाइव": "पाँच", "फाईव": "पाँच", "सिक्स": "छह",
+               "सेवन": "सात", "सेवेन": "सात", "एट": "आठ", "ऐट": "आठ", "नाइन": "नौ", "नाईन": "नौ"}
+LOAN_REPEATS = {"डबल": 2, "ट्रिपल": 3, "double": 2, "triple": 3}
+
+
+def loan_digit(word: str) -> str:
+    """'फ़ोर' and 'फोर' -> 'चार', and '' for any other word."""
+    return LOAN_DIGITS.get(word.replace("\u095b", "ज").replace("\u095e", "फ").replace("\u093c", ""), "")
+
+
+def loan_digits(text: str, asked: str = "", least: int = 4) -> str:
+    """'फोर सेवन वन नाइन' -> 'चार सात एक नौ', so the rules for Hindi digits find it.
+
+    Only in a run of 4 digits or more (3 after a question, 2 if the answer is nothing else), because एट also means 'at'."""
+    words = list(re.finditer(r"[^\s,।.?!-]+", text))
+    if asked and asked_kinds(asked)[0]:
+        least = 2 if all(loan_digit(w[0]) or said_digits(w[0].lower()) or w[0] in LOAN_REPEATS for w in words) else 3
+    out, pos, i = [], 0, 0
+    while i < len(words):
+        j, count, sure, times = i, 0, False, 1
+        while j < len(words) and (j == i or re.fullmatch(r"[\s,-]{1,3}", text[words[j - 1].end():words[j].start()])):
+            word = words[j][0]
+            digits = said_digits(word.lower())
+            if word in LOAN_REPEATS:
+                times = LOAN_REPEATS[word]
+            elif loan_digit(word) and not (word in ("एट", "ऐट") and AT_SITE_RE.match(text, words[j].end())):
+                count, times, sure = count + times, 1, sure or word not in ("एट", "ऐट")
+            elif digits:
+                count, times = count + len(digits) * times, 1
+            else:
+                break
+            j += 1
+        if sure and count >= least:
+            for w in words[i:j]:
+                if loan_digit(w[0]):
+                    out += [text[pos:w.start()], loan_digit(w[0])]
+                    pos = w.end()
+        i = max(j, i + 1)
+    return "".join(out) + text[pos:]
+
+
+# Words that come before an email but are not part of it: "जी लिखिए राहुल सिंह एट जीमेल डॉट कॉम"
+NOT_IN_EMAIL = set("to on is at it its it's the a my your his id mail email e-mail address write contact send sent mailed and or for from please sure yes yeah ok okay "
+                   "so hello hi sir madam इस को का की के पर से है हैं मेरा मेरी आपका आपकी उनका उनकी ईमेल ई-मेल मेल आईडी आइडी एड्रेस और या तो लिखिए लिखो भेजिए भेज भेजो दीजिए मुझे मैं "
+                   "जी हाँ हां ओके ठीक अच्छा सर मैडम नोट कीजिए ये यह वो वह हैलो नमस्ते".split())
+
+
+def email_start(text: str, start: int, asked: str) -> int:
+    """Where a spoken email really begins: 'rahul dot singh 92 at gmail dot com' begins at rahul, not at 92."""
+    def is_digits(word: str) -> bool:
+        return bool(word.isdigit() or said_digits(word.lower()) or loan_digit(word))
+    for _ in range(12):  # back over digits, and over a word with "dot" or "underscore" after it
+        before = text[max(0, start - 100):start]
+        first = re.match(WORD, text[start:])
+        back = re.search(r"(?<!\S)" + WORD + r"\s{1,3}(?:" + DOT + "|" + LINE + r")\s{1,3}$", before, re.I)
+        if not back and first and is_digits(first[0]):
+            back = re.search(r"(?<!\S)" + WORD + r"(?:[._-]" + WORD + r"){0,4},?\s{1,3}$", before)
+            if back and back[0].strip(" ,").lower() in NOT_IN_EMAIL | NOT_LOCAL:
+                back = None
+        if not back:
+            break
+        start -= len(back[0])
+    cue = EMAIL_CUE_RE.search(text[max(0, start - 120):start])  # "my email is anita sharma at gmail dot com": the whole of it
+    if cue:
+        return start - len(cue[1])
+    # "राहुल सिंह एट जीमेल डॉट कॉम": the words before it too, if an email was asked for or they are all the turn says
+    clause = re.split(r"[।,.?!;:]", text[max(0, start - 200):start])[-1]
+    said = list(re.finditer(r"\S+", clause))
+    words = [w[0].lower() for w in said]
+    take = 0
+    while take < min(6, len(words)) and words[-take - 1] not in NOT_IN_EMAIL | NOT_LOCAL:
+        take += 1
+    if take and ("EMAIL" in asked_kinds(asked)[0] or take == len(words) == 1):
+        start -= len(clause) - said[-take].start()
+    return start
+
+
+def spoken_emails(text: str, asked: str = "") -> list[tuple[int, int]]:
+    """(start, end) of every email in the text, however it was written down."""
+    found, pos = [], 0
+    while m := EMAIL_SHAPE_RE.search(text, pos):
+        local, site = m["local"], m["site"].lower()
+        ends = re.split(r"\s+" + DOT + r"\s+|\.", site)[1:]  # what follows each dot: "com", or "5" in "8.5 percent"
+        real = bool(ends) and all(len(e) > 1 and not re.search(r"\d", e) and not said_digits(e) for e in ends)
+        mailbox = re.match(MAILBOX, site)
+        cue = EMAIL_CUE_RE.search(text[max(0, m.start() - 120):m.start()] + local + " ")
+        if m["rate"] or m["sign"]:
+            good = real or mailbox
+        elif local.split()[-1].lower() in NOT_LOCAL and not cue or not real:
+            good = False
+        elif mailbox or re.search(r"\s" + DOT + r"\s", site):
+            good = True
+        else:  # "at amazon.in" is a website, "anita.sharma at example.com" an email
+            good = ends[-1] in SITE_ENDS and (cue or re.search(r"[\d._-]", local) or m[0].strip() == text.strip(" ।.,?!"))
+        if not good:
+            pos = m.start("site")
+            continue
+        tight = m["sign"] and text[m.start("sign") - 1] != " "  # "sure anita@gmail.com": "sure" is not part of it
+        found.append((m.start() if tight else email_start(text, m.start(), asked), m.end()))
+        pos = m.end()
+    return found
+
+
+def half_emails(text: str, asked: str) -> list[tuple[int, int]]:
+    """(start, end) of the parts of an email said over two turns, if the turn before asked for one."""
+    found = []
+    for m in HALF_EMAIL_RE.finditer(text) if "EMAIL" in asked_kinds(asked)[0] else ():
+        start = max(email_start(text, m.start(), asked), found[-1][1] if found else 0)
+        end = m.end()
+        while (more := re.match(r"\s{1,3}(" + WORD + ")", text[end:end + 40])) and (more[1].isdigit() or said_digits(more[1].lower()) or loan_digit(more[1])):
+            end += more.end()  # "rahul dot singh 92"
+        found.append((start, end))
+    return found
+
+
+# --- which turn asked: "4719" on its own is an OTP only because the agent said "OTP बताइए" ---
+
+ASK_WORDS = [(kind, re.compile(words, re.I)) for kind, words in (
+    ("PINCODE", r"\bpin ?code|पिन ?कोड"),
+    ("OTP", r"\botp\b|\bo\.? ?t\.? ?p\b|ओ ?टी ?पी|पासकोड|passcode|verification code|वेरिफिकेशन कोड|\bpin\b(?! ?code)|(?<!\S)पिन(?!\S)(?! ?कोड)|\bcvv\b|सीवीवी"),
+    ("AADHAAR", r"aadh?aa?r|आधार"),
+    ("PAN", r"\bpan\b|(?<!\S)पैन(?!\S)"),
+    ("EMAIL", r"e-?mail|ईमेल|ई-मेल|मेल आईडी|mail id"),
+    ("ACCOUNT", r"\baccount|a/c|अकाउंट|अकाउण्ट|अकाउन्ट|एकाउंट|खाता|खाते|\bloan\b|लोन"),
+    ("CARD", r"\bcard\b|कार्ड"),
+    ("PHONE", r"mobile|phone|मोबाइल|फ़ोन|फोन|व्हाट्सएप|whatsapp"))]
+# A request, not just a mention. "मैंने OTP बता दिया" is a mention.
+REQUEST_RE = re.compile(r"\btell\b|\bshare|\bgive\b|confirm|provide|\bwhat\b|have your|\bhave the\b|\bneed\b|\benter\b|\bread\b|\bsay\b|please|verify|repeat|\bsend me\b|"
+                        r"बता(?! ?(?:दिया|चुक|रह))|बोलिए|कहिए|दीजिए|दीजिये|दे दो|दे दें|दे सकत|भेजिए|डालिए|लिखवा|पढ़|चाहिए|क्या है|क्या हैं|क्या था|कृपया|प्लीज", re.I)
+SENT_RE = re.compile(r"\bsent\b|received|\bgot\b|\bcome\b|\bget\b|भेजा|भेजी|आया|आई होगी|मिला|गया होगा", re.I)  # "मैंने OTP भेजा है" waits for an answer
+WARNING_RE = re.compile(r"never|don.?t|do not|not (?:to )?(?:share|tell|give|ask)|no ?one|any ?one|anybody|(?<!\S)मत(?!\S)|किसी (?:को|से|के)|किसी और|"
+                        r"नहीं (?:माँग|मांग|पूछ|बता|दे)|(?<!\S)(?:न|ना) (?:बता|दे|दी|कर)", re.I)
+# Then the answer is a count, a date, a name or money, which should stay readable.
+OTHER_QUESTION_RE = re.compile(r"कितन|(?<!\S)कब(?!\S)|तारीख|जन्म|रकम|राशि|किस्त|how (?:many|much|long|old)|\bwhen\b|\bdate\b|birth|amount|salary|instal|"
+                               r"help|मदद|सहायता|your (?:full |good )?name|आपका (?:पूरा |शुभ )?नाम|address|आपका पता|बजट|budget|\bbill\b", re.I)
+CLOSED_RE = re.compile(r"thank|धन्यवाद|शुक्रिया|verified|\bdone\b|वेरिफ\S* हो|हो (?:गया|चुका)", re.I)
+LAST_FOUR_RE = re.compile(r"last|ending|आखिरी|आख़िरी|अंतिम", re.I)  # "कार्ड के आखिरी चार अंक", not the whole card number
+FULL_ANSWER = {"OTP": 4, "CARD": 4, "PINCODE": 6, "ACCOUNT": 8, "PHONE": 10, "AADHAAR": 12}  # digits
+FILLERS = set("जी हाँ हां है हैं और फिर उसके बाद ओके ठीक अच्छा सर मैडम मेरा मेरी ये यह वो वह जो वही नंबर नम्बर नोट कीजिए लिखिए लीजिए सही आया आई मिला मिल गया "
+              "लिखा ओटीपी कोड कार्ड अकाउंट खाता मोबाइल फ़ोन फोन पिन आखिरी आख़िरी अंक "
+              "yes yeah ok okay and then it's its it is the my number sir madam please so ji haan hai right correct otp code card account phone mobile pin last digits".split())
+# A number close to one of these is money, a count, a time, an address or a reference, not a code.
+PLAIN_BEFORE = re.compile(r"(?:₹|rs|rupees|रु|रुपये|रुपए|बैलेंस|balance|बकाया|due|किस्त|emi|ईएमआई|reference|रेफरेंस|रेफ़रेंस|ticket|टिकट|complaint|शिकायत|order|ऑर्डर|"
+                          r"invoice|amount|रकम|राशि|limit|लिमिट|in|since|by|सन|साल|bill|बिल|paid|pay|payment|पेमेंट|भुगतान|transferred|recharge|रिचार्ज|plan|प्लान|"
+                          r"price|cost|कीमत|charges?|चार्ज|fee|fees|फीस|फ़ीस|flat|house|room|gate|shop|flight|train|मकान|फ्लैट|दुकान|रूम|कमरा|"
+                          r"january|february|march|april|may|june|july|august|september|october|november|december|"
+                          r"जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर)", re.I)
+PLAIN_AFTER = re.compile(r"(?:₹|/-|%|:|रुप|रूप|रु$|টাকা|ரூபா|రూపా|ರೂಪಾ|രൂപ|રૂપિ|ਰੁਪ|rupee|rs$|सौ$|हज़ार|हजार|लाख|करोड़|hundred|thousand|lakh|crore|percent|प्रतिशत|परसेंट|"
+                         r"बजे|मिनट|minute|घंट|hour|दिन|days?$|हफ्त|हफ़्त|week|महीन|month|साल|year|तारीख|लोग|people|बार$|times?$|वाल|का$|की$|के$|में$|तक$|से$|am$|pm$|"
+                         r"जन|फर|फ़र|मार्च|अप्रै|मई$|जून$|जुल|अग|सित|अक्टू|नव|दिस|jan|feb|mar|apr|may$|jun|jul|aug|sep|oct|nov|dec)", re.I)
+
+
+def bare(word: str) -> str:
+    return word.strip("।,.?!;:()\"'-").lower()
+
+
+def asked_kinds(said: str) -> tuple[list[str], bool]:
+    """(what a turn asks for, whether it really asks). A mention of an OTP counts too, but only as a weak ask (False).
+
+    "OTP किसी को मत बताइए" is a warning, and "OTP भेजा है। कितनी किस्तें चाहिए?" ends with another question: neither asks."""
+    kinds, strong = [], False
+    for sentence, end in re.findall(r"([^।?!.]+(?:\.(?=\S)[^।?!.]*)*)([।?!.]*)", said):
+        found, last = [], 0
+        for kind, words in ASK_WORDS:
+            spots = list(words.finditer(sentence))
+            if spots:
+                found.append(kind)
+                last = max(last, spots[-1].end())
+        if found:
+            short = len(sentence.split()) <= 5  # "account number?", "और खाता?"
+
+            def requests(part: str) -> bool:
+                return bool(REQUEST_RE.search(part) or short and ("?" in end or re.search(r"number|नंबर|नम्बर", part, re.I)))
+            if not WARNING_RE.search(sentence):
+                asks = requests(sentence) or "OTP" in found and bool(SENT_RE.search(sentence))
+                if asks or "OTP" in found and not CLOSED_RE.search(sentence):
+                    kinds, strong = found, asks
+            else:  # "OTP मुझे बताइए, और किसी को मत बताइए": one part asks
+                parts = re.split(r",| but | and |लेकिन|(?<!\S)और(?!\S)", sentence)
+                if any(any(words.search(p) for _, words in ASK_WORDS) and REQUEST_RE.search(p) and not WARNING_RE.search(p) for p in parts):
+                    kinds, strong = found, True
+        if OTHER_QUESTION_RE.search(sentence, last):
+            kinds, strong = [], False
+    return kinds, strong
+
+
+def last_ask(earlier: list[str]) -> str:
+    """The turn that the next one may be answering. If nothing is still being asked, simply the turn before.
+
+    Looks back past short turns ("एक मिनट", "जी") and digits already given. An ask is over once it was answered in
+    full and the talk went on, so a bill said later is not taken for an OTP."""
+    digits, talk_since, heard = 0, False, set()
+    for n, said in enumerate(reversed(earlier[-8:])):
+        kinds, strong = asked_kinds(said)
+        if kinds and (strong or n == 0):
+            whole_card = kinds == ["CARD"] and not LAST_FOUR_RE.search(said)  # often read out in four pieces
+            over = talk_since and digits >= (16 if whole_card else min(FULL_ANSWER.get(k, 99) for k in kinds))
+            return earlier[-1] if over else said
+        words = loan_digits(said, least=2).split()
+        number = "".join(said_digits(bare(w)) for w in words)
+        given = len(number)
+        if OTHER_QUESTION_RE.search(said) or CLOSED_RE.search(said) or len(words) > 12 and given < len(words) / 2 \
+                or re.search(DOT + r"\s+(?:com|in|कॉम|इन)(?!\w)", said):
+            break  # the talk has moved on
+        if given >= 2:
+            digits += given if number not in heard else 0  # the agent often says each piece back
+            heard.add(number)
+        elif not digits:
+            talk_since = True
+    return earlier[-1] if earlier else ""
+
+
+def answer_kind(words: list[str], start: int, end: int, digits: str, asked: str) -> str:
+    """What the number in words[start:end] is, if the turn answers 'asked'. "" for money, dates, counts and ordinary talk."""
+    kinds, strong = asked_kinds(asked)
+    kinds = [k for k in kinds if k in FULL_ANSWER]
+    if not kinds or not 2 <= len(digits) <= 19:
+        return ""
+    rest = [bare(w) for w in words[:start] + words[end:]]
+    others = sum(bool(w) and w not in FILLERS and not said_digits(w) for w in rest)
+    if others and (not strong or others > 3 or len(digits) < 4) or len(digits) < 4 and not strong:
+        return ""
+    if any(PLAIN_BEFORE.fullmatch(bare(w)) for w in words[max(0, start - 3):start]):
+        return ""
+    if end < len(words) and PLAIN_AFTER.match(words[end].lower().strip("।,.?!")):
+        return ""
+    said = " ".join(words[start:end])
+    if re.search(r"₹|\d[:.%]\d|\d,\d{2,3}(?!\d)|/-", said) or others and len(digits) < 7 and digits.endswith("000"):
+        return ""
+    if re.fullmatch(r"[0-3]?\d[-/.][01]?\d[-/.](?:(?:19|20)\d\d|\d\d)|(?:19|20)\d\d[-/][01]?\d[-/][0-3]?\d", said.strip("।,.?!;:()\"'")):
+        return ""
+    return "OTP" if "OTP" in kinds and len(digits) <= 8 else next((k for k in kinds if k != "OTP"), "OTP")
+
+
+FILLERS |= set(REPEAT)
+
+
+NAME_END_RE = re.compile(r"(?:[-–]?(?:bhai|ben|behen|bhen|kumari|kumar|jee|ji|भाई|बेन|कुमार|जी))?(?:['’]s)?$", re.I)  # Rameshbhai, Kulkarni-ji
+
+
+def name_pieces(word: str, names: set[str]) -> str:
+    """'Mr.Kulkarni' -> 'Mr.[NAME]', 'Rameshbhai' -> '[NAME]bhai', "Rohan's" -> "[NAME]'s". Other words come back unchanged."""
+    def shown(piece: str) -> str | None:
+        end = NAME_END_RE.search(piece)
+        for name, rest in ((piece, ""), (piece[:end.start()], end[0]) if end else (piece, "")):  # Balaji is a whole name
+            if fold(name) in names:
+                return "[NAME]" + rest
+        return None
+    core = word.strip(PUNCT)  # first the whole word, so a name like D'Souza or Anne-Marie stays in one piece
+    if core and shown(core):
+        return word.replace(core, shown(core), 1)
+    return "".join(shown(piece) or piece for piece in re.split(r"([/,.\-–—'’()\"])", word))
 
 
 def near(words: list[str], index: int, vocabulary: set[str], span: int = 8) -> bool:
@@ -1574,15 +1964,17 @@ def near(words: list[str], index: int, vocabulary: set[str], span: int = 8) -> b
 def mask_kind(digits: str, words: list[str], index: int, asked: str = "") -> str | None:
     """Which kind of personal number this is, or None for a number that can stay.
 
-    asked is the turn before, so after "OTP बताइए" a bare "4821" is still an OTP."""
+    asked is the turn before, or the one that asked, so after "OTP बताइए" a bare "4821" is still an OTP."""
+    kind = answer_kind(words, index, index + 1, digits, asked)
     after = words[index + 1] if index + 1 < len(words) else ""
     year = re.fullmatch(r"(?:19|20)\d\d", digits) and after in ("में", "से", "साल", "के")
-    if not digits.endswith("000") and not year:  # "मुझे 5000 भेजने हैं" doesn't answer "OTP बताइए"
+    otp_said = near(words, index, OTP_WORDS, 6)
+    if not digits.endswith("000") and not year:
         before = asked.split()[-12:]
         words, index = before + words, index + len(before)
     if len(digits) == 6 and near(words, index, PINCODE_WORDS, 3):
         return "PINCODE"
-    if near(words, index, OTP_WORDS, 6) and 4 <= len(digits) <= 8:
+    if (kind == "OTP" or otp_said) and len(digits) <= 8 and (kind or len(digits) >= 4):
         return "OTP"
     if len(digits) >= 9 and near(words, index, ACCOUNT_WORDS):
         return "ACCOUNT"
@@ -1592,14 +1984,14 @@ def mask_kind(digits: str, words: list[str], index: int, asked: str = "") -> str
         return "CARD"
     if len(digits) == 10 and digits[0] in "6789":
         return "PHONE"
-    if len(digits) >= 6:
-        return "NUMBER"  # some other long number: mask it rather than guess
+    if len(digits) >= 6 or kind:  # some other long number: mask it rather than guess. Or "98765" after "मोबाइल नंबर बताइए"
+        return "NUMBER"
     return None
 
 
 def process_turn(text: str, names: set[str], asked: str = "") -> dict:
     """Digits for numbers, then amounts, account numbers and masking. Nothing leaves your computer."""
-    words, numbers = to_digits(join_split_digits(join_emails(text)))
+    words, numbers = to_digits(join_split_digits(join_pan(loan_digits(join_emails(text, asked), asked))))
     amounts, accounts, masked = [], [], []
     for num in numbers:
         i, digits = num["index"], num["digits"]
@@ -1623,8 +2015,11 @@ def process_turn(text: str, names: set[str], asked: str = "") -> dict:
         kind = ("NAME" if key in names else "PAN" if PAN_RE.fullmatch(key)
                 else "EMAIL" if EMAIL_RE.fullmatch(core) else None)
         if kind:
-            words[i] = w.replace(core, f"[{kind}]")
+            words[i] = w.replace(core, f"[{kind}]", 1)
             masked.append(kind)
+        elif (shown := name_pieces(w, names)) != w:
+            words[i] = shown
+            masked += ["NAME"] * (shown.count("[NAME]") - w.count("[NAME]"))
     return {"text": " ".join(words), "amounts": amounts, "account_last4": accounts, "masked": masked}
 
 
@@ -1743,33 +2138,65 @@ def prisma_config(settings: dict, call: dict, mono: bool, keyterms: bool, denois
     return config
 
 
-def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float) -> None:
-    """Upload and start every file, then poll until each job finishes. Adds 'doc' to each job."""
+def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float, finished, remember) -> list[str]:
+    """Upload and start every file, then poll until each job finishes.
+
+    finished(job) runs as each transcript arrives (in job['doc']), so one bad file never throws away the others.
+    remember(job) keeps the job's id, so a run that stops early collects it next time instead of paying again.
+    A job that already has a 'job_id' was started by an earlier run. Returns what went wrong, one line per problem."""
+    problems, waiting = [], []
     for job in jobs:
-        with open(job["path"], "rb") as f:
-            made = prisma("post", BATCH_URL, key, files=[
-                ("config", (None, json.dumps(job["config"], ensure_ascii=False), "application/json")),
-                ("files", (job["path"].name, f.read())),  # the extension tells Prisma the format
-            ])
-        job["job_id"] = made["job_id"]
-        prisma("post", f"{BATCH_URL}/{job['job_id']}/start", key)  # a job does nothing until it is started
-    print(f"  Waiting for {len(jobs)} Prisma job(s)...")
-    began, waiting = time.monotonic(), list(jobs)
+        if job.get("job_id"):
+            waiting.append(job)
+            continue
+        try:
+            with open(job["path"], "rb") as f:
+                made = prisma("post", BATCH_URL, key, files=[
+                    ("config", (None, json.dumps(job["config"], ensure_ascii=False), "application/json")),
+                    ("files", (job["path"].name, f.read())),  # the extension tells Prisma the format
+                ])
+            job["job_id"] = made["job_id"]
+            prisma("post", f"{BATCH_URL}/{job['job_id']}/start", key)  # a job does nothing until it is started
+            remember(job)
+        except ValueError as err:
+            problems.append(f"{job['path'].name}: {err}")
+            if "GNANI_API_KEY" in str(err) or "Could not reach" in str(err):  # the rest would fail the same way
+                if not waiting:
+                    raise
+                problems += [f"{later['path'].name}: not sent" for later in jobs[jobs.index(job) + 1:]]
+                break
+            continue
+        waiting.append(job)
+    print(f"  Waiting for {len(waiting)} Prisma job(s)...")
+    began, started = time.monotonic(), len(waiting)
     while waiting:
         for job in list(waiting):
-            status = prisma("get", f"{BATCH_URL}/{job['job_id']}", key)["status"]
-            if status in DONE:
+            try:
+                status = prisma("get", f"{BATCH_URL}/{job['job_id']}", key)["status"]
+                if status not in DONE:
+                    continue
                 files = prisma("get", f"{BATCH_URL}/{job['job_id']}/files", key)["data"]
                 if not files or files[0]["status"] != "COMPLETED":
                     detail = files[0].get("error_message") if files else "no files in the job"
-                    raise ValueError(f"Prisma could not transcribe {job['path'].name} ({status}): {detail}")
+                    raise ValueError(f"Prisma could not transcribe it ({status}): {detail}")
                 job["doc"] = prisma("get", files[0]["transcript_url"], None)  # the link works for 1 hour
-                waiting.remove(job)
+            except ValueError as err:
+                if "Could not reach" in str(err) or " tries" in str(err):  # the job is still running at Gnani: ask again
+                    print(f"  {err} Still waiting for {job['path'].name}.")
+                    continue
+                job["job_id"] = None  # this job is no use: send the recording again next time
+                remember(job)
+                problems.append(f"{job['path'].name}: {err}")
+            else:
+                finished(job)
+            waiting.remove(job)
         if waiting:
             if time.monotonic() - began > timeout:
-                raise ValueError(f"{len(waiting)} Prisma job(s) still running after {timeout:.0f}s. Run it again later.")
+                problems += [f"{job['path'].name}: still running after {timeout:.0f}s" for job in waiting]
+                break
             time.sleep(poll)  # the docs ask for 10 s or more between polls
-    print(f"  {len(jobs)} job(s) finished in {time.monotonic() - began:.0f}s")
+    print(f"  {started - len(waiting)} job(s) finished in {time.monotonic() - began:.0f}s")
+    return problems
 
 
 def to_turns(call: dict, parts: list[dict]) -> list[dict]:
@@ -1800,38 +2227,79 @@ def to_turns(call: dict, parts: list[dict]) -> list[dict]:
     return turns
 
 
-def transcribe_calls(settings: dict, setting_names: list[str], key: str, poll: float, timeout: float,
-                     keep_raw: Path | None = None) -> tuple[dict, float]:
-    """Send every call under each setting. Returns {setting: {call_id: turns}} and the Prisma seconds."""
-    seconds, jobs = 0.0, []
+def fingerprint(*parts) -> str:
+    """Changes when a recording or its settings change. A free test never counts as a real run."""
+    return hashlib.sha1(json.dumps([bool(os.getenv("TIMBRE_DRY_RUN")), *parts], sort_keys=True).encode()).hexdigest()
+
+
+def call_mark(settings: dict, call: dict, name: str) -> str:
+    """The fingerprint of one call under one setting: its recording, what Prisma is asked, and who is who."""
+    audio = hashlib.sha1(call["path"].read_bytes()).hexdigest()
+    return fingerprint(audio, call["roles"], call.get("first_speaker"),
+                       prisma_config(settings, call, not call["stereo"], **SETTINGS[name]))
+
+
+def transcribe_calls(settings: dict, calls: list[dict], setting_names: list[str], key: str, args, finished_call) -> tuple[float, list[str]]:
+    """Send every call under each setting. Returns the Prisma seconds, and what went wrong, one line per problem.
+
+    finished_call(setting, call, turns, parts) runs as soon as a call is complete. The ids of jobs still to be
+    collected are kept in jobs.json, so a run that stops early picks them up next time instead of paying again."""
+    jobs, waiting_for, seconds, unmeasured = [], {}, 0.0, set()
+    dry_run = bool(os.getenv("TIMBRE_DRY_RUN"))
+    args.out.mkdir(parents=True, exist_ok=True)
+    jobs_file = args.out / "jobs.json"
+    started = load_json(jobs_file) if jobs_file.exists() and not args.again and not dry_run else {}
+
+    def save_jobs() -> None:
+        if not dry_run:  # a free test has no real jobs to collect
+            jobs_file.write_text(json.dumps(started, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def remember(job: dict) -> None:
+        started[job["name"]] = {"job_id": job["job_id"], "mark": job["mark"]}
+        if not job["job_id"]:
+            del started[job["name"]]
+        save_jobs()
+
+    def finished(job: dict) -> None:
+        nonlocal seconds
+        call, group = job["call"], waiting_for[job["setting"], job["call"]["id"]]
+        # Prisma bills the length of every file it hears; for non-WAV files, take its own measure.
+        # In a free test nothing was heard, so there is no length to take.
+        if not job["seconds"] and dry_run:
+            unmeasured.add(call["id"])
+        else:
+            job["seconds"] = job["seconds"] or float(job["doc"].get("duration_seconds") or 0)
+            call.setdefault("seconds", job["seconds"])
+        seconds += job["seconds"]
+        if all("doc" in part for part in group):  # a stereo call is complete when both sides are in
+            finished_call(job["setting"], call, to_turns(call, group), group)
+            for part in group:
+                started.pop(part["name"], None)
+            save_jobs()
+
     with tempfile.TemporaryDirectory() as tmp:
-        for call in settings["calls"]:
+        for call in calls:
             parts = split_channels(call, Path(tmp))
             layout = (f"stereo: {call['roles'][0]} left, {call['roles'][1]} right" if call["stereo"]
                       else "mono: Prisma tells the voices apart")
-            length = call.get("seconds") or 0
-            print(f"  {call['path'].name:<14} {length:5.1f} s  {layout}")
+            length = f"{call['seconds']:5.1f}" if "seconds" in call else "    ?"
+            print(f"  {call['path'].name:<14} {length} s  {layout}")
             for name in setting_names:
+                mark = call_mark(settings, call, name)
                 for role, path, secs in parts:
                     config = prisma_config(settings, call, role == "mixed", **SETTINGS[name])
-                    jobs.append({"setting": name, "call": call, "role": role, "path": path, "config": config,
-                                 "seconds": secs})
-        run_jobs(jobs, key, poll, timeout)
-    for job in jobs:  # Prisma bills the length of every file it hears; for non-WAV files, take its own measure
-        job["seconds"] = job["seconds"] or float(job["doc"].get("duration_seconds") or 0)
-        job["call"].setdefault("seconds", job["seconds"])
-        seconds += job["seconds"]
-    results: dict = {name: {} for name in setting_names}
-    for name in setting_names:
-        for call in settings["calls"]:
-            parts = [j for j in jobs if j["setting"] == name and j["call"] is call]
-            results[name][call["id"]] = to_turns(call, parts)
-            if keep_raw:
-                keep_raw.mkdir(parents=True, exist_ok=True)
-                for j in parts:
-                    (keep_raw / f"{j['call']['id']}_{j['role']}.json").write_text(
-                        json.dumps(j["doc"], ensure_ascii=False, indent=2), encoding="utf-8")
-    return results, seconds
+                    job = {"name": f"{name}/{call['id']}/{role}", "setting": name, "call": call, "role": role, "path": path,
+                           "config": config, "seconds": secs, "mark": mark}
+                    if started.get(job["name"], {}).get("mark") == mark:
+                        job["job_id"] = started[job["name"]]["job_id"]
+                        print(f"  {path.name:<14} already sent: collecting it, not paying again")
+                    jobs.append(job)
+                    waiting_for.setdefault((name, call["id"]), []).append(job)
+        problems = run_jobs(jobs, key, args.poll, args.timeout, finished, remember)
+    if unmeasured:
+        print(f"  The length of {len(unmeasured)} call(s) can't be measured in a free test, because only WAV files can be. "
+              "They are not in the total below: a real run costs more than it says.")
+    return seconds, problems
 
 
 def stamp(seconds: float) -> str:
@@ -1848,48 +2316,85 @@ def name_set(call: dict) -> set[str]:
 
 def archive(args) -> None:
     settings = load_calls(args.calls, args.audio)
-    key = TimbreClient().api_key  # same GNANI_API_KEY and the same checks as Timbre
-    print(f"Archiving {len(settings['calls'])} call(s) from {settings['folder'].name} "
+    calls, store = settings["calls"], args.out / "calls"
+    print(f"Archiving {len(calls)} call(s) from {settings['folder'].name} "
           f"(format {settings.get('format', 'codemix')}, keyterms on, denoise on):")
-    results, seconds = transcribe_calls(settings, ["both"], key, args.poll, args.timeout,
-                                        args.out / "raw" if args.keep_raw else None)
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "transcripts").mkdir(exist_ok=True)
-    lines, summary = [], []
-    for call in settings["calls"]:
-        names = name_set(call)
-        md = [f"# {call['id']}", "", f"{settings.get('bank', '')}. Transcribed by Prisma; personal details masked. "
-              "Check against the recording before you rely on it.", ""]
-        found = {"amounts": [], "account_last4": [], "masked": []}
-        turns = results["both"][call["id"]]
+    marks = {call["id"]: call_mark(settings, call, "both") for call in calls}
+    saved = {call["id"]: load_json(store / f"{call['id']}.json") for call in calls if (store / f"{call['id']}.json").exists()}
+    dry_run = bool(os.getenv("TIMBRE_DRY_RUN"))
+    if dry_run and any(not item.get("test") for item in map(load_json, store.glob("*.json"))):
+        raise ValueError(f"{args.out} holds a real archive, and a free test would write over it. Give the test its own "
+                         "folder, like --out out/test_mine.")
+    new = [call for call in calls if args.again or dry_run or saved.get(call["id"], {}).get("mark") != marks[call["id"]]]
+    if len(new) < len(calls):
+        print(f"  {len(calls) - len(new)} call(s) already archived, so not sent again. Add --again to send every call again.")
+        if args.keep_raw:
+            print("  --keep-raw saves the raw transcripts of newly sent calls only.")
+    done_now, seconds, problems = {}, 0.0, []
+
+    def finished_call(_, call: dict, turns: list[dict], parts: list[dict]) -> None:
+        """Mask one call and save it at once, so a later problem never costs a finished call."""
+        names, lines = name_set(call), []
+        found: dict = {"amounts": [], "account_last4": [], "masked": []}
+        said = [turn["text"] for turn in turns]
         for n, turn in enumerate(turns, 1):
-            done = process_turn(turn["text"], names, turns[n - 2]["text"] if n > 1 else "")
-            line = {"call_id": call["id"], "turn": n, "start": round(turn["start"], 2), "end": round(turn["end"], 2),
-                    "speaker": turn["speaker"], "language": turn["language"] or call["language_code"], **done}
-            lines.append(line)
+            done = process_turn(turn["text"], names, last_ask(said[:n - 1]))
+            lines.append({"call_id": call["id"], "turn": n, "start": round(turn["start"], 2), "end": round(turn["end"], 2),
+                          "speaker": turn["speaker"], "language": turn["language"] or call["language_code"], **done})
             for field in found:
                 found[field] += done[field]
-            md.append(f"**[{stamp(turn['start'])}] {turn['speaker']}:** {done['text']}")
-            md.append("")
-            print(f"  {call['id']}  {stamp(turn['start'])}  {turn['speaker']:<9} {done['text'][:70]}")
         counts = {k: found["masked"].count(k) for k in dict.fromkeys(found["masked"])}
-        masked = ", ".join(f"{k} {v}" for k, v in counts.items()) or "nothing"
-        amounts = ", ".join(str(a) for a in dict.fromkeys(found["amounts"])) or "none"
-        accounts = ", ".join(dict.fromkeys(found["account_last4"])) or "none"
-        print(f"  {call['id']}  amounts {amounts} | account ending {accounts} | masked {masked}")
-        summary.append({"call_id": call["id"], "seconds": round(call.get("seconds", 0), 1),
-                        "turns": len(results["both"][call["id"]]), "amounts": " ".join(str(a) for a in dict.fromkeys(found["amounts"])),
-                        "account_last4": " ".join(dict.fromkeys(found["account_last4"])),
-                        "masked": " ".join(f"{k}:{v}" for k, v in counts.items())})
-        (args.out / "transcripts" / f"{call['id']}.md").write_text("\n".join(md), encoding="utf-8")
+        summary = {"call_id": call["id"], "seconds": round(call["seconds"], 1) if "seconds" in call else "",
+                   "turns": len(turns), "amounts": " ".join(str(a) for a in dict.fromkeys(found["amounts"])),
+                   "account_last4": " ".join(dict.fromkeys(found["account_last4"])),
+                   "masked": " ".join(f"{k}:{v}" for k, v in counts.items())}
+        if args.keep_raw:
+            (args.out / "raw").mkdir(parents=True, exist_ok=True)
+            for part in parts:
+                (args.out / "raw" / f"{call['id']}_{part['role']}.json").write_text(
+                    json.dumps(part["doc"], ensure_ascii=False, indent=2), encoding="utf-8")
+        store.mkdir(parents=True, exist_ok=True)
+        saved[call["id"]] = done_now[call["id"]] = {"mark": marks[call["id"]], "test": dry_run, "summary": summary, "lines": lines}
+        (store / f"{call['id']}.json").write_text(json.dumps(saved[call["id"]], ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if new:
+        key = TimbreClient().api_key  # same GNANI_API_KEY and the same checks as Timbre
+        seconds, problems = transcribe_calls(settings, new, ["both"], key, args, finished_call)
+
+    ready = [call for call in calls if saved.get(call["id"], {}).get("mark") == marks[call["id"]]]
+    if not ready:  # nothing to write, so leave any earlier archive as it is
+        raise ValueError("No call was archived. " + " | ".join(problems))
+    (args.out / "transcripts").mkdir(parents=True, exist_ok=True)
+    lines, summaries = [], []
+    for call in ready:
+        item, name = saved[call["id"]], call["id"]
+        lines += item["lines"]
+        summaries.append(item["summary"])
+        md = [f"# {name}", "", f"{settings.get('bank', '')}. Transcribed by Prisma; personal details masked. "
+              "Check against the recording before you rely on it.", ""]
+        for line in item["lines"]:
+            md += [f"**[{stamp(line['start'])}] {line['speaker']}:** {line['text']}", ""]
+            if name in done_now:
+                print(f"  {name}  {stamp(line['start'])}  {line['speaker']:<9} {line['text'][:70]}")
+        if name in done_now:
+            s = item["summary"]
+            print(f"  {name}  amounts {s['amounts'].replace(' ', ', ') or 'none'} | "
+                  f"account ending {s['account_last4'].replace(' ', ', ') or 'none'} | "
+                  f"masked {s['masked'].replace(' ', ', ').replace(':', ' ') or 'nothing'}")
+        (args.out / "transcripts" / f"{name}.md").write_text("\n".join(md), encoding="utf-8")
     with open(args.out / "archive.jsonl", "w", encoding="utf-8") as f:
         f.writelines(json.dumps(line, ensure_ascii=False) + "\n" for line in lines)
     with open(args.out / "calls.csv", "w", newline="", encoding="utf-8-sig") as f:  # -sig: Excel shows Hindi
-        writer = csv.DictWriter(f, fieldnames=list(summary[0]))
+        writer = csv.DictWriter(f, fieldnames=list(summaries[0]))
         writer.writeheader()
-        writer.writerows(summary)
-    print(f"Saved archive.jsonl ({len(lines)} lines), calls.csv and {len(summary)} transcript(s) to {args.out}. "
+        writer.writerows(summaries)
+    print(f"Saved archive.jsonl ({len(lines)} lines), calls.csv and {len(summaries)} transcript(s) to {args.out}. "
           f"Prisma audio: {seconds:.1f} s. Billable characters: 0")
+    if problems:
+        for problem in problems:
+            print(f"  NOT ARCHIVED  {problem}")
+        raise ValueError(f"{len(calls) - len(ready)} call(s) were not archived (listed above). The others are saved. "
+                         "Run the same command again: it sends only what is missing.")
 
 
 # ---------------------------------------------------------------------------
@@ -1923,7 +2428,12 @@ def evaluate(args) -> None:
         raise ValueError(f"--settings takes a comma-separated list of: {', '.join(SETTINGS)}.")
     key = TimbreClient().api_key
     print(f"Measuring {len(settings['calls'])} call(s) under {len(names)} setting(s): {', '.join(names)}")
-    results, seconds = transcribe_calls(settings, names, key, args.poll, args.timeout)
+    results: dict = {name: {} for name in names}
+    seconds, problems = transcribe_calls(settings, settings["calls"], names, key, args,
+                                         lambda name, call, turns, _: results[name].update({call["id"]: turns}))
+    if problems:
+        raise ValueError("Every call is needed for the scores, and these did not finish: " + " | ".join(problems)
+                         + ". Run the same command again.")
 
     report = {}
     for name in names:
@@ -1943,7 +2453,7 @@ def evaluate(args) -> None:
                     terms += 1
                     hits += t in hyp_flat
             said = [t["text"] for t in results[name][call["id"]]]
-            done = [process_turn(text, name_set(call), before) for text, before in zip(said, ["", *said])]
+            done = [process_turn(text, name_set(call), last_ask(said[:i])) for i, text in enumerate(said)]
             found_amounts = {a for d in done for a in d["amounts"]}
             found_accounts = {a for d in done for a in d["account_last4"]}
             found_masked = {m for d in done for m in d["masked"]}
@@ -2138,6 +2648,7 @@ def main() -> None:
         c.add_argument("--out", type=Path, default=HERE / "out" / out)
         c.add_argument("--poll", type=float, default=10, help="seconds between status checks")
         c.add_argument("--timeout", type=float, default=900, help="give up waiting after this many seconds")
+        c.add_argument("--again", action="store_true", help="send every call again, even if it was already sent")
         if name == "archive":
             c.add_argument("--keep-raw", action="store_true", help="also save Prisma's unmasked transcripts in raw/")
         else:

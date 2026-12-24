@@ -376,7 +376,7 @@ Here is one search from `results.json`:
 }
 ```
 
-`top` is each product's score from 0 to 1. Sunita said the brand and "आटा" but not "चक्की", so the atta scores 0.82, not 1. "पाँच किलो वाला" (the five-kilo one) is left out of the match, because sizes and words like "वाला" don't name a product. Every other product scores 0, so there is no doubt. A product needs 0.6 to be offered.
+`top` is each product's score from 0 to 1. Sunita said the brand and "आटा" but not "चक्की", so the atta scores 0.82, not 1. "पाँच किलो वाला" (the five-kilo one) is left out of the score, because sizes and words like "वाला" don't name a product. A size is only used to choose between products that match equally well, such as the 5 kg and 10 kg packs of one atta. Every other product scores 0, so there is no doubt. A product needs 0.6 to be offered.
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
@@ -654,6 +654,7 @@ If you make a typo like `<wisper>`, the program stops and tells you **before any
 - **Keep the short-command settings.** A search is two to five words. Ending a search after 300 milliseconds of quiet (`x-min-silence-ms`) gave words back about 0.64 seconds after each shopper stopped. The default, 500 milliseconds, waits a fifth of a second longer before it closes each search.
 - **Expect English words in English letters, and sometimes not.** In `codemix`, "Sparkleen detergent powder" and "mobile का charger" came back in English letters, but without keyterms the same charger search came back as "मोबाइल का चार्जर". The match handles both, so you don't need to list both spellings.
 - **Brands that sound like Hindi words get split.** "Shuddhika" came back as "शुद्धी का" (Shuddhi's) without keyterms. The match joins neighbouring words to catch this, but a keyterm prevents it.
+- **Searches without a brand are normal too.** For "आटा", "साबुन" or "toothpaste", the app offers what the shop sells of that kind, and asks which one if there are several. "Colgate toothpaste" stays `not found`, because another brand is not what the shopper asked for, and so does "आलू", because aloo bhujia is not potatoes.
 - **Brand-only searches are normal.** People say "ज़ायकेदार मसाला" without the flavour. Asking which one is better than guessing; the sample's answer lists both.
 - **The live service takes one language per connection.** `hi-IN` with `codemix` already covers shoppers who mix Hindi and English.
 
@@ -748,7 +749,7 @@ Reading it left to right:
 5. **The words heard** come back about two thirds of a second after the shopper stops.
 6. **Sound keys.** Every word, heard or in the catalogue, is turned into a rough "how it sounds" key: Hindi script becomes English letters, and only the consonants are kept. "Freshora", "Fresho" and "फ्रेशोरा" all come out close.
 7. **Best score.** Each product gets a score from 0 to 1, mostly from its brand and then from the rest of its name.
-8. **Found, ask which or not found.** One clear winner is found. Two or three that score within 0.1 of each other are offered as a choice. Under 0.6, nothing is offered.
+8. **Found, ask which or not found.** One clear winner is found. Products that score within 0.1 of each other are offered as a choice, unless the shopper said a pack size that only one of them has. A search with no brand, like "आटा", offers every product of that kind. Otherwise, under 0.6, nothing is offered.
 9. **Timbre 3** speaks the answer: the product's Hindi name, size and price, or the choice, or a request to try again.
 10. **replies/, session.wav, results.json** are saved in `out/search/`.
 
@@ -817,7 +818,7 @@ skeleton = re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiou]", "", w))
 
 - `transliterate()` maps Devanagari to Latin letters with the inherent vowel, matras, virama, anusvara and nukta (ज़ is z, फ़ is f, ड़ is d). Input is NFD-normalised so precomposed and combining nukta forms are the same.
 - The key drops vowels (Indian brand names are spelled with every vowel variant) and aspiration, and merges sounds that Hindi and English spell differently (`z`/`s`, `w`/`v`). Keys shorter than two letters keep their vowels, so "आटा" (`ata`) and "चाय" (`cai`) still mean something.
-- Stop words (Hindi and English fillers, units, common number words) and digits are dropped from the search before scoring. The Hindi full stop `।`, which Prisma ends each search with, is not part of a word.
+- `take_sizes()` takes pack sizes out of the search first ("दस किलो", "10kg", "ढाई सौ ग्राम"), in grams or millilitres. Stop words (Hindi and English fillers, units, common number words) and digits are dropped before scoring. So are the `ASKING_WORDS` ("दे दो", "लाओ", "can I get"), unless a product has the word in its name. If a search fails because of a word that isn't a product, add it there. The Hindi full stop `।`, which Prisma ends each search with, is not part of a word.
 
 `score()` gives each written form of a product (`name`, `name_hi`, each alias) a score, and the product keeps its best:
 
@@ -828,11 +829,12 @@ return 0.45 * brand_part + 0.35 * rest_part + 0.2 * covered
 - `brand_part` and `rest_part`: the share of the name's brand words and other words that match a word said (`difflib` ratio of the keys of at least 0.75, exact for two-letter keys, 0.9 when one key contains the other).
 - `covered`: the share of words said that are in the name, so extra words count against a product a little.
 - Splits and joins: neighbouring words said are also tried joined ("शुद्धी का" as one word, "tooth paste" as "toothpaste"), and neighbouring name words are tried joined against a single word said ("face wash" against "facewash"), at a stricter 0.9, so "masala" alone doesn't match "chhole masala".
-- `find()` returns `found` for one product at 0.6 or more, `ask which` for up to three within 0.1 of the best, and `not found` otherwise.
+- `of_that_kind()` finds products when only the kind was said ("आटा"): every word said must match a name word after the brand, and one of them must be the word that says what the product is. That is the last word of the name, or the one before it when the last is in `FORM_WORDS` ("Haldi Powder" is haldi).
+- `find()` returns `found` for one product at 0.6 or more (or the only one of its kind), `ask which` for all within 0.1 of the best, and `not found` otherwise. If the shopper said a size, only the packs of that size stay in the choice.
 
 ### The answers
 
-`reply_text()` builds the answer from catalogue fields only. `rupees()` says prices up to ₹999 with a fixed table of Hindi number words. `render()` keeps `manifest.json`, keyed by voice, language and text, and writes it after every clip, so an interrupted run never pays for a clip twice. All audio is 16 kHz mono, so `session.wav` joins searches and answers without resampling.
+`reply_text()` builds the answer from catalogue fields only. An "ask which" answer names up to three products, and adds the size, or the price, when two have the same name. `products` in results.json lists them all. `rupees()` says prices up to ₹999 with a fixed table of Hindi number words. `render()` keeps `manifest.json`, keyed by voice, language and text, and writes it after every clip, so an interrupted run never pays for a clip twice. All audio is 16 kHz mono, so `session.wav` joins searches and answers without resampling.
 
 You get:
 
@@ -1455,6 +1457,19 @@ the a an of and please for show me i want need some get find search pack packet 
 grams ml litre liter l one two three four five half
 """.split())
 
+# How people ask for things. Dropped from a search, unless a product in the catalogue has the word in its name.
+ASKING_WORDS = set("""
+क्या मिलेगा मिलेगी मिलेंगे मिलता मिलती मिलते मिल जाएगा जाएगी सकता सकती सकते है हो होगा होगी लेना लेनी लेने लूँगा लूँगी लेंगे ले लो
+दे दें देना देनी देंगे दीजिये दीजियेगा दीजिएगा दो भेज भेजो भेजना भेजिए भेजिये ला लाओ लाना लाइए लाइये लाकर डाल डालो डालिए डालना कर करो
+करना कीजिए करिए ऑर्डर आर्डर कार्ट दिखाना दिखाइये दिखाएँ बताओ बताइए बताना रखा रखते रखे रहा रही खरीदना खरीदनी चाहता चाहती चाहिये
+मैं मुझको मेरे मेरा हम हमको हमारे आप आपके आपका पास यहाँ यहां इधर घर लिए लिये भाई भईया दीदी बहन अंकल आंटी साहब सेठ बेटा सुनो सुनिए
+अरे अच्छा अच्छी अच्छे बढ़िया सस्ता सस्ती सस्ते ताज़ा ताज़ी नया नई थोड़ी थोड़े कितने कितना कितनी दाम कीमत रेट भी तो बस अभी आज फिर नमस्ते हेलो
+हैलो प्लीज़ प्लीज कृपया वाले पैकिट पैकेट्स पाउच थैली थैला बोतल बोतलें शीशी डिब्बी डब्बा दर्जन नग पीस टिकिया सामान चीज़ कौन कौनसा कौनसी इस उस
+kya milega milegi milta lena leni dena de dedo bhej bhejo lao la do you have any is there price can could would will like get
+give us we our to buy order add cart my the some more also hi hello bro sir madam sell stock want looking take let bring send
+bottle bottles packets pouch bag box piece pieces kilo kilos litres liters it in on at with fresh good best cheap one
+""".split())
+
 
 def transliterate(text: str) -> str:
     """Devanagari to rough English letters ('गरौंदा' -> 'garaundaa'), so both scripts can be compared."""
@@ -1505,6 +1520,52 @@ def content_words(text: str) -> list[str]:
     return [w for w in all_words(text) if w not in STOP_WORDS and not w.isdigit()]
 
 
+# Pack sizes, so "दस किलो", "10 kg" and "10kg" are the same size. Weights in grams, liquids in millilitres.
+SIZE_UNITS = {word: (kind, times) for kind, times, words in (
+    ("g", 1, "ग्राम gram grams gm gms g"), ("g", 1000, "किलो किलोग्राम kilo kilos kg kgs kilogram"),
+    ("ml", 1, "एमएल मिलीलीटर मिली ml"), ("ml", 1000, "लीटर litre litres liter liters ltr l")) for word in words.split()}
+FRACTIONS = {"आधा": 0.5, "आधी": 0.5, "half": 0.5, "पाव": 0.25, "डेढ़": 1.5, "ढाई": 2.5}
+PLUS_PART = {"सवा": 0.25, "साढ़े": 0.5, "पौने": -0.25}  # "साढ़े सात सौ" is 750
+TIMES = {"सौ": 100, "hundred": 100, "हज़ार": 1000, "हजार": 1000}
+SIZE_WORD_RE = re.compile(r"\d+(?:\.\d+)?|[a-z]+|[ऀ-ॣॱ-ॿ]+")
+
+
+def same_spelling(table: dict) -> dict:
+    return {unicodedata.normalize("NFC", word): value for word, value in table.items()}  # ढ़ can be typed in two ways
+
+
+def number_table() -> dict[str, float]:
+    english = "zero one two three four five six seven eight nine ten".split()
+    other = {"पांच": 5, "छः": 6, "छे": 6, "पन्द्रह": 15}
+    return same_spelling({**{w: n for n, w in enumerate(HINDI_0_99)}, **{w: n for n, w in enumerate(english)},
+                          **other, **FRACTIONS})
+
+
+def take_sizes(text: str) -> tuple[set, str]:
+    """The pack sizes in a sentence, and the sentence without them: 'आटा दस किलो' -> {('g', 10000)}, 'आटा'."""
+    text = unicodedata.normalize("NFC", text.lower())
+    numbers, plus, times_of = number_table(), same_spelling(PLUS_PART), same_spelling(TIMES)
+    sizes, rest, last, start, total, part = set(), "", 0, None, None, 0.0
+    for match in SIZE_WORD_RE.finditer(text):
+        word = match.group()
+        value = float(word) if word[0].isdigit() and word.isascii() else numbers.get(word)
+        if value is not None or word in plus or word in times_of:
+            start = match.start() if start is None else start
+            if value is not None:
+                total, part = (total or 0) + value + part, 0.0
+            elif word in plus:
+                part = plus[word]
+            else:  # "सौ" alone is 100, "सवा सौ" 125, "ढाई सौ" 250
+                total, part = (total if total is not None else 1 + part) * times_of[word], 0.0
+        else:
+            if start is not None and word in SIZE_UNITS:
+                kind, times = SIZE_UNITS[word]
+                sizes.add((kind, round((total if total is not None else 1 + part) * times)))
+                rest, last = rest + text[last:start] + " ", match.end()
+            start, total, part = None, None, 0.0
+    return sizes, rest + text[last:]
+
+
 def similar(a: str, b: str, loose: bool = True) -> float:
     if len(a) <= 2 or len(b) <= 2:
         return 1.0 if a == b else 0.0  # two-letter keys only count when they are the same
@@ -1523,6 +1584,10 @@ AMBIGUOUS = 0.1  # if the second product is this close to the first, ask which o
 def joined(keys: list[str]) -> list[str]:
     """Each pair of neighbouring words as one: Prisma may write 'tooth paste' for 'toothpaste', or the reverse."""
     return [a + b for a, b in zip(keys, keys[1:])]
+
+
+# The last word of a name says what the product is ("Aloo Bhujia" is bhujia), unless it is one of these.
+FORM_WORDS = {sound_key(w) for w in "powder bar wash paste liquid pack पाउडर बार वॉश पेस्ट लिक्विड पैक".split()}
 
 
 def score(query: dict, name_keys: list[str], brand: set) -> float:
@@ -1562,21 +1627,64 @@ def product_keys(cat: dict) -> dict[str, dict]:
     return keys
 
 
+def other_forms(word: str) -> set[str]:
+    """The sound keys of a word as said, and of its plain form: आटे -> आटा, बिस्कुटों -> बिस्कुट, biscuits -> biscuit."""
+    word = unicodedata.normalize("NFC", word)
+    plain = re.sub(r"(?<=[a-z]{3})s$", "", re.sub(r"(?:ों|ें)$", "", re.sub(r"े$", "ा", word)))
+    return {sound_key(word), sound_key(plain)}
+
+
+def of_that_kind(words: list[str], keys: dict) -> bool:
+    """True if the words name this kind of product ('आटा', 'toothpaste', 'masala chips'), with no brand.
+
+    Every word must fit: 'Colgate toothpaste' must not be answered with another brand. And one must be the word that
+    says what the product is: 'आलू' must not be answered with aloo bhujia."""
+    said = [other_forms(w) for w in words]
+    pairs = [{a + b for a in one for b in two} for one, two in zip(said, said[1:])]  # 'face wash' and 'facewash' are the same
+
+    def fits(forms: set[str], names: list[str]) -> bool:
+        return any(similar(f, n, loose=False) >= JOINED for f in forms for n in names)
+
+    for name_keys in keys["names"]:
+        start = 0
+        while start < len(name_keys) - 1 and name_keys[start] in keys["brand"]:
+            start += 1  # only at the start: in 'Biskoot King Glucose Biscuit' the last word is not the brand
+        kind = name_keys[start:]
+        at = max((i for i, n in enumerate(kind) if n not in FORM_WORDS), default=-1)
+        main = kind[at:at + 1] + joined(kind[max(at - 1, 0):at + 2])
+        for heard in (said, pairs):
+            if heard and all(fits(w, kind + joined(kind)) for w in heard) and any(fits(w, main) for w in heard):
+                return True
+    return False
+
+
 def find(text: str, cat: dict, keys: dict) -> dict:
-    words = [sound_key(w) for w in content_words(text)]
+    if not text.strip():
+        return {"result": "not heard", "products": [], "top": []}
+    sizes, text = take_sizes(text)
+    in_names = {w for p in cat["products"] for name in (p["name"], p["name_hi"], *p["aliases"]) for w in all_words(name)}
+    said = [w for w in content_words(text) if w not in ASKING_WORDS or w in in_names]
+    words = [sound_key(w) for w in said]
     # Joined pairs come from every word, so a brand split around a filler word still matches ('शुद्धि का' = 'शुद्धिका').
     query = {"words": words, "pairs": joined([sound_key(w) for w in all_words(text)])}
     ranked = sorted(((max(score(query, n, keys[p["id"]]["brand"]) for n in keys[p["id"]]["names"]), p["id"])
                      for p in cat["products"]), reverse=True)
     top = [(round(s, 2), pid) for s, pid in ranked[:3]]
-    if not text.strip():
-        return {"result": "not heard", "products": [], "top": top}
-    if top[0][0] < FOUND:
+    # Only the kind was said ("आटा", "toothpaste"), with no brand: offer what the shop sells of that kind.
+    kind = [p for p in cat["products"] if of_that_kind(said, keys[p["id"]])]
+    exact = [p for p in kind if any(set(said) <= set(content_words(name))
+                                    for name in (p["name"], p["name_hi"], *p["aliases"]))]  # साबुन, not सोयाबीन
+    close = [p["id"] for p in exact or kind]
+    if not close:
+        close = [pid for s, pid in ranked if s >= FOUND and s >= top[0][0] - AMBIGUOUS]
+    if not close:
         return {"result": "not found", "products": [], "top": top}
-    close = [pid for s, pid in top if s >= FOUND and s >= top[0][0] - AMBIGUOUS]
+    if sizes and len(close) > 1:  # "दस किलो वाला" picks the pack, if one of these has that size
+        size_of = {p["id"]: take_sizes(p.get("size_hi", ""))[0] for p in cat["products"]}
+        close = [pid for pid in close if size_of[pid] & sizes] or close
     if len(close) > 1:
-        return {"result": "ask which", "products": close[:3], "top": top}
-    return {"result": "found", "products": [top[0][1]], "top": top}
+        return {"result": "ask which", "products": close, "top": top}
+    return {"result": "found", "products": close, "top": top}
 
 
 def is_right(found: dict, expect) -> bool:
@@ -1616,13 +1724,27 @@ def rupees(price) -> str:
     return " ".join(words) + " रुपये"
 
 
+MAX_NAMED = 3  # a shopper can't keep more names than this in mind
+
+
+def spoken_names(chosen: list[dict]) -> list[str]:
+    """Product names for a question. Two packs of one product get their size, or their price if that is the same too."""
+    names = [p["name_hi"] for p in chosen]
+    for extra in (lambda p: p.get("size_hi", ""), lambda p: rupees(p["price"])):
+        names = [f"{n} {extra(p)}".strip() if names.count(n) > 1 else n for n, p in zip(names, chosen)]
+    return names
+
+
 def reply_text(found: dict, products: dict) -> str:
     if found["result"] == "found":
         p = products[found["products"][0]]
         size = f", {p['size_hi']}" if p.get("size_hi") else ""
         return f"{p['name_hi']}{size}, {rupees(p['price'])}। कार्ट में डाल दूँ?"
     if found["result"] == "ask which":
-        names = [products[pid]["name_hi"] for pid in found["products"]]
+        names = spoken_names([products[pid] for pid in found["products"]])
+        if len(names) > MAX_NAMED:
+            names = names[:MAX_NAMED]
+            return "कई चीज़ें मिलीं, जैसे " + ", ".join(names[:-1]) + f" और {names[-1]}। कौन सी चाहिए?"
         return f"{HINDI_0_99[len(names)]} चीज़ें मिलीं: " + ", ".join(names[:-1]) + f" और {names[-1]}। कौन सी चाहिए?"
     if found["result"] == "not heard":
         return "माफ़ कीजिए, आवाज़ नहीं आई। <pauses> फिर से बोलिए।"

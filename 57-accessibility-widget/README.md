@@ -37,7 +37,7 @@ Many people would rather listen than read, or read better in another language. T
 - **Translation when needed**: an English page can be read in Hindi or Tamil; Evon translates each section once and it is cached.
 - **Spoken commands**: press the mic and say "next", "अगला", "நிறுத்து", "go to contact" or "Tamil mein padho".
 
-It is one file (`public/widget.js`, no dependencies) plus this small proxy server (`app.py`) that holds your API key, caches audio, limits requests per visitor, and only accepts requests from websites you allow. Your key is never in the browser.
+It is one file (`public/widget.js`, no dependencies) plus this small proxy server (`app.py`) that holds your API key, caches audio, limits requests per visitor, and refuses other websites that try to use your widget. Your key is never in the browser. (Browsers always say which website is asking, and requests that don't say are refused. A program that isn't a browser can make it up, so the request limit is what protects your credits from those.)
 
 ## How it fits together
 
@@ -321,21 +321,37 @@ In the window that opens, paste your key straight after `GNANI_API_KEY=` with no
 
 On a Mac, type `python3` wherever this section says `python`.
 
-1. Run the proxy where your site can reach it, allowing your site's address:
+Your visitors' browsers need to reach the proxy at an `https://` address. `app.py` only answers programs on its own computer, so you put a **web server** in front of it: the web server takes the visitors' requests, handles the `https://` part, and passes them on. These steps use [Caddy](https://caddyserver.com), which is free and gets the HTTPS certificate by itself.
+
+**You need** a small rented Linux server (any provider's cheapest one will do), and a web address you can point at it, such as `widget.your-site.com`. If someone else looks after your website, give them this section. We have tested the proxy settings on one computer, but **not** this full setup on a public server.
+
+1. **Point the address at the server.** Where you manage your domain, add an **A record** named `widget` with your server's IP address. In the server's firewall, open ports **80** and **443**. Leave 8790 closed.
+
+2. **On the server**, copy this folder over and do Steps 4 and 5 there, so the key is saved. Then start the proxy, allowing your site's address:
 
 ```bash
-python app.py --allowed-origins https://www.your-site.com --no-browser
+python3 app.py --allowed-origins https://www.your-site.com --behind-proxy --no-browser
 ```
 
-2. Add this line to your pages, just before `</body>`, with your proxy's address:
+`--behind-proxy` counts each visitor separately. Without it, everyone comes through the web server and shares one limit, so some are refused on a busy page. **Use it only behind a web server**, as here.
+
+3. **In a second terminal on the server**, [install Caddy](https://caddyserver.com/docs/install) and start it with your own address:
+
+```bash
+sudo caddy reverse-proxy --from widget.your-site.com --to 127.0.0.1:8790
+```
+
+4. **Check it:** open `https://widget.your-site.com/widget.js` on your phone. You should see code, not an error. Both programs stop when you close their terminals; to keep them running, set them up as services (Caddy's [guide](https://caddyserver.com/docs/running) shows how).
+
+5. Add this line to your pages, just before `</body>`, with your proxy's address:
 
 ```html
-<script src="https://your-proxy-address/widget.js" data-langs="hi-IN,ta-IN,en-IN" defer></script>
+<script src="https://widget.your-site.com/widget.js" data-langs="hi-IN,ta-IN,en-IN" defer></script>
 ```
 
-3. Options on the script tag: `data-langs` (which languages, in order), `data-root` (which part of the page to read, for example `#content`). Add `data-gnani-skip` to anything that shouldn't be read.
+6. Options on the script tag: `data-langs` (which languages, in order), `data-root` (which part of the page to read, for example `#content`). Add `data-gnani-skip` to anything that shouldn't be read.
 
-For a public site, run the proxy on a server with HTTPS (the browser needs HTTPS for the microphone), keep `--rate-limit` on, and list only your own domains in `--allowed-origins`.
+Keep `--rate-limit` on, and list only your own domains in `--allowed-origins`, exactly as they appear in the browser: `https://your-site.com` and `https://www.your-site.com` are different, so list both (with a comma between) if you use both.
 
 ## Troubleshooting
 
@@ -350,6 +366,8 @@ For a public site, run the proxy on a server with HTTPS (the browser needs HTTPS
 | `[notice] A new release of pip is available` | Nothing is wrong. You can ignore it. |
 | `SSL: CERTIFICATE_VERIFY_FAILED` (Mac) | Open Finder > Applications > the Python 3 folder, double-click **Install Certificates.command**, then run the command again. |
 | `It asks for the key again, or says the key was not accepted` | Use the settings-file method under "If the key step doesn't work" in Step 5. |
+| The widget says it can't read the page, and the terminal shows `403` | Your site's address isn't in `--allowed-origins` exactly as the browser shows it. Fix it and restart the proxy. |
+| Visitors are refused and the terminal shows `429` | More than `--rate-limit` requests in a minute. If the proxy is behind a web server, check you started it with `--behind-proxy`. |
 | `Error: port ... is busy` | Another program uses that port. Close it, or add `--port 8791`. |
 | `Error: GNANI_API_KEY is not set` | Do Step 1 to get a key, then run the command again and paste it when asked. |
 | `Error: the Gnani API returned 401` | The key is wrong or was deleted. Copy it again from app.gnani.ai into `.env`. |
@@ -363,7 +381,7 @@ For a public site, run the proxy on a server with HTTPS (the browser needs HTTPS
 
 1. `widget.js` finds the readable elements (headings, paragraphs, list items) inside `main`, `article` or `data-root`, skipping navigation, footers and `data-gnani-skip`. Its buttons live in a shadow root so the site's CSS can't break them.
 2. For each section it POSTs `{text, lang, page_lang}` to `/api/tts` and plays the MP3, prefetching the next section so there is no gap.
-3. `app.py` checks the request comes from an allowed website and is within the per-visitor rate limit. If the chosen language differs from the page's, Evon (`evon-v3.5`) translates the text and `gnani.ensure_language` checks the script. Timbre (`timbre-v3.0`, MP3) speaks it, and the result is cached by text and language.
+3. `app.py` checks the request doesn't come from another website (the `Origin` header browsers send) and is within the per-visitor rate limit. If the chosen language differs from the page's, Evon (`evon-v3.5`) translates the text and `gnani.ensure_language` checks the script. Timbre (`timbre-v3.0`, MP3) speaks it, and the result is cached by text and language.
 4. The mic button records 3 seconds as 16 kHz WAV in the browser and POSTs it to `/api/command`. Prisma (`prisma-v3.0`, `language_code: hi-IN,ta-IN,en-IN`) transcribes it, and `match_command` maps it to next, previous, stop, read, top, a language, or "go to" a heading.
 
 ### Options
@@ -375,6 +393,7 @@ Run `python app.py --help` for the same list.
 | `--port` | `8790` | port to listen on |
 | `--allowed-origins` | the demo page, on the port you chose | comma-separated websites allowed to use this proxy |
 | `--rate-limit` | `60` | requests per minute per visitor |
+| `--behind-proxy` | off | a web server such as Caddy passes requests on to this one: count each visitor by the address it adds |
 | `--no-translate` | `True` | read the page as it is, without translating |
 | `--simulate` | off | run a self-test without a browser or microphone, then stop |
 | `--no-browser` | off | don't open the demo page automatically |
@@ -400,6 +419,8 @@ Run `python app.py --help` for the same list.
 ### Production notes
 
 - **Key safety.** The key stays in `.env` on the proxy. The widget only knows the proxy's address.
+- **Visitor addresses.** With `--behind-proxy`, the rate limit uses the last address in `X-Forwarded-For`, the one your web server added. Without it the header is ignored, because a visitor could write anything there. If you have two servers in front (a CDN and Caddy, say), the last address is the CDN's: set Caddy's `trusted_proxies` so it passes on the visitor's.
+- **Not only browsers.** Requests without an `Origin` are refused, but a script can send any `Origin` it likes. The rate limit still applies to it.
 - **Abuse limits.** `--allowed-origins`, `--rate-limit`, a 1,500-character limit per section and a 2 MB limit per command protect your credits.
 - **Accessibility.** Buttons are real buttons with labels, focus is visible, status changes are announced (`aria-live`), and the highlight scrolls the section into view.
 

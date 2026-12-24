@@ -37,7 +37,7 @@ Indian engineering standups sound like "API latency spike ho rahi hai, Thursday 
 - **Tasks** with an owner, a due date ("Thursday tak" becomes the coming Thursday) and a priority.
 - **A per-person update**: what each person did, is doing, and is stuck on.
 
-Every item has the `[mm:ss]` timestamp where it was said. You get a Slack digest (`slack_digest.md` and Block Kit JSON), and issue payloads for Linear and Jira. With `--post` and your Slack, Linear or Jira keys in `.env`, it sends them too. The sample team (Rahul, Priya, Arjun) is made up.
+Every decision, blocker and task has the `[mm:ss]` timestamp where it was said, and it goes into Slack, Linear and Jira too. The per-person updates in `notes.json` have none. You get a Slack digest (`slack_digest.md` and Block Kit JSON), and issue payloads for Linear and Jira. With `--post` and your Slack, Linear or Jira keys in `.env`, it sends them too. The sample team (Rahul, Priya, Arjun) is made up.
 
 ## How it fits together
 
@@ -247,9 +247,9 @@ You should see something like this (numbers can differ slightly):
 • (preview) No access to the staging database _(Priya, 00:12)_
 
 *Tasks*
-• *Priya*: (preview) Fix API latency spike (p95 at 800 ms) (due 2026-12-10)
-• *Arjun*: (preview) Get Priya access to the staging database (due 2026-12-08)
-• *Rahul*: (preview) Run load test on payment webhook retries (due 2026-12-08)
+• *Priya*: (preview) Fix API latency spike (p95 at 800 ms) (due 2026-12-10) _(00:12)_
+• *Arjun*: (preview) Get Priya access to the staging database (due 2026-12-08) _(00:27)_
+• *Rahul*: (preview) Run load test on payment webhook retries (due 2026-12-08) _(00:00)_
 
 Files in out/dry-run/standup: transcript.txt, notes.json, slack_digest.md, slack_payload.json, linear_issues.json, jira_issues.json
 [dry run] 2 request(s), 45.2 s of audio, 1 LLM call(s), about Rs 0.25 plus LLM tokens
@@ -275,7 +275,7 @@ python3 app.py
 
 The first time, it asks for your key. Paste the key from Step 1 and press **Enter**. Nothing shows while you paste, which is normal; on Windows, right-click to paste. It checks the key with Gnani and saves it in a file called `.env` in this folder, so you only do this once. Never share `.env` or upload it to GitHub.
 
-It transcribes the sample standup as a Batch job (usually under a minute), prints the transcript with timestamps and speakers, then the Slack digest. All files are in `out/standup/`.
+It transcribes the sample standup as a Batch job (usually under a minute), prints the transcript with timestamps and speakers, then the Slack digest. All files are in `out/standup/`. When you run it again, the files of the earlier standup move to a folder called `earlier_DATE-TIME` in there, with any changes you made to them.
 
 **5.2 Open the result.**
 
@@ -361,8 +361,8 @@ Names (`--names`) and jargon keyterms can't be used together; names give better 
 
 1. The recording goes to Prisma v3.0 Batch (`POST /stt/v3/batch/jobs`) with `with_diarization`, `format: codemix`, `language_code: hi-IN,en-IN`, and either `speaker_names` or your glossary as `keyterms`.
 2. Segments become lines like `[00:11] Priya: ...`. If speakers are only numbered, Evon works out names from what is said.
-3. Evon (`evon-v3.5`) returns decisions, blockers, tasks and people as JSON, each with a timestamp.
-4. Due dates are worked out in code. The Slack Block Kit message, Linear `issueCreate` inputs and Jira REST v3 issue bodies are built from the same data.
+3. Evon (`evon-v3.5`) returns decisions, blockers, tasks and people as JSON. Decisions, blockers and tasks each have a timestamp.
+4. Due dates are worked out in code. The Slack Block Kit message, Linear `issueCreate` inputs and Jira REST v3 issue bodies are built from the same data. Each ticket's description ends or starts with where it came from: "From standup at 00:12. Owner: Priya." `linear_issues.json` and `jira_issues.json` hold exactly what `--post` sends (Linear also gets your team ID).
 5. With `--post`, each is sent with the keys in `.env`; without them, nothing leaves your computer except the Gnani calls.
 
 ### Options
@@ -385,7 +385,7 @@ Run `python app.py --help` for the same list.
 
 - **Model and endpoint.** `evon-v3.5` through the OpenAI-compatible endpoint `https://api.vachana.ai/v1`, with the same `GNANI_API_KEY`. `gnani.LLM` in `gnani.py` wraps it.
 - **No thinking pause.** Evon reasons before answering by default, and those tokens count towards `max_tokens`. These calls send `reasoning_effort: "none"` so answers start straight away, which matters for voice.
-- **Structured output.** Evon returns JSON lists of decisions, blockers, tasks and per-person updates, each with a timestamp from the transcript.
+- **Structured output.** Evon returns JSON lists of decisions, blockers, tasks and per-person updates. All but the per-person updates have a timestamp from the transcript.
 - **Low temperature.** Extraction and scoring calls use 0 to 0.2, so the same input gives the same result.
 - **Language check.** When the reply has to be in a particular language, `gnani.ensure_language` checks the script and asks Evon once to rewrite if it answered in the wrong one.
 - **Where to change the prompt.** Search the script for `llm.chat`; each call's instructions are in its `system` message.
@@ -435,7 +435,7 @@ From who said it or who was asked to do it, worked out by Evon from the transcri
 Yes, with `--post` and the matching keys in `.env`.
 
 **Does every item link back to the recording?**
-Yes. Each has the `[mm:ss]` timestamp where it was said.
+Each decision, blocker and task has the `[mm:ss]` timestamp where it was said, so you can find it in the recording. It is a time, not a clickable link. If Evon gives no time for a task, the ticket says "an unknown time".
 
 **How long can the recording be?**
 The file must be under 10 MB: about 40 minutes at 32 kbps, or 80 minutes at 16 kbps. [Step 6](#step-6-use-your-own-standup) has the command that makes a smaller copy.

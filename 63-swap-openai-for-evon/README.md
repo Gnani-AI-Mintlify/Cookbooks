@@ -926,7 +926,8 @@ def ask(side: dict, system: str, question: str, settings: dict) -> dict:
                 messages=[{"role": "system", "content": system}, {"role": "user", "content": question}])
             break
         except (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError) as err:
-            if "quota" in str(err).lower():  # waiting a few seconds doesn't help
+            # The code is in the error's body: the openai library doesn't always put it in the message.
+            if "quota" in f"{err} {getattr(err, 'body', '')}".lower():  # waiting a few seconds doesn't help
                 raise ValueError(f"{name} says your quota is used up. Finished answers are saved, so run the same "
                                  "command again when you have quota. Evon's daily limit resets at midnight, "
                                  "Indian time.") from None

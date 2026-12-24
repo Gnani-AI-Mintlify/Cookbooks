@@ -75,7 +75,8 @@
       "listen_for": ["पानी"],
       "options": [
         {"value": "handpump", "say": ["हैंडपंप", "हैंड पंप", "handpump", "hand pump"]},
-        {"value": "tap", "say": ["नल", "टोंटी", "tap"]},
+        {"value": "tap", "say": ["नल", "नलके", "नलका", "टोंटी", "tap"]},
+        {"value": "borewell", "say": ["नलकूप", "नल कूप", "ट्यूबवेल", "ट्यूब वेल", "बोरवेल", "बोर वेल", "बोरिंग", "tubewell", "tube well", "borewell", "bore well"]},
         {"value": "well", "say": ["कुआँ", "कुएँ", "कुंआ", "कुँए", "well"]},
         {"value": "tanker", "say": ["टैंकर", "tanker"]}
       ]

@@ -407,7 +407,7 @@ And part of `review.md`:
 | 00:55 | Mobile number | नहीं, हमारे पास मोबाइल नहीं है। | - | no phone number heard |
 ```
 
-To check an answer, play the recording from `00:34` and listen for a few seconds, then correct `answers.csv` by hand. Your corrections are kept (in `corrections.json`) when you run the program again. If you use Excel, save as **CSV UTF-8**. Here the saved `1` is right: Sunita has one child, aged three.
+To check an answer, play the recording from `00:34` and listen for a few seconds, then correct `answers.csv` by hand. Your corrections are kept (in `corrections.json`) when you run the program again. If you use Excel, save as **CSV UTF-8**. A column you add, or a row whose household number was changed, can't be put back; the program says so and keeps your file under a dated name. Put a letter in household numbers (`HH-0141`), because Excel shortens long plain numbers. Here the saved `1` is right: Sunita has one child, aged three.
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
@@ -525,7 +525,7 @@ The file has two parts: **the settings at the top**, and **the questions** (`que
 | `type` | What kind of answer it takes. See [the five kinds of answer](#the-five-kinds-of-answer). | **Needed.** `text`, `number`, `choice`, `yes_no` or `phone`. |
 | `ask` | The question, exactly as the enumerator reads it out. | **Needed.** It is what enumerators read from, and what the sample voices. |
 | `listen_for` | One or more words from the question that show it was asked. The program looks for them in what the enumerator said. | **Needed.** Pick words only this question uses: `"कितने लोग"` for household size, `"साल से कम"` for children under five. A list in square brackets. |
-| `options` | For a `choice` question: each answer's `value` (what goes in the spreadsheet) and `say` (the words people use for it). | **Needed for `choice`.** At least 2. |
+| `options` | For a `choice` question: each answer's `value` (what goes in the spreadsheet) and `say` (the words people use for it, as whole words: list "नलके" as well as "नल"). | **Needed for `choice`.** At least 2. |
 | `min`, `max` | For a `number` question: the smallest and biggest sensible answer. A number outside is flagged. | Optional. |
 | `drop` | For a `text` question: words to remove from the answer, like "मेरा नाम ... है" ("my name is"). | Optional. |
 
@@ -534,8 +534,8 @@ The file has two parts: **the settings at the top**, and **the questions** (`que
 | `type` | Use it for | What is saved | When it is flagged |
 |---|---|---|---|
 | `text` | Names and anything free-form | What the household said, minus the `drop` words: "मेरा नाम रमेश भूरिया है" becomes `रमेश भूरिया` | Nothing left after dropping words |
-| `number` | Counts and amounts | The number as digits: "लगभग साढ़े सात हज़ार रुपये" becomes `7500` | No number; more than one number without a correction word; outside `min` to `max` |
-| `choice` | One of a few answers | The option's `value`: "कुएँ से लाते हैं" becomes `well` | No option matched, or more than one |
+| `number` | Counts and amounts | The number as digits: "लगभग साढ़े सात हज़ार रुपये" becomes `7500`. So do "7.5 हज़ार" and "Rs.7500" | No number; more than one number without a correction word; outside `min` to `max`; a rough amount ("कुछ हज़ार"); a decimal on its own ("2.5") |
+| `choice` | One of a few answers | The option's `value`: "कुएँ से लाते हैं" becomes `well` | No option matched, more than one, or only part of a longer word: "नलजल" is not saved as "नल" |
 | `yes_no` | Yes or no questions | `yes` or `no` | Neither, or both |
 | `phone` | A 10-digit mobile number | The digits: "नौ आठ दो छह, पाँच शून्य, ..." becomes `9826501473` | No digits, or not 10 digits starting with 6, 7, 8 or 9 |
 
@@ -787,6 +787,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end while making sample interviews. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | Every answer says `not asked` in a real run | The `listen_for` words don't match what Prisma wrote, or the enumerator asks in different words. | Open the interview's file in `out/.../interviews/`, look at the `transcript`, and add the words Prisma wrote to `listen_for`. |
+| An answer is flagged `heard 'नलजल', which is close to an option but not the same word` | The household used a longer word that contains one of your `say` words. | Listen, then add the whole word to the right option's `say` list, or add a new option. |
 | A clear answer is flagged `none of the options heard` | Prisma spelled the answer differently from your `say` words. | Add Prisma's spelling (shown under "Heard" in `review.md`) to that option's `say` list. See [Prisma tips](#prisma-tips-for-survey-recordings). |
 | The transcript is in the wrong script, or mostly wrong words | `language_code` doesn't match the interviews. | Check the language in [survey.json](survey.json). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 
@@ -897,7 +898,7 @@ Then each enumerator segment is matched to the first question not yet asked whos
 ### Turning replies into values
 
 - **Numbers:** `numbers_in()` returns every number in the reply as digits. `after_last()` finds the last `correction_words` phrase; if numbers follow it, those win ("चार नहीं नहीं ... पाँच" gives 5). Otherwise the first number is saved, and more than one distinct number is flagged.
-- **Choices:** an option matches if any of its `say` words is a substring of the folded reply. Exactly one match is saved.
+- **Choices:** `match_options()` looks for each option's `say` words as whole words in the folded reply, allowing plural endings ("टैंकरों"). Where two overlap, the longer wins, so "bore well" is `borewell` and not `well`. Exactly one match is saved. A longer word that only contains an option ("नलजल" contains "नल") is flagged, not saved.
 - **Yes/no:** whole-phrase matches of `yes_words` and `no_words`; exactly one side must match.
 - **Phone:** a 10-digit number if one is present, else all digits joined; it must be 10 digits starting with 6 to 9.
 - **Unsure:** any `unsure_words` phrase turns an `ok` into `check: the answer sounds unsure`, keeping the value.
@@ -966,7 +967,7 @@ The rates:
 
 At these rates, filling in the sample questionnaires is about ₹1.06, and `make-sample` about ₹3.27. A survey of 1,000 households with 12-minute interviews is 200 hours of audio, about ₹4,000, or ₹4 a household.
 
-[Step 4](#step-4-test-it-for-free) tells you the seconds of audio before you spend anything.
+[Step 4](#step-4-test-it-for-free) tells you the seconds of audio before you spend anything, if your recordings are WAV files. It can't measure MP3, M4A and the others, so it shows `?` for those, leaves them out of the total and tells you how many there were.
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
@@ -1006,6 +1007,7 @@ import math
 import os
 import random
 import re
+import shutil
 import time
 import unicodedata
 import wave
@@ -1288,9 +1290,9 @@ FRACTIONS = {fold("डेढ़"): 1.5, fold("ढाई"): 2.5}
 PLUS_PART = {fold("साढ़े"): 0.5, fold("साढे"): 0.5, fold("सवा"): 0.25, fold("पौने"): -0.25}  # साढ़े सात हज़ार = 7,500
 NEGATIVES = {fold(w) for w in ("नहीं", "नही", "बिना", "not", "no", "without")}
 REPEAT = {"double": 2, "triple": 3, fold("डबल"): 2, fold("ट्रिपल"): 3}
-CURRENCY = {fold(w) for w in ("रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए", "rupees", "rupee", "rs", "inr")}
+CURRENCY = {fold(w) for w in ("रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए", "रु", "rupees", "rupee", "rs", "inr")}
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
-DIGITS_RE = re.compile(r"₹?(\d[\d,]*)(?:/-)?")
+DIGITS_RE = re.compile(r"₹?(\d[\d,]*(?:\.\d+)?)(?:/-)?")
 PUNCT = ".,!?;:।\"'()[]{}…–—-"
 SENTENCE_END = set(".?!।")
 
@@ -1300,7 +1302,8 @@ def word_kind(core: str) -> tuple[str, float] | None:
     key = fold(core)
     digits = DIGITS_RE.fullmatch(key.translate(DEVANAGARI_DIGITS))
     if digits:
-        return "digits", int(digits.group(1).replace(",", ""))
+        number = digits.group(1).replace(",", "")
+        return "digits", float(number) if "." in number else int(number)
     if key in NUMBER_WORDS:
         return "unit", NUMBER_WORDS[key]
     if key in MULTIPLIERS:
@@ -1314,6 +1317,37 @@ def word_kind(core: str) -> tuple[str, float] | None:
     if key == "and":
         return "and", 0
     return None
+
+POINT_WORDS = {fold(w) for w in ("point", "पॉइंट", "पॉइन्ट", "प्वाइंट", "दशमलव")}
+SOME_WORDS = {fold(w) for w in ("कुछ", "कई", "चंद", "few", "some", "several", "many", "couple", "of")}  # 'कुछ हज़ार' is not 1,000
+
+
+def split_money(text: str) -> str:
+    """'Rs.500' -> 'Rs 500' and '2.5lakh' -> '2.5 lakh', so the amount is a word of its own."""
+    text = re.sub(r"(?<![A-Za-z\u0900-\u097f])(rs|inr|रु)\.? ?(?=\d)", lambda m: m[1] + " ", text, flags=re.I)
+    return re.sub(r"(?<=\d)(?=(?:rs|rupees?|lakhs?|lac|crores?|thousand|रुपये|रुपए|लाख|हज़ार|हजार|करोड़)(?![A-Za-z]))", " ", text, flags=re.I)
+
+
+def join_points(tokens: list[str]) -> list[str]:
+    """'दो दशमलव पाँच लाख' and 'two point five lakh' -> '2.5 लाख'. Only before a word like lakh or rupees."""
+    out, i = [], 0
+    while i < len(tokens):
+        whole = word_kind(out[-1]) if out and fold(tokens[i]) in POINT_WORDS else None
+        digits, j = "", i + 1
+        while whole and j < len(tokens) and (kind := word_kind(tokens[j])) and (kind[0] == "digits" or kind[0] == "unit" and kind[1] < 10):
+            digits, j = digits + str(int(kind[1])), j + 1
+        following = fold(tokens[j].strip(PUNCT)) if j < len(tokens) else ""
+        if whole and whole[0] in ("unit", "digits") and digits and (following in MULTIPLIERS or following in CURRENCY):
+            value = int(whole[1])
+            out.pop()
+            if out and value < 10 and fold(out[-1]) in ENGLISH_TENS:  # 'twenty two point five'
+                value += ENGLISH_TENS[fold(out.pop())]
+            out.append(f"{value}.{digits}")
+            i = j
+        else:
+            out.append(tokens[i])
+            i += 1
+    return out
 
 
 def is_compound(prev: tuple, word: tuple) -> bool:
@@ -1377,7 +1411,7 @@ NOTHING_ELSE_RE = re.compile("|".join(fold(w) for w in ("और कुछ नह
 
 def number_doubt(text: str) -> str | None:
     """Why a number that was found may not be what the household meant, or None."""
-    tokens = SPLIT_HYPHEN_RE.sub(" ", text).split()
+    tokens = join_points(split_money(SPLIT_HYPHEN_RE.sub(" ", text)).split())
     keys = [fold(t.strip(PUNCT)) for t in tokens]
     kinds = [word_kind(k) if k else None for k in keys]
     for t in text.split():
@@ -1393,6 +1427,12 @@ def number_doubt(text: str) -> str | None:
         if a and b and (a[0] in ("unit", "digits") and b[0] in ("half", "frac")  # 'दो सवा दो सौ' is 200 to 225
                         or a[0] == "frac" and b[0] in ("unit", "digits")):  # 'ढाई तीन हज़ार'
             return "heard two numbers together, like 'two three'"
+    for i, k in enumerate(kinds):
+        whole = k and k[0] == "digits" and float(k[1]).is_integer()
+        if k and k[0] == "digits" and not whole and (i + 1 == len(kinds) or not kinds[i + 1] or kinds[i + 1][0] != "mult"):
+            return "heard a decimal number, like 2.5"  # '2.5 लाख' is 2,50,000, but 2.5 children is a mistake
+        if k and k[0] == "mult" and i and not kinds[i - 1] and (keys[i - 1] in SOME_WORDS or re.search(r"\d", keys[i - 1])):
+            return "heard a rough number, like 'a few thousand'"
     sizes = [k[1] for k in kinds if k and k[0] == "mult"]
     if len(sizes) != len(set(sizes)):  # 'सौ दो सौ', 'हज़ार दो हज़ार'
         return "heard two numbers together, like 'two three'"
@@ -1404,7 +1444,7 @@ def number_doubt(text: str) -> str | None:
 def numbers_in(text: str) -> list[str]:
     """Every number in a sentence, as digits: 'साढ़े सात हज़ार रुपये' -> ['7500'], 'नौ आठ दो छह, ...' -> ['9826...']."""
     parsed = []
-    for tok in SPLIT_HYPHEN_RE.sub(" ", text).split():  # 'दो-तीन हज़ार' is two numbers
+    for tok in join_points(split_money(SPLIT_HYPHEN_RE.sub(" ", text)).split()):  # 'दो-तीन हज़ार' is two numbers
         core = tok.strip(PUNCT)
         trail = tok[len(tok.rstrip(PUNCT)):]
         parsed.append({"key": fold(core), "trail": trail, "kind": word_kind(core) if core else None})
@@ -1636,8 +1676,8 @@ def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float, finished, 
 # ---------------------------------------------------------------------------
 
 def asks(question: dict, text: str) -> bool:
-    said = norm(text)
-    return any(norm(p) in said for p in question["listen_for"])
+    said = f" {norm(text)}"  # from the start of a word: "ration" is not in "registration"
+    return any(f" {norm(p)}" in said for p in question["listen_for"])
 
 
 def has_phrase(phrases: list[str], text: str) -> bool:
@@ -1656,6 +1696,29 @@ def after_last(phrases: list[str], text: str) -> str | None:
             if keys[i:i + len(p)] == p and (best is None or i + len(p) > best):
                 best = i + len(p)
     return None if best is None else " ".join(words[best:])
+
+
+ENDINGS = ("", fold("ों"), fold("ें"), fold("यों"), "s", "es")  # टैंकरों, taps
+
+
+def match_options(options: list[dict], heard: str) -> tuple[list[str], list[str]]:
+    """(options said as whole words, longer words that only contain one). "नल" (tap) is inside "नलकूप", a borewell.
+
+    Where two options overlap, the longer phrase counts: "bore well" is not also "well"."""
+    words = [w for w in re.split(r"[\s\-–—/]+", norm(heard)) if w]
+    hits, partial = [], []
+    for option in options:
+        for phrase in option["say"]:
+            p = [w for w in re.split(r"[\s\-–—/]+", norm(phrase)) if w]
+            for i in range(len(words) - len(p) + 1):
+                if words[i:i + len(p) - 1] == p[:-1] and words[i + len(p) - 1] in [p[-1] + end for end in ENDINGS]:
+                    hits.append((i, i + len(p), option["value"]))
+            partial += [(i, w) for i, w in enumerate(words) if len(p) == 1 and p[0] in w]
+    hits = [h for h in hits if not any(o[0] <= h[0] and h[1] <= o[1] and o[1] - o[0] > h[1] - h[0] for o in hits)]
+    used = {i for a, b, _ in hits for i in range(a, b)}
+    values = {value for _, _, value in hits}
+    return ([o["value"] for o in options if o["value"] in values],
+            list(dict.fromkeys(w for i, w in partial if i not in used)))
 
 
 def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
@@ -1684,13 +1747,17 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
             else:
                 why = number_doubt(used)
     elif q["type"] == "choice":
-        found = [o["value"] for o in q["options"] if any(norm(s) in norm(heard) for s in o["say"])]
+        found, partial = match_options(q["options"], heard)
         if len(found) == 1:
             value = found[0]
             said = next(o["say"] for o in q["options"] if o["value"] == value)
             in_option = any(norm(s) in norm(heard) and NEGATIVES & set(norm(s).split()) for s in said)
             if NEGATIVES & set(NOTHING_ELSE_RE.sub(" ", norm(heard)).split()) and not in_option:
                 why = "heard a 'no' or 'not' with the option"
+            elif partial:
+                why = f"also heard '{partial[0]}', which may be another answer"
+        elif partial and not found:
+            why = f"heard '{partial[0]}', which is close to an option but not the same word"
         else:
             why = "heard more than one option: " + ", ".join(found) if found else "none of the options heard"
     elif q["type"] == "yes_no":
@@ -1788,7 +1855,15 @@ def read_corrections(survey: dict, interviews: list[dict], out: Path) -> dict:
     before = load_json(saved) if saved.exists() else {
         i["id"]: {q["id"]: saved_value(i, q["id"]) for q in survey["questions"]} for i in interviews}
     heard = {i["id"]: {q["id"]: saved_value(i, q["id"]) for q in survey["questions"]} for i in interviews}
+    lost = {name for name in (rows[0] if rows else {}) if name} - {
+        "household", "recording", "seconds", "to_check", *(q["id"] for q in survey["questions"])}  # columns added by hand
     for row in rows:
+        if row["household"] not in before:  # Excel turns 0141 into 141
+            same = [hh for hh in before if hh.lstrip("0") == (row["household"] or "").strip().lstrip("0")]
+            if len(same) == 1:
+                row["household"] = same[0]
+            elif any(isinstance(cell, str) and cell.strip() for cell in row.values()):
+                lost.add(f"household {row['household']}")
         for qid, was in before.get(row["household"], {}).items():
             now = (row.get(qid) or "").strip()
             if qid not in row or now == was.strip():
@@ -1811,6 +1886,11 @@ def read_corrections(survey: dict, interviews: list[dict], out: Path) -> dict:
                 del fixed[qid]
             elif fix["value"] == fix["instead_of"]:  # changed back by hand
                 del fixed[qid]
+    if lost:
+        copy = out / f"answers_{time.strftime('%Y-%m-%d_%H%M%S')}.csv"
+        shutil.copyfile(table, copy)
+        print(f"  Note: answers.csv has something this program can't put back: {', '.join(sorted(lost))}. "
+              f"Your file is kept as {copy.name}. Copy any corrections from it by hand.")
     corrections = {hh: fixed for hh, fixed in corrections.items() if fixed}
     if corrections or kept.exists():
         kept.write_text(json.dumps(corrections, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1863,13 +1943,17 @@ def fill(args) -> None:
     recordings = find_recordings(folder, args.survey.name)
     synced_file = args.out / "synced.json"
     synced = load_json(synced_file) if synced_file.exists() else {}
-    new = [r for r in recordings if args.again or synced.get(r["id"]) != r["sha1"]]
+    test = "test:" if os.getenv("TIMBRE_DRY_RUN") else ""  # a free test must not make a real run skip the recording
+    if test and any(not str(saved).startswith("test:") for saved in synced.values()):
+        raise ValueError(f"{args.out} holds real results. Give the free test its own folder, for example --out out/test.")
+    new = [r for r in recordings if args.again or synced.get(r["id"]) != test + r["sha1"]]
     print(f"{survey.get('survey', args.survey.stem)}: {len(recordings)} recording(s) in {folder.name}, "
           f"{len(new)} not sent before.")
     for r in recordings:
         state = "new" if r in new else "already filled"
-        print(f"  {r['path'].name:<14} {r['seconds']:5.1f} s  {state}")
-    seconds, problems = 0.0, []
+        length = f"{r['seconds']:5.1f}" if r["seconds"] else "    ?"  # only a WAV can be measured before it is sent
+        print(f"  {r['path'].name:<14} {length} s  {state}")
+    seconds, problems, unmeasured = 0.0, [], []
     if new:
         key = TimbreClient().api_key  # same GNANI_API_KEY and the same checks as Timbre
         config = prisma_config(survey)
@@ -1894,7 +1978,10 @@ def fill(args) -> None:
         def finished(job: dict) -> None:  # saved one by one, so a later problem never costs a finished interview
             nonlocal seconds
             r = job["rec"]
-            r["seconds"] = r["seconds"] or float(job["doc"].get("duration_seconds") or 0)  # non-WAV: Prisma's measure
+            if not r["seconds"] and os.getenv("TIMBRE_DRY_RUN"):  # a free test: nothing was heard, so nothing to measure
+                unmeasured.append(r["id"])
+            else:
+                r["seconds"] = r["seconds"] or float(job["doc"].get("duration_seconds") or 0)  # non-WAV: Prisma's measure
             seconds += r["seconds"]
             answers, transcript = fill_interview(survey, job["doc"])
             item = {"id": r["id"], "recording": r["path"].name, "seconds": round(r["seconds"], 1),
@@ -1904,7 +1991,7 @@ def fill(args) -> None:
             for q in survey["questions"]:
                 a = answers[q["id"]]
                 print(f"  {r['id']}  {q['id']:<16} {shown(a['value'])[:24]:<24}  {a['status']}")
-            synced[r["id"]] = r["sha1"]
+            synced[r["id"]] = test + r["sha1"]
             synced_file.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
             job["job_id"] = None  # collected
             remember(job)
@@ -1913,6 +2000,9 @@ def fill(args) -> None:
     else:
         args.out.mkdir(parents=True, exist_ok=True)
         print("  Nothing new to send. Add --again to send every recording again.")
+    if unmeasured:
+        print(f"  The length of {len(unmeasured)} recording(s) can't be measured in a free test, because only WAV files can be. "
+              "They are not in the total below: a real run costs more than it says.")
     count, to_check = write_tables(survey, args.out) if (args.out / "interviews").exists() else (0, 0)
     print(f"Saved {count} questionnaire(s) to answers.csv, and {to_check} answer(s) to check to review.md, "
           f"in {args.out}. Prisma audio: {seconds:.1f} s. Billable characters: 0")

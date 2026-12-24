@@ -8,6 +8,18 @@
     "kn-IN": "<slow> ಪ್ರಯಾಣಿಕರೇ ದಯವಿಟ್ಟು ಗಮನಿಸಿ."
   },
   "train_number_words": {"hi-IN": "गाड़ी संख्या", "kn-IN": "ರೈಲು ಸಂಖ್ಯೆ"},
+  "number_words": {
+    "hi-IN": {
+      "platform": ["प्लेटफॉर्म #", "प्लेटफार्म #", "प्लेटफॉर्म नंबर #", "# प्लेटफॉर्म"],
+      "old_platform": ["# नहीं", "# के बजाय", "# की बजाय", "# के बजाए", "# की बजाए", "# की जगह", "# के बदले", "# के स्थान पर", "# से न होकर", "# से बदल", "न कि #", "ना कि #"],
+      "delay_min": ["# मिनट"]
+    },
+    "kn-IN": {
+      "platform": ["ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ #", "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಸಂಖ್ಯೆ #", "# ನೇ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್"],
+      "old_platform": ["# ಅಲ್ಲ", "# ಬದಲಿಗೆ", "# ಬದಲಾಗಿ", "# ಬದಲು"],
+      "delay_min": ["# ನಿಮಿಷ"]
+    }
+  },
   "templates": {
     "arriving": "Train number {train_no}, {train_name}, from {from} to {to}, is arriving on platform number {platform}.",
     "delayed": "Train number {train_no}, {train_name}, from {from} to {to}, is running late by {delay_min} minutes and is now expected at {expected}. We regret the inconvenience.",

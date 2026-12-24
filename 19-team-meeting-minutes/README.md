@@ -654,7 +654,7 @@ LLM_REASONING_EFFORT=
 ## Tips for code-mixed meetings
 
 - **Give 2 language hints, the main language first** (`hi-IN,en-IN`). For a Tamil-English team, use `ta-IN,en-IN` (not tested).
-- **`codemix` kept most English in English letters, but not all:** in the tested run `crash release blocker` came out as `क्रैश रिलीज ब्लॉकर` and `Thanks everyone` as `थैंक्स एव्रीवन`. Search the transcript in both scripts, or add the Hindi spellings of your product names as `aliases`.
+- **`codemix` kept most English in English letters, but not all:** in the tested run `crash release blocker` came out as `क्रैश रिलीज ब्लॉकर` and `Thanks everyone` as `थैंक्स एव्रीवन`. Search the transcript in both scripts. (`aliases` don't help here: they are only for people's names.)
 - **Prisma split all 8 turns of the sample correctly,** with no turns merged across speakers. Real meetings with people talking over each other, a speakerphone, or one shared laptop mic will be harder. Use a mic per person, or a call recording, when you can.
 - **Evon's action items can vary between runs** on the same transcript, especially for tasks that are only implied, like "Farhan reviews the PR after lunch". The speaker names never change, because they come from a fixed rule ([how](#put-names-on-the-speakers)), not from Evon. **Have the meeting owner check `minutes.md` before it goes out.**
 - **If Evon names an owner who is not in [team.json](team.json),** the program adds `(check)` after the name, so you can spot it. It does the same when the owner is the person who said "तुम", "आप" or "you" where the task was agreed: Prisma can miss the name in "Rohit, release notes तुम लिखोगे", and the task may then be Rohit's.

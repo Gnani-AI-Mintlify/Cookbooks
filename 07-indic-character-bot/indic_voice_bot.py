@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, ContextTypes, filters
 
 
 # --- gnani-key:start ---
@@ -246,6 +246,12 @@ def prepare(character: dict, text: str) -> tuple[str, list[str]]:
     return text, unknown
 
 
+def reason(err: Exception) -> str:
+    """Why Timbre failed, for the log. The full error can quote the user's message, so it is never logged."""
+    known = re.search(r"returned \d{3}|empty audio|Could not reach", str(err))
+    return known[0] if known else "other error"
+
+
 async def characters(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     lines = [f"/say {name} ... : {c['about']}" for name, c in CHARACTERS.items()]
     await update.message.reply_text("\n".join(lines))
@@ -283,7 +289,7 @@ async def say(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             language=character["language"], audio_config=VOICE_NOTE,
         )
     except TimbreError as err:
-        log.warning("TTS failed: %s", err)
+        log.warning("voice note failed | user=%s | chars=%d | Timbre: %s", user, len(text), reason(err))
         await update.message.reply_text(f"Sorry, I couldn't make that voice note.\n{err}")
         return
     await update.message.reply_voice(voice=audio)
@@ -304,9 +310,10 @@ def main() -> None:
         if check_unknown:
             raise ValueError(f"Character '{name}' has unknown tag(s) {check_unknown} in its style.")
     app = Application.builder().token(token).build()
-    app.add_handler(CommandHandler(["start", "characters"], characters))
-    app.add_handler(CommandHandler("tags", tags))
-    app.add_handler(CommandHandler("say", say))
+    new = filters.UpdateType.MESSAGE  # new messages only: an edited /say would be billed again
+    app.add_handler(CommandHandler(["start", "characters"], characters, filters=new))
+    app.add_handler(CommandHandler("tags", tags, filters=new))
+    app.add_handler(CommandHandler("say", say, filters=new))
     log.info("Bot running. Press Ctrl+C to stop.")
     app.run_polling()
 

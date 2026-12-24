@@ -298,6 +298,53 @@ def wire_key(story: dict) -> str:
     return f"{story['id']}:{hashlib.sha256(raw.encode()).hexdigest()[:10]}"
 
 
+def wire_copy(story: dict) -> str:
+    """Saved with each script. Changes when the wire copy changes, but not when only the length target does."""
+    raw = json.dumps([story["body"], bool(story.get("voicer"))], ensure_ascii=False)
+    return hashlib.sha256(raw.encode()).hexdigest()[:10]
+
+
+def last_saved(story: dict, scripts: dict) -> tuple[str, dict]:
+    """The newest saved script for this wire copy, whatever its length target was, and its key. An editor's correction
+    is in the newest one, so an older script never comes back in its place."""
+    saved = [(key, s) for key, s in scripts.items() if key == wire_key(story)
+             or key.startswith(f"{story['id']}:") and s.get("wire") == wire_copy(story)]
+    return saved[-1] if saved else ("", {})
+
+
+def fits_as_fill(story: dict, scripts: dict) -> dict | None:
+    """The newest saved script of a fill story, with any correction made to it, if it still fits the spare time."""
+    script, want = last_saved(story, scripts)[1], sum(story["targets"].values())
+    same_shape = script and bool(script["voicer"]) == bool(story["voicer"])
+    return script if same_shape and 0.8 * want <= len(script["lead"]) + len(script["voicer"]) <= 1.2 * want else None
+
+
+def reuse_scripts(stories: list[dict], scripts: dict) -> dict[str, dict]:
+    """A new story in the feed changes the length target of every other story. Their saved scripts are kept when all
+    the stories together still come within 5% of the target, so Evon isn't paid to write them again."""
+    def size(script: dict) -> int:
+        return len(script["lead"]) + len(script["voicer"])
+
+    def off(story: dict) -> int:
+        return abs(size(reuse[story["id"]]) - sum(story["targets"].values()))
+
+    reuse, exact = {}, 0
+    for story in stories:
+        want = sum(story["targets"].values())
+        key, script = last_saved(story, scripts)
+        if key == wire_key(story):
+            exact += size(script) - want
+        elif script and 0.8 * want <= size(script) <= 1.2 * want:  # the same rule as a new script (see write_story)
+            reuse[story["id"]] = script
+    room = 0.05 * sum(sum(s["targets"].values()) for s in stories)
+    while reuse:
+        ours = [s for s in stories if s["id"] in reuse]
+        if abs(exact + sum(size(reuse[s["id"]]) - sum(s["targets"].values()) for s in ours)) <= room:
+            break
+        del reuse[max(ours, key=off)["id"]]  # the one furthest from its target is written again
+    return reuse
+
+
 def thinking_off() -> dict:
     """Evon thinks before it answers unless asked not to. Other LLMs may reject reasoning_effort:
     set LLM_REASONING_EFFORT= (empty) in .env to leave it out, or to low/medium/high to change it."""
@@ -402,12 +449,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out/bulletin")
     args = parser.parse_args()
 
-    feed = json.loads(args.feed.read_text(encoding="utf-8"))
     hour = int(args.time.split(":")[0]) if args.time else (dt.datetime.now() + dt.timedelta(hours=1)).hour
-    station, slot = feed["station"], float(feed["slot_seconds"])
     stamp = f"{hour:02d}00"
     for old in (f"bulletin_{stamp}.wav", f"cue_sheet_{stamp}.csv", f"running_order_{stamp}.json"):
         (args.out / old).unlink(missing_ok=True)  # never leave yesterday's bulletin for this hour on air
+    feed = json.loads(args.feed.read_text(encoding="utf-8"))  # after the delete, so a broken feed can't keep the old one
+    station, slot = feed["station"], float(feed["slot_seconds"])
     stories, held = plan_running_order(feed)
     reporters, voicers = feed["reporters"], 0
 
@@ -421,7 +468,7 @@ def main() -> None:
     def script_for(story: dict, required: bool = True) -> dict | None:
         nonlocal llm
         key = wire_key(story)
-        if key in scripts:
+        if key in scripts and (args.scripts or last_saved(story, scripts)[0] == key):
             return scripts[key]
         if args.scripts:
             if required:
@@ -440,7 +487,9 @@ def main() -> None:
             logging.getLogger("httpx").setLevel(logging.WARNING)  # keep request URLs out of the log
             llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key,
                      max_retries=6)  # backs off and retries 429 "one request at a time" and 5xx
-        scripts[key] = write_story(llm, story, usage)
+        new = {**write_story(llm, story, usage), "wire": wire_copy(story)}
+        scripts.pop(key, None)  # so the new script goes to the end of the file: the last one is the one in use
+        scripts[key] = new
         args.out.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(json.dumps(scripts, ensure_ascii=False, indent=2), encoding="utf-8")
         return scripts[key]
@@ -460,8 +509,9 @@ def main() -> None:
             check_tags(piece["text"])
         return pieces
 
+    reuse = reuse_scripts(stories, scripts)
     for story in stories:
-        story["script"] = script_for(story)
+        story["script"] = reuse.get(story["id"]) or script_for(story)
 
     # 2. Build the pieces in running order: headlines, stories, close.
     top = stories[:3]
@@ -516,7 +566,7 @@ def main() -> None:
             break
         story = {**story, "voicer": "voicer" in shape, "shape": shape,
                  "targets": {part: round(sec / SECONDS_PER_CHAR) for part, sec in shape.items()}}
-        story["script"] = script_for(story, required=False)
+        story["script"] = (None if args.scripts else fits_as_fill(story, scripts)) or script_for(story, required=False)
         if story["script"] is None:  # --scripts file has no fill story: keep the pad
             break
         held.pop(0)

@@ -526,6 +526,8 @@ def match_keyterms(book: dict, transcript: str) -> tuple[str, str, str]:
     heard = transcript.lower()
     hits = {p["id"]: sum(t.lower() in heard for t in p.get("keyterms", [])) for p in book["phrases"]}
     best = max(hits, key=hits.get, default=None)
+    if hits.get("emergency") and best != "emergency":  # words from both: never let the other reply hide an emergency
+        return NO_MATCH, "", "check: unsure, maybe emergency"
     if not best or hits[best] == 0 or list(hits.values()).count(hits[best]) > 1:
         return NO_MATCH, "", "check: no keyterm matched"
     return best, "", ""
@@ -534,6 +536,19 @@ def match_keyterms(book: dict, transcript: str) -> tuple[str, str, str]:
 # ---------------------------------------------------------------------------
 # listen, part 3: answer, log and play
 # ---------------------------------------------------------------------------
+
+def status_of(phrase: str, match_problem: str, language_problem: str) -> str:
+    """What the desk log and page say. An emergency comes before every other problem.
+
+    This program can't call anyone, so the words tell the staff what to do."""
+    if phrase == "emergency":
+        alert = "ALERT: emergency, CALL A NURSE NOW"
+    elif "maybe emergency" in match_problem:  # not sure, so the visitor only heard "please wait"
+        alert = "ALERT: maybe an emergency, GO TO THE VISITOR NOW"
+    else:
+        return language_problem or match_problem or "ok"
+    return alert + (f" ({language_problem.removeprefix('check: ')})" if language_problem else "")
+
 
 def play(path: Path) -> None:
     if os.getenv("TIMBRE_DRY_RUN"):
@@ -585,9 +600,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
             phrase, heard_en, match_problem = match_evon(book, transcript, llm, usage)
         else:
             phrase, heard_en, match_problem = match_keyterms(book, transcript)
-        if phrase == "emergency":
-            match_problem = "ALERT: emergency, nurse called"  # still answered at once; staff see it in red
-        status = problem or match_problem or "ok"
+        status = status_of(phrase, match_problem, problem)
         clip = clip_name(phrase, code)
         visits.append({
             "time": dt.datetime.now().strftime("%H:%M:%S"), "file": path.name, "language": code,
@@ -597,6 +610,8 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
         })
         print(f"  {path.name:<16} {detected or '?':<6} {transcript}")
         print(f"  {'':<16} -> {phrase:<10} {code:<6} {status:<6} | {heard_en}")
+        if status.startswith("ALERT"):
+            print(f"\a  !!!!!!!!!!!!!!!! {status}")  # \a: a beep, where the terminal allows it
         if do_play:
             play(out / "clips" / clip)
         rate, pcm = read_wav(path)
@@ -617,7 +632,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     if conversation:
         write_wav(out / "conversation.wav", conversation)
     page = write_desk_page(book, out, visits)
-    answered = sum(v["status"] == "ok" or v["status"].startswith("ALERT") for v in visits)
+    answered = sum(v["status"] == "ok" for v in visits)
     saved = "desk_log.csv, visits.json and conversation.wav" if conversation else "desk_log.csv and visits.json"
     print(f"Saved {page.name}, {saved} to {out}. "
           f"{answered}/{len(visits)} answered from the phrasebook, the rest handed to staff. "

@@ -35,9 +35,11 @@ Drivers shouldn't type while riding. With this, they say "Order 4821 Koramangala
 - **A dispatch event**: order ID, status (delivered, failed, rescheduled...), payment mode, amount, reason, timestamp and driver ID.
 - **Exceptions, routed by rules you can read in `app.py`:**
   - unknown order goes to ops
-  - cash amount that doesn't match the manifest goes to finance
+  - an amount that doesn't match the manifest goes to finance, and so does a COD delivery with no payment heard. This includes partial deliveries: the program can't know what the delivered part cost, so finance checks it
   - cash taken on a prepaid order goes to finance
-  - failed or rescheduled delivery goes to customer support
+  - money collected on an order that wasn't delivered (failed, rescheduled or returned) goes to finance
+  - an order whose payment type in the manifest isn't COD or prepaid goes to finance, because its payment can't be checked
+  - failed, rescheduled or returned delivery goes to customer support
   - an unclear update goes back to the driver for a call
 - **A spoken confirmation** for the driver ("ऑर्डर 4821 डिलीवर, 850 रुपये cash। धन्यवाद।"), so they never look at the phone.
 
@@ -323,7 +325,7 @@ In the window that opens, paste your key straight after `GNANI_API_KEY=` with no
 
 On a Mac, type `python3` wherever this section says `python`.
 
-1. Replace `data/manifest.csv` with today's orders: `order_id, area, customer, payment` (COD or prepaid), `cod_amount, slot`.
+1. Replace `data/manifest.csv` with today's orders: `order_id, area, customer, payment` (COD or prepaid), `cod_amount, slot`. Capitals and spaces don't matter. `Cash on Delivery (COD)` counts as COD, and `Prepaid (UPI)`, `Online`, `Paid online`, `UPI` or `Card` count as prepaid. `UPI` or `Card` with an amount in `cod_amount` could mean either, so a `Note:` asks you to write COD or prepaid. Amounts can be written `1250`, `1,250`, `₹1,250` or `Rs. 1250`. A row with no order number, such as a total at the bottom, is skipped with a `Note:`. Every other row is checked before any recording is sent, and a COD order without a clear amount stops the run with its line number.
 2. Put drivers' voice updates in a folder and run `python app.py my-updates/ --driver DRV-07`. Or speak one now: `python app.py --mic`.
 3. To send events to your system, add `DISPATCH_WEBHOOK_URL` to `.env` (or pass `--webhook`).
 
@@ -343,6 +345,12 @@ To change a rule, edit `route()` in `app.py`; each rule is a few plain lines.
 | `SSL: CERTIFICATE_VERIFY_FAILED` (Mac) | Open Finder > Applications > the Python 3 folder, double-click **Install Certificates.command**, then run the command again. |
 | `It asks for the key again, or says the key was not accepted` | Use the settings-file method under "If the key step doesn't work" in Step 5. |
 | `Error: manifest not found` | Check the path passed with `--manifest`. |
+| `Error: fix manifest.csv first. Nothing was sent.` | Correct the lines it lists. Usually a COD amount is missing or isn't one clear number. |
+| `Error: manifest.csv has no column called ...` | Rename the column in the first line of the file to the name it asks for. |
+| `Error: ... is not saved as UTF-8` | In Excel, use **Save As > CSV UTF-8**. |
+| `Error: ...exceptions.csv is open in another program` | Close it in Excel and run again. |
+| `Note: line 6 of manifest.csv was skipped, because it has no order number` | Nothing, if it is a total or a note. If it is an order, add its number and run again. |
+| `Note: order ... has payment ...` | Write COD or prepaid for that order. Until then a delivery of it is sent to finance, not checked. |
 | `Error: no update recordings found at` | Put the recordings in the folder, or pass a single file. |
 | `Error: GNANI_API_KEY is not set` | Do Step 1 to get a key, then run the command again and paste it when asked. |
 | `Error: the Gnani API returned 401` | The key is wrong or was deleted. Copy it again from app.gnani.ai into `.env`. |
@@ -356,10 +364,10 @@ To change a rule, edit `route()` in `app.py`; each rule is a few plain lines.
 
 ### How it works
 
-1. Each update goes to `POST /stt/v3` (`model: prisma-v3.0`, `format: codemix`) with the manifest's area names and words like COD and UPI as `keyterms`.
+1. `load_manifest()` checks every order first. Then each update goes to `POST /stt/v3` (`model: prisma-v3.0`, `format: codemix`) with the manifest's area names and words like COD and UPI as `keyterms`.
 2. Evon (`evon-v3.5`) returns the order ID, status, payment mode, amount, reason and a confidence.
 3. Values are cleaned in code (only known statuses and modes, digits-only order IDs), then `route()` checks the event against the manifest and adds exceptions with the team to send each to.
-4. The event is appended to `dispatch_events.jsonl`, exceptions are added to `exceptions.csv`, and with a webhook the event is POSTed.
+4. The event is appended to `dispatch_events.jsonl`, exceptions are added to `exceptions.csv` straight away, and with a webhook the event is POSTed.
 5. A short confirmation is spoken by Timbre (`timbre-v3.0`, speed 1.2) for the driver.
 
 ### Options

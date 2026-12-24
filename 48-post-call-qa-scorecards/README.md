@@ -33,7 +33,7 @@ Score every recorded call against your QA rubric, with the transcript line that 
 Managers can audit only a tiny share of calls, so coaching misses most problems. This cookbook scores every call:
 
 - Prisma Batch transcribes a folder of calls with agent and customer labelled.
-- Common formats of personal data (phone, account, card, Aadhaar, PAN, email, OTP) are masked before anything goes to the LLM.
+- Common formats of personal data (phone, account, card, Aadhaar, PAN, email, OTP) are masked before anything goes to the LLM. A bare answer such as "चार सात एक नौ" is masked too, when the agent had just asked for it.
 - Evon scores the agent on each point of your rubric (0 not done, 1 partly, 2 fully), **quoting the transcript line and its `[mm:ss]` timestamp** behind each score, with a romanised copy for reviewers who don't read the script, and suggests one coaching tip per call.
 - Critical points (like the recording disclosure) flag the whole call when missed.
 - `scorecards.csv` has one row per call, ready for Excel or a dashboard.
@@ -365,7 +365,7 @@ On a Mac, type `python3` wherever this section says `python`.
 ### How it works
 
 1. All calls are sent as one Prisma v3.0 Batch job (`with_diarization`, `is_multi_channel` for stereo, `format: codemix`).
-2. Each turn is labelled Agent or Customer and masked with `pii.redact`.
+2. Each turn is labelled Agent or Customer and masked with `pii.redact`. `pii.last_ask` finds the turn it answers, looking back past short ones like "एक मिनट", so "4719" after "OTP बताइए" becomes `[OTP]`.
 3. `score_call` sends the masked transcript and the rubric to Evon (`evon-v3.5`, temperature 0, JSON output). Scores are clamped to 0 to 2 and weighted into a percentage. A critical criterion scored 0 flags the call.
 4. Averages per criterion go back to Evon, which writes a digest under 90 words in the manager's language. Timbre (`timbre-v3.0`) speaks it. The LLM step runs on Gnani Evon v3.5 with the same key, so one key covers the whole pipeline.
 
@@ -405,7 +405,7 @@ Run `python qa_scorecards.py --help` for the same list.
 
 - **Evidence.** Every score comes with a quoted line in `scorecards.json`, so an agent can see why they lost a point.
 - **Consistency.** Scoring runs at temperature 0. Re-scoring the same call should give the same result.
-- **Data.** Only masked text goes to the LLM, but masking is by patterns and can miss an unusual format. Keep `scorecards.json` under the same access controls as the recordings.
+- **Data.** Only masked text goes to the LLM, but masking is by patterns and can miss an unusual format: a number given one digit per turn, English tens written in Hindi script ("फोर्टी सेवन"), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), a code asked for in a language other than Hindi or English, or a name, address or date of birth you didn't list. After a question about an OTP or account, it can also mask a harmless number. Keep `scorecards.json` under the same access controls as the recordings.
 
 The shared client `gnani.py` paces requests to the plan limit, retries 429 and 5xx responses with backoff, and turns API errors into one-line messages. The same file is copied into cookbooks 46 to 57: if you fix it in one, copy the fix to the others.
 
@@ -433,7 +433,7 @@ It runs the sample in preview mode for free. Add `--live` to run it for real wit
 Evon scores the agent 0, 1 or 2 on each rubric point and quotes the transcript line behind the score.
 
 **Is personal data sent to the LLM?**
-No. Phone, account, card and other numbers in their common formats, and the names you list, are masked first. No pattern catches everything, so check a few masked transcripts yourself.
+Not in the common formats: phone, account, card and other numbers, emails, and the names you list, are masked first. No pattern catches everything, so check a few masked transcripts yourself.
 
 **What is a critical miss?**
 A rubric point marked critical that scored 0. It flags the whole call.

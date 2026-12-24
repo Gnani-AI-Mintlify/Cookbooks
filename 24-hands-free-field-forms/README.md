@@ -352,9 +352,9 @@ Open the `out` folder inside this folder. You'll find:
 | **session.wav** | The whole form as the agent heard it: question, answer, question, answer, then the read-back. | Double-click to play. It should sound like [sample.mp3](sample.mp3). |
 | **readback.wav** | Just the read-back of what was saved. | Double-click to play. |
 | **crop_loss_survey.csv** | The spreadsheet file the back office imports. Every run adds one row. | Double-click to open in Excel, or open it in Google Sheets. Hindi names show correctly. |
-| **record.json** | The filled form in full: each value, what was heard, `ok` or what to check, and how fast Prisma answered. | Any text editor. |
+| **record.json** | The filled form in full: each value, what was heard, `ok` or what to check, and how fast Prisma answered. The next form filled into the same folder replaces it; the row in the spreadsheet stays. | Any text editor. |
 | `heard.json` | Exactly what Prisma heard for each question. Lets you convert again without listening again. | Any text editor. You don't need it. |
-| `prompts/` | One spoken question per field (`village.wav` and so on), and `manifest.json`, a list of which words each clip says. A real app plays these. | Double-click any WAV to play. |
+| `prompts/` | One spoken question per field (`village.wav` and so on), and `manifest.json`, a list of the words, voice and language of each clip. A real app plays these. | Double-click any WAV to play. |
 
 The spreadsheet row from the real run looks like this:
 
@@ -483,7 +483,7 @@ Open [form.json](form.json) in any text editor (Notepad, TextEdit, VS Code).
 | `title` | The form's full name, for you. | `Kisan Suraksha Bima: crop-loss survey` |
 | `language` | The language of the questions and answers. | `hi-IN` (Hindi). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | `topic` | A sentence or two about the form, which helps Prisma guess unclear words. **Write it in English letters**: it is sent in a way that can't carry Hindi letters. | `A crop insurance field agent in Punjab fills ...` |
-| `prompt_voice` | The voice that asks the questions and reads back. | `Shivani`. Use one of [the 13 voices](#the-13-voices). |
+| `prompt_voice` | The voice that asks the questions and reads back. If you change it, the next run makes the questions again in the new voice. | `Shivani`. Use one of [the 13 voices](#the-13-voices). |
 | `fields` | The list of questions, in the order they are asked. [Explained below.](#each-question-one-field) | |
 | `sample_answers` | The words `make-sample` speaks: `voice` is the agent's voice, and `answers` has one sentence per field `id`. Only needed for `make-sample`. | `"voice": "Prakash"` |
 
@@ -895,10 +895,11 @@ You need recordings to test with, and you shouldn't use a real farmer's details.
 
 ### Step 3: Ask the questions
 
-`fill` first renders each question with Timbre 3 into `out/prompts/<field id>.wav`, with a `manifest.json` of the text each clip says. Clips are only rendered again when a question's text changes, so the app pays for its questions once and plays them offline in the field:
+`fill` first renders each question with Timbre 3 into `out/prompts/<field id>.wav`, with a `manifest.json` of the text, voice and language of each clip. Clips are only rendered again when one of those changes, so the app pays for its questions once and plays them offline in the field:
 
 ```python
-if manifest.get(field["id"]) == field["prompt"] and path.exists():
+wanted = {"text": field["prompt"], "voice": form["prompt_voice"], "language": form["language"]}
+if manifest.get(field["id"]) == wanted and path.exists():
     continue
 client.synthesize(field["prompt"], voice=form["prompt_voice"], model=MODEL, language=form["language"],
                   audio_config=AUDIO, output_file=path)
@@ -1335,20 +1336,23 @@ def make_sample(form_path: Path, out: Path, noise_db: float) -> None:
 # ---------------------------------------------------------------------------
 
 def render_prompts(form: dict, out: Path, client: TimbreClient) -> int:
-    """One clip per question. Only new or changed questions are sent, so the app pays once."""
+    """One clip per question. Only sent again if its words, voice or language changed, so the app pays once."""
     manifest_path = out / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     billable = 0
-    for field in form["fields"]:
-        path = out / f"{field['id']}.wav"
-        if manifest.get(field["id"]) == field["prompt"] and path.exists():
-            continue
-        client.synthesize(field["prompt"], voice=form["prompt_voice"], model=MODEL, language=form["language"],
-                          audio_config=AUDIO, output_file=path)
-        manifest[field["id"]] = field["prompt"]
-        billable += len(field["prompt"])
     out.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:
+        for field in form["fields"]:
+            path = out / f"{field['id']}.wav"
+            wanted = {"text": field["prompt"], "voice": form["prompt_voice"], "language": form["language"]}
+            if manifest.get(field["id"]) == wanted and path.exists():
+                continue
+            client.synthesize(field["prompt"], voice=form["prompt_voice"], model=MODEL, language=form["language"],
+                              audio_config=AUDIO, output_file=path)
+            manifest[field["id"]] = wanted
+            billable += len(field["prompt"])
+    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return billable
 
 

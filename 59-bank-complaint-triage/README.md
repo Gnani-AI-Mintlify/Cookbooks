@@ -315,7 +315,7 @@ python triage_complaints.py
 python3 triage_complaints.py
 ```
 
-This takes about half a minute and costs about ₹0.29. **You should see** a line appear for each complaint:
+This takes about half a minute and costs about ₹0.29. Running it again costs nothing: answers already saved in `out` are used again unless the complaint, the category list or the model has changed. **You should see** a line appear for each complaint:
 
 ```text
 Note: categories.json has not been checked by Compliance yet.
@@ -354,7 +354,7 @@ Open the `out` folder inside this folder. You'll find:
 | `review_pack.md` | The page to review | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac, to see it formatted). |
 | `triage.csv` | One row per complaint | Double-click to open it in Excel, or upload it to Google Sheets |
 | `triage.json` | The same data for a complaints system | Any text editor |
-| `evon_triage.json` | Evon's raw answers, saved after each complaint | You don't need to open it |
+| `evon_triage.json` | Evon's raw answers, saved after each complaint. The next run in the same folder uses them again, so nothing is paid for twice | You don't need to open it |
 
 Part of the pack from the sample run:
 
@@ -516,7 +516,9 @@ python triage_complaints.py --complaints my_complaints.json --out out/my_triage
 python3 triage_complaints.py --complaints my_complaints.json --out out/my_triage
 ```
 
-To try one complaint first, add `--only` and its number, for example `--only C-1`. Each complaint costs about ₹0.06.
+To try one complaint first, add `--only` and its number, for example `--only C-1`. Each complaint costs about ₹0.06. Then run it without `--only`: the pack keeps that answer, and Evon is asked about the others only.
+
+**Every run writes `review_pack.md` and `triage.csv` again.** If the one already there is different, for example because a reviewer has written in it, it is kept beside the new one as `review_pack_DATE-TIME.md`, and a `Note:` says so.
 
 ### Have Compliance check the category list
 
@@ -620,9 +622,9 @@ The program checks your files before it asks Evon anything, so most mistakes cos
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Error: Evon returned 400.` (or another number) | Evon, or the AI service in `LLM_BASE_URL`, refused the request. | Check the `LLM_` lines in `.env` against [.env.example](.env.example). |
 | `Retrying (1 of 3): Evon is busy` | Evon is busy, or something else is using the same key. | Nothing. The program waits and tries again by itself. |
-| `Error: Evon is busy (RateLimitError) on all 4 tries. ...` | Evon stayed busy, or today's tokens are used up. | Wait a minute and run it again with `--only` and the complaints that are left. If it keeps happening, wait until midnight, when the daily limit resets. |
+| `Error: Evon is busy (RateLimitError) on all 4 tries. ...` | Evon stayed busy, or today's tokens are used up. | Wait a minute and run the same command again. The answers already saved are kept, and only the complaints that are left are paid for. If it keeps happening, wait until midnight, when the daily limit resets. |
 | `Asked again: ...` | An answer failed a check, for the reason shown. | Nothing. If the second answer fails too, the pack tells the reviewer. |
-| `None: a person must choose` instead of a category | No category fits, or Evon's answer could not be used. | Choose the category yourself, or run that complaint again with `--only`. |
+| `None: a person must choose` instead of a category | No category fits, or Evon's answer could not be used. | Choose the category yourself, or run that complaint again with `--only`, which always asks Evon again. |
 | `Error: this free test has no network, and Evon is not pretended. ...` | You ran `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`. |
 | `Error: TB-1043: received_on must be a date like 2026-12-22, not '8/12/2026'.` | A date is written another way. `as_of`, `replied_on` and `read_on` have the same rule. | Write year-month-day, like `2026-12-08`. |
 | `Error: TB-1043: received_on, replied_on and as_of are not in order. Check the dates.` | A complaint is dated after `as_of` or today, or the reply is earlier than the complaint. | Correct the dates. If you copied the sample file, delete the `as_of` line. |
@@ -685,6 +687,7 @@ Everything is in one file, [triage_complaints.py](triage_complaints.py). The mai
 | `THINK_PROMPT`, `FACTS_PROMPT`, `REPLY_PROMPT` | The three instructions given to Evon. Categories and flags are filled in from [categories.json](categories.json). |
 | `PROMISE_WORDS`, `CUSTOMER_VOICE`, `SCRIPTS` | Words a draft may not contain, and each language's Unicode range. |
 | `thinking_off()`, `llm_api_key()`, `ask_evon()` | Call Evon through the OpenAI-compatible chat API with spacing and retries, and never send the Gnani key to another provider. |
+| `question_id()`, `still_good()` | Decide whether a saved answer still fits the complaint and the instructions. |
 | `ask_until_ok()` | Ask, check, and ask once more with the reason. |
 | `check_category()`, `check_facts()`, `check_reply()`, `said_words()`, `mask()` | The checks, the word-list flags, and the masking. |
 | `work_out_dates()` | The dates under clauses 10(1)(f) and (g). |
@@ -752,7 +755,7 @@ You get:
 - `review_pack.md`: the page for the reviewer
 - `triage.csv`: UTF-8 with a BOM so Excel shows Indian scripts. Cells that start with `=`, `+`, `-` or `@` get a leading `'`, so nothing runs as a formula.
 - `triage.json`: every field, with `status_of_reply` always `DRAFT, NOT SENT`
-- `evon_triage.json`: the masked text, the answers and the reasoning, saved after each complaint. Replay it with `--no-llm --replay`.
+- `evon_triage.json`: the masked text, the answers and the reasoning, saved after each complaint. Replay it with `--no-llm --replay`. `asked_with` is a short code for everything Evon was told. A saved answer is only used again when that code and the complaint still match. Answers saved by an older version of this program have no `asked_with`, so Evon is asked again once.
 
 ### Command-line options
 
@@ -761,7 +764,7 @@ You get:
 | `--complaints` | `complaints.json` | The complaints to sort |
 | `--categories` | `categories.json` | The category list, flags and day counts |
 | `--frame` | `reply_frame.json` | The fixed lines of the replies |
-| `--only` | all | Work on these complaint numbers only |
+| `--only` | all | Ask Evon about these complaint numbers only, even if they have a saved answer. Other complaints with a saved answer stay in the pack. With `--no-llm`, the pack holds only these complaints |
 | `--out` | `out` | Where the files are saved |
 | `--llm` / `--no-llm` | `--llm` | Ask Evon, or replay saved answers for free |
 | `--replay` | `sample_evon_triage.json` | The saved answers `--no-llm` uses |
@@ -821,12 +824,13 @@ from __future__ import annotations
 import argparse
 import csv
 import difflib
+import hashlib
 import json
 import os
 import re
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 
@@ -1203,7 +1207,6 @@ def load_inputs(args) -> tuple[dict, dict, dict, date]:
         unknown = [i for i in args.only if i not in seen]
         if unknown:
             raise ValueError(f"No complaint has the id {', '.join(unknown)}. Use one of: {', '.join(sorted(seen))}.")
-        data["complaints"] = [i for i in data["complaints"] if i["id"] in args.only]
     return rules, frames, data, today
 
 
@@ -1211,10 +1214,28 @@ def load_inputs(args) -> tuple[dict, dict, dict, date]:
 # One complaint
 # ---------------------------------------------------------------------------
 
+def prompt_lists(rules: dict) -> dict:
+    return {"categories": "\n".join(f"{c['id']}: {c['name']} [{c['our_hint']}]" for c in rules["categories"]),
+            "flags": "\n".join(f"{f['id']}: {f['our_meaning']}" for f in rules["flags"])}
+
+
+def question_id(item: dict, rules: dict, frames: dict) -> str:
+    """Changes when anything Evon is told changes: the complaint, the categories, the prompts or the model."""
+    frame = frames[item["language"]]
+    told = [mask(item["text"]), prompt_lists(rules), frame["language"], frame["example"], THINK_PROMPT, FACTS_PROMPT,
+            REPLY_PROMPT, os.getenv("LLM_MODEL", "").strip()]
+    return hashlib.sha256(json.dumps(told, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def still_good(answer: dict | None, item: dict, rules: dict, frames: dict) -> bool:
+    """True if a saved answer is for this exact complaint and these exact instructions. An answer saved by an older
+    version of this program has no asked_with, so nobody can tell what Evon was told: ask again."""
+    return bool(answer) and answer.get("text") == mask(item["text"]) and answer.get("asked_with") == question_id(item, rules, frames)
+
+
 def ask_about(llm, usage: dict, item: dict, text: str, rules: dict, frames: dict) -> dict:
     """Three Evon requests: a category with thinking, a second read without it, and one sentence for the reply."""
-    lists = {"categories": "\n".join(f"{c['id']}: {c['name']} [{c['our_hint']}]" for c in rules["categories"]),
-             "flags": "\n".join(f"{f['id']}: {f['our_meaning']}" for f in rules["flags"])}
+    lists = prompt_lists(rules)
     numbered = "\n".join(f"[{n}] {s}" for n, s in enumerate(sentences(text), start=1))
     ask = lambda prompt, body: [{"role": "system", "content": prompt}, {"role": "user", "content": body}]
     first, reasoning, _ = ask_until_ok(llm, usage, ask(THINK_PROMPT.format(**lists), text),
@@ -1348,12 +1369,29 @@ def write_csv(path: Path, results: list[dict]) -> None:
             rows.writerow([f"'{c}" if c[:1] in "=+-@" and c else c for c in cells])  # a cell must never run as a formula
 
 
+def keep_edited(path: Path, write, *args) -> None:
+    """Write a file. If one with other words in it is already there, a reviewer may have filled it in: keep it, renamed."""
+    try:
+        if path.exists():
+            path.open("r+b").close()
+    except PermissionError:
+        raise ValueError(f"Permission denied: {path}. It is open in another program, such as Excel. Close it and run again.") from None
+    old = path.read_bytes() if path.exists() else None
+    new = path.with_name(path.name + ".new")
+    write(new, *args)
+    if old is not None and old != new.read_bytes():
+        kept = path.with_name(f"{path.stem}_{datetime.now():%Y%m%d-%H%M%S-%f}{path.suffix}")
+        path.replace(kept)
+        print(f"Note: the {path.name} already there was different. It is kept as {kept.name}, with anything a reviewer wrote in it.")
+    new.replace(path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--complaints", type=Path, default=HERE / "complaints.json")
     parser.add_argument("--categories", type=Path, default=HERE / "categories.json")
     parser.add_argument("--frame", type=Path, default=HERE / "reply_frame.json", help="first and last lines of the replies")
-    parser.add_argument("--only", nargs="+", metavar="ID", help="work on these complaints only")
+    parser.add_argument("--only", nargs="+", metavar="ID", help="ask Evon about these complaints only")
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
                         help="--no-llm replays --replay instead of asking Evon (free)")
@@ -1363,7 +1401,9 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     rules, frames, data, today = load_inputs(args)
-    items = data["complaints"]
+    everyone = data["complaints"]
+    items = [i for i in everyone if not args.only or i["id"] in args.only]
+    saved_path = args.out / "evon_triage.json"
     llm, saved, usage = None, {}, {"calls": 0, "input": 0, "output": 0}
     if args.llm:
         missing = [k for k in ("LLM_BASE_URL", "LLM_MODEL") if not os.getenv(k, "").strip()]
@@ -1375,6 +1415,17 @@ def main() -> None:
         from openai import OpenAI
         logging.getLogger("httpx").setLevel(logging.WARNING)  # don't log request URLs
         llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=key, max_retries=0, timeout=90)
+        # Answers from an earlier run stay in the file and in the pack. Only --only pays for one again.
+        saved = read_json(saved_path) if saved_path.exists() else {}
+        ask = {i["id"] for i in items if args.only or not still_good(saved.get(i["id"]), i, rules, frames)}
+        items = [i for i in everyone if i["id"] in ask or still_good(saved.get(i["id"]), i, rules, frames)]
+        if reused := [i["id"] for i in items if i["id"] not in ask]:
+            print(f"Using the answers already saved for {', '.join(reused)}. To ask Evon again, name them after --only.")
+        if again := [i for i in saved if i in ask and not args.only]:
+            print(f"Asking Evon again about {', '.join(again)}: the complaint, the categories, the prompts or the model changed, "
+                  "or the answer was saved by an older version of this program.")
+        if left := [i["id"] for i in everyone if i not in items]:
+            print(f"Not in this pack yet: {', '.join(left)}. Run again without --only to add them.")
     else:
         saved = read_json(args.replay)
         lost = [i["id"] for i in items if i["id"] not in saved]
@@ -1390,16 +1441,20 @@ def main() -> None:
         print(f"Note: {args.categories.name} has not been checked by Compliance yet.")
     results = []
     for item in items:
-        if llm:
+        if llm and item["id"] in ask:
             saved[item["id"]] = ask_about(llm, usage, item, mask(item["text"]), rules, frames)
-            # Saved after every complaint, so a stopped run keeps what was already paid for.
-            (args.out / "evon_triage.json").write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+            saved[item["id"]]["asked_with"] = question_id(item, rules, frames)
+            # Saved after every complaint, so a stopped run keeps what was already paid for. Written to a new file
+            # that is then swapped in, so stopping halfway can't break the saved answers.
+            new = saved_path.with_name("evon_triage.json.new")
+            new.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+            new.replace(saved_path)
         r = build_result(item, saved[item["id"]], rules, frames, data["bank"], today)
         results.append(r)
         print(f"  {r['id']:<9} {r['category_id']:>2}. {r['category'][:44]:<44}  {r['two_reads'] or '-':<6}  "
               f"{r['status']:<14}  {'URGENT ' if r['urgent'] != 'no' else ''}{'check: ' + str(len(r['check'])) if r['check'] else 'ok'}")
-    write_pack(args.out / "review_pack.md", results, rules, data["bank"], today)
-    write_csv(args.out / "triage.csv", results)
+    keep_edited(args.out / "review_pack.md", write_pack, results, rules, data["bank"], today)
+    keep_edited(args.out / "triage.csv", write_csv, results)
     (args.out / "triage.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     cost = (usage["input"] * INPUT_RATE + usage["output"] * OUTPUT_RATE) / 1_000_000
     print(f"Saved review_pack.md, triage.csv and triage.json to {args.out}. Evon: {usage['calls']} call(s), "

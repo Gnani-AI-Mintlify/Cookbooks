@@ -467,8 +467,10 @@ def say_read_back(books: Bookings, code: str, draft: dict) -> str:
 # ---------------------------------------------------------------------------
 
 # The spelling is simplified first (see plain_words): हाँ, हां and हॉं all become हा.
-YES = set("yes yeah yep yup sure ok okay confirm confirmed correct haan han ji book "
-          "हाँ हां जी यस ओके ठीक सही बिल्कुल बिलकुल पक्का पक्की कन्फर्म कंफर्म बुक".split())
+YES = set("yes yeah yep yup sure ok okay confirm confirmed haan han ji book "
+          "हाँ हां जी यस ओके बिल्कुल बिलकुल पक्का पक्की कन्फर्म कंफर्म बुक".split())
+# "That's correct" and "ठीक है" are a yes. "Please correct it" and "ठीक कर दीजिए" ask for a change. See says_it_is_right.
+RIGHT = set("correct theek thik sahi ठीक सही करेक्ट".split())
 NO = set("no nope not don't dont do'nt never wait stop but change changed instead actually cancel wrong different "
          "another other later maybe think hold nahi nahin mat ruko "
          "नहीं नही मत नो रुको रुकिए रुकिये ठहरिए लेकिन मगर पर परंतु किंतु बदल बदलो बदलना बदलिए बदलकर चेंज कैंसल कैंसिल रद्द "
@@ -476,7 +478,7 @@ NO = set("no nope not don't dont do'nt never wait stop but change changed instea
 # Words that change nothing. A word on none of these lists (a date, a number, a room) means: ask again.
 FILLER = set("please thank thanks you it's its it that that's is the this my booking room go ahead and do i would like to "
              "want for me all right fine good great perfect absolutely definitely of course hello sir madam ma'am um uh oh "
-             "kar dijiye do hai theek sahi "
+             "kar dijiye do hai "
              "कर दो दें दे दीजिए दीजिये करिए करिये कीजिए कीजिये करो करें है हैं हो सब यह ये इसे इसको मेरी मेरा बुकिंग कमरा रूम प्लीज़ प्लीज कृपया "
              "धन्यवाद शुक्रिया थैंक यू थैंक्यू मैडम सर तो बहुत अच्छा एकदम रहेगा".split())
 
@@ -491,7 +493,22 @@ def simplified(words: set[str]) -> set[str]:
     return {part for word in words for part in plain_words(word)}
 
 
-YES, NO, FILLER = simplified(YES), simplified(NO), simplified(FILLER)
+YES, RIGHT, NO, FILLER = simplified(YES), simplified(RIGHT), simplified(NO), simplified(FILLER)
+IS_RIGHT = simplified({"है", "हैं", "रहेगा", "hai"})  # ठीक है, सही रहेगा
+BEFORE_RIGHT = simplified(set("is that's it's all absolutely perfect यह ये सब बुकिंग एकदम तो".split()))  # that's correct, सब ठीक
+AFTER_RIGHT = simplified(set("thank thanks sir madam ma'am धन्यवाद शुक्रिया थैंक थैंक्यू सर मैडम".split()))
+
+
+def says_it_is_right(words: list[str], i: int) -> bool:
+    """Is words[i] ("correct", "ठीक") a yes, as in "that's correct"? Not in "please correct it" or "ठीक कर दीजिए"."""
+    before, after = words[i - 1] if i else "", words[i + 1:]
+    if after and after[0] in IS_RIGHT:
+        return True
+    if before and before not in YES | RIGHT | BEFORE_RIGHT | IS_RIGHT:
+        return False  # please correct, to correct, इसे ठीक
+    if not after or after[0] in YES | RIGHT | AFTER_RIGHT:
+        return True
+    return after[0] in ("please", "go") and any(w in YES or w == "ahead" for w in after)  # correct, please book it
 
 
 def yes_or_no(text: str) -> str:
@@ -499,9 +516,13 @@ def yes_or_no(text: str) -> str:
     words = plain_words(text)
     if any(w in NO for w in words):
         return "no"
-    if "?" in text or not any(w in YES for w in words):
+    if "?" in text or words[:1] == ["is"] or words[:2] in (["do", "you"], ["do", "i"], ["would", "you"]):
+        return "unclear"  # a question, even when the question mark is lost
+    if not all(w in YES or w in RIGHT or w in FILLER for w in words):
         return "unclear"
-    return "yes" if all(w in YES or w in FILLER for w in words) else "unclear"
+    if not all(says_it_is_right(words, i) for i, w in enumerate(words) if w in RIGHT):
+        return "unclear"  # "please correct it": ask again
+    return "yes" if any(w in YES or w in RIGHT for w in words) else "unclear"
 
 
 # ---------------------------------------------------------------------------

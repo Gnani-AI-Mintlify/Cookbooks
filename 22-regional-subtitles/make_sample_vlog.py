@@ -261,6 +261,9 @@ def main() -> None:
     video = json.loads(args.video.read_text(encoding="utf-8"))
     voices = video["voices"]
     lines = read_script(args.script, voices)  # every tag is checked before the first request
+    for name, _ in lines:  # and every voice, so a typing mistake never stops a half-paid run
+        if voices[name] not in VOICES:
+            raise ValueError(f"'{voices[name]}' ({name}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     language = video["language_code"].split(",")[0]

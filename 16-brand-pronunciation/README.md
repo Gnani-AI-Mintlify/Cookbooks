@@ -737,6 +737,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: kn-IN.json says language 'hi-IN', expected 'kn-IN'.` | The `language` inside the file doesn't match its name. | Fix `language` in that file. |
 | `Error: hi-IN.json lists EMI more than once. Keep one entry per term.` | The same name appears twice in a lexicon. | Delete one of them. |
 | `Error: hi-IN.json: EMI has status 'done'; use approved, pending or rejected.` | A `status` is misspelled. | Use `pending` for new entries. |
+| `Error: script.json uses the key 'hi_kyc' twice for hi-IN, ...` | Two lines of one language have the same `key`, which is also the file name. | Give every line its own `key`. |
 | `Error: The carrier sentence in hi-IN.json needs a {term} placeholder.` | The `carrier` sentence is missing `{term}`. | Put `{term}` back where the name should go. |
 | `Error: Missing field 'say' in an input file.` | An entry or line is missing a field. | Add the field named in the message. Compare with [the fields of each entry](#the-fields-of-each-entry) or [the fields of each line](#the-fields-of-each-line). |
 | `Error: Expecting ',' delimiter: line 9 column 5 ...` (or another `Expecting ...` message) | A lexicon or script file is not valid JSON. Common causes: a missing comma between two entries, a comma after the last one, or a missing quote or `}`. | Look at the line number in the message, and the line just before it. Compare with [the blank entry](#a-blank-entry-to-copy) or [the blank template](#a-blank-template-to-start-from). |
@@ -952,6 +953,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -1182,6 +1184,11 @@ BRANDLIKE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]*[A-Z][A-Za-z0-9]*(?![A-Za-z
 
 # --- The lexicon: one JSON file per language, kept in git so every change is reviewed ---
 
+def check_voice(voice: str, where: str) -> None:
+    if voice not in VOICES:
+        raise ValueError(f"'{voice}' ({where}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
+
+
 def lexicon_path(folder: Path, language: str) -> Path:
     return folder / f"{language}.json"
 
@@ -1314,17 +1321,33 @@ def slug(term: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", term.lower()).strip("_") or "term"
 
 
+def clip_names(entries: list[dict]) -> dict[str, str]:
+    """A file name for each term. "Flexipay" and "Flexipay+" would share one, so the second gets a short code too."""
+    names = {}
+    for entry in entries:
+        name = slug(entry["term"])
+        if name in names.values():
+            name += "_" + hashlib.sha1(entry["term"].encode()).hexdigest()[:6]
+        names[entry["term"]] = name
+    return names
+
+
 def audition(args) -> None:
     llm, usage = None, {"calls": 0, "tokens": 0}
     tts = TimbreClient()
     billable = 0
     template = (HERE / "audition_template.html").read_text(encoding="utf-8")
-    for language in args.languages:
-        lexicon = load_lexicon(args.lexicon, language)
-        voice = args.voice or lexicon["audition_voice"]
+    lexicons = {language: load_lexicon(args.lexicon, language) for language in args.languages}
+    for language, lexicon in lexicons.items():  # check every language before the first paid request
+        check_voice(args.voice or lexicon["audition_voice"], f"audition voice for {language}")
         if "{term}" not in lexicon["carrier"]:
             raise ValueError(f"The carrier sentence in {language}.json needs a {{term}} placeholder.")
         check_tags(lexicon["carrier"])
+        for entry in lexicon["entries"]:
+            check_tags(entry.get("say") or "")
+    for language, lexicon in lexicons.items():
+        voice = args.voice or lexicon["audition_voice"]
+        clip_name = clip_names(lexicon["entries"])
         entries = [e for e in lexicon["entries"]
                    if (args.terms and e["term"] in args.terms) or (not args.terms and e["status"] == "pending")]
         out = args.out / language
@@ -1351,7 +1374,7 @@ def audition(args) -> None:
             for kind, word in (("written", entry["term"]), ("lexicon", entry["say"])):
                 text = lexicon["carrier"].replace("{term}", word)
                 check_tags(text)
-                path = out / f"{slug(entry['term'])}_{kind}.wav"
+                path = out / f"{clip_name[entry['term']]}_{kind}.wav"
                 if cache["clips"].get(path.name) != f"{voice}|{text}" or not path.exists():
                     tts.synthesize(text, voice=voice, model=MODEL, language=language,
                                    audio_config=AUDITION_AUDIO, output_file=path)
@@ -1425,9 +1448,15 @@ def apply(args) -> None:
 def render(args) -> None:
     lines = json.loads(args.script.read_text(encoding="utf-8"))["lines"]
     lexicons = {lang: load_lexicon(args.lexicon, lang) for lang in sorted({line["language"] for line in lines})}
-    plans = []
+    plans, seen = [], set()
     for line in lines:  # check everything before the first paid request
         check_tags(line["text"])
+        check_voice(line["voice"], line["key"])
+        name = (line["language"], line["key"].lower())  # the file name; Windows and Mac ignore capitals
+        if name in seen:
+            raise ValueError(f"{args.script.name} uses the key '{line['key']}' twice for {line['language']}, so one clip "
+                             "would replace the other. Give every line its own key.")
+        seen.add(name)
         spoken, used, pending, unreviewed = apply_lexicon(line["text"], lexicons[line["language"]])
         check_tags(spoken)
         plans.append((line, spoken, used, pending, unreviewed))

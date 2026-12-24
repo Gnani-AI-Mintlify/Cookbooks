@@ -428,6 +428,8 @@ Open the `out` folder inside this folder. You'll find:
 |---|---|---|
 | **call_notes.md** | The whole call as a table in call order (time, speaker, caption), for after-call notes or a quality review. | Notepad, TextEdit or VS Code |
 | **captions.jsonl** | One caption per line, in a form other software can read, ready to attach to the call record. | Any text editor |
+| **captions_cut_short.jsonl**, **call_notes_cut_short.md** | Only there if a call stopped before its end: the part that was heard. The files of a whole call are never replaced by these. | The same way |
+| **earlier_...** folders | Only there if you ran it more than once: the files of each earlier call, with anything you wrote in them. The date and time in the name say when they were saved. Delete them when you don't need them. | The same way |
 
 Each line of `captions.jsonl` looks like this:
 
@@ -597,6 +599,7 @@ Your recording must be a WAV file with:
 | **One side of the call per channel** (stereo) | The agent first (left) if you keep the default labels. |
 | **16-bit sound** | The most common kind of WAV. |
 | **Recorded at 8000, 16000, 44100 or 48000 Hz** | Most call recorders save 8000 Hz. |
+| **Under 15 minutes** | One Prisma session lasts up to 15 minutes. A longer file is refused before anything is sent. Cut it into 14-minute parts with `ffmpeg -i my_call.wav -f segment -segment_time 840 -c copy my_call_%d.wav`, then run each part with its own `--out` folder. |
 
 Put it in this folder, say as `my_call.wav`, and run (in the same terminal, line starts with `(.venv)`):
 
@@ -696,7 +699,7 @@ This cookbook plays a recorded call in real time. To caption calls as they happe
 - **Your telephony platform does the audio.** Many dialers, CPaaS platforms and PBXs (FreeSWITCH and Asterisk among them) can fork a call's media to a WebSocket of yours as 8 kHz audio, one stream per leg. Replace the file reader in `stream_side()` with frames from that stream; everything after it stays the same.
 - **One page per agent.** Run the script on a server, key the captions by agent, and serve each agent's page behind your normal login. Keep the server on your own network: captions are customer data.
 - **G.711 µ-law or A-law audio** (what most media streams carry) must be decoded to 16-bit PCM before sending. Prisma takes raw PCM only.
-- **Sessions last up to 15 minutes.** For longer calls, open a new session before the limit and carry on; the page keeps one list.
+- **Sessions last up to 15 minutes,** so the program refuses a longer file. For longer live calls, open a new session before the limit and carry on; the page keeps one list.
 - **Expect mobile calls to lose numbers first.** The sample call was also streamed through a simulated landline and a simulated poor mobile line, each side encoded on its own as a real call carries it. The landline captioned as well as the clean recording. The poor mobile line kept captions on time but lost digits read one by one: the end of the UTR (`65`) and the last four digits of the mobile number disappeared, and "दिख गया" (I can see it) came out as "बिगड़ गया" (it went wrong). Have agents read reference numbers back to the customer rather than trust the caption alone.
 
 ## If something goes wrong
@@ -713,6 +716,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: GNANI_API_KEY should start with vach_ and have no spaces or extra characters.` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Prisma refused the Agent stream with HTTP 401. Check GNANI_API_KEY.` (or `403`), or `Timbre API returned 401` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Could not open the Agent stream: ...` | The program couldn't reach Prisma. | Check your internet connection and try again. |
+| `Error: my_call.wav is 22.0 minutes long, and one Prisma session lasts up to 15. ...` | The recording is too long for one session. Nothing was sent. | Cut it with the ffmpeg line in the message. |
+| `The call was cut short. Saved the ...` | Prisma hung up or the internet dropped during the call. The next line says which. The captions heard before that are saved as `captions_cut_short.jsonl` and `call_notes_cut_short.md`. | Read what was saved in the `--out` folder, then run it again if you need the whole call. |
 | `Prisma did not accept the Agent stream: ...` or `Prisma closed the Agent stream: ...` | Prisma turned the call away or hung up. The rest of the message says why. | Check `language` in [call.json](call.json) is a single code like `hi-IN` ([why](#prisma-tips-for-call-captions)), then try again. |
 | `Error: File not found: my_call.wav` | The recording isn't where the command says. | Check the file name and that it is in this folder. |
 | `my_call.wav must be 16-bit PCM at one of (8000, 16000, 44100, 48000) Hz` | The recording is in a format Prisma can't take. | Save it again as a 16-bit WAV at one of those rates ([details](#caption-your-own-recording)). |
@@ -776,7 +781,7 @@ Everything is in one file, [live_call_captions.py](live_call_captions.py), plus 
 | `stream_side()` | Streams one side to Prisma at real-time pace and turns each transcript into a caption. |
 | `caption_call()` | Opens both sessions, then starts them on one shared clock. |
 | `serve()` | A tiny web server on `127.0.0.1` that sends the page and pushes captions with Server-Sent Events. |
-| `write_outputs()` | Saves `captions.jsonl` and `call_notes.md`. |
+| `write_outputs()`, `keep_earlier()` | Save `captions.jsonl` and `call_notes.md`, or the `_cut_short` files. Files of an earlier call are moved to an `earlier_...` folder first. |
 | `caption()`, `main()` | The `caption` job and the command-line options. |
 
 ### Step 1: Describe the call
@@ -924,6 +929,7 @@ import time
 import wave
 import webbrowser
 from array import array
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -1218,16 +1224,25 @@ def gnani_key() -> str:
     return key
 
 
+MAX_CALL_S = 15 * 60 - 5  # one Prisma session lasts up to 15 minutes; 5 s are kept for the end of the last sentence
+
+
 def read_channels(path: Path, labels: list[str]) -> tuple[int, dict[str, bytes]]:
-    """Split a call recording into one mono PCM stream per side."""
-    with wave.open(str(path)) as w:
+    """Split a call recording into one mono PCM stream per side. Too long a call is refused before anything is sent."""
+    # A recorder that streams or was cut off leaves no real length in the header, so it is worked out from the data.
+    with wave.open(io.BytesIO(fix_wav_header(path.read_bytes()))) as w:
         rate, channels, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
-        samples = array("h", w.readframes(w.getnframes()))
+        seconds, data = w.getnframes() / rate, w.readframes(w.getnframes())
+    if seconds > MAX_CALL_S:
+        raise ValueError(f"{path.name} is {seconds / 60:.1f} minutes long, and one Prisma session lasts up to 15. Cut it "
+                         f'into parts first: ffmpeg -i "{path.name}" -f segment -segment_time 840 -c copy "{path.stem}_%d.wav". '
+                         "Then run each part with its own --out folder.")
     if width != 2 or rate not in STREAM_RATES:
         raise ValueError(f"{path.name} must be 16-bit PCM at one of {STREAM_RATES} Hz "
                          f"(it is {8 * width}-bit, {rate} Hz).")
     if channels > len(labels):
         raise ValueError(f"{path.name} has {channels} channels; name each one with --speakers.")
+    samples = array("h", data)
     return rate, {labels[c]: samples[c::channels].tobytes() for c in range(channels)}
 
 
@@ -1422,13 +1437,34 @@ def serve(board: CaptionBoard, labels: list[str], port: int, status: dict) -> Th
     return server
 
 
-def write_outputs(board: CaptionBoard, out: Path, source: Path) -> tuple[Path, Path]:
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    old = [out / n for n in names if (out / n).exists()]
+    if not old:
+        return
+    when, n = datetime.fromtimestamp(max(p.stat().st_mtime for p in old)), 1
+    kept = out / f"earlier_{when:%Y%m%d-%H%M%S}"
+    while kept.exists():
+        n += 1
+        kept = out / f"earlier_{when:%Y%m%d-%H%M%S}_{n}"
+    kept.mkdir()
+    for path in old:
+        path.replace(kept / path.name)
+    print(f"Note: the earlier {', '.join(p.name for p in old)} moved to {kept}.")
+
+
+def write_outputs(board: CaptionBoard, out: Path, source: Path, cut_short: bool = False) -> tuple[Path, Path]:
     out.mkdir(parents=True, exist_ok=True)
+    # A call that was cut short gets its own file names, so it never replaces the captions of a whole call.
+    whole, cut = ["captions.jsonl", "call_notes.md"], ["captions_cut_short.jsonl", "call_notes_cut_short.md"]
+    keep_earlier(out, cut if cut_short else whole + cut)
+    jsonl, notes = (out / name for name in (cut if cut_short else whole))
     items = sorted(board.items, key=lambda c: c["call_time_s"])
-    jsonl = out / "captions.jsonl"
     jsonl.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in items), encoding="utf-8")
-    notes = out / "call_notes.md"
-    lines = [f"# Call captions: {source.name}", "", "| Time | Speaker | Caption |", "|---|---|---|"]
+    lines = [f"# Call captions: {source.name}", ""]
+    if cut_short:
+        lines += ["**The connection stopped before the end of the call. Later captions are missing.**", ""]
+    lines += ["| Time | Speaker | Caption |", "|---|---|---|"]
     lines += [f"| {clock(c['call_time_s'])} | {c['speaker']} | {c['text'].replace('|', '/')} |" for c in items]
     notes.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return jsonl, notes
@@ -1457,7 +1493,13 @@ def caption(audio: Path, context_path: Path | None, labels: list[str], out: Path
     status["text"] = "Call in progress"
     with board.changed:
         board.changed.notify_all()
-    seconds = asyncio.run(caption_call(sides, rate, headers, board, silence_ms))
+    try:
+        seconds = asyncio.run(caption_call(sides, rate, headers, board, silence_ms))
+    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep the captions already paid for
+        if board.items:
+            jsonl, notes = write_outputs(board, out, audio, cut_short=True)
+            print(f"The call was cut short. Saved the {len(board.items)} captions heard so far to {jsonl} and {notes.name}.")
+        raise
     status["text"] = "Call ended"
     with board.changed:
         board.changed.notify_all()

@@ -52,6 +52,8 @@ A Bengaluru hospital sees patients from Tamil Nadu, Bengal and the Hindi belt ev
 | 3. Pick the reply | **Evon** (Gnani's AI writing model) | Decides which approved reply answers the question, and writes what the visitor asked in English for staff. **Evon never writes what the desk says.** It only picks one of your replies. |
 | 4. Answer | The program | **Plays that reply** in the visitor's language. If no reply fits, or Evon isn't sure, it plays "Please wait a minute. Someone who speaks your language is being called." and flags the visit for staff. |
 
+> **This program calls nobody.** It has no link to a phone, a pager or a bell. It plays a reply and writes the visit on the desk page and in the log. **Someone at the desk must watch for yellow and red rows** and fetch the nurse or the person who speaks the language. If nobody will be watching, change the "please wait" and emergency replies so they don't promise help, or connect the log to your own alarm.
+
 **You get:**
 
 | You get | What it is |
@@ -86,7 +88,7 @@ There's no live microphone in this cookbook. Instead you use short recordings of
 
 > **Tip: typing in an Indian script without that keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the keyboards built into Windows, Mac or your phone. You type `report` in English letters and it turns into `रिपोर्ट` as you go. Paste the result into the phrasebook. Then **have a native speaker check every reply.**
 
-**What if a visitor speaks a language the desk doesn't have?** The desk answers in the `fallback_language` (Hindi in the sample) with the "please wait" reply, and marks the visit `check: spoke te-IN, not in phrasebook` so staff step in.
+**What if a visitor speaks a language the desk doesn't have?** The desk answers in the `fallback_language` (Hindi in the sample), and marks the visit `check: spoke te-IN, not in phrasebook` so staff step in. If it was an emergency, the visit is still marked `ALERT`.
 
 ## What's in this folder
 
@@ -120,7 +122,7 @@ Python is the language this program is written in.
 
 This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-**Your key also needs Evon access (LLM access) for the best matching.** Without it, the program can match by keywords instead (`--no-llm`), which is free but cruder, and doesn't write the English line for staff.
+**Your key also needs Evon access (LLM access) for the best matching.** Without it, the program can match by keywords instead (`--no-llm`), which is free but cruder, and doesn't write the English line for staff. **It can miss an emergency** said in words that are not in the list, so use it for testing, not at a real desk.
 
 ### 3. A terminal open in this folder
 
@@ -392,7 +394,7 @@ Open the `out` folder inside this folder. You'll find:
 | Table | What's in it |
 |---|---|
 | **Tap to answer in the visitor's language** | One row per reply, with its English meaning, and a play button for each language with the words underneath. Staff can play any reply themselves, for example "please wait" in Bengali before the visitor has finished. |
-| **Visitors this session** | The time, the language, what the visitor asked in English, the reply chosen, the status, and a play button for the reply. Rows that need a person are **yellow**. An emergency is **red**. |
+| **Visitors this session** | The time, the language, what the visitor asked in English, the reply chosen, the status, and a play button for the reply. Rows that need a person are **yellow**. An emergency, or what may be one, is **red**. |
 
 > If you made `desk_log.csv` with an older version of this program, delete it once. New rows are added to the end of the old file, so it would keep showing strange symbols in Excel.
 
@@ -557,7 +559,7 @@ Open [phrasebook.json](phrasebook.json) in any text editor (Notepad, TextEdit, V
 
 | Field | What it means | Rules |
 |---|---|---|
-| `id` | A short name for the reply. The clip files are named after it. | No spaces. **Each must be different.** An `id` of exactly `emergency` is shown in red on the desk page. |
+| `id` | A short name for the reply. The clip files are named after it. | No spaces. **Each must be different.** An `id` of exactly `emergency` is marked `ALERT` and shown in red on the desk page. |
 | `visitor_means` | In English, what a visitor wants when this reply fits. Evon reads it to decide. | One plain sentence. |
 | `reply_en` | The reply in English, for staff. | Shown on the desk page. |
 | `keyterms` | Words visitors say for this question, in each script they use (ward, report, X-ray, token). They help Prisma hear them, and `--no-llm` matches on them. | Optional. **Up to 200 across the whole phrasebook.** |
@@ -802,7 +804,9 @@ The program checks your phrasebook and recordings before it sends anything, so m
 | `check: no keyterm matched` (`--no-llm`) | None of the replies' keyterms were heard. In the free test this is expected for every visitor. | Add the words visitors use to `keyterms`, or use Evon. |
 | `check: spoke te-IN, not in phrasebook` | The visitor spoke a language the desk has no replies in, so they heard the fallback language. | Add that language to `languages` and every reply ([how](#which-languages-does-this-work-with)). |
 | `check: nothing heard` | Prisma heard no words in the recording. | Listen to it; it may be silent or too quiet. |
-| `ALERT: emergency, nurse called` | The visitor described an emergency. The reply played at once, and the row is red on the desk page. | Act on it. |
+| `ALERT: emergency, CALL A NURSE NOW` | The visitor described an emergency. The reply played at once, and the row is red on the desk page. **The program has not called anyone.** | Call a nurse, and go to the visitor. |
+| `ALERT: emergency, CALL A NURSE NOW (spoke te-IN, not in phrasebook)` | The same, but the visitor heard the reply in the fallback language and may not have understood it. | Call a nurse, and show the visitor the way yourself. |
+| `ALERT: maybe an emergency, GO TO THE VISITOR NOW` | It sounded like an emergency but wasn't clear, so the visitor only heard "please wait". | Go to the visitor at once. |
 | A reply sounds wrong, or reads words like English | The reply is typed in English letters, or is under the wrong language code. | Write each reply in its own script, under the matching code. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 
 ## How it works, in one picture
@@ -895,9 +899,9 @@ if reply.get("sure") is not True:
     return NO_MATCH, heard_en, f"check: unsure, maybe {phrase}"
 ```
 
-If Evon isn't sure, the visitor hears the `no_match` reply and staff see what Evon thought it might be. A wrong direction in a hospital is worse than a short wait. An `emergency` match still plays at once, and is marked in red on the desk page so someone acts on it.
+If Evon isn't sure, the visitor hears the `no_match` reply and staff see what Evon thought it might be. A wrong direction in a hospital is worse than a short wait. An `emergency` match still plays at once, and is marked `ALERT` and in red on the desk page, even if Evon isn't sure or the visitor's language isn't in the phrasebook. The program calls nobody: the status tells staff to.
 
-`--no-llm` matches by keyterms instead: free and offline, but cruder, and without the English gloss.
+`--no-llm` matches by keyterms instead: free and offline, but cruder, and without the English gloss. It only knows the words in `keyterms`, so **it can miss an emergency** ("मेरी माँ गिर गई हैं"), and it raises the alert for "इमरजेंसी नहीं है" too. Add the words your visitors use, and keep a person near the desk.
 
 ### Step 6: Answer, log and show staff
 
@@ -1505,6 +1509,8 @@ def match_keyterms(book: dict, transcript: str) -> tuple[str, str, str]:
     heard = transcript.lower()
     hits = {p["id"]: sum(t.lower() in heard for t in p.get("keyterms", [])) for p in book["phrases"]}
     best = max(hits, key=hits.get, default=None)
+    if hits.get("emergency") and best != "emergency":  # words from both: never let the other reply hide an emergency
+        return NO_MATCH, "", "check: unsure, maybe emergency"
     if not best or hits[best] == 0 or list(hits.values()).count(hits[best]) > 1:
         return NO_MATCH, "", "check: no keyterm matched"
     return best, "", ""
@@ -1513,6 +1519,19 @@ def match_keyterms(book: dict, transcript: str) -> tuple[str, str, str]:
 # ---------------------------------------------------------------------------
 # listen, part 3: answer, log and play
 # ---------------------------------------------------------------------------
+
+def status_of(phrase: str, match_problem: str, language_problem: str) -> str:
+    """What the desk log and page say. An emergency comes before every other problem.
+
+    This program can't call anyone, so the words tell the staff what to do."""
+    if phrase == "emergency":
+        alert = "ALERT: emergency, CALL A NURSE NOW"
+    elif "maybe emergency" in match_problem:  # not sure, so the visitor only heard "please wait"
+        alert = "ALERT: maybe an emergency, GO TO THE VISITOR NOW"
+    else:
+        return language_problem or match_problem or "ok"
+    return alert + (f" ({language_problem.removeprefix('check: ')})" if language_problem else "")
+
 
 def play(path: Path) -> None:
     if os.getenv("TIMBRE_DRY_RUN"):
@@ -1564,9 +1583,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
             phrase, heard_en, match_problem = match_evon(book, transcript, llm, usage)
         else:
             phrase, heard_en, match_problem = match_keyterms(book, transcript)
-        if phrase == "emergency":
-            match_problem = "ALERT: emergency, nurse called"  # still answered at once; staff see it in red
-        status = problem or match_problem or "ok"
+        status = status_of(phrase, match_problem, problem)
         clip = clip_name(phrase, code)
         visits.append({
             "time": dt.datetime.now().strftime("%H:%M:%S"), "file": path.name, "language": code,
@@ -1576,6 +1593,8 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
         })
         print(f"  {path.name:<16} {detected or '?':<6} {transcript}")
         print(f"  {'':<16} -> {phrase:<10} {code:<6} {status:<6} | {heard_en}")
+        if status.startswith("ALERT"):
+            print(f"\a  !!!!!!!!!!!!!!!! {status}")  # \a: a beep, where the terminal allows it
         if do_play:
             play(out / "clips" / clip)
         rate, pcm = read_wav(path)
@@ -1596,7 +1615,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     if conversation:
         write_wav(out / "conversation.wav", conversation)
     page = write_desk_page(book, out, visits)
-    answered = sum(v["status"] == "ok" or v["status"].startswith("ALERT") for v in visits)
+    answered = sum(v["status"] == "ok" for v in visits)
     saved = "desk_log.csv, visits.json and conversation.wav" if conversation else "desk_log.csv and visits.json"
     print(f"Saved {page.name}, {saved} to {out}. "
           f"{answered}/{len(visits)} answered from the phrasebook, the rest handed to staff. "

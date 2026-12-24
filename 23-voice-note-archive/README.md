@@ -570,14 +570,16 @@ Pass the same `--db out/my_archive.db` to `search`.
    **Windows:**
 
    ```powershell
-   python voice_note_archive.py index --export my_export --context my_group.json
+   python voice_note_archive.py index --export my_export --context my_group.json --db out/my_group.db
    ```
 
    **Mac:**
 
    ```bash
-   python3 voice_note_archive.py index --export my_export --context my_group.json
+   python3 voice_note_archive.py index --export my_export --context my_group.json --db out/my_group.db
    ```
+
+   `--db` gives your group its own archive, apart from the sample's. Add the same `--db out/my_group.db` when you search ([how](#use-a-different-archive-file)).
 
 **What the export folder can contain:**
 
@@ -588,7 +590,7 @@ Pass the same `--db out/my_archive.db` to `search`.
 | **A voice note not in the chat text** | Still indexed, with the file's date and no sender. |
 | **Dates** | Read day first, as Indian phones write them (`18/11/26`). If your phone writes the month first (`11/18/26`), add `--month-first` to the `index` command. |
 
-**Next week:** export the same chat again, unzip it over the same folder, and run the same command. Only new notes are sent to Prisma and Evon, so you only pay for those. Each note is saved as soon as it's done, so if a run stops halfway, you keep what you already paid for.
+**Next week:** export the same chat again, unzip it over the same folder, and run the same command. Only new notes are sent to Prisma and Evon, so you only pay for those. Each note is saved as soon as Prisma has written it out, before Evon is asked, so if a run stops halfway, you keep what you already paid for.
 
 #### What the chat text looks like (you don't edit it)
 
@@ -794,7 +796,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Retrying (1 of 3): Prisma returned 429. Waiting 10s.` | Prisma is busy for a moment. | Nothing. The program tries again by itself. |
 | `Evon is busy, waiting 5s` | Evon is finishing another request on your key. | Nothing. The program waits and tries again. |
-| `Error: Prisma returned 429 on all 4 tries.` or `Error: Evon is busy ... on all 6 tries. Run index again later.` | The service stayed busy. | Wait a minute and run `index` again. Notes already done are skipped. |
+| `Error: Prisma returned 429 on all 4 tries.` or `Error: Evon is busy ... on all 6 tries. Run index again later.` | The service stayed busy. | Wait a minute and run `index` again. Notes already done are skipped, and a note that only missed its summary isn't sent to Prisma again. |
 | `Error: Evon's daily token quota is used up.` | Your key has used today's Evon allowance. | Run `index` again after it resets to add the summaries, or add `--no-llm`. Notes done so far are saved. |
 | `Error: Could not reach Prisma: ...` | Your computer can't reach Gnani. | Check your internet connection and try again. |
 | `Error: Prisma job ... is still ... after 15 minutes. Run index again later.` | A long note is taking a long time. | Run `index` again later. |
@@ -913,7 +915,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
 
 The default `unicode61` tokenizer treats Indian vowel signs as word breaks. It splits `पेमेंट` into its consonants, so a search for `पेमेंट` also matches unrelated words with the same consonants. `trigram` matches any piece of text 3 characters or longer, in any script, and it also finds inflected forms: `स्टॉक` finds `स्टॉकमध्ये`. The cost is that a search word needs at least 3 characters.
 
-The archive is built up over time. Each note is stored with a hash of its file, so when you export the same chat next week and run `index` again, only new notes are sent to Prisma and Evon. Each note is saved as soon as it's done, so a stopped run keeps what it paid for.
+The archive is built up over time. Each note is stored with a hash of its file, so when you export the same chat next week and run `index` again, only new notes are sent to Prisma and Evon. Each note is saved as soon as Prisma returns its text, and again after Evon. If Evon fails, the next run asks only Evon for that note.
 
 ### Command-line options
 
@@ -1392,7 +1394,7 @@ def ask_evon(llm, usage: dict, system: str, user: str) -> dict:
             )
             break
         except (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError) as err:
-            if "quota" in str(err):  # a daily quota, not a busy key: waiting a minute won't help
+            if "quota" in f"{err} {getattr(err, 'body', '')}".lower():  # a daily quota, not a busy key: waiting a minute won't help
                 raise ValueError("Evon's daily token quota is used up. Notes indexed so far are saved; run index "
                                  "again after it resets to add summaries, or pass --no-llm.") from None
             if attempt == EVON_TRIES:  # Evon runs one request at a time per key, so wait for the other one to finish
@@ -1544,6 +1546,8 @@ def index(args) -> None:
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (path.name, sha1, chat_name, info.get("sender", ""), sent_at, round(seconds, 1), language, text,
                  datetime.now().isoformat(" ", "seconds"))).lastrowid
+            save_fts(db, note_id)
+            db.commit()  # Prisma is paid for now: if Evon fails next, the next run asks only Evon
         if llm and text:
             extra = enrich(llm, usage, LANGUAGES.get(language, "an Indian language"), names, chat_name, text)
             keywords = extra.get("keywords") or []

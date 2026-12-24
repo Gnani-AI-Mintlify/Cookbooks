@@ -1,6 +1,7 @@
 {
   "clinic": "Sanjeevani Family Clinic, Indiranagar, Bengaluru",
   "today": "2026-11-24",
+  "utc_offset": "+05:30",
   "slot_minutes": 30,
   "book_ahead_days": 14,
   "fallback_language": "hi-IN",

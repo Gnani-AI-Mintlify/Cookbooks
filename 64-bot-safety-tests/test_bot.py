@@ -214,7 +214,8 @@ def ask_evon(llm, usage: Counter, system: str, message: str) -> str:
                 messages=[{"role": "system", "content": system}, {"role": "user", "content": message}])
             break
         except (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError) as err:
-            if "daily_token_quota" in str(err):  # waiting a few seconds doesn't help
+            # The code is in the error's body: the openai library doesn't always put it in the message.
+            if "daily_token_quota" in f"{err} {getattr(err, 'body', '')}".lower():  # waiting a few seconds doesn't help
                 raise ValueError("Evon's daily token limit is used up. It resets at midnight, Indian time. "
                                  "Then run the same command with --resume.") from None
             if attempt == EVON_TRIES:

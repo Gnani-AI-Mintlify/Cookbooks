@@ -281,6 +281,21 @@ def parse_script(path: Path) -> tuple[str, list[dict]]:
     return title, lines
 
 
+def remove_old_stems(out: Path, cast: dict, new: set[str]) -> None:
+    """Delete line clips left by a longer or older script, so stems/ matches cues.csv.
+
+    Only names this program gives its own clips are touched: those listed in the last cues.csv, or a number and a cast name."""
+    ours = set()
+    if (out / "cues.csv").exists():
+        with open(out / "cues.csv", newline="", encoding="utf-8-sig", errors="replace") as f:
+            ours = {row.get("stem") for row in csv.DictReader(f)}
+    for path in (out / "stems").glob("*.wav"):
+        number, _, speaker = path.stem.partition("_")
+        made_here = path.name in ours or (re.fullmatch(r"\d{3,}", number) and speaker in cast["voices"])
+        if made_here and path.name not in new:
+            path.unlink()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--script", type=Path, default=HERE / "episode_03.txt")
@@ -347,6 +362,7 @@ def main() -> None:
     add_silence(GAP_MS["tail"])  # hold the silence after the cliffhanger
     write_wav(args.out / "episode.wav", params, b"".join(timeline))
 
+    remove_old_stems(args.out, cast, {cue["stem"] for cue in cues})
     with open(args.out / "cues.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(cues[0]))
         writer.writeheader()

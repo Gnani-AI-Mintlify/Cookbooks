@@ -37,7 +37,7 @@ New agents struggle on live calls and usually only get coaching afterwards. This
 - **One short suggestion.** Evon turns the section into what to do and a line the agent can say, in the agent's language. If the section doesn't fit, nothing is shown.
 - **On screen and in the ear.** Suggestions show in the terminal and on a local web page (`--web`). With `--whisper`, Timbre's `<whispers>` tag speaks the tip quietly into the agent's headset.
 
-Captions and suggestions are saved with common formats of personal data masked (phone, account, card, Aadhaar, PAN, email, OTP). Names are not masked.
+Captions and suggestions are saved, and sent to Evon, with common formats of personal data masked (phone, account, card, Aadhaar, PAN, email, OTP). A bare answer such as "चार सात एक नौ" is masked too, when the agent had just asked for it. Names are not masked. The agent's own screen shows the captions as they were said.
 
 > **Privacy.** Live call audio is personal data under India's DPDP Act, and RBI guidelines apply to banks. Logs are masked, but the live stream still needs consent and secure handling. The sample call is synthetic.
 
@@ -381,7 +381,7 @@ In production, the audio comes from your phone system instead of a file; see "Fo
 ### How it works
 
 1. The stereo call is split into its two channels and each is streamed at real-time pace to its own `wss://api.vachana.ai/stt/v3/stream` session (`model: prisma-v3.0`, 8 kHz, telephony VAD).
-2. Every transcript is pushed to the screen and written to the log, masked with `pii.redact`.
+2. Every transcript is pushed to the agent's screen as it was said, and written to the log masked with `pii.redact`. `pii.last_ask` finds the turn it answers, looking back past short ones like "एक मिनट", so "4719" after "OTP बताइए" becomes `[OTP]`.
 3. For customer sentences of three or more words, `Playbook.search` scores the sections with BM25 against the sentence, then against the last three lines if nothing matches.
 4. Evon (`evon-v3.5`) gets the sentence and the best section and returns `relevant`, `title`, `do` and `say`. Irrelevant suggestions are dropped.
 5. The local web page receives captions and suggestions over Server-Sent Events. With `--whisper`, `do` is spoken by Timbre with the `<whispers>` tag at speed 1.2. The LLM step runs on Gnani Evon v3.5 with the same key, so one key covers the whole pipeline.
@@ -457,7 +457,7 @@ It matches each customer sentence to your playbook sections, using keywords in t
 Yes. Prisma transcribes code-mixed speech, and keyword lines can mix scripts.
 
 **Is the call recorded?**
-No audio is saved. Captions and suggestions are logged with common formats of personal data masked. Names stay in the log.
+The call's audio is not saved. With `--whisper`, the generated tips are saved as `whisper_*.wav`: a Timbre voice reading the suggestion, never the caller. Captions and suggestions are logged with common formats of personal data masked. Names stay in the log. Masking is by patterns, so it can miss a number given one digit per turn, English tens written in Hindi script ("फोर्टी सेवन"), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), or a code asked for in a language other than Hindi or English. After a question about an OTP or account, it can also mask a harmless number.
 
 **Can I show it inside our CRM?**
 Yes. The local page uses Server-Sent Events and can be embedded or replaced.

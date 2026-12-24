@@ -25,6 +25,7 @@ import numpy as np
 import gnani
 
 SAMPLE_RATE = 24000
+MAX_UPLOAD = int(9.5 * 1024 * 1024)            # Prisma takes files up to 10 MB; stay a little under
 CHARS_PER_SECOND = {"en-IN": 15.0}            # rough speaking rate at speed 1.0; others use 13
 LANG_NAMES = {"hi-IN": "Hindi", "en-IN": "English", "ta-IN": "Tamil", "te-IN": "Telugu", "kn-IN": "Kannada",
               "ml-IN": "Malayalam", "mr-IN": "Marathi", "pa-IN": "Punjabi", "bn-IN": "Bengali", "gu-IN": "Gujarati"}
@@ -123,6 +124,23 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def small_mp3(wav: Path) -> Path:
+    """Prisma takes files up to 10 MB: about 5 minutes of 16 kHz WAV, or about 40 minutes of this MP3."""
+    if not gnani.have_ffmpeg():
+        raise gnani.GnaniError("Error: this recording is over about 5 minutes, too big to send to Prisma as a WAV. Install "
+                               "ffmpeg (see the README's Troubleshooting) so dub.py can make it smaller, or cut it into "
+                               "parts under 5 minutes.")
+    mp3 = wav.with_suffix(".mp3")
+    done = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-ac", "1", "-b:a", "32k", str(mp3)],
+                          capture_output=True, text=True)
+    if done.returncode:
+        raise gnani.GnaniError(f"Error: ffmpeg could not make an MP3 of {wav.name}: {done.stderr.strip()[:200]}")
+    if mp3.stat().st_size > MAX_UPLOAD:
+        raise gnani.GnaniError("Error: this recording is over about 40 minutes, too long for one Prisma upload (10 MB). "
+                               "Cut it into parts and dub each part.")
+    return mp3
+
+
 def main() -> None:
     args = build_parser().parse_args()
     media = Path(args.media)
@@ -141,9 +159,11 @@ def main() -> None:
     llm = gnani.LLM(dry_run=args.dry_run, usage=client.usage, mock=mock_translate)
 
     upload = media
-    if is_video or media.stat().st_size > 9.5 * 1024 * 1024:       # send a small 16 kHz WAV, not the whole video
+    if is_video or media.stat().st_size > MAX_UPLOAD:       # send a small 16 kHz WAV, not the whole video
         upload = out_dir / f"{media.stem}_audio.wav"
         gnani.write_wav(upload, gnani.resample(original, SAMPLE_RATE, 16000), 16000)
+        if upload.stat().st_size > MAX_UPLOAD:                     # over about 5 minutes: make an MP3 of it
+            upload = small_mp3(upload)
         ref = gnani.ref_text_for(media)
         if ref:
             upload.with_name(upload.stem + ".ref.txt").write_text(ref, encoding="utf-8")

@@ -2,7 +2,7 @@
 
 > **Reading this in VS Code, Notepad or TextEdit?** You're looking at the raw text, full of symbols like `#`, `**`, `|` and `` ``` ``. In **VS Code**, press **Ctrl + Shift + V** (Mac: **Cmd + Shift + V**) to see the formatted page, with real headings, bold text, tables and clickable links. On GitHub the page is formatted automatically.
 
-Let someone who can't read or type fill in a government form by speaking: a voice asks each question in Hindi, repeats every answer back for a yes or no, skips the questions that don't apply, and passes anything unclear to the staff at the counter.
+Let someone who can't read or type fill in a government form by speaking: a voice asks each question in Hindi, repeats names, numbers and choices back for a yes or no, skips the questions that don't apply, and passes anything unclear to the staff at the counter.
 
 > **Hear the result first:** open [sample.mp3](sample.mp3). It is 49 seconds from Raghunath's application: he gives his age as 62, hears it repeated, says "no, 72", and confirms 72. He names a bank that isn't on the form, hears the list of banks, still can't pick one, and the voice says the staff will fill that answer in with him. Then he hears his receipt number.
 
@@ -49,7 +49,7 @@ At the Jan Seva Kendra (a government help desk) in Laharpur, a made-up centre in
 | 1. Ask | **Timbre 3** (Gnani's text-to-speech: it turns written text into speech) | Speaks the question. Each sentence is made once and kept, so the next applicant hears it for free. |
 | 2. Listen | **Prisma** (Gnani's speech-to-text: it turns speech into written text) | Writes down the answer. The words this question expects go with it, like the village names or the banks, so Prisma spells them the way your form does. |
 | 3. Understand | **Plain rules in the program, no AI model** | Turns the answer into a value: "अड़सठ साल" becomes `68`, "ढाई हज़ार" ("two and a half thousand") becomes `2500`, "नौ आठ तीन..." becomes a mobile number, "औरत हूँ" ("I'm a woman") becomes `Female`. It checks the value too: an age must be 60 to 110, a mobile number must have 10 digits. |
-| 4. Repeat back | **Timbre 3** | "आपने कहा, 68 साल। सही है?" ("You said 68 years. Is that right?") The person says yes, or no, or no with the right answer ("नहीं, बहत्तर साल"). |
+| 4. Repeat back | **Timbre 3** | "आपने कहा, 68 साल। सही है?" ("You said 68 years. Is that right?") The person says yes, or no, or no with the right answer ("नहीं, बहत्तर साल"). A yes-or-no answer isn't repeated, and neither is one with `confirm` set to `false`, like gender in the sample. |
 | 5. Hand over | **The program** | An answer that isn't understood twice, or is corrected twice, is **left for the staff**, not guessed. The voice tells the person so and moves on. |
 
 **You get:**
@@ -501,7 +501,7 @@ Each question has a `type`. It decides how the answer is read and checked:
 | `name` | One to four words in Hindi script. "मेरा नाम ... है" ("my name is ...") and "जी" are left out. | "मेरा नाम रामवती देवी है।" | `रामवती देवी` |
 | `number` | Digits or Hindi number words, with हज़ार (thousand), सौ (hundred), लाख (lakh), ढाई (two and a half), डेढ़ (one and a half) and साढ़े (and a half). Must be between `min` and `max`. | "ढाई हज़ार रुपये", "2,500" | `2500` |
 | `phone` | A 10-digit Indian mobile number, as digits or Hindi digit words, said one by one or in pairs. "डबल सात" is 77. | "नौ आठ तीन नौ शून्य, छह एक पाँच शून्य चार" | `9839061504` |
-| `yes_no` | हाँ, जी, सही, ठीक for yes; नहीं, ना, ग़लत for no. A "नहीं" anywhere makes it no. | "नहीं, कोई पेंशन नहीं मिलती।" | `No` |
+| `yes_no` | हाँ, जी, सही, ठीक for yes; नहीं, ना, ग़लत for no. "जी नहीं", "खाता ना है", "नाहीं" and "नइखे" are no; "है ना" at the end ("isn't it") is not. "पता नहीं", "मालूम नहीं", "शायद" ("don't know", "maybe") and an answer with both हाँ and नहीं are not understood, and neither is "सुनाई नहीं दिया", "मैं समझी नहीं", "जी, फिर से बोलिए" or "जी क्या?": the question is asked again, then left for the staff. | "नहीं, कोई पेंशन नहीं मिलती।" | `No` |
 | `choice` | One of the listed `options`, by its `spoken` name or any `heard_as` spelling. Two options in one answer, or none, is not understood. | "औरत हूँ, महिला।" | `Female` |
 
 #### The fields of one question
@@ -720,7 +720,7 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 ### Add feelings with audio tags
 
-Put a tag in angle brackets where the voice should change. The sample's welcome pauses before explaining how to answer: `... आपकी मदद करूँगी। <pauses> हर जवाब के बाद ...`. The effect lasts until the next tag or the end of the sentence.
+Put a tag in angle brackets where the voice should change. The sample's welcome pauses before explaining how to answer: `... आपकी मदद करूँगी। <pauses> नाम, अंक और विकल्प ...`. The effect lasts until the next tag or the end of the sentence.
 
 **Only these 13 tags work:**
 
@@ -872,7 +872,7 @@ Prisma writes numbers as words or digits, and not always the same way in one ses
 
 - **Numbers:** a table of the 100 Hindi number words (Hindi has a separate word for every number to 99), plus सौ, हज़ार and लाख as multipliers, डेढ़ and ढाई, and साढ़े, सवा and पौने before a number. Digits, Devanagari digits and `2,500` work too.
 - **Phone numbers:** every number in the answer is written down in order, so single digits ("नौ आठ") and pairs ("अट्ठानबे तिरासी") both work, and "डबल" repeats the next one. `+91` and a leading `0` are removed. It must be 10 digits starting with 6 to 9.
-- **Yes or no:** "नहीं" anywhere wins, so "जी नहीं" and "नहीं, सही नहीं है" are no.
+- **Yes or no:** "जी नहीं", "नहीं, सही नहीं है" and "जी, पेंशन ना मिलती है" are no, and so are the Awadhi and Bhojpuri words in `NO` (नाहीं, नइखे, नाय). "ना" is ignored only as the last word after हाँ, है, हैं or हूँ ("ठीक है ना"). `dont_know()` finds "पता नहीं", "मुझे मालूम नहीं", "कह नहीं सकती" and "don't know"; those, "शायद", and an answer with both हाँ and नहीं give `None`, which means ask again. So do an answer that shows the person did not hear or understand (`not_heard()`: "आवाज़ नहीं आ रही", "क्या कहा") and a yes word inside a question or a "go on" (`asking()`: "जी क्या", "हाँ बोलिए", "जी?"). None of these is stored as a name, number or choice either. The rules know common wordings, not every one: in a trial, read the `heard` texts next to the saved answers and add the wordings they miss.
 - **Choices:** each option's `spoken` name and `heard_as` spellings are matched as whole words. Exactly one option must match.
 - **Names:** filler words like मेरा, नाम, है and जी are dropped. What's left must be one to four words in Hindi script, and not just "हाँ".
 
@@ -891,7 +891,7 @@ if misses < 2 and corrected is not None and corrected != value:
     continue
 ```
 
-An answer not understood and a "no" to the repeat-back both count as a miss. The second miss on a question sends it to the staff. An answer of the `yes_no` kind isn't repeated back, because the answer already is a yes or no.
+An answer not understood and a "no" to the repeat-back both count as a miss. The second miss on a question sends it to the staff. An answer of the `yes_no` kind isn't repeated back, because the answer already is a yes or no. A choice with `confirm` set to `false` isn't either, so one that turns the option down ("महिला नहीं") counts as not understood. "नहीं, औरत हूँ" is still an answer.
 
 ### Keep the voice's sentences
 
@@ -1293,16 +1293,85 @@ def parse_phone(text: str) -> str | None:
     return digits if re.fullmatch(r"[6-9]\d{9}", digits) else None
 
 
-YES = {norm(w) for w in ("हाँ", "हा", "जी", "सही", "ठीक", "बिल्कुल", "बिलकुल", "yes", "ok", "हम्म")}
-NO = {norm(w) for w in ("नहीं", "नही", "ना", "न", "ग़लत", "मत", "no")}
+YES = {norm(w) for w in ("हाँ", "हा", "हाँजी", "जीहाँ", "जी", "सही", "ठीक", "बिल्कुल", "बिलकुल", "yes", "ok", "हम्म", "haan", "ji")}
+# नाहीं, नइखे and नाय are how people say it in Awadhi, Bhojpuri and Braj.
+NO = {norm(w) for w in ("नहीं", "नही", "नहि", "नहिं", "ना", "न", "नाहीं", "नाही", "नाहि", "नाय", "नइखे", "नईखे", "नइखै", "नइखीं",
+                        "ग़लत", "मत", "no", "nahi", "nahin", "naahi", "nahee", "na", "naa")}
+CLEAR_YES = {norm(w) for w in ("हाँ", "हा", "हाँजी", "जीहाँ", "yes", "haan")}  # not जी, सही or ठीक: "जी नहीं" and "सही नहीं" are plain noes
+
+NOT = f"(?:{'|'.join(sorted(NO - {norm('ग़लत'), norm('मत'), 'no'}, key=len, reverse=True))})"
+KNOW = "(?:पता|मालूम|याद|ध्यान|pata|maloom|yaad)"
+DONT_KNOW_RE = re.compile(rf"(?<!\S)(?:{KNOW}(?: (?:ही|भी|तो|कुछ|बिल्कुल))? {NOT}|{NOT} {KNOW}|का पता|क्या पता"
+                          rf"|(?:कह|बता) {NOT} (?:सक|पा)\S*|{NOT} (?:कह|बता) (?:सक|पा)\S*|समझ(?: (?:में|ही|कुछ))? {NOT}|{NOT} समझ\S*"
+                          r"|(?:don t|not|dont) (?:know|sure|remember)|no idea"
+                          r"|शायद|maybe|हो सकता|क्यों)(?!\S)")
+# "है ना" and "हाँ ना" end a yes, like "isn't it". Anywhere else "ना" is a no: "पेंशन ना मिलती है".
+TAG_END_RE = re.compile(rf"(?<=\s)({norm('हाँ')}|हा|है|हैं|{norm('हूँ')}) ना((?: (?:जी|बेटा|बेटी|भैया|भाई|साहब|मैडम))*)$")
+NOTHING_ELSE_RE = re.compile(rf"(?<!\S)(?:और|बाकी) (?:कुछ|कोई)(?: भी)? {NOT}(?: है)?$")
+FILLERS = {norm(w) for w in ("जी", "हमें", "हमको", "हमका", "मुझे", "मुझको", "हमारे", "पास", "बेटा", "बेटी", "भैया", "भाई", "साहब",
+                             "मैडम", "अभी", "तो", "अरे", "बस")}
+
+
+def dont_know(text: str) -> bool:
+    """'पता नहीं', 'मालूम नइखे', 'याद नहीं', 'शायद', "I don't know": not an answer, and not a no."""
+    return bool(DONT_KNOW_RE.search(norm(text)))
+
+
+# The person did not hear or understand the question: say it again. "नहीं, फिर से बोलती हूँ" is not that, it is a no.
+SAY = r"(?:बोल|बता|कह|दोहरा|सुना|पूछ)(?:िए|िये|इए|इये|ो|ओ|ें|एं|ना)"
+AGAIN = rf"(?:फिर से|फिर|दोबारा|दुबारा|{norm('एक बार')}(?: और| फिर| फिर से)?|ठीक से|{norm('ज़ोर')} से|जोर से|धीरे|साफ|साफ साफ)"
+NOT_HEARD_RE = re.compile(
+    rf"(?<!\S)(?:{AGAIN} (?:\S+ )?(?:{SAY}|(?:बोल|बता|कह|दोहरा|सुना|पूछ) (?:दीजिए|दीजिये|दो|दें|देना))|दोहरा\S*"
+    rf"|(?:फिर से|दोबारा|दुबारा|{norm('एक बार')} (?:और|फिर))(?: (?:जी|बेटा|भैया))?$"
+    r"|(?:क्या|का|के) (?:कह|बोल|पूछ)\S*|क्या (?:मतलब|बात)|मतलब क्या"
+    rf"|(?:सुनाई|सुनात) (?:\S+ ){{0,2}}?(?:{NOT}|कम)|(?:{NOT}|कम) (?:सुनाई|सुनात)|{NOT} (?:\S+ )?(?:सुना|सुने|सुनी|सुन पा\S*|समझ\S*)|(?:सुन|समझ) (?:नहीं |नही |ना )?पा\S* {NOT}|सुन {NOT}"
+    rf"|(?:सुना|सुने|सुनी)(?: (?:ही|कुछ|तो))? {NOT}(?: (?:है|जी|बेटा|भैया|हमने|{norm('मैंने')}))*$|समझ(?:ा|ी|े|त)(?: (?:ही|कुछ|तो))? {NOT}"
+    rf"|{norm('आवाज़')} (?:\S+ ){{0,2}}?{NOT}|(?:can t|cannot|couldn t|didn t|did not) (?:hear|understand)|pardon|say (?:it |that )?again|repeat)(?!\S)")
+# With no नहीं in the answer, these make it a question or an "I'm listening", not a yes: "जी क्या", "हाँ बोलिए".
+ASKING_RE = re.compile(rf"(?<!\S)(?:क्या|कौन|किसका|किसकी|कैसा|कैसी|कैसे|{norm('कहाँ')}|काहे|what|which|{SAY}|सुनिए|रुकिए|रुको|रुकिये|एक मिनट)(?!\S)")
+# "आपने ठीक नहीं सुना, बहत्तर" corrects us; the person did hear.
+YOU_MISHEARD_RE = re.compile(rf"(?<!\S)(?:आप|आपने) (?:(?:ठीक|सही|गलत|से|कुछ|{NOT}) )*(?:सुन|समझ)\S*(?: {NOT})?(?!\S)")
+
+
+def not_heard(text: str) -> bool:
+    """'सुनाई नहीं दिया', 'मैं समझी नहीं', 'फिर से बोलिए', 'क्या कहा': the question has to be asked again."""
+    return bool(NOT_HEARD_RE.search(YOU_MISHEARD_RE.sub(" ", norm(text))))
+
+
+def asking(text: str) -> bool:
+    """'जी क्या', 'हाँ बोलिए', and a yes said as a question: 'जी?'."""
+    parts = [norm(p) for p in re.split(r"[,।.?!]", text)]
+    if any(re.search(r"(?<!\S)(?:है|हैं)(?!\S)", p) and not ASKING_RE.search(p) for p in parts):
+        return False  # "खाता है क्या, हाँ है": one part is a plain answer
+    return any(ASKING_RE.search(re.sub(r"(?<!\S)आगे \S+", " ", p)) for p in parts) or bool(
+        re.search(r"(?<!\S)(?:का|हैलो|हेलो)$", norm(text)) or text.strip().endswith("?") and set(tokens(text)) <= YES)
+
+
+def without_tag(text: str) -> str:
+    """The answer without an "isn't it" at its end: 'औरत हूँ ना' -> 'औरत हूँ'."""
+    return TAG_END_RE.sub(r"\1\2", f" {norm(text)}").strip()
+
+
+# "ठीक है" is a yes, but "ठीक कर दीजिए" and "correct it" ask for a change.
+PLEASE_FIX_RE = re.compile(r"(?:ठीक|सही)(?: से)? (?:कर|करो|करें|करिए|करिये|करना|कीजिए|कीजिये|करवा\S*)(?!\S)|\b(?:correct|fix|change) (?:it|that|this|my)\b", re.I)
 
 
 def parse_yes_no(text: str) -> bool | None:
-    """A 'नहीं' anywhere wins: 'जी नहीं' and 'नहीं, सही नहीं है' are both no."""
-    words = set(tokens(text))
+    """'जी नहीं' and 'पेंशन ना मिलती है' are no. None if the person doesn't know, or said both yes and no."""
+    if dont_know(text) or not_heard(text) or PLEASE_FIX_RE.search(" ".join(tokens(text))):
+        return None
+    said = without_tag(text)
+    if re.search(r"(?<!\S)(?:बा|बाटे|हौ) ना$", said):  # Bhojpuri "is, isn't it?" or "is not": ask again
+        return None
+    if (rest := NOTHING_ELSE_RE.sub("", said)) != said:  # "और कुछ नहीं" at the end
+        # On its own it is a no. After "a widow's pension", a person must read the answer.
+        return None if set(rest.split()) - FILLERS - NO else False
+    words = set(said.split())
     if words & NO:
-        return False
-    return True if words & YES else None
+        # "है ना" in the middle can be either: "मिलती है ना राशन", "खाता है ना कोई"
+        doubt = words & CLEAR_YES or not words & NO - {"ना"} and re.search(r"(?<!\S)(?:है|हैं) ना (?!है)", said)
+        return None if doubt else False
+    return True if words & YES and not asking(text) else None
 
 
 NAME_FILLERS = {norm(w) for w in ("मेरा", "मेरी", "नाम", "है", "हैं", "हूँ", "जी", "मैं", "का", "की", "के", "तो",
@@ -1327,11 +1396,20 @@ def parse_choice(text: str, field: dict) -> str | None:
     return hits.pop() if len(hits) == 1 else None
 
 
+def turned_down(text: str, field: dict) -> bool:
+    """True for 'महिला नहीं' or 'ना महिला', where the option is named only to say it is wrong. 'नहीं, औरत हूँ' is an answer."""
+    said, no = f" {without_tag(text)} ", "|".join(map(re.escape, NO))
+    names = "|".join(re.escape(norm(t)) for o in field["options"] for t in [o["spoken"], *o["heard_as"]] if t.strip())
+    return dont_know(text) or bool(re.search(rf" (?:{names}) (?:\S+ )*(?:{no}) | (?:ना|न) (?:{names}) ", said))
+
+
 def parse(field: dict, text: str):
     """The answer as a value for this field, or None when the rules can't be sure."""
     kind = field["type"]
     if kind == "yes_no":
         return parse_yes_no(text)
+    if not_heard(text) or kind == "name" and (dont_know(text) or asking(text)):  # "पता नहीं" and "क्या" are not names
+        return None
     if kind == "name":
         return parse_name(text)
     if kind == "phone":
@@ -1579,6 +1657,8 @@ def fill_one(form: dict, person: dict, audio_dir: Path, voice: Voice, key: str, 
             heard = listen(field)
             entry["heard"].append(heard)
             value = parse(field, heard)
+            if field["type"] == "choice" and not field["confirm"] and turned_down(heard, field):
+                value = None  # "महिला नहीं" is not "महिला", and nobody would hear it repeated
             if value is None:
                 misses += 1
                 prompt = say["again"].format(hint=field["hint"])

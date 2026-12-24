@@ -7,7 +7,7 @@
   "voice": "Vasudha",
   "topic": "An elderly person applying for an old-age pension at a government help desk in a village in Uttar Pradesh",
   "say": {
-    "welcome": "नमस्ते। मैं वृद्धावस्था पेंशन का फ़ॉर्म भरने में आपकी मदद करूँगी। <pauses> हर जवाब के बाद मैं उसे दोहराऊँगी, आप बस हाँ या नहीं कहिए।",
+    "welcome": "नमस्ते। मैं वृद्धावस्था पेंशन का फ़ॉर्म भरने में आपकी मदद करूँगी। <pauses> नाम, अंक और विकल्प मैं दोहराऊँगी, आप बस हाँ या नहीं कहिए।",
     "confirm": "आपने कहा, {value}। सही है?",
     "again": "माफ़ कीजिए, मैं समझ नहीं पाई। {hint}",
     "ask_again": "ठीक है, फिर से बताइए। {question}",

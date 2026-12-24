@@ -279,6 +279,9 @@ def main() -> None:
     voices = {m["name"].upper(): m["voice"] for m in team["members"]}
     remote = {m["name"].upper() for m in team["members"] if m.get("where") == "remote"}
     lines = read_script(args.script, voices)  # every tag is checked before the first request
+    for name, _ in lines:  # and every voice, so a typing mistake never stops a half-paid run
+        if voices[name] not in VOICES:
+            raise ValueError(f"'{voices[name]}' ({name}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     language = team["language_code"].split(",")[0]

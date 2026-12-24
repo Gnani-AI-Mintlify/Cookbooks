@@ -392,7 +392,7 @@ python3 hybrid_transcript.py --no-llm
 
 ### Step 6: Fill in the missing names
 
-Three speakers introduced themselves, so they got names. Arjun and Meenakshi, in the room, didn't, so they stayed `Speaker 4` and `Speaker 5`. **The program never guesses.**
+Three speakers introduced themselves, so they got names. Arjun and Meenakshi, in the room, didn't, so they stayed `Speaker 4` and `Speaker 5`. **When the program can't tell, it leaves the number.** Check the names it did fill in too: they come from simple rules, not from knowing the voices.
 
 **6a. Open the names file** (same terminal, line starts with `(.venv)`):
 
@@ -739,7 +739,7 @@ If you make a typo like `<sign>`, the program stops and tells you **before anyth
 - Open with a round of introductions ("main Kavya, Pune se"). It costs 20 seconds and names most speakers automatically. Ask the people in the room to introduce themselves too.
 - Prisma gives each segment (about one sentence) a single speaker number by matching it to the voices it has heard. Two people with similar voices can get swapped for a sentence, usually right where one hands over to the other. In the sample, the first sentence of Arjun's answer at 00:21 came back under Imran's number, while the rest of his answer was correct. The same thing happened with the uncompressed WAV, so the shrinking step doesn't cause it. Renaming in `speakers.json` fixes whole speakers. For a single swapped sentence, edit `transcript.md` by hand before you share it.
 - Give 2 language hints, the main language first (`hi-IN,en-IN`). For a Tamil-English team use `ta-IN,en-IN`.
-- `codemix` keeps most English in English letters, but common words sometimes come back in Hindi script (`पायलट`, `ग्रेट`). Search in both scripts, or add Hindi-script spellings of your product names as `aliases`.
+- `codemix` keeps most English in English letters, but common words sometimes come back in Hindi script (`पायलट`, `ग्रेट`). Search in both scripts. (`aliases` don't help here: they are only for people's names. A product name there can put the wrong name on a speaker.)
 - Evon's chapters can differ a little between runs on the same transcript. The names never change between runs, because they come from the introductions rule or from your `speakers.json`, not from Evon.
 
 ## If something goes wrong
@@ -819,7 +819,7 @@ Everything is in one file, [hybrid_transcript.py](hybrid_transcript.py). The mai
 | `prisma()` | One Prisma Batch call, about one per second, retried on 429 and 5xx. |
 | `transcribe_meeting()`, `fetch_transcript()` | Create the job, start it, poll until it's done, then download the transcript from its pre-signed link. |
 | `to_turns()`, `stamp()` | Join back-to-back segments from one speaker into turns, and format times. |
-| `spellings()`, `find_name()`, `is_intro()`, `name_speakers()` | Put names on Prisma's speaker numbers from introductions and from people being addressed by name. |
+| `spellings()`, `find_name()`, `with_someone()`, `is_intro()`, `intro_at()`, `name_speakers()` | Put names on Prisma's speaker numbers from introductions and from people being addressed by name. |
 | `CHAPTER_PROMPT`, `compact()`, `thinking_off()`, `llm_api_key()`, `ask_evon()`, `make_chapters()` | Ask Evon for chapters and keep its answer honest. |
 | `vtt_time()`, `write_vtt()` | Write WebVTT captions with a speaker voice span per cue. |
 | `talk_time()`, `by_location()`, `write_transcript()` | Talk-time stats, the room-versus-remote line, and `transcript.md`. |
@@ -881,7 +881,7 @@ config = {
 
 ### Put names on the speakers
 
-Hybrid meetings usually start with a round of introductions, because people on the call can't see who is in the room. A speaker who says "मैं इमरान, हैदराबाद से" is Imran. The script looks for a team name near a cue word (`मैं`, `main`, `I'm`, `this is`, `here`, `हूँ`) at the start of a turn. That evidence counts most. After that, "Arjun, numbers बताओ" means the next voice is probably Arjun, and the person who said it is not.
+Hybrid meetings usually start with a round of introductions, because people on the call can't see who is in the room. A speaker who says "मैं इमरान, हैदराबाद से" is Imran. The script looks for a team name right next to a cue (`मैं`, `main`, `I'm`, `this is` before it; `here`, `हूँ`, `बोल रही हूँ` after it) at the start of a turn. That evidence counts most. "Kavya, मैं numbers share करता हूँ" and "मैं Kavya को भेज दूँगा" are not introductions, because someone else is speaking. Neither is "मैं Kavya और Imran को भेज दूँगा", but "मैं Kavya और मैं Pune से हूँ" is. After that, "Arjun, numbers बताओ" means the next voice is probably Arjun, and the person who said it is not.
 
 ```text
   Speaker 1 = Priya (introduced themselves)
@@ -891,7 +891,7 @@ Hybrid meetings usually start with a round of introductions, because people on t
   Speaker 5 = not named (no evidence: set it in speakers.json)
 ```
 
-The rule never guesses. People in the room often skip introducing themselves, as Arjun and Meenakshi did in the sample, so some speakers stay `Speaker 4` and `Speaker 5`. Every run writes `speakers.json`. Fill in the missing names after listening to a turn or two:
+If two speakers have equal evidence for one name, or one speaker for two names, the script leaves them unnamed. The rules can still be wrong when people are only addressed by name, or when one attendee is left for one speaker, so read the reason printed next to each name. People in the room often skip introducing themselves, as Arjun and Meenakshi did in the sample, so some speakers stay `Speaker 4` and `Speaker 5`. Every run writes `speakers.json`. Fill in the missing names after listening to a turn or two:
 
 ```json
 {"prisma_speaker_id": 4, "label": "Speaker 4", "name": "Arjun", "why": null},
@@ -1217,7 +1217,15 @@ MIN_KBPS, MAX_KBPS = 12, 24  # Opus speech stays clear at 12 kbps; above 24 adds
 MAX_HOURS = 4  # Prisma Batch limit per file
 LAST_CALL = [0.0]  # when the last Batch call went out
 DONE = {"COMPLETED", "PARTIAL_FAILURE", "FAILED", "START_FAILED", "CANCELLED"}
-INTRO_CUES = ("मैं", "main", "mai", "i'm", "i am", "this is", "my name is", "मेरा नाम", "here", "हूँ", "बोल रहा", "बोल रही")
+# How people introduce themselves: a cue right before the name ("मैं Kavya", "this is Kavya") or right after it ("Kavya here").
+CUE_BEFORE = re.compile(r"(?:^|[\s,.।!?])(?:मैं|(?<!the )main|mai|i['’]?m|i am|this is|my name(?: is|['’]s)|मेरा नाम|mera naam|myself)[\s,:–-]+"
+                        r"(?:(?:हूँ|हूं|hoon|is|है|hai)\s+)?(?:(?:यहाँ|यहां|yahan)\s+)?(?:\S+\s+(?:office\s+)?(?:से|se)\s+)?"
+                        r"(?:(?:बोल|bol) \S+ (?:हूँ|हूं|hoon)\s+)?$", re.I)
+CUE_AFTER = re.compile(r"^\s+(?:हूँ|हूं|hoon|(?:बोल|bol) (?:रहा|रही|raha|rahi)(?!\s+(?:है|हैं|थ|हो|hai|tha|thi|ho\b))|speaking|this side"
+                       r"|(?:from (?:\S+ ){1,3})?here(?=\s*(?:$|[,.।!]|from\b|से)))", re.I)
+# "मैं Kavya को भेज दूँगा" and "I'm Kavya's manager" talk about Kavya: the word after the name shows it.
+NOT_INTRO = re.compile(r"^\s*(?:['’]s\b|\?|(?:(?:जी|ji)\s+)?(?:को|से|का|की|के|ने|पर|वाल\S*|"
+                       r"ko|se|ka|ki|ke|ne)(?=[\s,.।!?]|$))", re.I)
 
 
 # ---------- Step 1: shrink the recording so an hour fits one upload ----------
@@ -1357,10 +1365,33 @@ def find_name(text: str, spelling: str) -> int:
     return text.find(spelling)
 
 
-def is_intro(text: str, at: int, spelling: str) -> bool:
-    """'मैं Imran, Hyderabad से', 'this is Kavya', 'Arjun here': a cue word within a few words of the name."""
-    window = text[max(0, at - 20):at + len(spelling) + 25].lower()
-    return any(cue in window for cue in INTRO_CUES)
+def with_someone(after: str, others: list[str]) -> bool:
+    """True for 'मैं Kavya और Imran को भेज दूँगा', but not for 'मैं Priya और Arjun मेरे साथ हैं' or 'मैं Kavya और मैं Pune से'."""
+    second = re.match(r"\s*(?:और|aur|and)\s+(.*)", after, re.I | re.S)
+    if not second or not any(second[1].lower().startswith(name.lower()) for name in others):
+        return False
+    return not re.search(r"मेरे साथ|mere saath|with me|यहाँ|यहां|room|\bhere\b", second[1][:60], re.I)
+
+
+def is_intro(text: str, at: int, spelling: str, others: list[str] = ()) -> bool:
+    """'मैं Imran, Hyderabad से', 'this is Kavya', 'Arjun here': the cue touches the name.
+
+    'Kavya, मैं numbers share करता हूँ' has a cue too, but it is someone else talking to Kavya."""
+    before, after = text[:at], text[at + len(spelling):]
+    if NOT_INTRO.search(after) or with_someone(after, others):
+        return False
+    return bool(CUE_BEFORE.search(before) or CUE_AFTER.search(after))
+
+
+def intro_at(text: str, spelling: str, others: list[str] = ()) -> int:
+    """Where someone introduces themselves by this name near the start of a turn, or -1. others: the rest of the team."""
+    at = find_name(text, spelling)
+    while 0 <= at < 80:
+        if is_intro(text, at, spelling, others):
+            return at
+        rest = find_name(text[at + len(spelling):], spelling)
+        at = at + len(spelling) + rest if rest >= 0 else -1
+    return -1
 
 
 def name_speakers(turns: list[dict], members: list[dict]) -> tuple[dict[int, str], dict[int, str]]:
@@ -1381,7 +1412,9 @@ def name_speakers(turns: list[dict], members: list[dict]) -> tuple[dict[int, str
         addressed, introduced = [], False
         for at, name, spelling in sorted(hits):
             # People introduce themselves near the start of their turn, and only once per turn.
-            if not introduced and at < 80 and is_intro(turn["text"], at, spelling):
+            member = next(m for m in members if m["name"] == name)
+            others = [s for m in members if m["name"] != name for s in spellings(m)]
+            if not introduced and any(intro_at(turn["text"], s, others) >= 0 for s in spellings(member)):
                 score[turn["speaker_id"]][name] += 3
                 introduced = True
             else:
@@ -1389,12 +1422,18 @@ def name_speakers(turns: list[dict], members: list[dict]) -> tuple[dict[int, str
                 addressed.append(name)
         if len(addressed) == 1 and i + 1 < len(turns) and turns[i + 1]["speaker_id"] != turn["speaker_id"]:
             score[turns[i + 1]["speaker_id"]][addressed[0]] += 1
-    names, why = {}, {}
+    names, why, unclear = {}, {}, set()
     pairs = sorted(((s, spk, name) for spk, row in score.items() for name, s in row.items() if s > 0), reverse=True)
     for s, spk, name in pairs:  # strongest evidence first, each name used once
-        if spk not in names and name not in names.values():
-            names[spk] = name
-            why[spk] = "introduced themselves" if s >= 3 else f"answered when addressed by name ({s}x)"
+        if spk in names or name in names.values() or spk in unclear or name in unclear:
+            continue
+        rivals = [(spk2, name2) for s2, spk2, name2 in pairs if s2 == s and (spk2 == spk) != (name2 == name)
+                  and spk2 not in names and name2 not in names.values()]
+        if rivals:  # equal evidence, such as two people for one name: leave them for you to fill in
+            unclear.update((spk, name), *rivals)
+            continue
+        names[spk] = name
+        why[spk] = "introduced themselves" if s >= 3 else f"answered when addressed by name ({s}x)"
     left_spk = [spk for spk in score if spk not in names]
     left_names = [m["name"] for m in members if m["name"] not in names.values()]
     if len(left_spk) == 1 and len(left_names) == 1 and score[left_spk[0]][left_names[0]] >= -2:

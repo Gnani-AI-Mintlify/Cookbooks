@@ -352,6 +352,17 @@ def apply_fixes(text: str, fixes: dict[str, str]) -> str:
     return text
 
 
+def fixes_used(segments: list[dict], fixes: dict[str, str]) -> list[str]:
+    """Which of your fixes changed something, so one left over from another video is noticed: 'keys -> कीस (2x)'."""
+    used = []
+    text = "\n".join(" ".join((seg.get("text") or "").split()) for seg in segments)
+    for wrong, right in fixes.items():
+        found = len(re.findall(rf"\b{re.escape(wrong)}\b", text, re.I)) if wrong.isascii() else text.count(wrong)
+        used += [f"{wrong} -> {right} ({found}x)"] if found else []
+        text = apply_fixes(text, {wrong: right})
+    return used
+
+
 def capitalise(pieces: list[str]) -> list[str]:
     """Start each sentence with a capital: Prisma often writes 'guys, ...' or 'video ...'."""
     out, new_sentence = [], True
@@ -612,6 +623,9 @@ def main() -> None:
 
     # 3. Segments become cues that follow the rules.
     cues = segments_to_cues(segments, rules, video.get("fixes", {}))
+    used = fixes_used(segments, video.get("fixes", {}))
+    if used:
+        print(f"  Words changed by \"fixes\" in {args.video.name}: {', '.join(used)}")
     fix_timing(cues, rules, duration)
     for cue in cues:
         cue["hi"] = break_lines(cue["text"], rules["max_line"])
@@ -663,6 +677,8 @@ def main() -> None:
     report = [f"# Subtitle check: {video.get('title', args.audio.name)}", "",
               f"{len(cues)} cues over {duration:.1f} s. Rules: {rules['max_line']} characters a line, 2 lines, "
               f"{rules['max_cps']:g} characters a second, {rules['min_duration']:g} to {rules['max_duration']:g} s on screen.", ""]
+    if used:
+        report += [f"Words changed by `fixes` in {args.video.name}: {', '.join(used)}.", ""]
     if flagged:
         report += ["Watch these cues against the video before you publish:", "", "| # | Time | Text | Check |", "|---|---|---|---|"]
         report += [f"| {n} | {clock(cues[n - 1]['start'], ',')} | {cues[n - 1]['text']} | {'; '.join(cues[n - 1]['problems'])} |"
