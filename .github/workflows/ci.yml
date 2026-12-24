@@ -125,6 +125,45 @@ jobs:
           d 65-live-voice-translator/translate_live.py clone --out "$O/65/my_voice.json"
           d 67-pipecat-plan-advisor/advise_plan.py pick --hours 2 --days 28 --budget 350
           d 67-pipecat-plan-advisor/advise_plan.py make-sample --out "$O/67/caller"
+          d 68-twilio-refill-call/call_refills.py check-answers
+          d 68-twilio-refill-call/call_refills.py make-sample --out "$O/68/patients"
+          d 68-twilio-refill-call/call_refills.py simulate --out "$O/68"
+          d 69-n8n-voice-notes/make_sample_notes.py --out "$O/69/notes"
+          # 69's workflow file only: its full test needs Node.js and a big n8n download
+          python3 69-n8n-voice-notes/dry_run.py --check-only
+          d 72-loan-prescreen-call/prescreen_loan.py check --work salaried --work-months 36 --income 55000 --emi 3500 --loan 250000 --loan-months 36
+          d 72-loan-prescreen-call/prescreen_loan.py make-sample --out "$O/72/callers"
+          d 72-loan-prescreen-call/prescreen_loan.py call --audio "$O/72/callers" --no-llm --out "$O/72/out"
+          d 73-promise-to-pay/extract_promises.py make-sample --out "$O/73/calls"
+          d 73-promise-to-pay/extract_promises.py extract --no-llm --poll 0 --out "$O/73"
+          d 74-claim-status-line/answer_claim_calls.py digits "double five two"
+          d 74-claim-status-line/answer_claim_calls.py make-sample --out "$O/74/callers"
+          d 74-claim-status-line/answer_claim_calls.py answer --no-llm --out "$O/74"
+          d 74-claim-status-line/check_replies.py
+          d 75-policy-explainer/explain_policy.py check
+          d 75-policy-explainer/test_wording.py
+          d 75-policy-explainer/explain_policy.py ask --no-llm --out "$O/75"
+          d 76-medical-scribe/write_doctor_note.py make-sample --out "$O/76/dictations"
+          d 76-medical-scribe/write_doctor_note.py note --audio "$O/76/dictations" --no-llm --out "$O/76"
+          d 76-medical-scribe/write_doctor_note.py check-rules
+
+      - name: Dry-run cookbooks 68 to 77 with their own testers (these replay the saved answers)
+        run: |
+          set -e
+          (cd 68-twilio-refill-call && python3 dry_run.py call_refills.py simulate --out "$O/68own")
+          (cd 70-csv-call-campaign && python3 dry_run.py selftest --out "$O/70")
+          (cd 71-python-sdk-quickstart && python3 dry_run.py quickstart.py)
+          (cd 71-python-sdk-quickstart && python3 test_quickstart.py)
+          (cd 72-loan-prescreen-call && python3 dry_run.py prescreen_loan.py call --no-llm --out "$O/72own")
+          (cd 72-loan-prescreen-call && python3 dry_run.py selftest)
+          (cd 73-promise-to-pay && python3 dry_run.py extract_promises.py extract --no-llm --poll 0 --out "$O/73own")
+          (cd 73-promise-to-pay && python3 dry_run.py check_rules.py)
+          (cd 74-claim-status-line && python3 dry_run.py answer_claim_calls.py answer --no-llm --out "$O/74own")
+          (cd 75-policy-explainer && python3 dry_run.py explain_policy.py ask --no-llm --out "$O/75own")
+          (cd 76-medical-scribe && python3 dry_run.py write_doctor_note.py note --no-llm --out "$O/76own")
+          (cd 77-churn-risk-spotter && python3 dry_run.py spot_churn_risk.py make-sample --out "$O/77/calls")
+          (cd 77-churn-risk-spotter && python3 dry_run.py spot_churn_risk.py spot --no-llm --poll 0 --out "$O/77")
+          (cd 77-churn-risk-spotter && python3 dry_run.py checks.py)
 
       - name: Dry-run cookbook 66 (own environment, LiveKit's Gnani plugin needs an older websockets)
         run: |

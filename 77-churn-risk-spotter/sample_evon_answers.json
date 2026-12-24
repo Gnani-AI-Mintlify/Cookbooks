@@ -1,0 +1,27 @@
+{
+  "call_01": {
+    "moving": "own_number_out",
+    "level": "leaving",
+    "quote": "मुझे अपना नंबर दूसरी कंपनी में पोर्ट कराना है"
+  },
+  "call_02": {
+    "moving": "nobody",
+    "level": "comparing",
+    "quote": "Jhilmil Telecom gives the same data for 299."
+  },
+  "call_03": {
+    "moving": "nobody",
+    "level": "no_sign",
+    "quote": "ரெண்டு நாளா இன்டர்நெட் வேலை செய்யல, எனக்கு ரொம்ப கோபமா இருக்கு."
+  },
+  "call_04": {
+    "moving": "nobody",
+    "level": "no_sign",
+    "quote": ""
+  },
+  "call_05": {
+    "moving": "someone_else",
+    "level": "no_sign",
+    "quote": ""
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "_note": "Deepmala Insurance is made up. Every sentence the caller hears is here. Words in {curly brackets} are filled in by the program from claims.json. <pauses> is a short silence.",
+  "fallback_language": "hi-IN",
+  "languages": {
+    "hi-IN": {
+      "voice": "Shivani",
+      "greeting": "नमस्ते, दीपमाला इंश्योरेंस। मैं एक एआई असिस्टेंट हूँ, इंसान नहीं। यह कॉल रिकॉर्ड होती है। अपना आठ अंकों का क्लेम नंबर बोलिए। किसी इंसान से बात करनी हो, तो कभी भी एजेंट बोलिए।",
+      "ask_number": "अपना आठ अंकों का क्लेम नंबर, एक-एक अंक करके बोलिए।",
+      "read_back": "आपका क्लेम नंबर है {number}। <pauses> क्या यह सही है?",
+      "ask_check": "धन्यवाद। अब पॉलिसी में दर्ज मोबाइल नंबर के आखिरी चार अंक बोलिए।",
+      "no_match": "यह जानकारी हमारे रिकॉर्ड से मेल नहीं खाई, इसलिए मैं कुछ नहीं बता सकती। क्लेम नंबर फिर से बोलिए, या एजेंट बोलिए।",
+      "not_heard": "माफ़ कीजिए, मैं ठीक से समझ नहीं पाई।",
+      "ask_more": "मैं क्लेम की स्थिति, अगला कदम या शिकायत का तरीका बता सकती हूँ। मदद के लिए किसी इंसान से बात करनी हो, तो एजेंट बोलिए।",
+      "no_promise": "क्लेम मंज़ूर होगा या नहीं, और पैसे कब आएँगे, यह मैं नहीं बता सकती। यह फ़ैसला क्लेम अधिकारी करते हैं।",
+      "complaint": "पहले हमारी शिकायत टीम को लिखिए। जवाब चौदह दिन के अंदर देना होता है। <pauses> उससे संतुष्ट न हों, तो बीमा भरोसा पर {helpline} नंबर पर कॉल कीजिए, या बीमा लोकपाल को मुफ़्त शिकायत कीजिए।",
+      "anything_else": "और कुछ पूछना है?",
+      "person": "ठीक है, मैं आपकी कॉल हमारी टीम के एक इंसान को दे रही हूँ।",
+      "goodbye": "कॉल करने के लिए धन्यवाद। नमस्ते।",
+      "status": {
+        "received": "आपका क्लेम हमें {received} को मिला। अभी इसकी जाँच शुरू नहीं हुई है।",
+        "documents_needed": "आपका क्लेम {received} को मिला। अभी हमें आपसे यह कागज़ चाहिए: {documents}।",
+        "survey": "आपका क्लेम {received} को मिला। नुकसान देखने के लिए सर्वेयर तय हो चुका है।",
+        "under_review": "आपका क्लेम {received} को मिला। क्लेम टीम अभी इसकी जाँच कर रही है।",
+        "paid": "आपके क्लेम के {amount} रुपये {updated} को आपके बैंक खाते में भेजे गए।",
+        "not_approved": "आपका क्लेम मंज़ूर नहीं हुआ। वजह {updated} की चिट्ठी में लिखी है।"
+      },
+      "next_step": {
+        "received": "अभी आपको कुछ नहीं करना है।",
+        "documents_needed": "इसकी साफ़ फ़ोटो दीपमाला ऐप में डालिए, या नज़दीकी शाखा में दीजिए।",
+        "survey": "सर्वेयर के देखने से पहले गाड़ी की मरम्मत मत करवाइए।",
+        "under_review": "अभी आपको कुछ नहीं करना है।",
+        "paid": "रकम का पूरा हिसाब हमारी चिट्ठी में है।",
+        "not_approved": "आप सहमत न हों, तो शिकायत कर सकते हैं। तरीका जानने के लिए शिकायत बोलिए।"
+      },
+      "documents": {"repair_bill": "मरम्मत का बिल", "driving_licence": "ड्राइविंग लाइसेंस", "claim_form": "क्लेम फ़ॉर्म"}
+    },
+    "en-IN": {
+      "voice": "Shivani",
+      "greeting": "Hello, this is Deepmala Insurance. I am an AI assistant, not a person. This call is recorded. Please say your eight digit claim number. To talk to a person, say agent at any time.",
+      "ask_number": "Please say your eight digit claim number, one digit at a time.",
+      "read_back": "Your claim number is {number}. <pauses> Is that right?",
+      "ask_check": "Thank you. Now please say the last four digits of the mobile number on your policy.",
+      "no_match": "These details do not match our records, so I can't share anything. Please say the claim number again, or say agent.",
+      "not_heard": "Sorry, I didn't quite get that.",
+      "ask_more": "I can tell you the claim status, the next step, or how to complain. If you need help from a person, say agent.",
+      "no_promise": "I can't say whether a claim will be settled, or when. A claims officer decides that.",
+      "complaint": "First, write to our complaints team. They have to answer within fourteen days. <pauses> If you are not satisfied, call Bima Bharosa on {helpline}, or complain to the Insurance Ombudsman, which is free.",
+      "anything_else": "Is there anything else?",
+      "person": "All right, I am passing your call to a person on our team.",
+      "goodbye": "Thank you for calling. Goodbye.",
+      "status": {
+        "received": "We received your claim on {received}. We have not started checking it yet.",
+        "documents_needed": "We received your claim on {received}. We need this from you: {documents}.",
+        "survey": "We received your claim on {received}. A surveyor has been appointed to look at the damage.",
+        "under_review": "We received your claim on {received}. The claims team is checking it now.",
+        "paid": "We sent {amount} rupees for your claim to your bank account on {updated}.",
+        "not_approved": "Your claim was not approved. The reason is in our letter of {updated}."
+      },
+      "next_step": {
+        "received": "You don't need to do anything right now.",
+        "documents_needed": "Please upload a clear photo in the Deepmala app, or give it at your nearest branch.",
+        "survey": "Please don't repair the vehicle before the surveyor has seen it.",
+        "under_review": "You don't need to do anything right now.",
+        "paid": "Our letter shows how the amount was worked out.",
+        "not_approved": "If you don't agree, you can complain. Say complaint to hear how."
+      },
+      "documents": {"repair_bill": "the repair bill", "driving_licence": "your driving licence", "claim_form": "the claim form"}
+    }
+  }
+}

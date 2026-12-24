@@ -6,6 +6,8 @@ A small credit memo AI for lenders: it turns a relationship manager's Hindi-Engl
 
 > **See the result first:** open [sample_memo.md](sample_memo.md). It is the draft memo for Godavari Dairy Foods, a made-up dairy business. Seven required fields are missing from the visit notes, and the memo says what to ask for each. The same memo as data is in [sample_memo.json](sample_memo.json). This cookbook makes text, not audio.
 
+> **Sources checked on 24 Dec 2026. This is general information, not financial, credit or legal advice.** The field list is an example, and no credit expert has reviewed it. Rules and lenders' policies change, so check RBI's latest guidelines and your own credit policy before you use this with real customers ([where the fields come from](#where-the-sample-fields-come-from)).
+
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
@@ -442,7 +444,9 @@ All three ask for the constitution, premises, owner's experience, existing loans
 
 The forms also ask for things that belong in documents, not in visit notes, such as PAN, Aadhaar, addresses, projected sales, net worth and associate concerns. The sample leaves those out.
 
-**The list is still an example, not a standard.** A credit person at your organisation must approve which fields are there and which are required.
+**Collateral is not always allowed.** RBI tells banks not to accept collateral for loans up to ₹20 lakh to micro and small enterprises ([RBI Master Direction on lending to MSMEs](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11060), section 4.1, read on 24 Dec 2026). It covers scheduled commercial banks other than Regional Rural Banks, and has an exception for gold and silver that the borrower chooses to pledge. The sample marks `collateral` and `collateral_value` as required for every loan, so set both to `"required": false` if you use it for these small loans. The program doesn't check this rule.
+
+**The list is still an example, not a standard.** Match it to your organisation's own credit policy, and have someone who knows that policy decide which fields are required.
 
 ## What it checks, and what it can't
 

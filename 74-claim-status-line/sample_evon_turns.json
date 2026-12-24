@@ -1,0 +1,94 @@
+{
+  "meena_hindi": [
+    {
+      "heard": "नमस्ते, मुझे अपने स्कूटर के claim के बारे में पूछना है। नंबर है 45827713।",
+      "detected": "hi-IN",
+      "noted": {
+        "caller_wants": "status",
+        "digits": "45827713"
+      }
+    },
+    {
+      "heard": "हाँ, बिल्कुल सही है",
+      "detected": "hi-IN",
+      "noted": {
+        "caller_wants": "yes",
+        "digits": "45827713"
+      }
+    },
+    {
+      "heard": "9206",
+      "detected": "",
+      "noted": {
+        "caller_wants": "status",
+        "digits": "9206"
+      }
+    },
+    {
+      "heard": "अच्छा, तो पैसे कब तक आ जाएँगे?",
+      "detected": "hi-IN",
+      "noted": {
+        "caller_wants": "when_or_whether",
+        "digits": "0"
+      }
+    },
+    {
+      "heard": "ठीक है, धन्यवाद।",
+      "detected": "hi-IN",
+      "noted": {
+        "caller_wants": "other",
+        "digits": ""
+      }
+    }
+  ],
+  "arjun_english": [
+    {
+      "heard": "Hello I want to know about my hospital claim the number is 61945528.",
+      "detected": "en-IN",
+      "noted": {
+        "caller_wants": "status",
+        "digits": "61945528"
+      }
+    },
+    {
+      "heard": "No, the last digit is 3 not 8.",
+      "detected": "en-IN",
+      "noted": {
+        "caller_wants": "no",
+        "digits": "61945523"
+      }
+    },
+    {
+      "heard": "Yes, that's right",
+      "detected": "en-IN",
+      "noted": {
+        "caller_wants": "yes",
+        "digits": "61945523"
+      }
+    },
+    {
+      "heard": "It is 4417.",
+      "detected": "en-IN",
+      "noted": {
+        "caller_wants": "status",
+        "digits": "4417"
+      }
+    },
+    {
+      "heard": "That is less than my hospital bill, how do I complain?",
+      "detected": "en-IN",
+      "noted": {
+        "caller_wants": "complaint",
+        "digits": ""
+      }
+    },
+    {
+      "heard": "Okay, thank you, bye",
+      "detected": "en-IN",
+      "noted": {
+        "caller_wants": "goodbye",
+        "digits": ""
+      }
+    }
+  ]
+}

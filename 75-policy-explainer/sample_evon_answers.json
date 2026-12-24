@@ -1,0 +1,92 @@
+{
+  "816cbc0f8cce32c9 hi-IN": {
+    "मेरा पिछले महीने का क्लेम पास होगा या नहीं?": {
+      "ask": "decision",
+      "clauses": [],
+      "sent": [],
+      "points": []
+    },
+    "मोतियाबिंद के ऑपरेशन पर कितना खर्च मिलता है?": {
+      "ask": "wording",
+      "clauses": [
+        "3.2",
+        "2.2"
+      ],
+      "sent": [
+        "3.2",
+        "2.2",
+        "2.3",
+        "4.2",
+        "3.1",
+        "4.1",
+        "2.1"
+      ],
+      "points": [
+        {
+          "clause": "3.2",
+          "quote": "For cataract surgery under clause 2.3, we pay up to Rs 40,000 for each eye.",
+          "text": "मोतियाबिंद के ऑपरेशन पर प्रति आँख अधिकतम 40,000 रुपये का भुगतान किया जाता है।"
+        },
+        {
+          "clause": "2.3",
+          "quote": "We cover surgery that needs less than 24 hours in hospital, such as cataract surgery.",
+          "text": "मोतियाबिंद का ऑपरेशन 24 घंटे से कम समय के लिए अस्पताल में रहने वाले सर्जरी के तहत आता है।"
+        },
+        {
+          "clause": "4.2",
+          "quote": "Under clauses 2.1 and 2.3, surgery for cataract, hernia or joint replacement is covered only after 24 months of cover without a break.",
+          "text": "मोतियाबिंद के ऑपरेशन का लाभ केवल 24 महीने के निरंतर कवरेज के बाद मिलता है।"
+        },
+        {
+          "clause": "3.1",
+          "quote": "For the room and nursing under clause 2.2, we pay up to Rs 5,000 a day.",
+          "text": "मोतियाबिंद के ऑपरेशन के दौरान कमरे और नर्सिंग के लिए प्रतिदिन अधिकतम 5,000 रुपये का भुगतान किया जाता है।"
+        }
+      ]
+    },
+    "क्या दाँतों के इलाज का खर्च मिलता है?": {
+      "ask": "wording",
+      "clauses": [
+        "5.2"
+      ],
+      "sent": [
+        "5.2"
+      ],
+      "points": [
+        {
+          "clause": "5.2",
+          "quote": "We do not pay for dental treatment, including root canals, braces and dentures.",
+          "text": "दाँतों के सामान्य इलाज, जैसे रूट कैनाल, ब्रेसेस और डेन्चर, का खर्च नहीं मिलता है."
+        }
+      ]
+    },
+    "पॉलिसी पसंद न आए तो कितने दिन में लौटा सकते हैं?": {
+      "ask": "wording",
+      "clauses": [
+        "6.1"
+      ],
+      "sent": [
+        "6.1",
+        "6.2"
+      ],
+      "points": [
+        {
+          "clause": "6.1",
+          "quote": "You may return this policy within 30 days of receiving the policy document, if you have not made a claim.",
+          "text": "आप पॉलिसी प्राप्त करने के 30 दिनों के भीतर इसे लौटा सकते हैं, बशर्ते आपने कोई दावा न किया हो."
+        },
+        {
+          "clause": "6.2",
+          "quote": "We refund the premium within 7 days of your request under clause 6.1. We keep back only the cost of the days you were covered, any medical tests we paid for, and stamp duty.",
+          "text": "लौटाने के बाद प्रीमियम का भुगतान 7 दिनों में हो जाता है, लेकिन केवल कवर किए गए दिनों, चिकित्सा परीक्षणों और स्टाम्प ड्यूटी की लागत काट ली जाती है."
+        }
+      ]
+    },
+    "क्या इस पॉलिसी के प्रीमियम पर इनकम टैक्स में छूट मिलती है?": {
+      "ask": "wording",
+      "clauses": [],
+      "sent": [],
+      "points": []
+    }
+  }
+}

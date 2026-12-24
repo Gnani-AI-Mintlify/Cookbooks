@@ -1,0 +1,27 @@
+{
+  "_note": "The words of the sample voice notes. make_sample_notes.py voices them with Timbre 3. The business, the people and the orders are made up. A note with 'silence' instead of 'text' is recorded as that many quiet seconds.",
+  "notes": [
+    {
+      "file": "01-order-hindi.ogg",
+      "voice": "Harshad",
+      "language": "hi-IN",
+      "text": "नमस्ते, मैं राकेश बोल रहा हूँ। शनिवार शाम को घर पर पूजा है, चालीस लोगों का खाना चाहिए। पनीर की सब्ज़ी, दाल, चावल और पूरी रखिएगा। एडवांस कितना देना है, बता दीजिए।"
+    },
+    {
+      "file": "02-complaint-marathi.opus",
+      "voice": "Vasudha",
+      "language": "mr-IN",
+      "text": "नमस्कार, मी सुनीता बोलतेय. कालच्या डब्यात भाजी खूप तिखट होती, मुलांनी खाल्लीच नाही. उद्यापासून कमी तिखट पाठवा, आणि शुक्रवारी डबा नको, आम्ही बाहेरगावी आहोत."
+    },
+    {
+      "file": "03-invoice-hinglish.m4a",
+      "voice": "Shubham",
+      "language": "hi-IN",
+      "text": "Hi, मैं Baner office से Imran बोल रहा हूँ। कल के lunch का bill अभी तक नहीं आया। Total बारह सौ रुपये था। Please GST invoice आज email कर दीजिए।"
+    },
+    {
+      "file": "04-empty.wav",
+      "silence": 3
+    }
+  ]
+}

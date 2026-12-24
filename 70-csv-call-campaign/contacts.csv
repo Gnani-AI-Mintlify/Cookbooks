@@ -1,0 +1,17 @@
+customer_ref,customer_name,phone_number,amount_due,consent,consent_date,consent_source,hold
+LN-1001,Asha Verma,+91 00000 00101,4250,yes,2025-04-12,Loan agreement,
+LN-1002,Bharat Nair,00000-00102,1800,yes,2025-06-03,Loan agreement,
+LN-1003,Chitra Rao,0000000103,2600,yes,2025-02-20,Loan agreement,
+LN-1004,Dev Malhotra,000000104,3100,yes,2025-07-15,Loan agreement,
+LN-1005,Esha Kulkarni,910000000105,5400,no,,,
+LN-1006,Farhan Ali,0000000106,2200,yes,,Loan agreement,
+LN-1007,Gita Das,0000000107,1500,yes,2025-03-09,Loan agreement,Family bereavement
+LN-1008,Asha Verma,0000000101,900,yes,2025-04-12,Loan agreement,
+LN-1009,Harish Gowda,0000000109,3650,yes,2025-08-28,App consent screen,
+LN-1010,Indu Pillai,0000000110,0,yes,2025-05-17,Loan agreement,
+LN-1011,Jatin Shah,0000000111,2750,yes,2025-01-30,Loan agreement,
+LN-1012,Kiran Shah,0000000111,1900,yes,2025-09-11,Loan agreement,
+LN-1013,Latha Menon,+910000000113,"1,25,430.50",yes,2025-10-05,App consent screen,
+LN-1014,Mohan Sethi,0000000114,2050,yes,2025-06-22,Loan agreement,
+LN-1015,Nisha Pawar,0000000115,3300,yes,2025-07-08,Loan agreement,
+ln-1015,Nisha Pawar,0000000116,3300,no,,,

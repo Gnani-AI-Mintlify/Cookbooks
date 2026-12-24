@@ -1,0 +1,24 @@
+{
+  "contacts": [
+    {
+      "id": "R101",
+      "name": "सुनीता जोशी",
+      "name_in_english": "Sunita Joshi",
+      "phone": "+910000000101",
+      "medicine": "आपकी मेटफ़ॉर्मिन की दवा",
+      "consent": {"given": true, "on": "2026-11-02", "how": "Signed the reminder form at the counter"}
+    },
+    {
+      "id": "R102",
+      "name": "इमरान शेख़",
+      "phone": "+910000000102",
+      "consent": {"given": true, "on": "2026-10-18", "how": "Said yes at the counter, noted by staff"}
+    },
+    {
+      "id": "R103",
+      "name": "मीनाक्षी नायर",
+      "phone": "+910000000103",
+      "consent": {"given": false, "on": "", "how": ""}
+    }
+  ]
+}

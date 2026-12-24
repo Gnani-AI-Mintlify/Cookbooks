@@ -1,0 +1,19 @@
+{
+  "_note": "MADE-UP EXAMPLE. These numbers are not any lender's policy. Replace every one with your own approved rules, and have Compliance review them.",
+  "example_only": true,
+  "min_monthly_income": 25000,
+  "max_emi_share_percent": 40,
+  "yearly_rate_percent": 14,
+  "min_months_in_work": {
+    "salaried": 12,
+    "self_employed": 24
+  },
+  "loan_amount": {
+    "min": 50000,
+    "max": 1000000
+  },
+  "loan_months": {
+    "min": 12,
+    "max": 60
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "call_01": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.4,
+        "speaker": "agent",
+        "text": "नमस्ते सरवानी मोबाइल, बताइए क्या मदद करूँ?"
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "घर में नेटवर्क आता ही नहीं है, मुझे अपना नंबर दूसरी कंपनी में पोर्ट कराना है।"
+      },
+      {
+        "start": 9.2,
+        "speaker": "agent",
+        "text": "क्या मैं टावर की शिकायत दर्ज कर दूँ?"
+      },
+      {
+        "start": 11.6,
+        "speaker": "customer",
+        "text": "नहीं, बस पोर्ट कराने का तरीका बता दीजिए।"
+      },
+      {
+        "start": 15.3,
+        "speaker": "agent",
+        "text": "ठीक है, पूरा तरीका मैं अभी एसएमएस कर रही हूँ।"
+      }
+    ]
+  },
+  "call_02": {
+    "who_spoke": "voices",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "Welcome to Sarvani Mobile, how can I help you today?"
+      },
+      {
+        "start": 4.5,
+        "speaker": "customer",
+        "text": "I paid 399 rupees, Jhilmil Telecom gives the same data for 299."
+      },
+      {
+        "start": 11.9,
+        "speaker": "agent",
+        "text": "Let me check which other plans we have for you."
+      },
+      {
+        "start": 15.0,
+        "speaker": "customer",
+        "text": "Please do, I want to see which one is better value."
+      }
+    ]
+  },
+  "call_03": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.4,
+        "speaker": "agent",
+        "text": "வணக்கம் சர்வாணி மொபைல், என்ன உதவி வேண்டும்?"
+      },
+      {
+        "start": 4.8,
+        "speaker": "customer",
+        "text": "ரெண்டு நாளா இன்டர்நெட் வேலை செய்யல, எனக்கு ரொம்ப கோபமா இருக்கு."
+      },
+      {
+        "start": 9.1,
+        "speaker": "agent",
+        "text": "மன்னிக்கவும், வேற கம்பெனிக்கு போர்ட் பண்ணனும்னு நினைக்கிறீங்களா?"
+      },
+      {
+        "start": 13.6,
+        "speaker": "customer",
+        "text": "இல்ல, நான் எங்கேயும் போகல, சீக்கிரம் சரி பண்ணுங்க, அது போதும்."
+      }
+    ]
+  },
+  "call_04": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.4,
+        "speaker": "agent",
+        "text": "नमस्ते सरवानी मोबाइल, आपका रिचार्ज हो गया है।"
+      },
+      {
+        "start": 4.7,
+        "speaker": "customer",
+        "text": "बहुत बढ़िया, नया प्लान मुझे पसंद आया और नेटवर्क भी अच्छा है।"
+      },
+      {
+        "start": 10.2,
+        "speaker": "agent",
+        "text": "धन्यवाद, और कोई मदद चाहिए?"
+      },
+      {
+        "start": 13.1,
+        "speaker": "customer",
+        "text": "नहीं, बस इतना ही, शुक्रिया।"
+      }
+    ]
+  },
+  "call_05": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.4,
+        "speaker": "agent",
+        "text": "नमस्ते, सरवानी मोबाइल, बताइए।"
+      },
+      {
+        "start": 4.1,
+        "speaker": "customer",
+        "text": "मेरी बहन अपना नंबर झिलमिल टेलीकॉम में पोर्ट करा रही है, उसे कितने दिन लगेंगे?"
+      },
+      {
+        "start": 9.7,
+        "speaker": "agent",
+        "text": "यह जानकारी उन्हें नई कंपनी देगी।"
+      },
+      {
+        "start": 12.7,
+        "speaker": "customer",
+        "text": "अच्छा। और मेरा दूसरा नंबर Jhilmil Telecom का है, उसे मैं सरवानी में लाना चाहता हूँ।"
+      }
+    ]
+  }
+}

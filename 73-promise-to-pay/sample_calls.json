@@ -1,0 +1,53 @@
+{
+  "_note": "The four sample calls, word for word. make-sample voices them with Timbre 3 into sample_calls/. Every person, bank, loan number and amount here is made up. 'expect' says what the program should find, so you can compare.",
+  "calls": [
+    {
+      "id": "ptp_01",
+      "layout": "stereo",
+      "language": "hi-IN",
+      "voices": {"agent": "Shivani", "customer": "Kalpana"},
+      "turns": [
+        {"speaker": "agent", "text": "नमस्ते, तरंगिनी बैंक से नेहा। यह कॉल रिकॉर्ड हो रही है। आपकी EMI बाकी है।"},
+        {"speaker": "customer", "text": "जी, इस बार सैलरी देर से आई। मैं पाँच तारीख को पूरे आठ हज़ार चार सौ रुपये भर दूँगी।"},
+        {"speaker": "agent", "text": "ठीक है, मैंने लिख लिया। धन्यवाद।"}
+      ],
+      "expect": "A clear promise: 8400 rupees on 5 January 2027 (the call was on 19 December 2026)"
+    },
+    {
+      "id": "ptp_02",
+      "layout": "stereo",
+      "language": "hi-IN",
+      "voices": {"agent": "Prakash", "customer": "Avinash"},
+      "turns": [
+        {"speaker": "agent", "text": "नमस्ते, तरंगिनी बैंक से प्रकाश। यह कॉल रिकॉर्ड हो रही है। आपके बारह हज़ार रुपये बाकी हैं।"},
+        {"speaker": "customer", "text": "पूरे बारह हज़ार अभी नहीं हो पाएँगे, पिताजी अस्पताल में हैं। इस शुक्रवार को पाँच हज़ार दे दूँगा। बाकी सैलरी आने के बाद दूँगा।"},
+        {"speaker": "agent", "text": "समझ गया। अपना ध्यान रखिए।"}
+      ],
+      "expect": "A part payment: 5000 rupees on 18 December 2026. The rest has no amount and no date. Hardship, so a person looks at it"
+    },
+    {
+      "id": "ptp_03",
+      "layout": "mono",
+      "language": "hi-IN",
+      "voices": {"agent": "Shivani", "customer": "Harshad"},
+      "turns": [
+        {"speaker": "agent", "text": "नमस्ते, तरंगिनी बैंक से नेहा। यह कॉल रिकॉर्ड हो रही है। आपकी EMI बाकी है।"},
+        {"speaker": "customer", "text": "यह गलत है। मैंने EMI भर दी थी। मैं दोबारा पैसे नहीं दूँगा, और मुझे कॉल मत कीजिए।"},
+        {"speaker": "agent", "text": "जी, मैं शिकायत दर्ज कर रही हूँ।"}
+      ],
+      "expect": "No promise. A dispute, and a request not to be called"
+    },
+    {
+      "id": "ptp_04",
+      "layout": "mono",
+      "language": "en-IN",
+      "voices": {"agent": "Prakash", "customer": "Devansh"},
+      "turns": [
+        {"speaker": "agent", "text": "Hello, this is Prakash from Tarangini Bank, on a recorded line. Your EMI is due."},
+        {"speaker": "customer", "text": "I can't say right now. I'll see. Maybe I'll try to pay five thousand next Friday."},
+        {"speaker": "agent", "text": "All right, thank you for telling me."}
+      ],
+      "expect": "Not a promise: 'I'll see', 'maybe' and 'try'. The amount and the day are not logged as promised"
+    }
+  ]
+}

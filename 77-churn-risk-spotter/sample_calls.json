@@ -1,0 +1,71 @@
+{
+  "_note": "Five made-up calls to a made-up operator, Sarvani Mobile. Timbre 3 voices them for make-sample. Jhilmil Telecom, the rival, is made up too. No real person is speaking.",
+  "calls": [
+    {
+      "id": "call_01",
+      "_planted": "A clear request to move the number out.",
+      "language": "hi-IN",
+      "layout": "stereo",
+      "voices": {"agent": "Tarika", "customer": "Shubham"},
+      "turns": [
+        {"speaker": "agent", "text": "नमस्ते, सरवानी मोबाइल। बताइए, क्या मदद करूँ?"},
+        {"speaker": "customer", "text": "घर में नेटवर्क आता ही नहीं है। मुझे अपना नंबर दूसरी कंपनी में पोर्ट कराना है।"},
+        {"speaker": "agent", "text": "क्या मैं टावर की शिकायत दर्ज कर दूँ?"},
+        {"speaker": "customer", "text": "नहीं, बस पोर्ट कराने का तरीका बता दीजिए।"},
+        {"speaker": "agent", "text": "ठीक है, पूरा तरीका मैं अभी एसएमएस कर रही हूँ।"}
+      ]
+    },
+    {
+      "id": "call_02",
+      "_planted": "A hint: a rival's cheaper plan, but no word about leaving. The only mono recording.",
+      "language": "en-IN",
+      "layout": "mono",
+      "voices": {"agent": "Avinash", "customer": "Riyaa"},
+      "turns": [
+        {"speaker": "agent", "text": "Welcome to Sarvani Mobile, how can I help you today?"},
+        {"speaker": "customer", "text": "I pay three hundred and ninety-nine rupees. Jhilmil Telecom gives the same data for two hundred and ninety-nine."},
+        {"speaker": "agent", "text": "Let me check which other plans we have for you."},
+        {"speaker": "customer", "text": "Please do. I want to see which one is better value."}
+      ]
+    },
+    {
+      "id": "call_03",
+      "_planted": "Very angry, but staying. The agent is the one who brings up porting.",
+      "language": "ta-IN",
+      "layout": "stereo",
+      "voices": {"agent": "Lakshmi", "customer": "Harshad"},
+      "turns": [
+        {"speaker": "agent", "text": "வணக்கம், சர்வாணி மொபைல். என்ன உதவி வேண்டும்?"},
+        {"speaker": "customer", "text": "ரெண்டு நாளா இன்டர்நெட் வேலை செய்யல! எனக்கு ரொம்ப கோபமா இருக்கு!"},
+        {"speaker": "agent", "text": "மன்னிக்கவும். வேற கம்பெனிக்கு போர்ட் பண்ணணும்னு நினைக்கிறீங்களா?"},
+        {"speaker": "customer", "text": "இல்லை, நான் எங்கேயும் போகல. சீக்கிரம் சரி பண்ணுங்க, அது போதும்."}
+      ]
+    },
+    {
+      "id": "call_04",
+      "_planted": "A happy customer.",
+      "language": "hi-IN",
+      "layout": "stereo",
+      "voices": {"agent": "Devansh", "customer": "Vasudha"},
+      "turns": [
+        {"speaker": "agent", "text": "नमस्ते, सरवानी मोबाइल। आपका रिचार्ज हो गया है।"},
+        {"speaker": "customer", "text": "बहुत बढ़िया! नया प्लान मुझे पसंद आया, और नेटवर्क भी अच्छा है।"},
+        {"speaker": "agent", "text": "धन्यवाद। और कोई मदद चाहिए?"},
+        {"speaker": "customer", "text": "नहीं, बस इतना ही। शुक्रिया।"}
+      ]
+    },
+    {
+      "id": "call_05",
+      "_planted": "Porting twice, neither a risk: his sister's number, and his own number coming IN to Sarvani.",
+      "language": "hi-IN",
+      "layout": "stereo",
+      "voices": {"agent": "Chetana", "customer": "Prakash"},
+      "turns": [
+        {"speaker": "agent", "text": "नमस्ते, सरवानी मोबाइल। बताइए।"},
+        {"speaker": "customer", "text": "मेरी बहन अपना नंबर झिलमिल टेलीकॉम में पोर्ट करा रही है। उसे कितने दिन लगेंगे?"},
+        {"speaker": "agent", "text": "यह जानकारी उन्हें नई कंपनी देगी।"},
+        {"speaker": "customer", "text": "अच्छा। और मेरा दूसरा नंबर झिलमिल का है, उसे मैं सरवानी में लाना चाहता हूँ।"}
+      ]
+    }
+  ]
+}
