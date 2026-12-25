@@ -1,0 +1,86 @@
+{
+  "ptp_01_agent.wav": [
+    {
+      "start_time": 0,
+      "end_time": 7.296,
+      "speaker_id": 1,
+      "text": "नमस्ते तरंगिनी बैंक से नेहा, यह कॉल रिकॉर्ड हो रही है, आपकी EMI बाकी है।"
+    },
+    {
+      "start_time": 13.516,
+      "end_time": 17.34,
+      "speaker_id": 1,
+      "text": "ठीक है, मैंने लिख लिया, धन्यवाद।"
+    }
+  ],
+  "ptp_01_customer.wav": [
+    {
+      "start_time": 6.54,
+      "end_time": 14.208,
+      "speaker_id": 1,
+      "text": "जी, इस बार सैलरी देर से आई, मैं पाँच तारीख को पूरे आठ हज़ार चार सौ रुपये भर दूँगी।"
+    }
+  ],
+  "ptp_02_agent.wav": [
+    {
+      "start_time": 0,
+      "end_time": 7.648,
+      "speaker_id": 1,
+      "text": "नमस्ते तरंगिनी बैंक से प्रकाश, यह कॉल रिकॉर्ड हो रही है, आपके बारह हज़ार रुपये बाकी हैं।"
+    },
+    {
+      "start_time": 16.044,
+      "end_time": 19.34,
+      "speaker_id": 1,
+      "text": "समझ गया, अपना ध्यान रखिये।"
+    }
+  ],
+  "ptp_02_customer.wav": [
+    {
+      "start_time": 7.02,
+      "end_time": 16.544,
+      "speaker_id": 1,
+      "text": "पूरे बारह हज़ार अभी नहीं हो पाएंगे, पिताजी अस्पताल में हैं, इस शुक्रवार को पाँच हज़ार दे दूंगा। बाकी सैलरी आने के बाद दूँगा।"
+    }
+  ],
+  "ptp_03.wav": [
+    {
+      "start_time": 0,
+      "end_time": 7.04,
+      "speaker_id": 1,
+      "text": "नमस्ते तरंगिनी बैंक से नेहा, यह कॉल रिकॉर्ड हो रही है, आपकी EMI बाकी है।"
+    },
+    {
+      "start_time": 7.04,
+      "end_time": 13.18,
+      "speaker_id": 2,
+      "text": "यह गलत है, मैंने EMI भर दी थी, मैं दोबारा पैसे नहीं दूंगा और मुझे कॉल मत कीजिए।"
+    },
+    {
+      "start_time": 13.18,
+      "end_time": 16.62,
+      "speaker_id": 1,
+      "text": "जी, मैं शिकायत दर्ज कर रही हूँ।"
+    }
+  ],
+  "ptp_04.wav": [
+    {
+      "start_time": 0,
+      "end_time": 6.5,
+      "speaker_id": 1,
+      "text": "Hello, this is Prakash from Tarangini Bank on a recorded line. Your EMI is due."
+    },
+    {
+      "start_time": 6.5,
+      "end_time": 12.53,
+      "speaker_id": 2,
+      "text": "I can't say right now. I'll see. Maybe I'll try to pay 5,000 next Friday."
+    },
+    {
+      "start_time": 12.53,
+      "end_time": 15.34,
+      "speaker_id": 1,
+      "text": "Alright, thank you for telling me."
+    }
+  ]
+}

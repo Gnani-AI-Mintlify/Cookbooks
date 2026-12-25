@@ -1,0 +1,11 @@
+{
+  "_note": "Every claim, number and date here is made up. Replace them with a daily export from your claims system. Dates are YYYY-MM-DD.",
+  "claims": [
+    {"claim_number": "45827713", "mobile_last4": "9206", "kind": "motor", "status": "documents_needed", "received_on": "2026-12-08", "updated_on": "2026-12-14", "documents": ["repair_bill"]},
+    {"claim_number": "61945523", "mobile_last4": "4417", "kind": "health", "status": "paid", "received_on": "2026-11-26", "updated_on": "2026-12-09", "amount_rupees": 42650},
+    {"claim_number": "30571846", "mobile_last4": "8035", "kind": "health", "status": "received", "received_on": "2026-12-18", "updated_on": "2026-12-18"},
+    {"claim_number": "72086391", "mobile_last4": "1162", "kind": "motor", "status": "survey", "received_on": "2026-12-15", "updated_on": "2026-12-16"},
+    {"claim_number": "58310247", "mobile_last4": "7759", "kind": "health", "status": "under_review", "received_on": "2026-12-11", "updated_on": "2026-12-17"},
+    {"claim_number": "19464608", "mobile_last4": "3380", "kind": "motor", "status": "not_approved", "received_on": "2026-11-10", "updated_on": "2026-12-02"}
+  ]
+}

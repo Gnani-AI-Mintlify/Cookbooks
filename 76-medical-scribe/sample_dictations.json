@@ -1,0 +1,29 @@
+{
+  "_note": "Two made-up dictations for the sample. The doctor is a Timbre 3 voice, and there is no real patient. 'section' is where each part belongs in the note, so the compare command can mark the result.",
+  "language": "hi-IN",
+  "dictations": [
+    {
+      "id": "visit_1_sore_throat",
+      "voice": "Vasudha",
+      "parts": [
+        {"section": "symptoms", "text": "मरीज़ को दो दिन से बुखार और गले में दर्द है, खांसी नहीं है।"},
+        {"section": "allergies", "text": "दवा से कोई allergy नहीं है।"},
+        {"section": "findings", "text": "Temperature 100.4 है, throat red है, chest clear है।"},
+        {"section": "diagnosis", "text": "Diagnosis, viral pharyngitis।"},
+        {"section": "plan", "text": "Paracetamol 650 mg, दिन में तीन बार, तीन दिन तक।"},
+        {"section": "plan", "text": "गुनगुने पानी से gargle करें।"}
+      ]
+    },
+    {
+      "id": "visit_2_acidity",
+      "voice": "Harshad",
+      "parts": [
+        {"section": "symptoms", "text": "तीन दिन से पेट में जलन है, उल्टी नहीं है।"},
+        {"section": "findings", "text": "BP 124 by 82, pulse 78, abdomen soft है।"},
+        {"section": "diagnosis", "text": "Diagnosis, acidity।"},
+        {"section": "plan", "text": "Pantoprazole 40 mg, सुबह खाली पेट, दिन में एक बार, सात दिन तक।"},
+        {"section": "plan", "text": "तला हुआ खाना कम करें, एक हफ्ते बाद दिखाएं।"}
+      ]
+    }
+  ]
+}

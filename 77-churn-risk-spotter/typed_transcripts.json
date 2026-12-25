@@ -1,0 +1,132 @@
+{
+  "typed_01": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "नमस्ते, क्या आप अपना नंबर पोर्ट कराना चाहते हैं?"
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "हाँ।"
+      },
+      {
+        "start": 8.0,
+        "speaker": "agent",
+        "text": "ठीक है, मैं तरीका बताता हूँ।"
+      },
+      {
+        "start": 12.0,
+        "speaker": "customer",
+        "text": "जल्दी बताइए।"
+      }
+    ]
+  },
+  "typed_02": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "How can I help you?"
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "Please close this connection at the end of the month. I have already taken a new SIM elsewhere."
+      }
+    ]
+  },
+  "typed_03": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "बताइए, क्या मदद करूँ?"
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "मेरे दोस्त को झिलमिल टेलीकॉम में दोगुना डेटा मिलता है। हमारे यहाँ ऐसा कोई प्लान है?"
+      }
+    ]
+  },
+  "typed_04": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "வணக்கம், என்ன உதவி வேண்டும்?"
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "என் நம்பரை வேற கம்பெனிக்கு மாத்தணும். போர்ட் கோட் எப்படி வாங்கறது?"
+      }
+    ]
+  },
+  "typed_05": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "Is the network better now?"
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "Yes. Last month I wanted to port out, but it is fine now. I am staying."
+      }
+    ]
+  },
+  "typed_06": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "बताइए, क्या परेशानी है?"
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "एयरपोर्ट पर मेरा फ़ोन बिल्कुल नहीं चलता। इसे ठीक करवाइए।"
+      }
+    ]
+  },
+  "typed_07": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "We are cheaper than Jhilmil Telecom, so please don't port out."
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "Okay. Just tell me my balance."
+      }
+    ]
+  },
+  "typed_08": {
+    "who_spoke": "channels",
+    "turns": [
+      {
+        "start": 0.0,
+        "speaker": "agent",
+        "text": "A technician will come on Friday."
+      },
+      {
+        "start": 4.0,
+        "speaker": "customer",
+        "text": "If it is not fixed by then, I may switch to Jhilmil Telecom."
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_note": "Medicine names the program knows, with the ways they may be written down. It only marks lines for the doctor to check. It never changes a word, and it knows nothing about doses. Replace this with the medicines you use.",
+  "medicines": [
+    {"name": "Paracetamol", "also": ["पैरासिटामोल", "पेरासिटामोल", "पैरासिटामॉल"]},
+    {"name": "Ibuprofen", "also": ["आइबुप्रोफेन", "इबुप्रोफेन"]},
+    {"name": "Pantoprazole", "also": ["पैंटोप्राजोल", "पैंटोप्राज़ोल", "पेंटोप्राजोल"]},
+    {"name": "Omeprazole", "also": ["ओमेप्राजोल", "ओमेप्राज़ोल"]},
+    {"name": "Rabeprazole", "also": ["रैबेप्राजोल", "रेबेप्राजोल"]},
+    {"name": "Cetirizine", "also": ["सेटिरिज़िन", "सेट्रिजीन", "सिट्राजिन"]},
+    {"name": "Levocetirizine", "also": ["लेवोसेटिरिज़िन", "लिवोसिट्राजिन"]},
+    {"name": "Amoxicillin", "also": ["एमोक्सिसिलिन", "अमोक्सिसिलिन"]},
+    {"name": "Azithromycin", "also": ["एज़िथ्रोमाइसिन", "एजिथ्रोमाइसिन"]},
+    {"name": "Penicillin", "also": ["पेनिसिलिन"]},
+    {"name": "Metformin", "also": ["मेटफॉर्मिन", "मेटफार्मिन"]},
+    {"name": "Amlodipine", "also": ["एम्लोडिपिन", "एमलोडिपिन"]},
+    {"name": "Ondansetron", "also": ["ओन्डेनसेट्रॉन"]},
+    {"name": "ORS", "also": ["ओआरएस", "ओ आर एस"]}
+  ]
+}

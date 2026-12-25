@@ -1,0 +1,102 @@
+{
+  "visit_1_sore_throat": {
+    "heard": {
+      "prisma-v3.0": "मरीज़ को 2 दिन से बुखार और गले में दर्द है, खाँसी नहीं है, दवा से कोई allergy नहीं है। Temperature 100.4 है, throat red है, chest clear है, diagnosis? Viral pharyngitis, Paracetamol 650 mg, दिन में तीन बार। तीन दिन तक गुनगुने पानी से gargle करें।",
+      "prisma-v2.5": "मरीज़ को 2 दिन से बुखार और गले में दर्द है खांसी नहीं है दवा से कोई एलर्जी नहीं है टेम्प्रेचर 100.4 है थ्रोट रेड है चेस्ट क्लियर है डायग्नोसिस वाइरल फेरिंजाइटिस पैरासिटामॉल 650 मिलीग्राम दिन में 3 बार 3 दिन तक गुनगुने पानी से गार्गल करें"
+    },
+    "sorted": [
+      {
+        "piece": "मरीज़ को 2 दिन से बुखार और गले में दर्द है,",
+        "section": "symptoms"
+      },
+      {
+        "piece": "खाँसी नहीं है,",
+        "section": "symptoms"
+      },
+      {
+        "piece": "दवा से कोई allergy नहीं है।",
+        "section": "allergies"
+      },
+      {
+        "piece": "Temperature 100.4 है,",
+        "section": "findings"
+      },
+      {
+        "piece": "throat red है,",
+        "section": "findings"
+      },
+      {
+        "piece": "chest clear है,",
+        "section": "findings"
+      },
+      {
+        "piece": "diagnosis?",
+        "section": "diagnosis"
+      },
+      {
+        "piece": "Viral pharyngitis,",
+        "section": "diagnosis"
+      },
+      {
+        "piece": "Paracetamol 650 mg,",
+        "section": "plan"
+      },
+      {
+        "piece": "दिन में तीन बार।",
+        "section": "plan"
+      },
+      {
+        "piece": "तीन दिन तक गुनगुने पानी से gargle करें।",
+        "section": "plan"
+      }
+    ]
+  },
+  "visit_2_acidity": {
+    "heard": {
+      "prisma-v3.0": "तीन दिन से पेट में जलन है, उल्टी नहीं है। BP 124/82 Pulse 78, abdomen soft है, diagnosis acidity, Pantoprazole 40 mg. सुबह खाली पेट, दिन में एक बार, 7 दिन तक तला हुआ खाना कम करें, एक हफ्ते बाद दिखाएं।",
+      "prisma-v2.5": "3 दिन से पेट में जलन है उल्टी नहीं है बी पी 124 बाई 82 पल्स 78 एब्डोमिन सॉफ्ट है डायग्नोसिस एसिडिटी, पैंटोप्राज़ोल 40 मिलीग्राम, सुबह खाली पेट, दिन में एक बार 7 दिन तक तला हुआ खाना कम करें, एक हफ्ते बाद दिखाएँ।"
+    },
+    "sorted": [
+      {
+        "piece": "तीन दिन से पेट में जलन है,",
+        "section": "symptoms"
+      },
+      {
+        "piece": "उल्टी नहीं है।",
+        "section": "symptoms"
+      },
+      {
+        "piece": "BP 124/82 Pulse 78,",
+        "section": "findings"
+      },
+      {
+        "piece": "abdomen soft है,",
+        "section": "findings"
+      },
+      {
+        "piece": "diagnosis acidity,",
+        "section": "diagnosis"
+      },
+      {
+        "piece": "Pantoprazole 40 mg.",
+        "section": "plan"
+      },
+      {
+        "piece": "सुबह खाली पेट,",
+        "section": "plan"
+      },
+      {
+        "piece": "दिन में एक बार,",
+        "section": "plan"
+      },
+      {
+        "piece": "7 दिन तक तला हुआ खाना कम करें,",
+        "section": "plan"
+      },
+      {
+        "piece": "एक हफ्ते बाद दिखाएं।",
+        "section": "plan"
+      }
+    ]
+  }
+}

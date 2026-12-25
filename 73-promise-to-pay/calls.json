@@ -1,0 +1,42 @@
+{
+  "_note": "The calls to read, one entry per recording. call_date is the day the call was made: 'Friday' and '5 tareekh' are counted from it.",
+  "lender": "Tarangini Bank (made up)",
+  "recordings": "sample_calls",
+  "keyterms": ["तरंगिनी बैंक", "Tarangini Bank", "EMI"],
+  "calls": [
+    {
+      "id": "ptp_01",
+      "audio": "ptp_01.wav",
+      "language_code": "hi-IN,en-IN",
+      "call_date": "2026-12-19",
+      "loan_ref": "DEMO-LOAN-01",
+      "amount_due": 8400
+    },
+    {
+      "id": "ptp_02",
+      "audio": "ptp_02.wav",
+      "language_code": "hi-IN,en-IN",
+      "call_date": "2026-12-14",
+      "loan_ref": "DEMO-LOAN-02",
+      "amount_due": 12000
+    },
+    {
+      "id": "ptp_03",
+      "audio": "ptp_03.wav",
+      "language_code": "hi-IN,en-IN",
+      "call_date": "2026-12-15",
+      "loan_ref": "DEMO-LOAN-03",
+      "amount_due": 6200,
+      "first_speaker": "agent"
+    },
+    {
+      "id": "ptp_04",
+      "audio": "ptp_04.wav",
+      "language_code": "en-IN",
+      "call_date": "2026-12-16",
+      "loan_ref": "DEMO-LOAN-04",
+      "amount_due": 9500,
+      "first_speaker": "agent"
+    }
+  ]
+}

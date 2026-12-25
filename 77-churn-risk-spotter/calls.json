@@ -1,0 +1,12 @@
+{
+  "company": "Sarvani Mobile",
+  "recordings": "sample_calls",
+  "keyterms": ["Sarvani Mobile", "सरवानी मोबाइल", "சர்வாணி மொபைல்", "Jhilmil Telecom", "झिलमिल टेलीकॉम"],
+  "calls": [
+    {"id": "call_01", "audio": "call_01.wav", "language_code": "hi-IN", "channels": ["agent", "customer"], "label": "leaving"},
+    {"id": "call_02", "audio": "call_02.wav", "language_code": "en-IN", "first_speaker": "agent", "label": "comparing"},
+    {"id": "call_03", "audio": "call_03.wav", "language_code": "ta-IN", "channels": ["agent", "customer"], "label": "no_sign"},
+    {"id": "call_04", "audio": "call_04.wav", "language_code": "hi-IN", "channels": ["agent", "customer"], "label": "no_sign"},
+    {"id": "call_05", "audio": "call_05.wav", "language_code": "hi-IN", "channels": ["agent", "customer"], "label": "no_sign"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "EMI reminder",
+  "agent_id": "bot-42",
+  "persona_id": "",
+  "calling_number": "SAMPLE_TRUNK",
+  "call_day": "tomorrow",
+  "call_from": "10:00",
+  "call_until": "18:00",
+  "max_people": 10,
+  "phone_style": "+91",
+  "end_calls_after": ["Promise to Pay", "Already Paid", "Do Not Call"],
+  "try_again_after": ["No Answer"],
+  "try_again_minutes": 120,
+  "rules_checked_by": "SAMPLE - nobody yet"
+}

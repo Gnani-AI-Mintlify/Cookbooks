@@ -6,7 +6,7 @@ Sort customer complaints into the RBI Ombudsman form's categories, see the AI's 
 
 > **See the result first:** open [sample_review_pack.md](sample_review_pack.md). It is what the program wrote for five made-up complaints in Hindi, English, Tamil, Marathi and Bengali, from [complaints.json](complaints.json).
 
-> **Compliance has not reviewed the category list yet.** The 16 names, the day counts and the quoted clauses in [categories.json](categories.json) were compared with the RBI scheme's text by an AI on 22 Dec 2026, and they match. **The hints and the meaning of each flag are this cookbook's own words, not RBI's.** Have your Compliance team check that file before you use the results ([how](#have-compliance-check-the-category-list)).
+> **Rules checked on 24 Dec 2026. This is general information, not legal or compliance advice.** An AI checked the 30 and 90 day rules that day against [RBI's own FAQ on the 2026 scheme](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/RBIOS01072026.pdf), and compared the 16 category names and the quoted clauses with the scheme's text on 22 Dec 2026. No legal or compliance expert has reviewed them. **The hints and the meaning of each flag are this cookbook's own words, not RBI's.** Rules change, so check RBI's latest guidelines, and ask your Compliance team, before you use this with real complaints ([how](#have-compliance-check-the-category-list)).
 
 | | |
 |---|---|
@@ -522,7 +522,7 @@ To try one complaint first, add `--only` and its number, for example `--only C-1
 
 ### Have Compliance check the category list
 
-The list comes from the **Reserve Bank - Integrated Ombudsman Scheme, 2026**, in force from 1 July 2026. It replaced the 2021 scheme, so older articles and lists may not match. The names are from the complaint form at the end of the scheme (Part B, item II(g)): [read the scheme on RBI's complaint site](https://cms.rbi.org.in/cms/assets/Documents/Ombudsman_Scheme_English.pdf).
+The list comes from the **Reserve Bank - Integrated Ombudsman Scheme, 2026**, in force from 1 July 2026. It replaced the 2021 scheme, so older articles and lists may not match. The names are from the complaint form at the end of the scheme (Part B, item II(g)): [read the scheme on RBI's complaint site](https://cms.rbi.org.in/cms/assets/Documents/Ombudsman_Scheme_English.pdf) (it may first ask you to show you're human). RBI also explains the scheme in a shorter [FAQ](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/RBIOS01072026.pdf).
 
 **RBI's words and our words are kept apart in the file:**
 
@@ -773,7 +773,7 @@ Defaults are found next to the script, so it runs from any folder.
 
 ## Safety, privacy and limits
 
-- **This is a sorting aid, not legal or compliance advice.** Compliance has not reviewed the category list, the hints, the flags or the dates, and no native speaker has reviewed the replies. An AI compared the file with the scheme, which is not a review. A person must check every category and every reply.
+- **This is a sorting aid, not legal or compliance advice.** The rules were last checked on 24 Dec 2026 and can change, so check RBI's latest guidelines. Compliance has not reviewed the category list, the hints, the flags or the dates, and no native speaker has reviewed the replies. An AI compared the file with the scheme, which is not a review. A person must check every category and every reply.
 - **Never connect it to automatic sending.** The drafts promise nothing by design, but no check can guarantee that.
 - **Never use a flag or category to turn a customer away.** Flags point the reviewer to a clause. The Ombudsman decides what it can accept.
 - **Complaints are personal data.** The program hides long numbers and email addresses, but **not names, addresses or short numbers in the text**. Get your bank's approval, under its data-protection rules (DPDP Act 2023), before you send real complaints to any AI service.

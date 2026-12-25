@@ -1,0 +1,97 @@
+{
+  "salaried": [
+    {
+      "heard": "जी हाँ, शुरू कीजिए।",
+      "evon": null
+    },
+    {
+      "heard": "मैं नौकरी करता हूँ, 3 साल से।",
+      "evon": {
+        "action": "other",
+        "work": "salaried",
+        "work_months": 36
+      }
+    },
+    {
+      "heard": "महीने के 45,000 रुपये हाथ में आते हैं।",
+      "evon": {
+        "action": "other",
+        "income_amount": 45000,
+        "income_period": "month"
+      }
+    },
+    {
+      "heard": "हाँ, एक बाइक लोन है, साढ़े तीन हज़ार रुपये महीना।",
+      "evon": {
+        "action": "answer",
+        "emi_per_month": 3500
+      }
+    },
+    {
+      "heard": "मुझे 2.5 लाख रुपये चाहिए, तीन साल के लिए।",
+      "evon": {
+        "action": "other",
+        "loan_amount": 250000,
+        "loan_months": 36
+      }
+    },
+    {
+      "heard": "नहीं, कमाई 45 नहीं, 55 हज़ार है।",
+      "evon": {
+        "action": "other",
+        "work": "salaried",
+        "work_months": 36,
+        "income_amount": 55000,
+        "income_period": "month",
+        "emi_per_month": 3500,
+        "loan_amount": 250000,
+        "loan_months": 36
+      }
+    },
+    {
+      "heard": "हाँ, सब सही है।",
+      "evon": null
+    }
+  ],
+  "tailor": [
+    {
+      "heard": "हाँ, पूछिए।",
+      "evon": null
+    },
+    {
+      "heard": "मेरी अपनी सिलाई की दुकान है 1.5 साल से।",
+      "evon": {
+        "action": "other",
+        "work": "self_employed",
+        "work_months": 18
+      }
+    },
+    {
+      "heard": "साल के 6 लाख रुपये कमा लेती हूँ।",
+      "evon": {
+        "action": "other",
+        "income_amount": 600000,
+        "income_period": "year"
+      }
+    },
+    {
+      "heard": "नहीं, कोई किस्त नहीं है।",
+      "evon": {
+        "action": "other",
+        "emi_per_month": 0
+      }
+    },
+    {
+      "heard": "मुझे डेढ़ लाख रुपये चाहिए, दो साल में चुका दूंगी।",
+      "evon": {
+        "action": "answer",
+        "loan_amount": 150000,
+        "loan_months": 24
+      }
+    },
+    {
+      "heard": "जी हाँ, सही है।",
+      "evon": null
+    }
+  ]
+}

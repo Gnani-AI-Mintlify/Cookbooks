@@ -1,0 +1,74 @@
+{
+  "ptp_01": {
+    "promises": [
+      {
+        "turn": 2,
+        "quote": "मैं पाँच तारीख को पूरे आठ हज़ार चार सौ रुपये भर दूँगी",
+        "amount": "आठ हज़ार चार सौ रुपये",
+        "date": "पाँच तारीख",
+        "firm": true
+      }
+    ],
+    "reason": "सैलरी देर से आई",
+    "refusal": null,
+    "flags": {
+      "safety": null,
+      "hardship": null,
+      "dispute": null,
+      "no_contact": null,
+      "someone_else": null
+    }
+  },
+  "ptp_02": {
+    "promises": [
+      {
+        "turn": 2,
+        "quote": "पिताजी अस्पताल में हैं, इस शुक्रवार को पाँच हज़ार दे दूंगा",
+        "amount": "पाँच हज़ार",
+        "date": "इस शुक्रवार",
+        "firm": true
+      }
+    ],
+    "reason": "पिताजी अस्पताल में हैं",
+    "refusal": null,
+    "flags": {
+      "safety": null,
+      "hardship": "पिताजी अस्पताल में हैं",
+      "dispute": null,
+      "no_contact": null,
+      "someone_else": null
+    }
+  },
+  "ptp_03": {
+    "promises": [],
+    "reason": null,
+    "refusal": "मैं दोबारा पैसे नहीं दूंगा और मुझे कॉल मत कीजिए",
+    "flags": {
+      "safety": null,
+      "hardship": null,
+      "dispute": "मैंने EMI भर दी थी",
+      "no_contact": "मुझे कॉल मत कीजिए",
+      "someone_else": null
+    }
+  },
+  "ptp_04": {
+    "promises": [
+      {
+        "turn": 2,
+        "quote": "Maybe I'll try to pay 5,000 next Friday.",
+        "amount": "5,000",
+        "date": "next Friday",
+        "firm": false
+      }
+    ],
+    "reason": null,
+    "refusal": null,
+    "flags": {
+      "safety": null,
+      "hardship": null,
+      "dispute": null,
+      "no_contact": null,
+      "someone_else": null
+    }
+  }
+}

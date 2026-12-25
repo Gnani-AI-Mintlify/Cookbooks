@@ -1,0 +1,30 @@
+{
+  "_note": "Two made-up callers, spoken by Timbre 3 voices. Meena asks in Hindi. Arjun asks in English and corrects a digit the first time.",
+  "calls": [
+    {
+      "id": "meena_hindi",
+      "voice": "Lakshmi",
+      "language": "hi-IN",
+      "turns": [
+        "नमस्ते, मुझे अपने स्कूटर के क्लेम के बारे में पूछना है। नंबर है चार पाँच आठ दो, डबल सात, एक तीन।",
+        "हाँ, बिल्कुल सही है।",
+        "नौ दो शून्य छह।",
+        "अच्छा। तो पैसे कब तक आ जाएँगे?",
+        "ठीक है, धन्यवाद।"
+      ]
+    },
+    {
+      "id": "arjun_english",
+      "voice": "Shubham",
+      "language": "en-IN",
+      "turns": [
+        "Hello, I want to know about my hospital claim. The number is six one nine four, double five, two eight.",
+        "No, the last digit is three, not eight.",
+        "Yes, that's right.",
+        "It is double four one seven.",
+        "That is less than my hospital bill. How do I complain?",
+        "Okay, thank you. Bye."
+      ]
+    }
+  ]
+}

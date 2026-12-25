@@ -1,0 +1,7 @@
+{
+  "text": "एक कप चावल पकाने के लिए दो कप पानी डालना चाहिए।",
+  "voice": "Avinash",
+  "model": "timbre-v3.0",
+  "language": "hi-IN",
+  "audio_config": {"container": "mp3", "sample_rate": 48000}
+}

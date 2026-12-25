@@ -1,0 +1,14 @@
+{
+  "company": "Sarvani Mobile",
+  "keyterms": [],
+  "calls": [
+    {"id": "typed_01", "language_code": "hi-IN", "label": "leaving"},
+    {"id": "typed_02", "language_code": "en-IN", "label": "leaving"},
+    {"id": "typed_03", "language_code": "hi-IN", "label": "comparing"},
+    {"id": "typed_04", "language_code": "ta-IN", "label": "leaving"},
+    {"id": "typed_05", "language_code": "en-IN", "label": "no_sign"},
+    {"id": "typed_06", "language_code": "hi-IN", "label": "no_sign"},
+    {"id": "typed_07", "language_code": "en-IN", "label": "no_sign"},
+    {"id": "typed_08", "language_code": "en-IN", "label": "comparing"}
+  ]
+}

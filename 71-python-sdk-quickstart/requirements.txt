@@ -1,0 +1,8 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+# Gnani's official Python SDK. The [llm] part adds chat.
+gnani-vachana[llm]~=0.13.1
+# The SDK's chat client is built on this
+openai~=3.45.0
+# Reads your key from the .env file
+python-dotenv~=1.2.4

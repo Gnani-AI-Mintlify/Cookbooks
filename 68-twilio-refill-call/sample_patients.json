@@ -1,0 +1,20 @@
+{
+  "_note": "What the pretend patients say when the phone rings. Every call goes to the first contact, Sunita Joshi. Timbre 3 voices play the patients; none is a real person. 'say' lines are spoken in order, one after each question, or over it, 'over_s' seconds after it starts. 'press' is a key on the phone's keypad.",
+  "language": "hi-IN",
+  "calls": [
+    {"id": "1_yes", "title": "Sunita wants the refill", "voice": "Vasudha", "expect": "refill_yes",
+     "replies": [{"say": "हाँ, मैं सुनीता बोल रही हूँ।"}, {"say": "हाँ, तैयार कर दीजिए।"}]},
+    {"id": "2_later", "title": "Sunita is busy, and answers over the list of choices", "voice": "Vasudha", "expect": "call_later",
+     "replies": [{"say": "जी हाँ, बोलिए।"}, {"say": "अभी नहीं, बाद में।", "over_s": 7.0}]},
+    {"id": "3_wrong", "title": "Someone else has this number", "voice": "Prakash", "expect": "wrong_person",
+     "replies": [{"say": "नहीं, यह ग़लत नंबर है।"}]},
+    {"id": "4_stop", "title": "Stop calling, said over the greeting", "voice": "Prakash", "expect": "do_not_call",
+     "replies": [{"say": "मुझे कॉल मत कीजिए।", "over_s": 3.0}]},
+    {"id": "5_question", "title": "An unclear answer, then a health question", "voice": "Vasudha", "expect": "needs_person",
+     "replies": [{"say": "हाँ जी।"}, {"say": "पता नहीं, देखते हैं।"}, {"say": "मुझे चक्कर आते हैं, क्या करूँ?"}]},
+    {"id": "6_keypad", "title": "Keys instead of words: 1, then 2", "voice": "Vasudha", "expect": "refill_no",
+     "replies": [{"press": "1"}, {"press": "2"}]},
+    {"id": "7_voicemail", "title": "A machine picks up", "answered_by": "machine_start", "expect": "voicemail"},
+    {"id": "8_no_answer", "title": "Nobody picks up", "status": "no-answer", "expect": "no_answer"}
+  ]
+}
