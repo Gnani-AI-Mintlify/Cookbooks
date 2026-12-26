@@ -9,7 +9,7 @@ Let survey enumerators record each household interview on a phone, even with no 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1.06 to fill in the three sample questionnaires (191.5 seconds of audio). The test in [Step 4](#step-4-test-it-for-free) and the answer check in [Step 7](#step-7-optional-check-the-answers-against-the-right-ones) are free. |
+| **Cost** | About ₹1.06 to fill in the three sample questionnaires (192.2 seconds of audio). The test in [Step 4](#step-4-test-it-for-free) and the answer check in [Step 7](#step-7-optional-check-the-answers-against-the-right-ones) are free. |
 | **Difficulty** | Intermediate. No coding, but you write your questionnaire in a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), with a few English words. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. For your own interviews: the recordings, and the free tool ffmpeg if they are too big to upload ([how](#prepare-your-recordings)). |
@@ -54,7 +54,7 @@ It is built for a made-up nutrition NGO in Dhar district, Madhya Pradesh. Its en
 
 Gnani's text-to-speech service, **Timbre 3**, is only used to make the sample interviews, so no real person's voice is in this folder.
 
-**It never guesses quietly.** If Sunita says "चार... नहीं नहीं, पाँच" ("four... no, no, five"), the program keeps the number after the correction. If she says "एक है, तीन साल की बेटी" ("one, a three-year-old daughter"), it saves the first number but lists the answer for checking, because a rule can't be sure which number answers the question. A supervisor listens to just those few seconds of the recording, not the whole interview.
+**It never guesses quietly.** If Sunita says "चार... नहीं नहीं, पाँच" ("four... no, no, five"), the program keeps the number after the correction. If she says "एक है, तीन साल की बेटी" ("one, a three-year-old daughter"), it saves the first number but lists the answer for checking, because a rule can't be sure which number answers the question. An age, a weekly amount where the question is monthly, or "it used to be ours" is listed for checking too. A supervisor listens to just those few seconds of the recording, not the whole interview.
 
 **It only sends each recording once.** It remembers which recordings it has filled in, so you can copy new interviews into the same folder every evening and run it again. Only the new ones are sent and paid for.
 
@@ -290,8 +290,8 @@ python3 dry_run.py fill_survey_forms.py fill --poll 0 --out out/test_survey
 
 ```text
 पोषण सर्वे 2026, धार ब्लॉक (Narmada Gram Vikas Samiti): 3 recording(s) in sample_recordings, 3 not sent before.
-  HH-0141.wav     61.6 s  new
-  HH-0142.wav     69.1 s  new
+  HH-0141.wav     61.2 s  new
+  HH-0142.wav     70.1 s  new
   HH-0143.wav     60.8 s  new
   Waiting for 3 Prisma job(s)...
   3 job(s) finished in 0s
@@ -299,13 +299,13 @@ python3 dry_run.py fill_survey_forms.py fill --poll 0 --out out/test_survey
   HH-0141  village          -                         not asked
   HH-0141  members          -                         not asked
   ...
-Saved 3 questionnaire(s) to answers.csv, and 27 answer(s) to check to review.md, in out\test_survey. Prisma audio: 191.5 s. Billable characters: 0
+Saved 3 questionnaire(s) to answers.csv, and 27 answer(s) to check to review.md, in out\test_survey. Prisma audio: 192.2 s. Billable characters: 0
 [dry run] 12 request(s), 0 billable characters
 ```
 
 (On a Mac the folder is shown as `out/test_survey`.)
 
-In a test run, the pretend Prisma sends back the same short placeholder transcript for every recording (a meeting about a "payment API", not your interview). None of your questions are in it, so **every answer comes out `not asked`. That's expected.** What the test does check is your [survey.json](survey.json), every recording and the output files. `Prisma audio: 191.5 s` is what a real run would send.
+In a test run, the pretend Prisma sends back the same short placeholder transcript for every recording (a meeting about a "payment API", not your interview). None of your questions are in it, so **every answer comes out `not asked`. That's expected.** What the test does check is your [survey.json](survey.json), every recording and the output files. `Prisma audio: 192.2 s` is what a real run would send.
 
 If you run the same test again, it says `0 not sent before` and `Nothing new to send`, because it remembers which recordings it has already done. That is the same thing a real run does. Delete the `out/test_survey` folder to test again from the start.
 
@@ -331,17 +331,17 @@ This takes under a minute and costs about ₹1.06. **You should see** every answ
 
 ```text
 पोषण सर्वे 2026, धार ब्लॉक (Narmada Gram Vikas Samiti): 3 recording(s) in sample_recordings, 3 not sent before.
-  HH-0141.wav     61.6 s  new
-  HH-0142.wav     69.1 s  new
+  HH-0141.wav     61.2 s  new
+  HH-0142.wav     70.1 s  new
   HH-0143.wav     60.8 s  new
   Waiting for 3 Prisma job(s)...
   3 job(s) finished in 22s
   HH-0141  head_name        रमेश भूरिया               ok
-  HH-0141  village          -                         check: none of the options heard
+  HH-0141  village          जामली                     ok
   HH-0141  members          6                         ok
   ...
   HH-0141  monthly_income   7500                      ok
-  HH-0141  mobile           9826501473                ok
+  HH-0141  mobile           9876543210                ok
   HH-0142  head_name        मुकेश डामोर               ok
   HH-0142  village          कुंडी                     ok
   HH-0142  members          5                         ok
@@ -352,7 +352,7 @@ This takes under a minute and costs about ₹1.06. **You should see** every answ
   HH-0143  water_source     -                         not asked
   HH-0143  monthly_income   10000                     ok
   HH-0143  mobile           -                         check: no phone number heard
-Saved 3 questionnaire(s) to answers.csv, and 5 answer(s) to check to review.md, in C:\...\40-field-survey-recordings\out\survey. Prisma audio: 191.5 s. Billable characters: 0
+Saved 3 questionnaire(s) to answers.csv, and 4 answer(s) to check to review.md, in C:\...\40-field-survey-recordings\out\survey. Prisma audio: 192.2 s. Billable characters: 0
 ```
 
 **How to read an answer line:**
@@ -366,7 +366,7 @@ Saved 3 questionnaire(s) to answers.csv, and 5 answer(s) to check to review.md, 
 | `check: ...` | Saved or not, a person should listen to it. The reason follows. |
 | `not asked` | The enumerator never asked this question in the recording. |
 
-Prisma told the enumerator and the household apart correctly in every turn of all three interviews, through the wind, the background voices and the hiss. 22 of the 27 answers came out `ok`, and all 22 are right, including Sunita's corrected "पाँच" (five) and both mobile numbers read out digit by digit. Of the five flagged answers, four are the moments planted in the sample: two numbers for one question, an unsure "शायद" (maybe), a skipped question and a household with no phone. The fifth is a real mishearing: Ramesh's one-word answer "जामली" came back as "जाम लें", so no village matched and it was flagged instead of guessed. A line may show `Retrying (1 of 3): Prisma returned 429` if your key is busy; the program waits and carries on.
+Prisma told the enumerator and the household apart correctly in every turn of all three interviews, through the wind, the background voices and the hiss. 23 of the 27 answers came out `ok`, and all 23 are right, including Sunita's corrected "पाँच" (five) and both mobile numbers read out digit by digit. The four flagged answers are the moments planted in the sample: two numbers for one question, an unsure "शायद" (maybe), a skipped question and a household with no phone. If a village comes back as a word that isn't on the list, it is flagged instead of guessed. A line may show `Retrying (1 of 3): Prisma returned 429` if your key is busy; the program waits and carries on.
 
 ### Step 6: Read the answers and the list to check
 
@@ -384,8 +384,8 @@ Open the `out` folder inside this folder, then the `survey` folder. You'll find:
 
 ```text
 household,recording,seconds,head_name,village,members,children_under5,ration_card,anganwadi,water_source,monthly_income,mobile,to_check
-HH-0141,HH-0141.wav,61.6,रमेश भूरिया,,6,2,BPL,yes,handpump,7500,9826501473,village
-HH-0142,HH-0142.wav,69.1,मुकेश डामोर,कुंडी,5,1,AAY,no,well,6000,7800412965,children_under5
+HH-0141,HH-0141.wav,61.2,रमेश भूरिया,जामली,6,2,BPL,yes,handpump,7500,9876543210,
+HH-0142,HH-0142.wav,70.1,मुकेश डामोर,कुंडी,5,1,AAY,no,well,6000,9876543210,children_under5
 HH-0143,HH-0143.wav,60.8,कमलाबाई,मोहनपुर,3,1,BPL,yes,,10000,,ration_card water_source mobile
 ```
 
@@ -434,15 +434,14 @@ python3 fill_survey_forms.py check
 **You should see:**
 
 ```text
-  HH-0141  8 of 9 right
-      village: expected जामली, got - (check: none of the options heard)
+  HH-0141  9 of 9 right
   HH-0142  9 of 9 right
   HH-0143  8 of 9 right
       head_name: expected कमला बाई, got कमलाबाई (ok)
-25 of 27 answers match sample_interviews.json. 5 were flagged for checking; 1 wrong answer(s) were not flagged.
+26 of 27 answers match sample_interviews.json. 4 were flagged for checking; 1 wrong answer(s) were not flagged.
 ```
 
-The one "wrong" answer that wasn't flagged is a spacing difference: Prisma wrote "कमला बाई" as one word, "कमलाबाई". It is the same name, but `check` compares text exactly. The flagged village is the "जाम लें" mishearing from Step 5. To check your own interviews the same way, see [Measure it on your own interviews](#measure-it-on-your-own-interviews).
+The one "wrong" answer that wasn't flagged is a spacing difference: Prisma wrote "कमला बाई" as one word, "कमलाबाई". It is the same name, but `check` compares text exactly. To check your own interviews the same way, see [Measure it on your own interviews](#measure-it-on-your-own-interviews).
 
 ### Step 8 (optional): Make the sample interviews again
 
@@ -470,10 +469,10 @@ python3 fill_survey_forms.py make-sample --out out/sample_recordings
   HH-0141  enumerator  7.7s  नमस्ते, मैं नर्मदा ग्राम विकास समिति से पूजा हूँ। हम पोष
   HH-0141  respondent  1.3s  हाँ जी, ठीक है।
   ...
-  -> HH-0141.wav  61.6 s, 16 kHz mono, wind noise at 10 dB
+  -> HH-0141.wav  61.2 s, 16 kHz mono, wind noise at 10 dB
   ...
   -> HH-0143.wav  60.8 s, 16 kHz mono, hiss noise at 14 dB
-Saved 3 interview(s) to out\sample_recordings. Billable characters: 1818
+Saved 3 interview(s) to out\sample_recordings. Billable characters: 1814
 ```
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_recordings is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
@@ -534,10 +533,10 @@ The file has two parts: **the settings at the top**, and **the questions** (`que
 | `type` | Use it for | What is saved | When it is flagged |
 |---|---|---|---|
 | `text` | Names and anything free-form | What the household said, minus the `drop` words: "मेरा नाम रमेश भूरिया है" becomes `रमेश भूरिया` | Nothing left after dropping words |
-| `number` | Counts and amounts | The number as digits: "लगभग साढ़े सात हज़ार रुपये" becomes `7500`. So do "7.5 हज़ार" and "Rs.7500" | No number; more than one number without a correction word; outside `min` to `max`; a rough amount ("कुछ हज़ार"); a decimal on its own ("2.5") |
+| `number` | Counts and amounts | The number as digits: "लगभग साढ़े सात हज़ार रुपये" becomes `7500`. So do "7.5 हज़ार" and "Rs.7500" | No number; more than one number without a correction word; outside `min` to `max`; a rough amount ("कुछ हज़ार"); a decimal on its own ("2.5"); an age ("तीन साल का") when the question isn't about age; a day, week or year when the question asks for a month; a limit ("दस से कम"); people named one by one ("मैं, पत्नी और दो बच्चे") |
 | `choice` | One of a few answers | The option's `value`: "कुएँ से लाते हैं" becomes `well` | No option matched, more than one, or only part of a longer word: "नलजल" is not saved as "नल" |
-| `yes_no` | Yes or no questions | `yes` or `no` | Neither, or both |
-| `phone` | A 10-digit mobile number | The digits: "नौ आठ दो छह, पाँच शून्य, ..." becomes `9826501473` | No digits, or not 10 digits starting with 6, 7, 8 or 9 |
+| `yes_no` | Yes or no questions | `yes` or `no` | Neither, or both; something that has stopped ("पहले था", "बंद हो गया") |
+| `phone` | A 10-digit mobile number | The digits: "नौ आठ सात छह पाँच, ..." becomes `9876543210` | No digits, or not 10 digits starting with 6, 7, 8 or 9; two different numbers; extra digits; "नहीं" with a number. A number after a correction word replaces the one before it |
 
 Every kind is also flagged if the answer has an `unsure_words` word in it, and every question the enumerator never asked is marked `not asked`.
 
@@ -713,7 +712,7 @@ If you make a typo like `<wisper>`, the program stops and tells you **before any
 
 ### Prisma tips for survey recordings
 
-- **Short and local words are the hardest.** Every number, name and option word the questionnaire needed came through, except one: the single-word answer "जामली" came back as "जाम लें", even though it was a keyterm. The other slips were local words the answers didn't depend on: "फलिया" (a hamlet) as "थलिया", and the greeting "राम राम" as "रामदा". When you find a mishearing like this in `review.md`, add Prisma's spelling to that option's `say` list (`"say": ["जामली", "जाम लें"]`), so it is matched next time. Asking enumerators to let people answer in a sentence ("हमारा गाँव जामली है") helps too.
+- **Short and local words are the hardest.** Every number, name and option word the questionnaire needed came through in the run above, but a single-word answer is the easiest to mishear: in an earlier run "जामली" came back as "जाम लें", even though it was a keyterm. The other slips were local words the answers didn't depend on: "फलिया" (a hamlet) as "थलिया", and the greeting "राम राम" as "रामदा". When you find a mishearing like this in `review.md`, add Prisma's spelling to that option's `say` list (`"say": ["जामली", "जाम लें"]`), so it is matched next time. Asking enumerators to let people answer in a sentence ("हमारा गाँव जामली है") helps too.
 - **Expect English words in English letters.** In `codemix`, Prisma wrote "survey", "record", "center" and "BPL" in English letters, but "मोबाइल" and "राशन कार्ड" in Hindi script. List both spellings in `listen_for` and `say` for any word that could go either way.
 - **Let Prisma tell the voices apart, then find the enumerator by the questions.** Prisma numbers the voices but doesn't know who is who, so the program picks the voice that asks the most questions. It labelled every turn of all three interviews correctly, including the two women in HH-0142.
 - **Leave noise clean-up on.** It is always on in this program (`with_denoise`), and it adds processing time on Gnani's side, not cost. Through wind, background voices and hiss, every numeric answer and both mobile numbers came back right.
@@ -877,7 +876,7 @@ Each interview and `synced.json` are saved as soon as that recording's job finis
 }
 ```
 
-- `all_keyterms` is `keyterms` plus every `listen_for` phrase and every option's `say` words, de-duplicated, up to 200. That nudges Prisma to spell question words the way `asks()` looks for them. It did not save the one-word answer "जामली", which came back as "जाम लें".
+- `all_keyterms` is `keyterms` plus every `listen_for` phrase and every option's `say` words, de-duplicated, up to 200. That nudges Prisma to spell question words the way `asks()` looks for them. It doesn't guarantee it: in an earlier run the one-word answer "जामली" came back as "जाम लें".
 - `keyterms` can't be combined with `speaker_names`, so speakers are identified afterwards instead.
 - `num_speakers` is an upper bound. Every voice that isn't the enumerator counts as the household, so a third family member answering is fine.
 - `run_jobs()` creates and starts every job first, then polls them all, so Gnani processes the recordings in parallel. The three sample jobs finished in 22 s. Calls are spaced 1.1 s apart, and 429s are retried after 10, 20 and 30 s.
@@ -900,7 +899,8 @@ Then each enumerator segment is matched to the first question not yet asked whos
 - **Numbers:** `numbers_in()` returns every number in the reply as digits. `after_last()` finds the last `correction_words` phrase; if numbers follow it, those win ("चार नहीं नहीं ... पाँच" gives 5). Otherwise the first number is saved, and more than one distinct number is flagged.
 - **Choices:** `match_options()` looks for each option's `say` words as whole words in the folded reply, allowing plural endings ("टैंकरों"). Where two overlap, the longer wins, so "bore well" is `borewell` and not `well`. Exactly one match is saved. A longer word that only contains an option ("नलजल" contains "नल") is flagged, not saved.
 - **Yes/no:** whole-phrase matches of `yes_words` and `no_words`; exactly one side must match.
-- **Phone:** a 10-digit number if one is present, else all digits joined; it must be 10 digits starting with 6 to 9.
+- **Phone:** a 10-digit number if one is present, else all digits joined; it must be 10 digits starting with 6 to 9. After a correction word, the later number wins. Two numbers, extra digits or a "नहीं" are flagged.
+- **Something else was counted:** `period_doubt()` and `people_doubt()` flag ages, the wrong period, limits and people listed one by one. `no_longer()` flags an answer about something that has stopped. All keep the value.
 - **Unsure:** any `unsure_words` phrase turns an `ok` into `check: the answer sounds unsure`, keeping the value.
 
 On the sample, these rules gave 25 of 27 right, and the 5 flagged answers included the one real mishearing. The only unflagged difference was "कमलाबाई" for "कमला बाई".
@@ -953,7 +953,7 @@ Survey recordings and answers are personal data about households, often includin
 
 You pay for one thing when you fill in questionnaires, and Timbre 3 only for the sample:
 
-- **Prisma: the length of every new recording.** The three sample interviews are 191.5 s in all. Recordings already filled in aren't sent again, so a second run costs nothing.
+- **Prisma: the length of every new recording.** The three sample interviews are 192.2 s in all. Recordings already filled in aren't sent again, so a second run costs nothing.
 - **Timbre 3: only to make the sample interviews.** 1,818 billable characters, once. You don't need it to run the included samples, or for your own interviews.
 
 Finding questions, reading answers and the free `check` happen on your computer and cost nothing.
@@ -1441,8 +1441,83 @@ def number_doubt(text: str) -> str | None:
     return None
 
 
+def word_re(words: str) -> re.Pattern:
+    """Matches any of these as whole words, in the spelling norm() gives."""
+    return re.compile(r"(?<!\S)(?:" + "|".join(fold(w).replace("_", " ") for w in words.split()) + r")(?!\S)")
+
+
+# Lengths of time. "तीन साल" is an age, not three children, and "रोज़ का चार सौ" is not a month's income.
+PERIODS = {
+    "day": word_re("दिन दिनों रोज़ रोज़ाना दिहाड़ी दैनिक प्रतिदिन day days daily"),
+    "week": word_re("हफ़्ता हफ़्ते हफ़्तों सप्ताह साप्ताहिक week weeks weekly"),
+    "month": word_re("महीना महीने महीनों माह मासिक month months monthly"),
+    "season": word_re("फ़सल सीज़न season"),
+    "year": word_re("साल सालों सालाना वर्ष वर्षों वार्षिक year years yearly annual annually"),
+}
+AGE_ASKED_RE = re.compile(r"उम्र (?:कितनी|क्या)|कितनी उम्र|कब से|कितने समय|how old|how long|(?:कितन\S*|how many) (?:\S+ )?"
+                          r"(?:साल|वर्ष|महीन|माह|दिन|हफ्त|year|month|week|day)")
+LIMIT_RE = re.compile(r"से (?:भी )?(?:कम|ज्यादा|अधिक|ऊपर|नीचे)|(?<!\S)तक(?!\S)|(?:less|more|fewer) than|\b(?:under|over|below|above|up to|at least)\b")
+GROUPS = word_re("दर्जन दर्जनों जोड़ी जोड़े कोड़ी dozen dozens pair pairs")
+PEOPLE = word_re("पति पत्नी घरवाले घरवाली सास ससुर माँ माता पिता पापा मम्मी बाप दादा दादी नाना नानी भाई बहन भाभी देवर ननद जेठ जेठानी देवरानी बहू "
+                 "बेटा बेटे बेटी बेटियाँ लड़का लड़के लड़की लड़कियाँ बच्चा बच्चे बच्ची बच्चियाँ बच्चों पोता पोते पोती दामाद चाचा चाची दोनों "
+                 "husband wife son sons daughter daughters mother father brother sister child children")
+IN_ALL = word_re("कुल टोटल मिलाकर मिलाके मिला_के मिला_कर समेत सहित total altogether including")
+# "बीपीएल था, कट गया" and "नल सूख गया है": the card or the tap is named, but the household may not have it now.
+NO_LONGER = word_re("था थे थी पहले बंद बन्द कट_गया कट_गयी कट_गई खराब ख़राब सूख_गया सूख_गई सूख_गयी सूखा टूट_गया टूट_गई टूटा रद्द खो_गया गुम "
+                    "closed stopped cancelled broken used_to no_longer")
+HEADS = word_re("लोग जने जन सदस्य people members")
+SINCE_BEFORE_RE = re.compile(r"(?<!\S)पहले (?:ही )?से(?!\S)")
+
+
+def period_doubt(q: dict, heard: str) -> str | None:
+    """Why the number may count years, or be for a day or a year instead of what the question asks, or None."""
+    said, ask = norm(heard), norm(q.get("ask", ""))
+    if AGE_ASKED_RE.search(ask):
+        return None
+    for period in PERIODS.values():
+        if (match := period.search(said)) and not period.search(ask):
+            return f"heard '{match[0]}', which is not what the question asks for"
+    words = said.split()
+    for before, word in zip(words, words[1:]):  # "तीन साल", but not "बारह हज़ार महीना"
+        kind = word_kind(before)
+        if kind and kind[0] in ("unit", "digits", "frac") and kind[1] < 100 and any(p.fullmatch(word) for p in PERIODS.values()):
+            return f"heard '{before} {word}', which may be an age or a length of time"
+    return None
+
+
+def people_doubt(heard: str) -> str | None:
+    """'पति-पत्नी और दो बच्चे' is four people, not two. Someone named without a number means the total isn't clear."""
+    said = norm(heard.replace("-", " "))
+    if IN_ALL.search(said):
+        return None
+    words = said.split()
+    first = next((i for i, w in enumerate(words) if HEADS.fullmatch(w)), len(words))
+    if first < len(words) and not any(PEOPLE.fullmatch(w) for w in words[:first]) and words[first + 1:first + 2] != ["और"] \
+            and fold("भी") not in words:
+        return None  # "तीन लोग: मैं, बेटा और बहू" gives the total first, then names them
+    named = {w for i, w in enumerate(words) if PEOPLE.fullmatch(w) and words[i + 1:i + 2] not in (["के"], ["की"], ["का"])}
+    if fold("मैं") in words and (i := words.index(fold("मैं"))) + 1 < len(words) and words[i + 1] in ("और", "मेरे", "मेरी", "मेरा"):
+        named.add("मैं")
+    return "heard people named one by one, so the number may be only some of them" if len(named) > 1 else None
+
+
+def no_longer(heard: str) -> str | None:
+    match = NO_LONGER.search(SINCE_BEFORE_RE.sub(" ", norm(heard)))
+    return f"heard '{match[0]}', so it may not be true any more" if match else None
+
+
+def nothing_there(q: dict, heard: str) -> bool:
+    """'बच्चे हैं ही नहीं' to "do the children go to the anganwadi?" is not a no: there are no children."""
+    if not re.search(r"\S+(?:ता|ती|ते) (?:है|हैं)(?!\S)", norm(q.get("ask", ""))) and not re.search(r"^(?:do|does) ", norm(q.get("ask", ""))):
+        return False
+    said = norm(heard)
+    there = re.search(r"(\S+) (?:(?:तो|अभी|कोई|ही) )*(?:नहीं|नही) (?:है|हैं)(?!\S)", said)
+    return bool(re.search(r"(?:है|हैं) ही (?:नहीं|नही)(?!\S)|\bno (?:children|kids)\b", said)
+                or there and not re.search(r"(?:ता|ती|ते)$|^(?:जी|नहीं|नही|हां)$", there[1]))
+
+
 def numbers_in(text: str) -> list[str]:
-    """Every number in a sentence, as digits: 'साढ़े सात हज़ार रुपये' -> ['7500'], 'नौ आठ दो छह, ...' -> ['9826...']."""
+    """Every number in a sentence, as digits: 'साढ़े सात हज़ार रुपये' -> ['7500'], 'नौ आठ सात छह, ...' -> ['9876...']."""
     parsed = []
     for tok in join_points(split_money(SPLIT_HYPHEN_RE.sub(" ", text)).split()):  # 'दो-तीन हज़ार' is two numbers
         core = tok.strip(PUNCT)
@@ -1584,7 +1659,7 @@ def prisma(method: str, url: str, key: str | None, **kwargs):
             time.sleep(wait)
         LAST_CALL[0] = time.monotonic()
         try:
-            response = getattr(requests, method)(url, headers=headers, timeout=120, **kwargs)
+            response = getattr(requests, method)(url, headers=headers, timeout=(5, 120), **kwargs)  # 5 seconds to connect
         except requests.RequestException as err:
             raise ValueError(f"Could not reach Prisma: {err.__class__.__name__}") from None
         if response.status_code in (200, 201, 202):
@@ -1745,7 +1820,13 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
             elif not q.get("min", 0) <= value <= q.get("max", 10**9):
                 why = f"{value} is outside {q.get('min', 0)} to {q.get('max', 10**9)}"
             else:
-                why = number_doubt(used)
+                why = number_doubt(used) or period_doubt(q, used)
+                if why is None and LIMIT_RE.search(norm(used)):
+                    why = "heard a limit, like 'less than 10,000', not a number"
+                if why is None and GROUPS.search(norm(used)):
+                    why = "heard a number of dozens or pairs"
+                if why is None and value < 100:
+                    why = people_doubt(used)
     elif q["type"] == "choice":
         found, partial = match_options(q["options"], heard)
         if len(found) == 1:
@@ -1756,6 +1837,8 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
                 why = "heard a 'no' or 'not' with the option"
             elif partial:
                 why = f"also heard '{partial[0]}', which may be another answer"
+            else:
+                why = no_longer(heard)
         elif partial and not found:
             why = f"heard '{partial[0]}', which is close to an option but not the same word"
         else:
@@ -1765,14 +1848,28 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
         no = has_phrase(survey.get("no_words", NO_WORDS), heard)
         value = "yes" if yes and not no else "no" if no and not yes else None
         why = None if value else ("heard both yes and no" if yes else "no yes or no heard")
+        if value == "yes":
+            why = no_longer(heard)
+        elif value == "no" and nothing_there(q, heard):
+            why = "the household may have nobody or nothing the question asks about"
     elif q["type"] == "phone":
+        corrected = after_last(survey.get("correction_words", []), heard)
+        if corrected is not None and any(len(n) == 10 for n in numbers_in(corrected)):
+            heard = corrected  # "90000 00001, नहीं नहीं, 90000 00002": the second one
         numbers = numbers_in(heard)
-        whole = next((n for n in numbers if len(n) == 10), "".join(numbers))
+        full = [n for n in numbers if len(n) == 10]
+        whole = full[0] if full else "".join(numbers)
         value = whole or None
         if not whole:
             why = "no phone number heard"
         elif len(whole) != 10 or whole[0] not in "6789":
             why = f"heard {len(whole)} digits, not a 10-digit mobile number"
+        elif len(set(full)) > 1:
+            why = "heard more than one phone number: " + ", ".join(dict.fromkeys(full))
+        elif full and any(len(n) > 1 for n in numbers[numbers.index(whole) + 1:] if n != whole):
+            why = "heard more digits after the phone number"
+        elif NEGATIVES & set(norm(heard).split()):
+            why = "heard a 'no' or 'not' with the number"
     if (why is None or why.startswith("heard a 'no'")) and has_phrase(survey.get("unsure_words", []), heard):
         why = "the answer sounds unsure"
     return value, ("ok" if why is None else f"check: {why}")

@@ -203,6 +203,49 @@ def test_promises_and_meaning() -> None:
     refused("all costs", p, "1.6", "हर भर्ती पर एम्बुलेंस का पूरा खर्च, 2,000 रुपये तक।", "'all' or 'full'")
 
 
+SHOP = """1.1 Fire. We pay for stock lost in a fire, up to Rs 5,00,000 in a policy year.
+2.1 Cash in the safe. We pay for cash stolen from a locked safe, up to Rs 25,000 for each event.
+3.1 Hours. Under clause 2.1, cash is covered only between 9 am and 9:30 pm.
+4.1 Telling us. Tell us about a loss within 48 hours. For a theft, also file a police report within 24 hours."""
+
+
+def test_times_and_duties() -> None:
+    p = policy(SHOP)
+    for text in ("सुबह नौ बजे से रात 9:30 बजे", "सुबह 9 बजे से शाम 9:30 बजे", "सुबह के 9 बजे से रात के 9:30 बजे"):
+        passes("times", p, "3.1", f"नकद सिर्फ़ {text} के बीच कवर है।")
+    for text in ("रात नौ बजे से सुबह 9:30 बजे", "सुबह दस बजे से रात 9:30 बजे", "9 बजे से 9:30 बजे", "सुबह नौ बजे से रात नौ बजे"):
+        refused("other times", p, "3.1", f"नकद सिर्फ़ {text} के बीच कवर है।", "")
+    refused("no times", p, "3.1", "नकद सिर्फ़ कुछ घंटों में कवर है।", "leaves out")
+    passes("times", p, "3.1", "Cash is covered only from 9 a.m. to 9:30 p.m.", language="en-IN")
+    refused("other times", p, "3.1", "Cash is covered only from 9 pm to 9:30 am.", "not in the quote", language="en-IN")
+    same("a time aloud", e.to_speech("सुबह 9 बजे से रात 9:30 बजे तक", "hi-IN"), "सुबह नौ बजे से रात नौ तीस बजे तक")
+    duty = "नुकसान की जानकारी 48 घंटे के अंदर देनी है। चोरी हो तो पुलिस रिपोर्ट भी 24 घंटे के अंदर दर्ज करानी होगी।"
+    passes("a duty", p, "4.1", duty)
+    passes("a duty", p, "4.1", "You will have to tell the company within 48 hours. For a theft, file a police report within 24 hours too.", language="en-IN")
+    refused("a promise", p, "2.1", "हर घटना पर कंपनी को 25,000 रुपये तक का भुगतान करना होगा।", "promise")
+    refused("a promise", p, "2.1", "हर घटना पर 25,000 रुपये तक की भरपाई होगी।", "promise")
+
+
+def test_lost_points() -> None:
+    p = policy(SHOP)
+    pays = {"clause": "2.1", "quote": p["clauses"]["2.1"]["body"], "text": "हर घटना पर कंपनी 25,000 रुपये तक देती है।"}
+    hours = {"clause": "3.1", "quote": p["clauses"]["3.1"]["body"], "text": "नकद सिर्फ़ सुबह 9 बजे से रात 9:30 बजे के बीच कवर है।"}
+    bad = {**hours, "text": "नकद कुछ घंटों में कवर है।"}
+    ask = lambda clauses, *points: e.build_answer(p, {"id": "q", "text": "?"}, {"ask": "wording", "clauses": clauses, "sent": ["2.1", "3.1"], "points": list(points)}, "hi-IN")
+    good = ask(["2.1", "3.1"], pays, hours)
+    same("both explained", (good["status"], [x["clause"] for x in good["points"]]), ("answered", ["2.1", "3.1"]))
+    for name, clauses in (("the limit asked about is lost", ["2.1", "3.1"]), ("the best clause is lost", ["3.1", "2.1"])):
+        lost = ask(clauses, pays, bad)
+        same(name, (lost["status"], lost["points"], set(lost["also"]) >= {"2.1", "3.1"}), ("not reliable", [], True))
+        same(f"{name}: no amount is read", "पच्चीस" in e.spoken_answer(lost, "hi-IN"), False)
+    hours_only = ask(["2.1", "3.1"], {**pays, "text": "कंपनी 25,000 रुपये तक देती है।"}, hours)
+    same("the amount is lost, its limit is not", (hours_only["status"], [x["clause"] for x in hours_only["points"]], hours_only["limited"]), ("answered", ["3.1"], ["2.1"]))
+    other = ask(["2.1"], pays, bad)
+    same("another limit is lost", (other["status"], other["limited"]), ("answered", ["3.1"]))
+    same("and the voice says so", "अधूरा" in e.spoken_answer(other, "hi-IN"), True)
+    same("a duty has no limits on paying", e.linked_limits(p, "4.1"), [])
+
+
 def test_decisions() -> None:
     for question in ("क्या मुझे यह पॉलिसी लेनी चाहिए?", "क्या यह पॉलिसी अच्छी है?", "यह बीमा लूँ या नहीं?", "क्या पॉलिसी रिन्यू करनी चाहिए?", "मेरा क्लेम पास होगा या नहीं?",
                      "कौन सी पॉलिसी लूँ?", "Should I buy this policy?", "Is this policy good for me?", "Will my knee surgery claim be approved?"):

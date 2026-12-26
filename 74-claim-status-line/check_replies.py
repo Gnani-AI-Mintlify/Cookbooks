@@ -153,7 +153,7 @@ call = start("en-IN", turns=2)
 line = say(call, "sorry, the claim number is six one nine four, double five, two three", "status", "61945523")
 check("five five two three" in line and call.waiting_for == "yes_or_no", "a new claim number must be read back")
 call = start("en-IN", turns=2)
-say(call, "it is nine eight four five zero one nine two zero six", "status", "9845019206")
+say(call, "it is nine zero zero zero zero zero nine two zero six", "status", "9000009206")
 check(call.claim is not None, "a whole mobile number must count by its last four digits")
 
 call = start("hi-IN", turns=0)

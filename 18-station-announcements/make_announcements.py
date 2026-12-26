@@ -338,7 +338,20 @@ def in_script_of(text: str, language: str) -> bool:
     return language == "en-IN" or 2 * sum(name.startswith(script) for name in letters) > len(letters)
 
 
-def problem(text: str, body: str, template: str, train: dict, words: dict[str, list[str]]) -> str:
+def wrong_event(text: str, event: str, words: dict[str, list[str]]) -> str:
+    """Why a line may tell passengers the wrong thing, such as "arriving" for a cancelled train, or "".
+
+    station.json lists the words for each event per language in "event_words". A language without a list is not checked."""
+    said = {name for name, some in words.items() if any(plain(word) in plain(text) for word in some)}
+    if "cancelled" in said and event != "cancelled":
+        return "says the train is cancelled"
+    if words.get(event) and event not in said and (said or event == "cancelled"):
+        return f"does not say \"{event}\""
+    return ""
+
+
+def problem(text: str, body: str, template: str, train: dict, words: dict[str, list[str]],
+            event_words: dict[str, list[str]] | None = None) -> str:
     """Why a translation must not be announced, or ""."""
     text, body = join_letters(text, train), join_letters(body, train)
     if numbers(text) != numbers(body):
@@ -347,20 +360,38 @@ def problem(text: str, body: str, template: str, train: dict, words: dict[str, l
         return "can't tell which number is which"
     if any(tag not in ALLOWED_TAGS for tag in TAG_RE.findall(text)):
         return "unknown audio tag in translation"
+    if why := wrong_event(text, train.get("event", ""), event_words or {}):
+        return why
+    openings = [word.strip("# ") for word in words.get("train_no", [])]
+    if openings and template.lower().startswith(OPENING) and not plain(join_digits(text)).startswith(
+            tuple(plain(f"{opening} {train['train_no']}") for opening in openings)):
+        return f"does not start with \"{openings[0]}\" and the train number"
     return ""
+
+
+OPENING = "train number {train_no}"  # how the English templates start, so every translation starts the same way
+
+
+def without_heading(text: str) -> str:
+    """Evon sometimes puts a title first, such as "रेलवे की घोषणा हिंदी में:". It would be read out, so it is removed."""
+    text = text.strip().strip("*\"“”").strip()
+    while heading := re.match(r"[^\d\n:]{1,80}(?::[*\s]*|\n\s*)(?=\S)", text):
+        text = text[heading.end():]
+    return text
 
 
 def tidy(text: str, train_no: str, words: str | None) -> str:
     """Fix the two slips Evon makes most in announcements, without asking it again.
 
     It sometimes writes "12628", which Timbre reads as a quantity, so the spaces go back in.
-    It often drops the words "train number"; the station's own phrase goes back in front.
+    It often drops the words "train number", or uses others ("प्रशिक्षण संख्या" means the number of a training course);
+    the station's own phrase goes in front.
     """
     text = re.sub(r"(?<!\d)" + r" *".join(train_no) + r"(?!\d)", " ".join(train_no), text)
     if words:  # "train number 1 2 6 2 8, ..." with the rest in Kannada
         text = re.sub(r"^train (?:number|no\.?)(?= )", lambda found: words, text, flags=re.I)
-    if words and words not in text and text.startswith(" ".join(train_no)):
-        text = f"{words} {text}"
+    if words:  # up to two words before the number are "train number" in some form; longer openings are left for the check
+        text = re.sub(rf"^(?:[^\s\d,.:।]+ ){{0,{len(words.split())}}}(?={' '.join(train_no)}(?!\d))", lambda found: f"{words} ", text)
     return text
 
 
@@ -468,9 +499,11 @@ def write_wav(path: Path, pcm: bytes, rate: int) -> float:
 
 
 def at(clock: str, as_of: datetime) -> datetime:
-    """'15:25' on the feed's date; a time far in the past is taken as tomorrow."""
+    """'15:25' on the feed's date; a time far in the past is taken as tomorrow, and 23:55 read at 00:05 as last night."""
     hour, minute = map(int, clock.split(":"))
     moment = as_of.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if moment > as_of + timedelta(hours=23):  # less than an hour ago, before midnight: the train is still due
+        return moment - timedelta(days=1)
     return moment + timedelta(days=1) if moment < as_of - timedelta(hours=12) else moment
 
 
@@ -549,6 +582,7 @@ def main() -> None:
             logging.getLogger("httpx").setLevel(logging.WARNING)  # keep request URLs out of the output
             llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
+    event_words = station.get("event_words", {})
     # 3. Voice each announcement from cached phrases: chime, then each language in station order.
     rate = AUDIO["sample_rate"]
     cache = PhraseCache(args.out / "phrase_cache", TimbreClient())
@@ -561,16 +595,23 @@ def main() -> None:
             if language == SOURCE_LANGUAGE:
                 text = body
             else:
+                starts_with_number = template.lower().startswith(OPENING)
+
+                def tidied(line: str) -> str:
+                    line = without_heading(line) if starts_with_number else line
+                    return tidy(line, str(train["train_no"]), words.get(language) if starts_with_number else None)
+
                 text = translations.get(language, {}).get(body)
+                text = text and tidied(text)  # one saved by an earlier run can still have a heading
                 if text is None and llm is not None:
                     text, used = translate(llm, body, language)
                     evon_calls, evon_tokens = evon_calls + 1, evon_tokens + used
-                    text = tidy(text, str(train["train_no"]), words.get(language))
-                    if not in_script_of(text, language) or problem(text, body, template, train, number_words[language]):
+                    text = tidied(text)
+                    if not in_script_of(text, language) or problem(text, body, template, train, number_words[language], event_words.get(language)):
                         text, used = translate(llm, body, language, " Write the whole announcement in the "  # ask once more
                                                f"{LANGUAGE_NAMES[language]} script, not in English.")
                         evon_calls, evon_tokens = evon_calls + 1, evon_tokens + used
-                    text = tidy(text, str(train["train_no"]), words.get(language))
+                    text = tidied(text)
                     translations.setdefault(language, {})[body] = text
                     cache_path.parent.mkdir(parents=True, exist_ok=True)  # saved now, so a failed run never pays twice
                     cache_path.write_text(json.dumps(translations, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -580,7 +621,7 @@ def main() -> None:
                 if not in_script_of(text, language):
                     notes.append(f"{language} skipped: not translated, needs review")
                     continue
-                if why := problem(text, body, template, train, number_words[language]):  # never announce a doubtful line
+                if why := problem(text, body, template, train, number_words[language], event_words.get(language)):  # never announce a doubtful line
                     notes.append(f"{language} skipped: {why}, needs review")
                     continue
             intro = cache.get(station["intro"][language], voices[language], language)

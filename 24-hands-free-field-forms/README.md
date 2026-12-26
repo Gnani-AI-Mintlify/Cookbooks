@@ -4,12 +4,12 @@
 
 Let a field agent fill in a form by speaking: the phone asks each question aloud, the agent answers, and the answers are typed into the form for them.
 
-> **Hear the result first:** open [sample.mp3](sample.mp3). It is the 74-second sample crop-loss survey: the app asks eight questions in Shivani's voice, the agent answers in Prakash's voice with outdoor noise behind him, and then the app reads back what it saved.
+> **Hear the result first:** open [sample.mp3](sample.mp3). It is the 76-second sample crop-loss survey: the app asks eight questions in Shivani's voice, the agent answers in Prakash's voice with outdoor noise behind him, and then the app reads back what it saved.
 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1 to run the sample (27.8 seconds of audio listened to, 391 characters spoken, about 1,500 Evon tokens) |
+| **Cost** | About ₹1 to run the sample (26.7 seconds of audio listened to, 391 characters spoken, about 1,500 Evon tokens) |
 | **Difficulty** | Intermediate. The sample runs with one command, but making your own form means editing a longer settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Nothing for the sample: it uses ready-made recordings, **no microphone**. For your own recordings: the free tool ffmpeg to convert them ([how](#use-your-own-recordings)). |
@@ -295,8 +295,8 @@ Listening to 8 answers in one prisma-v3.0 session, keyterms swapped per field:
   mobile          यह ड्राई रन का नमूना ट्रांसक्रिप्ट ह ->                      check: not converted (--no-llm)
   ...
   loss_date       यह ड्राई रन का नमूना ट्रांसक्रिप्ट ह ->                      check: not converted (--no-llm)
-Saved out\test_fill\record.json, a row in crop_loss_survey.csv, readback.wav and session.wav to out\test_fill. 0/8 fields filled. Billable characters: 312. Audio streamed to Prisma: 27.8 s. Evon: 0 calls, 0 tokens
-[dry run] 10 request(s), 312 billable characters, 27.8 s of audio streamed to Prisma
+Saved out\test_fill\record.json, a row in crop_loss_survey.csv, readback.wav and session.wav to out\test_fill. 0/8 fields filled. Billable characters: 312. Audio streamed to Prisma: 26.7 s. Evon: 0 calls, 0 tokens
+[dry run] 10 request(s), 312 billable characters, 26.7 s of audio streamed to Prisma
 ```
 
 (On a Mac the paths show with `/` instead of `\`.)
@@ -326,18 +326,16 @@ Questions: out/prompts (192 new billable characters)
 Listening to 8 answers in one prisma-v3.0 session, keyterms swapped per field:
   village         खेड़ी कलां                           -> kheri_kalan          ok
   farmer_name     हरप्रीत सिंह ढिल्लों                 -> हरप्रीत सिंह ढिल्लों ok
-  mobile          9815 402763                          -> 9815402763           ok
+  mobile          9, 8, 7, 6, 5, 4, 3, 2, 1, 0।        -> 9876543210           ok
   crop            धान है, पूसा बासमती 1121।            -> pusa_basmati_1121    ok
-  area_acres      3.5 एकड़।                            -> 3.5                  ok
+  area_acres      साढ़े 3 एकड़।                        -> 3.5                  ok
   damage_cause    भूरा फुदका लगा है। आधे से ज्यादा खेत -> pest                 ok
-  damage_percent  लगभग 60%.                            -> 60                   ok
-  loss_date       12 नवंबर को पहली बार दिखा।           -> 2026-11-12           ok
-Saved out/record.json, a row in crop_loss_survey.csv, readback.wav and session.wav to out. 8/8 fields filled. Billable characters: 391. Audio streamed to Prisma: 27.8 s. Evon: 8 calls, 1456 tokens
+  damage_percent  लगभग साठ प्रतिशत                     -> 60                   ok
+  loss_date       12 November को पहली बार दिखा।        -> 2026-11-12           ok
+Saved out/record.json, a row in crop_loss_survey.csv, readback.wav and session.wav to out. 8/8 fields filled. Billable characters: 391. Audio streamed to Prisma: 26.7 s. Evon: 8 calls, 1461 tokens
 ```
 
-On the test day, the listening and the Evon step ran as two live runs (the second with `--reuse-heard`, see [Step 7](#step-7-convert-again-without-listening-again)), so this output combines them.
-
-**All eight answers were filled.** Prisma already writes numbers and dates as digits (`3.5`, `60%`, `12 नवंबर`), so Evon mostly picks the right option and pulls the value out of the sentence. The agent paused in the middle of the mobile number, so Prisma heard it as two pieces (`9815` and `402763`); the program joined them into one.
+**All eight answers were filled.** Prisma writes numbers and dates as digits, as words or as a mix (`साढ़े 3`, `साठ प्रतिशत`, `12 November`), and Evon turns each one into the value the form needs. The agent paused in the middle of the mobile number and Prisma wrote it one digit at a time; the program joined the digits into one number.
 
 The questions are only made the first time. Run `fill` again and the first line says `0 new billable characters`.
 
@@ -360,7 +358,7 @@ The spreadsheet row from the real run looks like this:
 
 | filled_at | complete | village | farmer_name | mobile | crop | area_acres | damage_cause | damage_percent | loss_date |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-11-23T18:09:06 | True | kheri_kalan | हरप्रीत सिंह ढिल्लों | 9815402763 | pusa_basmati_1121 | 3.5 | pest | 60 | 2026-11-12 |
+| 2026-12-25T14:08:26 | True | kheri_kalan | हरप्रीत सिंह ढिल्लों | 9876543210 | pusa_basmati_1121 | 3.5 | pest | 60 | 2026-11-12 |
 
 - **complete** is `True` only when every field on the form is `ok`. A field with no recording is saved as `no recording`.
 - **If you change the form's fields,** the next record goes into a new file, such as `crop_loss_survey_2.csv`, so old and new columns never mix.
@@ -368,7 +366,7 @@ The spreadsheet row from the real run looks like this:
 
 > The file opens directly in Excel, with Hindi names shown correctly. If you made `crop_loss_survey.csv` with an older version of this program, delete it once. New rows are added to the end of the old file, so it would keep showing strange symbols.
 
-The read-back says: फ़ॉर्म भर गया। गाँव: खेड़ी कलां। किसान: हरप्रीत सिंह ढिल्लों। मोबाइल: 9 8 1 5 4, 0 2 7 6 3। फ़सल: Pusa Basmati 1121। ...
+The read-back says: फ़ॉर्म भर गया। गाँव: खेड़ी कलां। किसान: हरप्रीत सिंह ढिल्लों। मोबाइल: 9 8 7 6 5, 4 3 2 1 0। फ़सल: Pusa Basmati 1121। ...
 
 The mobile number is read **digit by digit in two groups of five**, so a zero at the start of a group is never lost. If any field needs checking, the read-back ends with "ये दोबारा जाँच लीजिए" ("check these again") and names them.
 
@@ -417,14 +415,14 @@ python3 dry_run.py voice_form_filler.py make-sample --out out/test_answers
 ```text
   village          1.6s  खेड़ी कलां।
   farmer_name      2.4s  हरप्रीत सिंह ढिल्लों।
-  mobile           4.6s  नौ आठ एक पाँच, <pauses> चार शून्य दो सात, छह तीन।
+  mobile           4.5s  नौ आठ सात छह पाँच, <pauses> चार तीन दो एक शून्य।
   ...
   loss_date        2.9s  बारह नवंबर को पहली बार दिखा।
-Saved 8 answers to out\test_answers. Billable characters: 233
-[dry run] 8 request(s), 233 billable characters
+Saved 8 answers to out\test_answers. Billable characters: 232
+[dry run] 8 request(s), 232 billable characters
 ```
 
-**8b. Make them for real.** This costs 233 characters, under ₹0.50. Save them to a new folder, so the sample answers that come with this cookbook stay as they are:
+**8b. Make them for real.** This costs 232 characters, under ₹0.50. Save them to a new folder, so the sample answers that come with this cookbook stay as they are:
 
 **Windows:**
 
@@ -443,10 +441,10 @@ From the real run that made the sample (yours names the folder you gave `--out`)
 ```text
   village          1.8s  खेड़ी कलां।
   farmer_name      2.1s  हरप्रीत सिंह ढिल्लों।
-  mobile           7.4s  नौ आठ एक पाँच, <pauses> चार शून्य दो सात, छह तीन।
+  mobile           6.2s  नौ आठ सात छह पाँच, <pauses> चार तीन दो एक शून्य।
   ...
   loss_date        3.0s  बारह नवंबर को पहली बार दिखा।
-Saved 8 answers to sample_answers. Billable characters: 233
+Saved 8 answers to sample_answers. Billable characters: 232
 ```
 
 > **The program keeps `sample_answers` safe.** If you leave out `--out`, it stops before it sends anything and says `sample_answers is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
@@ -522,7 +520,7 @@ Here is the crop field from the sample. The left side is exactly what's in [form
 | `type` | Use it for | Extra settings | What is saved | What gets flagged as `check: ...` |
 |---|---|---|---|---|
 | `text` | Names and other words | none | The words, in the script they were spoken | Empty, or longer than 80 characters |
-| `phone` | A 10-digit Indian mobile number | none | 10 digits, like `9815402763` | Not 10 digits starting with 6 to 9 |
+| `phone` | A 10-digit Indian mobile number | none | 10 digits, like `9876543210` | Not 10 digits starting with 6 to 9 |
 | `number` | Amounts, areas, percentages | `min` and `max` (allowed range), optionally `unit` (English) and `unit_hi` (what the read-back says, like "एकड़") | A number, like `3.5` | Not a number, or outside `min` to `max` |
 | `choice` | One of a few answers | `options` | The option's `id`, like `pest` | Not one of the option ids |
 | `date` | A day | none | `YYYY-MM-DD`, like `2026-11-12`. A date said without a year is taken as the most recent one. | In the future, or more than 120 days ago |
@@ -920,7 +918,7 @@ await ws.send(json.dumps(field_settings(field), ensure_ascii=False))
 
 On `prisma-v3.0`, `bias.list` replaces the session's keyterms, and the change applies from the next speech segment. An empty list (the mobile field) turns them off, so a list of names can't pull a spoken number towards a name. The server answers each update with `settings_updated`. The script records that as `keyterms_confirmed` for the field.
 
-The answer is sent at real-time pace in 1,024-byte frames, then a `commit` closes it straight away, as if the agent tapped "next". The script keeps reading until every utterance Prisma opened (`speech_start`) has its `transcript`. A pause inside an answer can split it into two transcripts, as with `9815` and `402763` in the sample. The script joins every transcript for the field before converting it.
+The answer is sent at real-time pace in 1,024-byte frames, then a `commit` closes it straight away, as if the agent tapped "next". The script keeps reading until every utterance Prisma opened (`speech_start`) has its `transcript`. A pause inside an answer can split it into two transcripts, such as `98765` and `43210`. The script joins every transcript for the field before converting it.
 
 A transcript is filed under the field whose answer was streaming when that speech started, not the field being asked when the transcript arrives. Each `speech_start` carries `t_ms`, its position in the session's audio, and its `transcript` carries the same `utterance_id`. The script knows where each answer starts and ends in that audio, so it looks the field up from `t_ms`:
 
@@ -986,8 +984,8 @@ Forms like this hold farmers' names and phone numbers. Keep `out/` off shared dr
 
 You pay for three things:
 
-- **Prisma: the audio listened to, per form.** The sample form sent 27.8 seconds for eight answers. A 20-field form with longer answers is about a minute. At ₹20 per hour of audio, the sample form cost about ₹0.15.
-- **Timbre 3: the questions once, the read-back every form.** The eight questions cost 192 characters once, and are reused for every form. The read-back was 199 characters for the sample form, and depends on the answers. `make-sample` used 233 characters, and you don't need it for real forms.
+- **Prisma: the audio listened to, per form.** The sample form sent 26.7 seconds for eight answers. A 20-field form with longer answers is about a minute. At ₹20 per hour of audio, the sample form cost about ₹0.15.
+- **Timbre 3: the questions once, the read-back every form.** The eight questions cost 192 characters once, and are reused for every form. The read-back was 199 characters for the sample form, and depends on the answers. `make-sample` used 232 characters, and you don't need it for real forms.
 - **Evon: one short request per field.** The sample form used 8 requests and 1,456 tokens (small pieces of words), about 180 per field. A 20-field form is about 3,600 tokens. `--reuse-heard` converts again without listening again, so changing a rule costs only Evon tokens and the read-back.
 
 [Step 4](#step-4-test-it-for-free) is free, and tells you how many characters and seconds a real run would use.
@@ -998,7 +996,7 @@ You pay for three things:
 | **Timbre 3** (`timbre-v3.0`) | The questions (once) and the read-back (every form) | ₹18 per 10,000 characters (₹1.80 per 1,000) |
 | **Evon** (`evon-v3.5`) | Turning each answer into a value | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
 
-For the sample form that is about ₹0.15 for Prisma, about ₹0.70 for Timbre 3 (391 characters) and well under ₹0.10 for Evon (1,456 tokens), so about ₹1 in all.
+For the sample form that is about ₹0.15 for Prisma, about ₹0.70 for Timbre 3 (391 characters) and well under ₹0.10 for Evon (1,461 tokens), so about ₹1 in all.
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
@@ -1577,6 +1575,8 @@ def ask_evon(llm, usage: dict, system: str, user: str) -> dict:
 def check_value(field: dict, value, transcript: str, today: dt.date):
     """Return (value, problem). Numbers and digits are checked in code, never taken on trust."""
     kind = field["type"]
+    if kind == "phone" and not value and re.fullmatch(r"[\d\s,.।-]*\d[\d\s,.।-]*", transcript):
+        value = transcript  # nothing but digits was heard ("9, 8, 7, ..."), so Evon's empty answer doesn't lose them
     if value in (None, "", []):
         return None, "no value heard"
     if kind == "phone":

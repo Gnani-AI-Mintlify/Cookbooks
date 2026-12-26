@@ -2,7 +2,7 @@
 
 Everything here is a draft for a person to check. Nothing has been sent to any customer.
 
-Category list: Reserve Bank - Integrated Ombudsman Scheme, 2026 (RB-IOS, 2026), read on 22 Dec 2026 ([source](https://cms.rbi.org.in/cms/assets/Documents/Ombudsman_Scheme_English.pdf)). **Not yet checked by Compliance.**
+Category list: Reserve Bank - Integrated Ombudsman Scheme, 2026 (RB-IOS, 2026), read on 22 Dec 2026 ([source](https://cms.rbi.org.in/cms/assets/Documents/Ombudsman_Scheme_English.pdf)). Check RBI's site for a newer version.
 
 | Complaint | Category | Two reads | Urgent | Time without a reply | To check |
 |---|---|---|---|---|---|

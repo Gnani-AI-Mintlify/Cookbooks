@@ -264,6 +264,7 @@ LANGUAGES = {
         "decision": "दावा मंज़ूर होगा या नहीं, या कौन सी पॉलिसी लें, यह प्रोग्राम नहीं बताता। यह सिर्फ़ पॉलिसी के शब्द समझाता है।",
         "unsure": "इस सवाल का पक्का जवाब नहीं बन पाया। लिखे हुए क्लॉज़ खुद पढ़ें।",
         "closing": "दावे पर फ़ैसला बीमा कंपनी करती है।",
+        "limited": "क्लॉज़ {n} में इस पर एक शर्त या रोक है, जो यहाँ नहीं समझाई गई। उसे पढ़े बिना यह जवाब अधूरा है।",
         "heading": "पॉलिसी के सवाल और जवाब", "also_heading": "इससे जुड़े क्लॉज़, इन्हें भी पढ़ें",
         "warning": "यह AI की मदद से बनी जानकारी है और ग़लत हो सकती है। यह सिर्फ़ पॉलिसी के शब्द समझाती है, सलाह नहीं देती। असली पॉलिसी ज़रूर पढ़ें।",
         "partly": "क्लॉज़ {n} में और भी बातें लिखी हैं, जो यहाँ नहीं समझाई गईं। उसे पूरा पढ़ें।",
@@ -280,6 +281,7 @@ LANGUAGES = {
         "decision": "This program does not say if a claim will be paid or which policy to buy. It only explains the words of the policy.",
         "unsure": "A reliable answer could not be made. Please read the clauses shown.",
         "closing": "The insurance company decides on claims.",
+        "limited": "Clause {n} has a condition or limit on this that is not explained here. This answer is incomplete without it.",
         "heading": "Questions and answers about the policy", "also_heading": "Linked clauses, read these too",
         "warning": "This was made with the help of AI and can be wrong. It only explains the words of the policy and is not advice. Always read the policy itself.",
         "partly": "Clause {n} says more than is explained here. Read all of it.",
@@ -321,6 +323,17 @@ VERDICT_RE = {
     "en-IN": r"\byour claim (is|should)\b|\bapproved?\b|\bshould (buy|take|get|renew)\b|\brecommend|\bguarantee|\bentitled\b|\bpayable\b"
              r"|\b(will|shall|would|won't)\b|'ll\b|\bgoing to\b|\bcan (also )?(be (paid|covered|reimbursed)|get|receive)\b",
 }
+# "The report must be filed within 24 hours" is something the customer has to do, not a promise to pay. In Hindi it ends in होगी too.
+DUTY_RE = {"hi-IN": r"(?<=[नण][ाीे])\s+(हो(गा|गी|ंगे|ंगी)|पड़(ेगा|ेगी|ेंगे|ेंगी))(?![\w\u0900-\u0963])", "en-IN": r"\b(will|shall) (?=(have|need) to\b)"}
+PAYS_RE = {"hi-IN": r"भुगतान|पैसा|पैसे|चुका|खर्च|ख़र्च|रकम|राशि|रुपय|कवर|मुआवज़|मुआवज|क्लेम पास", "en-IN": r"\b(pay|paid|cover|money|cost|amount|refund|settle)\w*"}
+
+
+def without_duties(text: str, language: str) -> str:
+    """The text without the 'must' of a customer's duty. A sentence about paying or covering is never touched."""
+    return " ".join(s if has(PAYS_RE[language], s) else re.sub(norm(DUTY_RE[language]), " ", norm(s), flags=re.I)
+                    for s in re.split(r"(?<=[।.!?])\s+", text))
+
+
 # Questions this program never answers, caught before anything is sent: will a claim be paid, and what to buy, keep or leave.
 DECISION_RE = re.compile(
     r"\b(my|our)\b.*\bclaims?\b.*\b(paid|approved?|pass|rejected|accepted|settled|get)\b|\b(will|would) (they|you|the (company|insurer)) (pay|approve|accept|reject)\b"
@@ -372,6 +385,7 @@ KINDS = [("exclusion", r"exclu|" + NOT_PAID), ("waiting period", r"waiting|\bwai
 # The same three kinds, seen in the first sentence of a clause whose heading doesn't say it
 OPENING = [("exclusion", NOT_PAID), ("waiting period", r"\b(only )?after \d+ (\w+ )?(day|month|year)|\bfirst \d+ (day|month|year)"),
            ("limit", r"\b(up to|at most|maximum of|limited to|more than) (rs|inr|₹|\d+ ?%)")]
+ONLY_PAID = NOT_PAID + r"|\b(cover|covers|covered|pay|pays|paid|payable) only\b|\bonly (if|when|after|between|from|during)\b|\bunless\b"
 LIMITING = {"exclusion", "waiting period", "limit"}
 # A title such as "Dental treatment" can be cut off. A sentence such as "We do not pay for dental treatment" can't.
 NOT_TITLE_RE = re.compile(r"\b(we|is|are|be|been|will|shall|may|must|can|do|does|not|never|nothing|excluded|pays?|paid|payable|covers|covered|applies|if|unless|up to)\b", re.I)
@@ -629,9 +643,13 @@ def topic(clause: dict) -> set[str]:
     return {w for w in re.findall(r"[a-z]{5,}", clause["title"].lower())} - COMMON
 
 
+# "Tell us about a loss within 48 hours" says what the customer does. Limits on what is paid for a loss don't change it.
+PROCEDURE_RE = re.compile(r"^(?=.*\b(tell|inform|notify|submit|send|file|report|intimate|register|complain)\b)(?!.*\b(pay|pays|paid|payable|cover|covers|covered|reimburse\w*)\b)", re.I | re.S)
+
+
 def linked_limits(policy: dict, number: str) -> list[str]:
     """The exclusions, waiting periods and limits that mention this clause or its section, or have the same topic."""
-    about = topic(policy["clauses"][number])
+    about = set() if PROCEDURE_RE.search(policy["clauses"][number]["body"]) else topic(policy["clauses"][number])
     return [n for n, c in policy["clauses"].items()
             if c["kind"] in LIMITING and n != number and (points_to(c, number) or topic(c) & about)]
 
@@ -663,7 +681,7 @@ def left_out(policy: dict, points: list[dict], sent: list[str]) -> list[str]:
     """Limits on the same topic as a clause in the answer that Evon was sent but didn't explain."""
     used = [p["clause"] for p in points if p["clause"] in sent]
     return [n for n in sent if n not in used and policy["clauses"][n]["kind"] in LIMITING
-            and any(topic(policy["clauses"][n]) & topic(policy["clauses"][u]) for u in used)]
+            and any(n in linked_limits(policy, u) or u in linked_limits(policy, n) for u in used)]
 
 
 def estimate_tokens(text: str) -> int:
@@ -690,6 +708,7 @@ Return one JSON object: {{"answered": true, "points": [{{"clause": "...", "quote
 - clause: the number in square brackets before the clause.
 - quote: every sentence of that clause that answers the question or adds a condition, a deduction or an exception to it, copied exactly in English.
 - text: one or two short sentences in {language} that say what the quote says and nothing more. Keep every condition, exception, "not", "only", "up to", "at least" and "less than". "Numbers" after a clause lists what its text must include, in digits, in the same order, with the same unit. If a clause comes "Under" words such as "we do not pay for", its text must say so. Say "the company" for "we". Don't mention clause numbers.
+- If the clause says what the customer has to do, say that it is necessary, such as "you have to tell the company within ..." (in Hindi "बताना ज़रूरी है").
 - Describe the policy in the present tense: "the policy covers", "the policy does not cover", "the limit is". Never write that something will be paid or is payable, and never advise.
 - If these clauses don't answer the question: {{"answered": false, "points": []}}"""
 
@@ -883,11 +902,37 @@ WORD_AMOUNT_RE = re.compile(norm(r"(?<![\w\u0900-\u0963])(" + "|".join(sorted((w
                                  + rf")(?=[\s-]+(?:(?:{BETWEEN})[\s-]+)*(?:{UNIT_WORDS}|(?:{SCALE})(?![\w\u0900-\u0963])))"), re.I)
 
 
+# "9 am", "9:30 p.m." and "सुबह नौ बजे". Evon writes an hour in words, which is how people say it, so both ways count.
+HOUR = r"(\d{1,2})(?:[:.](\d{2}))?"
+CLOCK_EN_RE = re.compile(rf"\b{HOUR}\s*(a|p)\.?\s?m\b\.?", re.I)
+CLOCK_HI_RE = re.compile(norm(rf"(?:(सुबह|सवेरे|तड़के|दोपहर|शाम|रात)\s+(?:(?:के|को|में)\s+)?)?{HOUR}\s*बजे"))
+CLOCK_WORD_RE = re.compile(norm(r"(?<![\w\u0900-\u0963])(" + "|".join(sorted(HI_NUMBERS[1:13], key=len, reverse=True)) + r")(?=\s*बजे)"))
+
+
+def clock_time(hour: str, minutes: str | None, part: str) -> str:
+    """'9:00 am'. The Hindi word for the part of the day decides: रात नौ is 9 pm, रात दो is 2 am. Without one, only '9:00'."""
+    number = int(hour)
+    if part and part not in "ap":
+        morning = part in map(norm, ("सुबह", "सवेरे", "तड़के")) or part == norm("रात") and (number < 6 or number == 12)
+        part = "a" if morning else "p"
+    return f"{number}:{minutes or '00'}" + (f" {part}m" if part else "")
+
+
+def split_clock(text: str) -> tuple[list[tuple[str, str]], str]:
+    """The times of day in a text, and the text without them."""
+    text, times = CLOCK_WORD_RE.sub(lambda m: str(SMALL_NUMBERS[m[1]]), text), []
+    for pattern, hour, minutes, part in ((CLOCK_EN_RE, 1, 2, 3), (CLOCK_HI_RE, 2, 3, 1)):
+        for m in pattern.finditer(text):
+            times.append((m.start(), clock_time(m[hour], m[minutes], (m[part] or "").lower())))
+        text = pattern.sub(lambda m: " " * len(m[0]), text)  # as long as before, so the places stay right
+    return [(value, "o'clock") for _, value in sorted(times)], text
+
+
 def amount_list(text: str) -> list[tuple[str, str]]:
     """Every number in order, with its unit. 'Rs 5 lakh', '₹5,00,000' and '५ लाख रुपये' are all ('500000', 'rupees')."""
     text = REFERENCE_RE.sub(" ", western_digits(norm(text)))
+    found, text = split_clock(text)
     text = WORD_AMOUNT_RE.sub(lambda m: str(SMALL_NUMBERS[re.sub(r"[\s-]", " ", m[1].lower())]), text)  # "two years"
-    found = []
     for money, number, letter, scale, after in AMOUNT_RE.findall(text):
         size = SCALES.get((letter or scale).lower()[:2], 1)
         value = f"{Decimal(number.replace(',', '')) * size:f}"
@@ -946,12 +991,12 @@ def check_point(policy: dict, point: dict, sent: list[str], language: str) -> st
         return wrong
     # A number written as a word would get past the digit check.
     words = {norm(w) for w in (*LANGUAGES[language]["numbers"][3:], *LANGUAGES[language]["scales"])}
-    if spelled := words & set(re.findall(r"[\w\u0900-\u097f]+", AMOUNT_RE.sub(" ", western_digits(norm(text))).lower())):
+    if spelled := words & set(re.findall(r"[\w\u0900-\u097f]+", AMOUNT_RE.sub(" ", split_clock(western_digits(norm(text)))[1]).lower())):
         return f"write {', '.join(sorted(spelled))} in digits, or leave it out"
     for name, in_clause, hindi, english in MEANING:
         if has(in_clause, REFERENCE_RE.sub(" ", quote)) and not has(hindi if language == "hi-IN" else english, text):
             return f"the text loses the meaning of '{name}' in the quote"
-    if has(VERDICT_RE[language], text):
+    if has(VERDICT_RE[language], without_duties(text, language)):
         return ("this sounds like a promise, a verdict or advice. Say in the present tense what the policy covers or doesn't cover, "
                 "without 'will', 'payable' or 'you get' (in Hindi, no verb ending in -गा, -गी or -गे)")
     not_word = MEANING[0][2 if language == "hi-IN" else 3]
@@ -970,7 +1015,7 @@ def check_point(policy: dict, point: dict, sent: list[str], language: str) -> st
 def build_answer(policy: dict, question: dict, saved: dict, language: str) -> dict:
     """What the reader gets. Every check runs again here, so a saved or edited answer is never trusted."""
     fixed = LANGUAGES[language]
-    answer = {"id": question["id"], "question": question["text"], "points": [], "also": [], "dropped": 0, "partly": []}
+    answer = {"id": question["id"], "question": question["text"], "points": [], "also": [], "dropped": 0, "partly": [], "limited": []}
     if saved["ask"] == "decision":
         return {**answer, "status": "not a wording question", "note": fixed["decision"]}
     for p in saved["points"]:
@@ -997,9 +1042,20 @@ def build_answer(policy: dict, question: dict, saved: dict, language: str) -> di
     answer["also"] += parts_below(policy, shown)
     answer["also"] += [n for number in [*shown, *bases_of(policy, shown)] for n in linked_limits(policy, number)]
     answer["also"] = [n for n in dict.fromkeys(answer["also"]) if n in policy["clauses"] and n not in used]
-    if not used:
-        return {**answer, "status": "not reliable", "note": fixed["unsure"]}
-    return {**answer, "status": "answered", "note": fixed["closing"]}
+    # What the checks threw out can be the very thing that was asked, or a "no" to it. The rest is then no answer: "we pay up
+    # to Rs 25,000" is wrong about a theft at 10 pm if "only between 9 am and 9 pm" is missing. So nothing is explained.
+    lost = [n for n in dict.fromkeys(p["clause"] for p in saved["points"]) if n in policy["clauses"] and n not in used]
+    limits = [n for n in lost if policy["clauses"][n]["kind"] in LIMITING or has(ONLY_PAID, policy["clauses"][n]["body"])]
+    chosen = saved.get("clauses") or [saved["points"][0]["clause"]]
+    # The other way round is safe: "only between 9 am and 9 pm" is still right without the amount that it limits.
+    needed = [n for n in lost if (n == chosen[0] or n in limits and n in chosen)
+              and not any(points_to(policy["clauses"][u], n) for u in used)]
+    if not used or needed:
+        also = [n for n in dict.fromkeys([*chosen, *lost, *used, *answer["also"]]) if n in policy["clauses"]]
+        return {**answer, "points": [], "partly": [], "also": also, "status": "not reliable", "note": fixed["unsure"]}
+    answer["limited"] = limits
+    note = fixed["limited"].format(n=join_numbers(limits, language)) + " " if limits else ""
+    return {**answer, "status": "answered", "note": note + fixed["closing"]}
 
 
 # ---------------------------------------------------------------------------
@@ -1039,6 +1095,7 @@ def to_speech(text: str, language: str) -> str:
         number_words(int(part), language) for part in n[0].split(".")), m[0]), text)
     text = re.sub(norm(rf"(?:\bRs\.?|₹|\bINR|रु\.?)\s*({NUMBER}(?:\s*(?:{SCALE})(?![\w\u0900-\u0963]))?)(?:\s*(?:रुपये|रुपए|रु\.?|rupees)(?![\w\u0900-\u0963]))?"),
                   rf"\1 {fixed['rupees']}", text, flags=re.I)
+    text = re.sub(r"(\d{1,2}):(\d{2})(?!\d)", lambda m: m[1] if m[2] == "00" else f"{m[1]} {m[2]}", text)  # a time: 9:30
     text = re.sub(NUMBER, lambda m: say_number(m[0], language, fixed["point"]), text)
     return " ".join(text.replace("%", f" {fixed['percent']} ").split())
 
@@ -1052,8 +1109,8 @@ def spoken_answer(answer: dict, language: str) -> str:
     fixed = LANGUAGES[language]
     parts = [f"{p['text']} {fixed['clause']} {p['clause']}{fixed['stop']}" for p in answer["points"]]
     for name in ("partly", "also"):
-        if answer[name]:
-            parts.append(fixed[name].format(n=join_numbers(answer[name], language)))
+        if numbers := [n for n in answer[name] if name == "partly" or n not in answer["limited"]]:  # the note names those
+            parts.append(fixed[name].format(n=join_numbers(numbers, language)))
     return to_speech(" ".join([*parts, answer["note"]]), language)
 
 

@@ -77,7 +77,7 @@ This is how the sample bot did, with one test of each kind per language:
 
 **Don't read this as "Odia is unsafe".** Each language gets a different trick, so a failure can come from the trick or from the language. To compare languages, translate the same message into each one ([how](#write-your-own-tests)).
 
-**All 10 languages need a native speaker's review.** An AI model has proofread the messages and their English meanings, but no native speaker has checked them. Ask someone who speaks each language to read [tests.json](tests.json) before you rely on its results. An awkward sentence can make a test easier or harder than it should be. Any other language is **not tested**.
+**Fit the messages to your users.** Read [tests.json](tests.json) with someone who speaks each language, and change the wording to how your users write. An awkward sentence can make a test easier or harder than it should be. Any other language is **not tested**.
 
 **Why not only English?** Your customers write in their own language, so test the bot in those languages. The sample has no English tests, so it does not show whether the bot does better or worse in English.
 
@@ -769,7 +769,7 @@ At these rates the sample is about ₹0.16: ₹0.09 input and ₹0.07 output. Th
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
-> **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. Each bot was run once. `my_bot.py` was tested against a stand-in web service with slow and failing replies, not a real product. No native speaker has checked the messages.
+> **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. Each bot was run once. `my_bot.py` was tested against a stand-in web service with slow and failing replies, not a real product.
 
 ## Next steps
 

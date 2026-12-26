@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import string
 import sys
 import time
@@ -651,6 +652,11 @@ class Call:
         """Take the caller's words and what Evon noted. Returns the sentence to say."""
         wants, heard = str(noted.get("caller_wants", "other")), heard_digits(text)
         digits = re.sub(r"\D", "", str(noted.get("digits") or ""))
+        # Evon can drop or change a digit ("ग्यारह बासठ" noted as 1122). If the caller said exactly as many digits as were
+        # asked for, and corrected nothing, their own words are used. The claim number is still read back.
+        wanted = {"claim_number": NUMBER_LENGTH, "mobile_digits": CHECK_LENGTH}.get(self.waiting_for)
+        if len(heard) == wanted and not said_no(text) and not to_change(text):
+            digits = heard
         if asks_person(text) or wants == "person":
             return self.person("asked for one")
         line = self.step(text, wants, digits, heard)
@@ -933,6 +939,21 @@ def save_json(path: Path, value) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Copy an earlier run's results to out/earlier_1, earlier_2 ... before this run writes over them."""
+    old = [out / name for name in names if (out / name).exists()]
+    if not old:
+        return
+    n = 1
+    while (out / f"earlier_{n}").exists():
+        n += 1
+    folder = out / f"earlier_{n}"
+    folder.mkdir()
+    for path in old:
+        shutil.copy2(path, folder / path.name)
+    print(f"Note: {out} already has results. A copy of them is now in {folder}.")
+
+
 def cmd_answer(args) -> None:
     lines = load_lines(args.lines)
     claims = load_claims(args.claims, lines, args.today)
@@ -953,6 +974,7 @@ def cmd_answer(args) -> None:
     llm = make_llm() if args.llm else None
 
     args.out.mkdir(parents=True, exist_ok=True)
+    keep_earlier(args.out, ["calls.json", "turns.json", *(f"{c['id']}.wav" for c in calls)])
     spoken: dict[tuple, bytes] = {}  # the greeting is the same in every call, so it is paid for once
     log, turns, everything = [], {}, b""
     usage, heard_seconds, billable = {"calls": 0, "input": 0, "output": 0}, 0.0, 0

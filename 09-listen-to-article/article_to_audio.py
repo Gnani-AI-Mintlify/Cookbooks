@@ -293,8 +293,22 @@ def clean_inline(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def table_cells(line: str) -> list[str]:
+    return [clean_inline(c.replace("\\|", "|")) for c in re.split(r"(?<!\\)\|", re.sub(r"^\||(?<!\\)\|$", "", line))]
+
+
+def read_table(lines: list[str]) -> list[str]:
+    """A Markdown table as sentences, one per row, each cell after its column's name: 'City: Pune, Trains: 12.'"""
+    heads, rows = table_cells(lines[0]), [table_cells(line) for line in lines[2:]]
+    said = [", ".join(f"{h}: {c}" if h else c for h, c in zip(heads + [""] * len(row), row) if c) for row in rows]
+    return [row + ("" if row[-1] in ".।?!" else ".") for row in said if row]
+
+
+TABLE_RULE_RE = re.compile(r"\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?")  # the |---|---| line under a table's first row
+
+
 def parse_article(path: Path) -> list[dict]:
-    """Return blocks: title (#), heading (##, ###) and paragraph. Code blocks are skipped."""
+    """Return blocks: title (#), heading (##, ###) and paragraph. A table becomes a sentence per row. Code blocks are skipped."""
     blocks, buffer, in_code = [], [], False
 
     def flush() -> None:
@@ -304,13 +318,21 @@ def parse_article(path: Path) -> list[dict]:
                 blocks.append({"kind": "paragraph", "text": text})
             buffer.clear()
 
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
+    lines = [raw.strip() for raw in path.read_text(encoding="utf-8").splitlines()]
+    table_end = 0
+    for n, line in enumerate(lines):
+        if n < table_end:
+            continue
         if line.startswith("```"):
             in_code = not in_code
             flush()
             continue
         if in_code:
+            continue
+        if "|" in line and n + 1 < len(lines) and "|" in lines[n + 1] and TABLE_RULE_RE.fullmatch(lines[n + 1]):
+            flush()
+            table_end = next((i for i in range(n + 2, len(lines)) if "|" not in lines[i]), len(lines))
+            blocks += [{"kind": "paragraph", "text": row} for row in read_table(lines[n:table_end])]
             continue
         if not line:
             flush()

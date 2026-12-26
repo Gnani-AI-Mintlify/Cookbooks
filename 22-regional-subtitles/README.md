@@ -586,6 +586,8 @@ Add `--no-hinglish` to skip Evon completely, as shown at the end of [Step 5](#st
 
 ### Re-cut without paying again
 
+If you changed a subtitle file by hand after the last run, your version isn't overwritten: it is kept beside the new one with the date and time in its name, such as `subtitles.hi_20260905-101500.srt`. (`.written.json` in the same folder is how the program can tell. Leave it there.)
+
 Every real run saves Prisma's answer as `out/vlog/prisma_transcript.json`. To try different rules on the same video without sending the audio again (so without paying for Prisma again):
 
 **Windows:**
@@ -1359,16 +1361,41 @@ def clock(seconds: float, sep: str) -> str:
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d}{sep}{ms % 1000:03d}"
 
 
+# --- keep-edits:start ---
+def save_text(path: Path, text: str, newline: str | None = None, encoding: str = "utf-8") -> None:
+    """Write a file that people may edit by hand. If someone changed it since this program wrote it, their version is
+    first kept under a new name. .written.json, in the same folder, remembers a fingerprint of what was written."""
+    import datetime
+    import hashlib
+
+    record = path.parent / ".written.json"
+    written = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    old = path.read_bytes() if path.exists() else b""
+    same = old.replace(b"\r\n", b"\n") == text.encode(encoding).replace(b"\r\n", b"\n")
+    if old and not same and hashlib.sha256(old).hexdigest() != written.get(path.name):
+        stamp, n = f"{datetime.datetime.now():%Y%m%d-%H%M%S}", 1
+        kept = path.with_name(f"{path.stem}_{stamp}{path.suffix}")
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{stamp}_{n}{path.suffix}")
+        kept.write_bytes(old)
+        print(f"Note: {path.name} was edited after the last run, so that version is kept as {kept.name}.")
+    path.write_text(text, encoding=encoding, newline=newline)
+    written[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record.write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8")
+# --- keep-edits:end ---
+
+
 def write_srt(path: Path, cues: list[dict], key: str) -> None:
     blocks = [f"{n}\n{clock(c['start'], ',')} --> {clock(c['end'], ',')}\n" + "\n".join(c[key])
               for n, c in enumerate(cues, 1)]
-    path.write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
+    save_text(path, "\n\n".join(blocks) + "\n")
 
 
 def write_vtt(path: Path, cues: list[dict], key: str, language: str) -> None:
     blocks = [f"{n}\n{clock(c['start'], '.')} --> {clock(c['end'], '.')}\n" + "\n".join(c[key])
               for n, c in enumerate(cues, 1)]
-    path.write_text(f"WEBVTT\nKind: captions\nLanguage: {language}\n\n" + "\n\n".join(blocks) + "\n", encoding="utf-8")
+    save_text(path, f"WEBVTT\nKind: captions\nLanguage: {language}\n\n" + "\n\n".join(blocks) + "\n")
 
 
 # ---------- Evon: the same words in Latin script (Hinglish) ----------

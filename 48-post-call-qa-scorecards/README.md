@@ -33,7 +33,7 @@ Score every recorded call against your QA rubric, with the transcript line that 
 Managers can audit only a tiny share of calls, so coaching misses most problems. This cookbook scores every call:
 
 - Prisma Batch transcribes a folder of calls with agent and customer labelled.
-- Common formats of personal data (phone, account, card, Aadhaar, PAN, email, OTP) are masked before anything goes to the LLM. A bare answer such as "चार सात एक नौ" is masked too, when the agent had just asked for it.
+- Common formats of personal data (phone and landline, account, card, Aadhaar, PAN, email, UPI ID, customer ID, OTP, PIN and CVV) are masked before anything goes to the LLM. A bare answer such as "चार सात एक नौ" is masked too, when the agent had just asked for it.
 - Evon scores the agent on each point of your rubric (0 not done, 1 partly, 2 fully), **quoting the transcript line and its `[mm:ss]` timestamp** behind each score, with a romanised copy for reviewers who don't read the script, and suggests one coaching tip per call.
 - Critical points (like the recording disclosure) flag the whole call when missed.
 - `scorecards.csv` has one row per call, ready for Excel or a dashboard.
@@ -405,7 +405,7 @@ Run `python qa_scorecards.py --help` for the same list.
 
 - **Evidence.** Every score comes with a quoted line in `scorecards.json`, so an agent can see why they lost a point.
 - **Consistency.** Scoring runs at temperature 0. Re-scoring the same call should give the same result.
-- **Data.** Only masked text goes to the LLM, but masking is by patterns and can miss an unusual format: a number given one digit per turn, English tens written in Hindi script ("फोर्टी सेवन"), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), a code asked for in a language other than Hindi or English, or a name, address or date of birth you didn't list. After a question about an OTP or account, it can also mask a harmless number. Keep `scorecards.json` under the same access controls as the recordings.
+- **Data.** Only masked text goes to the LLM, but masking is by patterns and can miss an unusual format: a number given one digit per turn, English tens written in Hindi script ("फोर्टी सेवन"), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), a code asked for in a language other than Hindi or English, or a name, address or date of birth you didn't list. IFSC codes, passport, voter ID, licence and vehicle numbers and passwords are masked when the caller names them, so one said without its name, or a password that is one plain word, can stay. After a question about an OTP or account, it can also mask a harmless number. Keep `scorecards.json` under the same access controls as the recordings.
 
 The shared client `gnani.py` paces requests to the plan limit, retries 429 and 5xx responses with backoff, and turns API errors into one-line messages. The same file is copied into cookbooks 46 to 57: if you fix it in one, copy the fix to the others.
 

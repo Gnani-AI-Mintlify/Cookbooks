@@ -446,6 +446,8 @@ python3 hybrid_transcript.py --prisma-json out/review/prisma_transcript.json --n
 Saved transcript.md, captions.vtt (17 cues), talk_time.csv, speakers.json, transcript.json to out/review. Prisma audio: 0.0 s. Evon: 1 call(s), 660 tokens. Billable characters: 0
 ```
 
+If you changed `transcript.md` or `captions.vtt` by hand after the last run, your version isn't overwritten: it is kept beside the new one with the date and time in its name, such as `transcript_20260905-101500.md`. (`.written.json` in the same folder is how the program can tell. Leave it there.) The same goes for names you typed in `speakers.json` if you forget `--names`.
+
 **To make the rebuild completely free**, add `--no-llm` (you lose the chapters):
 
 **Windows:**
@@ -1578,7 +1580,7 @@ def write_vtt(path: Path, segments: list[dict], speaker_of) -> int:
             cues += 1
             lines += [str(cues), f"{vtt_time(at)} --> {vtt_time(stop)}", f"<v {speaker_of(seg['speaker_id'])}>{safe}", ""]
             at = stop
-    path.write_text("\n".join(lines), encoding="utf-8")
+    save_text(path, "\n".join(lines))
     return cues
 
 
@@ -1607,6 +1609,31 @@ def by_location(stats: list[dict]) -> str:
     return ", ".join(f"{where} {100 * sec / total:.0f}%" for where, sec in sorted(share.items(), key=lambda x: -x[1]))
 
 
+# --- keep-edits:start ---
+def save_text(path: Path, text: str, newline: str | None = None, encoding: str = "utf-8") -> None:
+    """Write a file that people may edit by hand. If someone changed it since this program wrote it, their version is
+    first kept under a new name. .written.json, in the same folder, remembers a fingerprint of what was written."""
+    import datetime
+    import hashlib
+
+    record = path.parent / ".written.json"
+    written = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    old = path.read_bytes() if path.exists() else b""
+    same = old.replace(b"\r\n", b"\n") == text.encode(encoding).replace(b"\r\n", b"\n")
+    if old and not same and hashlib.sha256(old).hexdigest() != written.get(path.name):
+        stamp, n = f"{datetime.datetime.now():%Y%m%d-%H%M%S}", 1
+        kept = path.with_name(f"{path.stem}_{stamp}{path.suffix}")
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{stamp}_{n}{path.suffix}")
+        kept.write_bytes(old)
+        print(f"Note: {path.name} was edited after the last run, so that version is kept as {kept.name}.")
+    path.write_text(text, encoding=encoding, newline=newline)
+    written[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record.write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8")
+# --- keep-edits:end ---
+
+
 def write_transcript(path: Path, team: dict, turns: list[dict], chapters: list[dict], stats: list[dict],
                      duration: float) -> None:
     hours = duration >= 3600
@@ -1627,7 +1654,7 @@ def write_transcript(path: Path, team: dict, turns: list[dict], chapters: list[d
         if i in starts:
             lines += ["", f"### {starts[i]}"]
         lines += ["", f"**[{stamp(t['start'], hours)}] {t['speaker']}:** {t['text']}"]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    save_text(path, "\n".join(lines) + "\n")
 
 
 def main() -> None:
@@ -1722,7 +1749,11 @@ def main() -> None:
     stats = talk_time(turns, members)
     speakers = [{"prisma_speaker_id": spk, "label": label, "name": names.get(spk), "why": why.get(spk)}
                 for spk, label in labels.items()]
-    (args.out / "speakers.json").write_text(json.dumps(speakers, ensure_ascii=False, indent=2), encoding="utf-8")
+    speakers_path, speakers_text = args.out / "speakers.json", json.dumps(speakers, ensure_ascii=False, indent=2)
+    if args.names and speakers_path.exists() and args.names.resolve() == speakers_path.resolve():
+        speakers_path.write_text(speakers_text, encoding="utf-8")  # your names, still yours: a later run without --names keeps them
+    else:
+        save_text(speakers_path, speakers_text)
     (args.out / "transcript.json").write_text(json.dumps({"meeting": team.get("meeting"), "duration_seconds": duration,
                                                          "speakers": speakers, "chapters": chapters, "talk_time": stats,
                                                          "turns": turns}, ensure_ascii=False, indent=2), encoding="utf-8")

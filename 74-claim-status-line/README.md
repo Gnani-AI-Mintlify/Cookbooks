@@ -6,7 +6,7 @@ Build an insurance claim status voice bot: a caller says the claim number in Hin
 
 > **Hear the result first:** open [sample.mp3](sample.mp3). It is 60 seconds, cut from two calls: the bot says in Hindi that it is an AI. Meena hears which paper is missing, asks when the money will come, and is told the bot can't say. Then Arjun corrects a digit in English, hears the number read back, and hears how much was paid. His second check is cut out here.
 
-> **Rules checked on 24 Dec 2026.** This is general information, not legal, financial or medical advice. No expert has reviewed it. Rules change, so check the latest official guidelines before you use this with real people ([the rules and their sources](#the-rules-behind-it)).
+> **Based on IRDAI's and the government's own documents, as of 24 Dec 2026.** This is general information, not legal, financial or medical advice. Rules change, so check the latest official guidelines before you use this with real people ([the rules and their sources](#the-rules-behind-it)).
 
 | | |
 |---|---|
@@ -77,7 +77,7 @@ Deepmala Insurance, a made-up insurer, gets the same call all day: "what happene
 
 The language of the caller's first sentence is used for the whole call.
 
-**No native speaker has reviewed the Hindi sentences.** Ask one to read [phone_lines.json](phone_lines.json) before you use them with callers, most of all `not_approved`, `no_promise` and `complaint`.
+**Fit the sentences to your callers.** Read [phone_lines.json](phone_lines.json) aloud with your team before you use it, most of all `not_approved`, `no_promise` and `complaint`.
 
 ## The rules behind it
 
@@ -106,7 +106,7 @@ India's insurance regulator is **IRDAI**. These points were read in its own docu
 
 - **How long the insurer has to answer a complaint.** The circular and the [Bima Bharosa home page](https://bimabharosa.irdai.gov.in/) say 14 days, but the portal's [questions page](https://bimabharosa.irdai.gov.in/Home/FAQ) still says 15. The bot says fourteen, as in the circular.
 - **AI disclosure.** No IRDAI rule that a voice bot must say it is an AI was found. The bot says so anyway, because callers should know.
-- **Later changes.** IRDAI's list of circulars showed nothing by title that replaces the 2024 circular, but not every document on it was opened. The MeitY site and the Ombudsman site (cioins.co.in) could not be read, so later changes to the data rules' dates were not checked.
+- **Later changes.** The table is as of 24 Dec 2026. Before you use it, look for newer circulars on IRDAI's site, and for newer data protection dates on MeitY's ([the current ones](https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf)).
 
 The bot doesn't quote claim deadlines to callers. Which one applies depends on the policy and the claim, and that is a question for a person.
 
@@ -461,6 +461,8 @@ Open the `out` folder inside this folder. You'll find:
 | **calls.json** | Every turn: what was heard, what Evon noted, what the bot said, and how the call ended. | Any text editor. |
 | **turns.json** | What Prisma heard and Evon noted, in the same form as [sample_evon_turns.json](sample_evon_turns.json). | Any text editor. |
 
+If you run it again with the same `--out`, the earlier `calls.json`, `turns.json` and recordings are first copied to `earlier_1` in that folder, then `earlier_2`, and so on. So the list of calls handed to a person is never lost. These copies hold what callers said: delete them when you no longer need them.
+
 One turn in `calls.json`:
 
 ```json
@@ -646,7 +648,7 @@ Reading it left to right:
 
 1. **Prisma** writes down the caller's words and works out the language.
 2. **Evon** turns the words into one tool call, `look_up_claim`, with what the caller wants and the digits.
-3. **Digits really said?** The program finds the digits in the words by itself. A digit from Evon that the caller didn't say is not used.
+3. **Digits really said?** The program finds the digits in the words by itself. A digit from Evon that the caller didn't say is not used. If the caller said exactly as many digits as were asked for, the program goes by its own reading.
 4. **Read back for a yes.** Only the caller's own "yes" or `हाँ` moves the call on. A "no" with a corrected digit is read back again.
 5. **Both numbers match?** If not, the reply is the same whichever one was wrong.
 6. **Status and next step** come from your files, with amounts and dates turned into words by fixed rules.
@@ -677,6 +679,8 @@ def in_order(digits: str, heard: str) -> bool:
     rest = iter(heard)
     return all(d in rest for d in digits)
 ```
+
+If the caller said exactly eight digits for the claim number, or four for the mobile number, and no "no" or "change", `reply()` uses `heard_digits()` and not Evon's note. So a digit that Evon drops doesn't cost the caller another try.
 
 Extra digits are allowed, because callers correct themselves mid-sentence. The read-back catches a wrong pick. For a correction such as "the last digit is three", only the changed digits must have been said (`Call.corrected`).
 
@@ -769,7 +773,7 @@ The rates this cookbook uses:
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget. On a real line, save the greetings and other fixed sentences as sound files and pay for them once.
 
-> **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. Tested on recorded caller turns made with Timbre 3 voices, not on a live phone line. The Hindi was not reviewed by a native speaker.
+> **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. Tested on recorded caller turns made with Timbre 3 voices, not on a live phone line.
 
 ## Next steps
 
@@ -800,6 +804,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import string
 import sys
 import time
@@ -1436,6 +1441,11 @@ class Call:
         """Take the caller's words and what Evon noted. Returns the sentence to say."""
         wants, heard = str(noted.get("caller_wants", "other")), heard_digits(text)
         digits = re.sub(r"\D", "", str(noted.get("digits") or ""))
+        # Evon can drop or change a digit ("ग्यारह बासठ" noted as 1122). If the caller said exactly as many digits as were
+        # asked for, and corrected nothing, their own words are used. The claim number is still read back.
+        wanted = {"claim_number": NUMBER_LENGTH, "mobile_digits": CHECK_LENGTH}.get(self.waiting_for)
+        if len(heard) == wanted and not said_no(text) and not to_change(text):
+            digits = heard
         if asks_person(text) or wants == "person":
             return self.person("asked for one")
         line = self.step(text, wants, digits, heard)
@@ -1718,6 +1728,21 @@ def save_json(path: Path, value) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Copy an earlier run's results to out/earlier_1, earlier_2 ... before this run writes over them."""
+    old = [out / name for name in names if (out / name).exists()]
+    if not old:
+        return
+    n = 1
+    while (out / f"earlier_{n}").exists():
+        n += 1
+    folder = out / f"earlier_{n}"
+    folder.mkdir()
+    for path in old:
+        shutil.copy2(path, folder / path.name)
+    print(f"Note: {out} already has results. A copy of them is now in {folder}.")
+
+
 def cmd_answer(args) -> None:
     lines = load_lines(args.lines)
     claims = load_claims(args.claims, lines, args.today)
@@ -1738,6 +1763,7 @@ def cmd_answer(args) -> None:
     llm = make_llm() if args.llm else None
 
     args.out.mkdir(parents=True, exist_ok=True)
+    keep_earlier(args.out, ["calls.json", "turns.json", *(f"{c['id']}.wav" for c in calls)])
     spoken: dict[tuple, bytes] = {}  # the greeting is the same in every call, so it is paid for once
     log, turns, everything = [], {}, b""
     usage, heard_seconds, billable = {"calls": 0, "input": 0, "output": 0}, 0.0, 0

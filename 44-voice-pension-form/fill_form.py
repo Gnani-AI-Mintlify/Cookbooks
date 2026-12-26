@@ -282,26 +282,34 @@ def word_value(tok: str) -> float | None:
 
 
 def parse_number(text: str) -> float | None:
-    """'अड़सठ' -> 68, 'ढाई हज़ार' -> 2500, 'दो हज़ार पाँच सौ' -> 2500, '3,000' -> 3000."""
-    total, current, before, seen = 0.0, 0.0, 0.0, False
+    """'अड़सठ' -> 68, 'ढाई हज़ार' -> 2500, 'दो हज़ार पाँच सौ' -> 2500, '3,000' -> 3000.
+
+    None for two numbers, such as 'पाँच छह हज़ार' (five or six thousand): adding them up would give 11,000."""
+    total, current, before, seen, smallest = 0.0, 0.0, 0.0, False, float("inf")
     for tok in tokens(text):
         if tok in BEFORE:
             before = BEFORE[tok]
             continue
         value = word_value(tok)
         if value is not None:
+            if current and value == current:  # "अड़सठ, अड़सठ साल": said twice
+                continue
+            if current and (current % 100 or value >= 100):
+                return None
             current, before, seen = current + value + before, 0.0, True
         elif tok in TIMES:
             seen = True
+            if current >= 100 or TIMES[tok] >= smallest:  # "सौ दो सौ", "दो हज़ार तीन हज़ार"
+                return None
             if TIMES[tok] == 100:
                 current = (current or 1) * 100
             else:
-                total, current = total + (current or 1) * TIMES[tok], 0.0
+                total, current, smallest = total + (current or 1) * TIMES[tok], 0.0, TIMES[tok]
     return total + current if seen else None
 
 
 def parse_phone(text: str) -> str | None:
-    """'नौ आठ तीन नौ शून्य...' or '98390 61504' -> '9839061504'. 'डबल सात' is 77."""
+    """'नौ आठ सात छह पाँच...' or '98765 43210' -> '9876543210'. 'डबल सात' is 77."""
     digits, double = "", False
     for tok in tokens(text):
         if tok in (norm("डबल"), "double"):
@@ -383,8 +391,15 @@ def without_tag(text: str) -> str:
 PLEASE_FIX_RE = re.compile(r"(?:ठीक|सही)(?: से)? (?:कर|करो|करें|करिए|करिये|करना|कीजिए|कीजिये|करवा\S*)(?!\S)|\b(?:correct|fix|change) (?:it|that|this|my)\b", re.I)
 
 
+# "हाँ, पहले मिलती थी, अब बंद हो गई" starts with a yes, but it isn't so any more. "पहले से है" (since before) is a yes.
+NO_LONGER_RE = re.compile(r"(?<!\S)(?:बंद|बन्द|रुक (?:गई|गयी|गया|गए)|कट (?:गई|गयी|गया|गए)|छूट (?:गई|गयी|गया|गए)|खत्म|समाप्त"
+                          r"|(?:पहले|पहिले)(?! (?:से|ही से))|\S*[तन](?:ा|ी|े)? (?:था|थी|थे|रहल|रही|रहा|रहे|रहै)"
+                          r"|used to|no longer|stopped|closed)(?!\S)")
+
+
 def parse_yes_no(text: str) -> bool | None:
-    """'जी नहीं' and 'पेंशन ना मिलती है' are no. None if the person doesn't know, or said both yes and no."""
+    """'जी नहीं' and 'पेंशन ना मिलती है' are no. None if the person doesn't know, said both yes and no, or says yes
+    about something that has stopped."""
     if dont_know(text) or not_heard(text) or PLEASE_FIX_RE.search(" ".join(tokens(text))):
         return None
     said = without_tag(text)
@@ -398,7 +413,7 @@ def parse_yes_no(text: str) -> bool | None:
         # "है ना" in the middle can be either: "मिलती है ना राशन", "खाता है ना कोई"
         doubt = words & CLEAR_YES or not words & NO - {"ना"} and re.search(r"(?<!\S)(?:है|हैं) ना (?!है)", said)
         return None if doubt else False
-    return True if words & YES and not asking(text) else None
+    return True if words & YES and not asking(text) and not NO_LONGER_RE.search(said) else None
 
 
 NAME_FILLERS = {norm(w) for w in ("मेरा", "मेरी", "नाम", "है", "हैं", "हूँ", "जी", "मैं", "का", "की", "के", "तो",
@@ -430,6 +445,10 @@ def turned_down(text: str, field: dict) -> bool:
     return dont_know(text) or bool(re.search(rf" (?:{names}) (?:\S+ )*(?:{no}) | (?:ना|न) (?:{names}) ", said))
 
 
+MONTHLY_RE = re.compile(r"(?<!\S)(?:महीने|माह|मासिक|month)")
+OTHER_PERIOD_RE = re.compile(r"(?<!\S)(?:सालाना|वार्षिक|साल (?:में|भर|का|की|के)|रोज(?:ाना)?|दिहाड़ी|दिहाडी|दिन (?:में|का|की|के)|हफ्ते|हफ्ता|yearly|a year|per year|daily|a day|weekly)(?!\S)")
+
+
 def parse(field: dict, text: str):
     """The answer as a value for this field, or None when the rules can't be sure."""
     kind = field["type"]
@@ -443,6 +462,8 @@ def parse(field: dict, text: str):
         return parse_phone(text)
     if kind == "choice":
         return parse_choice(text, field)
+    if MONTHLY_RE.search(norm(field["question"])) and OTHER_PERIOD_RE.search(norm(text)):
+        return None  # "बारह हज़ार सालाना" answers a question about a month: ask again
     value = parse_number(text)
     if value is None or value != int(value) or not field["min"] <= value <= field["max"]:
         return None  # out of range is treated like a mishearing: asked once more, then left for staff
@@ -799,6 +820,58 @@ def receipt(form: dict, code: str, person: str, result: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def open_list(path: Path, columns: list[str]) -> None:
+    """Get a list such as applications.csv ready before the first paid request. Rows from earlier runs stay in it.
+    If someone changed its columns, that file is kept under a new name and a new list is started."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        try:
+            with open(path, newline="", encoding="utf-8-sig") as f:
+                same = next(csv.reader(f), None) == columns
+        except UnicodeDecodeError:  # saved by a spreadsheet program in another encoding
+            same = False
+        if same:
+            ends_well = path.read_bytes().endswith(b"\n")
+            with open(path, "ab") as f:  # also fails here, before anything is paid for, if the file is locked
+                f.write(b"" if ends_well else b"\r\n")
+            return
+        kept, n = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}{path.suffix}"), 1
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}_{n}{path.suffix}")
+        path.rename(kept)
+        print(f"Note: the columns of {path.name} were changed, so it is kept as {kept.name} and a new {path.name} is started.")
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
+        csv.writer(f).writerow(columns)
+
+
+def add_row(path: Path, columns: list[str], row: dict) -> None:
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        csv.DictWriter(f, fieldnames=columns).writerow(row)
+
+
+def first_column(paths) -> list[str]:
+    """The first value of every row in these lists, to see which numbers earlier runs gave out."""
+    found = []
+    for path in paths:
+        with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
+            found += [row[0].strip() for row in csv.reader(f) if row]
+    return found
+
+
+def next_receipt(form: dict, out: Path) -> int:
+    """The number after the highest receipt already in this folder, so two people never hold the same receipt."""
+    used = [p.stem for p in [*(out / "applications").glob("*.json"), *(out / "receipts").glob("*.txt")]]
+    used += first_column(out.glob("applications*.csv"))
+    office = re.escape(form["office_code"])
+    used = [int(m[1]) for code in used if (m := re.fullmatch(office + r"-([0-9]+)", code))]
+    if not used or max(used) < form["next_ref"]:
+        return form["next_ref"]
+    print(f"Note: {out} already has receipts up to {form['office_code']}-{max(used)}. They are kept, and this run starts at "
+          f"{form['office_code']}-{max(used) + 1}. To start a separate list, use another --out folder.")
+    return max(used) + 1
+
+
 def fill(args) -> None:
     form = load_form(args.form)
     people = load_applicants(args.applicants)
@@ -809,7 +882,9 @@ def fill(args) -> None:
 
     voice = Voice(form, args.out / "voice_cache")
     stats = {"prisma_seconds": 0.0}
-    rows, log, everything, ref = [], [], b"", form["next_ref"]
+    rows, log, everything, ref = [], [], b"", next_receipt(form, args.out)
+    columns = ["receipt", "applicant", *[f["label"] for f in form["fields"]], "to_check"]
+    open_list(args.out / "applications.csv", columns)
     for person in people:
         print(f"Applicant {person['id']} ({len(person['turns'])} recorded answers):")
         result = fill_one(form, person, args.audio, voice, voice.client.api_key, ref, stats)
@@ -826,16 +901,13 @@ def fill(args) -> None:
         rows.append({"receipt": code, "applicant": person["id"],
                      **{f["label"]: shown(f, answers[f["id"]]) for f in form["fields"]},
                      "to_check": "; ".join(result["pending"])})
+        add_row(args.out / "applications.csv", columns, rows[-1])  # saved one by one, so a later failure loses no form
         log.append({"applicant": person["id"], "receipt": code, "events": result["events"]})
-        write_wav(args.out / "sessions" / f"{person['id']}.wav", result["session"])
+        write_wav(args.out / "sessions" / f"{code}_{person['id']}.wav", result["session"])
         everything += result["session"] + bytes(RATE * 2)
         print(f"  -> receipt {code}, {len(result['pending'])} answer(s) for staff")
         ref += 1
 
-    with open(args.out / "applications.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
-        writer = csv.DictWriter(f, fieldnames=["receipt", "applicant", *[x["label"] for x in form["fields"]], "to_check"])
-        writer.writeheader()
-        writer.writerows(rows)
     (args.out / "log.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_wav(args.out / "all_sessions.wav", everything)
     staff = sum(len(r["to_check"].split("; ")) for r in rows if r["to_check"])

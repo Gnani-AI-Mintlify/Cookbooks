@@ -29,6 +29,9 @@ jobs:
       - name: Mistakes fixed earlier haven't come back
         run: python3 tools/test_fixes.py
 
+      - name: The fixed release list for 68, 70 and 72 to 76
+        run: python3 tools/test_release_batch_2.py
+
       - name: Choose the output folder
         run: echo "O=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
 

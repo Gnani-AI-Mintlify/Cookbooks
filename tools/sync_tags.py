@@ -1,8 +1,9 @@
 """Keep the shared blocks identical across every cookbook script.
 
-Three blocks are synced: ALLOWED_TAGS (from tools/tags.json), the Timbre client
-(from tools/client_block.py, with MODEL and VOICES set from tools/tags.json) and load_key(),
-which reads .env (from tools/key_block.py). The "Full script"
+Four blocks are synced: ALLOWED_TAGS (from tools/tags.json), the Timbre client
+(from tools/client_block.py, with MODEL and VOICES set from tools/tags.json), load_key(),
+which reads .env (from tools/key_block.py), and save_text(), which keeps files people edited
+by hand (from tools/edits_block.py). The "Full script"
 code block in each cookbook README is then refreshed from the script itself.
 
 Edit those files, then run from the repo root:
@@ -27,6 +28,7 @@ BLOCK_RE = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
 CLIENT_START, CLIENT_END = "# --- timbre-client:start ---", "# --- timbre-client:end ---"
 CLIENT_RE = re.compile(re.escape(CLIENT_START) + r".*?" + re.escape(CLIENT_END), re.S)
 KEY_RE = re.compile(r"# --- gnani-key:start ---.*?# --- gnani-key:end ---", re.S)
+EDITS_RE = re.compile(r"# --- keep-edits:start ---.*?# --- keep-edits:end ---", re.S)
 TAG_IN_STRING_RE = re.compile(r"(?<!\?P)(?<!\\g)<([a-z][a-z _-]*)>")  # not the name of a regex group, (?P<name>...)
 
 
@@ -52,6 +54,7 @@ def main() -> int:
     voices = ", ".join(f'"{v}"' for v in config["voices"])
     client = re.sub(r"^VOICES = \(.*?\)", lambda _: f"VOICES = ({voices})", client, flags=re.M)
     key_block = (ROOT / "tools" / "key_block.py").read_text(encoding="utf-8").strip()
+    edits_block = (ROOT / "tools" / "edits_block.py").read_text(encoding="utf-8").strip()
     allowed = {t for tags in groups.values() for t in tags}
     block = build_block(groups)
     problems = 0
@@ -60,6 +63,7 @@ def main() -> int:
     for path in sorted([*ROOT.glob("[0-9][0-9]-*/*.py"), *ROOT.glob("[0-9][0-9]-*/*/*.py")]):
         source = path.read_text(encoding="utf-8")
         updated = KEY_RE.sub(lambda _: key_block, source)
+        updated = EDITS_RE.sub(lambda _: edits_block, updated)
         if START in source:  # text-only cookbooks (58, 59, ...) have no shared blocks, only a README copy to refresh
             updated = BLOCK_RE.sub(block, updated)
             updated = CLIENT_RE.sub(lambda _: client, updated)

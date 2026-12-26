@@ -4,7 +4,7 @@ Thanks for helping improve the Timbre 3 cookbooks. Fixes, clearer explanations a
 
 ## Report a problem
 
-Open an issue with the bug template. Include the cookbook number, the command you ran, and the full error or `Retrying` lines. Never paste your API key or bot token.
+Open an issue with the **Report a problem** form. Include the cookbook number, the command you ran, and the full error or `Retrying` lines. Never paste your API key or bot token.
 
 Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md).
 

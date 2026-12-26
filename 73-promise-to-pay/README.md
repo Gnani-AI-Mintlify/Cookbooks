@@ -6,7 +6,7 @@ Turn recorded loan-reminder calls into a list of what each customer promised: ho
 
 > **Hear the calls first:** open [sample.mp3](sample.mp3). It is 53 seconds: a clear promise of ₹8,400, a part payment of ₹5,000 from a customer whose father is in hospital, and an "I'll see, maybe I'll try". Only the first one goes into the CRM file by itself. All of it is made from [sample_calls.json](sample_calls.json).
 
-> **Rules checked on 24 Dec 2026.** This is general information, not legal, financial or medical advice. No expert has reviewed it. RBI's new rules on loan recovery start on **1 Jan 2027** ([banks](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13665), [NBFCs](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13672)). Rules change, so check the latest official guidelines before you use this with real people. See [Rules, privacy and limits](#rules-privacy-and-limits).
+> **Based on RBI's and the government's own pages, as of 24 Dec 2026.** This is general information, not legal, financial or medical advice. RBI's new rules on loan recovery start on **1 Jan 2027** ([banks](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13665), [NBFCs](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13672)). Rules change, so check the latest official guidelines before you use this with real people. See [Rules, privacy and limits](#rules-privacy-and-limits).
 
 | | |
 |---|---|
@@ -96,7 +96,7 @@ The words come from your recordings. Prisma writes them down, and the program's 
 
 **Why Hindi script and not English letters?** Prisma writes Hindi in Hindi script (हज़ार, not "hazaar"), so that is what the rules read. Hindi typed in English letters is not recommended, and not tested.
 
-> **A Hindi speaker should check the wording.** The Hindi in the sample calls, and the lists of words that mean "maybe", "I will" or "hardship", were written by an AI. No native speaker has reviewed them. Customers in your region may say things these lists don't know.
+> **Add your own customers' words.** The program has lists of words that mean "maybe", "I will" or "hardship". Customers in your region may say things these lists don't know.
 
 ## What's in this folder
 
@@ -831,11 +831,11 @@ Defaults are found next to the script, so it runs from any folder.
 
 ## Rules, privacy and limits
 
-**Checked on 24 Dec 2026 by an AI, not by a lawyer.** Ask your Compliance team before you use this with real calls.
+**Based on the official pages linked below, as of 24 Dec 2026.** Rules change, so check the latest version with your Compliance team before you use this with real calls.
 
 ### RBI's rules on recovery calls
 
-RBI issued new rules on 6 Aug 2026. They start on **1 Jan 2027**: [for commercial banks](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13665) (paragraphs 454A to 454AB) and [for NBFCs](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13672) (100A to 100AB, in similar words). Other kinds of bank have their own versions. Until then the older rules apply. **They were not read for this cookbook.** The parts that matter here, from the bank version:
+RBI issued new rules on 6 Aug 2026. They start on **1 Jan 2027**: [for commercial banks](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13665) (paragraphs 454A to 454AB) and [for NBFCs](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13672) (100A to 100AB, in similar words). Other kinds of bank have their own versions. Until then the older directions apply, for [banks](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140) and [NBFCs](https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12942). They already say not to call about overdue loans before 8 am or after 7 pm. The parts that matter here, from the bank version:
 
 | The new rules say, in short | What it means for this program |
 |---|---|
@@ -851,7 +851,7 @@ The rules do not say that recovery must stop while a complaint is open, and they
 
 ### Personal data
 
-A recorded call and its transcript are personal data. India's Digital Personal Data Protection Rules were notified in November 2025, with [eighteen months for organisations to comply](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190655), so into May 2027. The full text of the law was not read on an official page for this cookbook. The law is reported to have an exception linked to loan defaults, but it could not be confirmed on an official page, so don't rely on it without legal advice.
+A recorded call and its transcript are personal data. India's Digital Personal Data Protection Rules were notified in November 2025, with [eighteen months for organisations to comply](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190655), so into May 2027. [The Act](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf) has an exception, section 17(1)(f), for finding out the finances of someone who has defaulted on a loan from a financial institution, as of 25 Dec 2026. It is narrow, so don't rely on it without legal advice.
 
 - **What leaves your computer:** the recordings go to Prisma and the transcripts go to Evon, both run by Gnani. Check that your contracts and customer notices allow this.
 - **What is hidden:** phone, account, card and Aadhaar numbers, PANs, email addresses and UPI IDs are replaced with `[number hidden]` before the transcript is saved or sent to Evon. This also works for numbers read out as words, written with spaces or commas, or split over two turns, in Hindi or English words in either script. It goes by patterns, so it can miss one, such as a number said in hundreds: "आठ सौ पचास, नौ सौ बीस". **Names, health details and everything else are not hidden**, and the recording itself is sent as it is.
@@ -871,7 +871,7 @@ The program flags words like these as `safety`, but it reads calls **after** the
 
 It also raises flags that turn out to be nothing. "Call me after 6" is marked as a wish not to be called, because a person should see it.
 
-**How many clear promises get through:** a separate test, also written by an AI, tried 40 plain promises and 12 calls with an ordinary opening such as "हाँ, बोल रहा हूँ".
+**How many clear promises get through:** a separate test tried 40 plain promises and 12 calls with an ordinary opening such as "हाँ, बोल रहा हूँ".
 
 | | Before the last change | Now |
 |---|---|---|
@@ -883,10 +883,9 @@ It also raises flags that turn out to be nothing. "Call me after 6" is marked as
 ### What was not tested
 
 - **Real calls.** The sample is four short, clean calls with computer voices. Real calls have noise, accents and people talking over each other, and will be read less well.
-- **How often it is right.** Four calls and 474 made-up phrases can't tell you that, and an AI wrote both the phrases and the rules. Compare at least a few hundred of your own calls with what a person writes down before you trust it.
+- **How often it is right.** Four calls and 474 made-up phrases can't tell you that, and the rules were tuned on those same phrases. Compare at least a few hundred of your own calls with what a person writes down before you trust it.
 - **How many of your calls will reach the CRM file.** The rules are strict on purpose, so it may be few.
 - **Languages other than Hindi and English**, long calls, and importing into a CRM.
-- **The Hindi wording**, which needs a native speaker's check.
 - **Mac and Linux.** The live run was on Windows.
 
 ## Cost

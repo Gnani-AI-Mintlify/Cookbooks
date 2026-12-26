@@ -702,13 +702,38 @@ def write_html(path: Path, docs: list[dict], skipped: list[dict], language: str)
                  for s in skipped]
         body.append("</ul></section>")
     template = Template((HERE / "digest_template.html").read_text(encoding="utf-8"))
-    path.write_text(template.substitute(lang=language, heading=e(labels["heading"]), date=f"{date.today():%d-%m-%Y}",
-                                        warning=e(labels["warning"].format(max_points=MAX_POINTS)), body="\n".join(body)), encoding="utf-8")
+    save_text(path, template.substitute(lang=language, heading=e(labels["heading"]), date=f"{date.today():%d-%m-%Y}",
+                                        warning=e(labels["warning"].format(max_points=MAX_POINTS)), body="\n".join(body)))
 
 
 def md(text: str) -> str:
     """Text from a document can't turn into links, images or HTML in the digest."""
     return re.sub(r"([\\`*_\[\]<>|#])", r"\\\1", " ".join(text.split()))
+
+
+# --- keep-edits:start ---
+def save_text(path: Path, text: str, newline: str | None = None, encoding: str = "utf-8") -> None:
+    """Write a file that people may edit by hand. If someone changed it since this program wrote it, their version is
+    first kept under a new name. .written.json, in the same folder, remembers a fingerprint of what was written."""
+    import datetime
+    import hashlib
+
+    record = path.parent / ".written.json"
+    written = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    old = path.read_bytes() if path.exists() else b""
+    same = old.replace(b"\r\n", b"\n") == text.encode(encoding).replace(b"\r\n", b"\n")
+    if old and not same and hashlib.sha256(old).hexdigest() != written.get(path.name):
+        stamp, n = f"{datetime.datetime.now():%Y%m%d-%H%M%S}", 1
+        kept = path.with_name(f"{path.stem}_{stamp}{path.suffix}")
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{stamp}_{n}{path.suffix}")
+        kept.write_bytes(old)
+        print(f"Note: {path.name} was edited after the last run, so that version is kept as {kept.name}.")
+    path.write_text(text, encoding=encoding, newline=newline)
+    written[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record.write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8")
+# --- keep-edits:end ---
 
 
 def write_markdown(path: Path, docs: list[dict], skipped: list[dict], language: str) -> None:
@@ -736,7 +761,7 @@ def write_markdown(path: Path, docs: list[dict], skipped: list[dict], language: 
     if skipped:
         lines += [f"## {labels['skipped']}", "", labels["skipped_note"], ""]
         lines += [f"- [{md(s['name'])}](<{link_to(s, path.parent)}>): {md(reason_in(language, s['reason']))}" for s in skipped]
-    path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    save_text(path, "\n".join(lines).rstrip() + "\n")
 
 
 # ---------------------------------------------------------------------------

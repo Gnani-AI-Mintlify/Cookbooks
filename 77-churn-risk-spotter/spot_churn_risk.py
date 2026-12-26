@@ -15,6 +15,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -1112,6 +1113,21 @@ def write_down(settings: dict, args, progress: Progress) -> tuple[dict, float]:
         return ordered, sum(f["seconds"] for f in files if f.get("paid"))
 
 
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Copy an earlier run's results to out/earlier_1, earlier_2 ... before this run writes over them."""
+    old = [out / name for name in names if (out / name).exists()]
+    if not old:
+        return
+    n = 1
+    while (out / f"earlier_{n}").exists():
+        n += 1
+    folder = out / f"earlier_{n}"
+    folder.mkdir()
+    for path in old:
+        shutil.copy2(path, folder / path.name)
+    print(f"Note: {out} already has results. A copy of them is now in {folder}.")
+
+
 def spot(args) -> None:
     settings = load_calls(args.calls, args.audio, need_audio=not args.transcripts)
     calls, company, seconds = settings["calls"], settings["company"], 0.0
@@ -1160,6 +1176,7 @@ def spot(args) -> None:
         print(f"  {r['call']:<9} {r['level']:<13} {note}".rstrip())
     write_json(args.out / "evon_answers.json", used)
 
+    keep_earlier(args.out, ["report.md", "flagged.csv", "results.json"])  # you may have written in them
     marks = score(results)
     write_json(args.out / "results.json", {"results": results, "compared_with_labels": marks})
     (args.out / "report.md").write_text(report_markdown(results, marks, company), encoding="utf-8")

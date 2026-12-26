@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import json
 import os
 import re
@@ -749,6 +750,10 @@ ONLY_REFUSED_RE = re.compile(r"\s*(?:(?:वो|वह|उसे|उसको|इ
                              + NOT_WANTED, re.I)
 
 
+# "दो पनीर टिक्का, नहीं नहीं, तीन कर दीजिए" changes how many. "नहीं, दो रायता" is about another dish.
+NEW_COUNT_RE = re.compile(rf"(?:\s*(?:नहीं|नही|no)[\s,]*)+(?:{COUNT})\s+(?!{DISH})", re.I)
+
+
 def refused_items(cart: Cart, transcript: str) -> set[str]:
     """Dishes the caller names only to say no to them, or to ask about them. Each request is judged on its own.
 
@@ -758,6 +763,10 @@ def refused_items(cart: Cart, transcript: str) -> set[str]:
     for n, (name, item) in enumerate(sorted(names, key=lambda pair: -len(pair[0]))):
         marks[chr(0xE000 + n)] = item  # one sign per dish, so "मसाला" in a dish name isn't read as spice
         text = text.replace(name, chr(0xE000 + n))
+    for c in {c for c in text if c in marks}:  # "एक चिकन बिरयानी, पर बिरयानी रहने दीजिए": its short name, if no other dish ends the same
+        short = cart.menu[marks[c]]["spoken"].split()[-1]
+        if sum(cart.menu[marks[o]]["spoken"].split()[-1] == short for o in {o for o in text if o in marks}) == 1:
+            text = re.sub(rf"(?<!\S){re.escape(short)}(?=[\s,।.?!]|$)", c, text)
     refused = {marks[c] for found in WITHOUT_RE.findall(text) for c in found if c in marks}  # "बिना रायता के"
     text = WITHOUT_RE.sub(" ", TELL_RE.sub(" ", COOKING_RE.sub(" ", text)))
     text = REQUEST_END_RE.sub(lambda m: f"{m[0]}, ", text).replace("?", " ?,")
@@ -772,7 +781,8 @@ def refused_items(cart: Cart, transcript: str) -> set[str]:
         later_order = any(SEND_RE.search(p) and not NOT_WANTED_RE.search(p) and not any(c in marks for c in p) for p in pieces[n + 1:])
         if asked and not SEND_RE.search(piece) and not later_order:  # "है क्या? एक दे दीजिए" is an order
             refused |= named - {marks[c] for c in COUNTED_RE.findall(QUESTION_RE.split(piece)[0])}
-        no = NOT_WANTED_RE.search(piece) or n + 1 < len(pieces) and ONLY_REFUSED_RE.match(pieces[n + 1])
+        no = NOT_WANTED_RE.search(piece) or (n + 1 < len(pieces) and ONLY_REFUSED_RE.match(pieces[n + 1])
+                                             and not NEW_COUNT_RE.match(", ".join(pieces[n + 1:])))
         if not no and not SURE_RE.search(piece):  # a list: "पनीर टिक्का, रायता हटा दीजिए"
             for later in pieces[n + 1:]:
                 if not any(c in marks for c in later) or SURE_RE.search(NOT_WANTED_RE.split(later)[0]):
@@ -829,7 +839,7 @@ def stray_items(cart: Cart, reply: str, made: list[dict]) -> list[str]:
 def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], cart: Cart,
               transcript: str) -> tuple[list[dict], str]:
     """Let the LLM call tools until it has something to say. Returns (tool calls made, its reply)."""
-    made, nudged, choice, rephrased = [], 0, "auto", False
+    made, nudged, choice, rephrased, doubted = [], 0, "auto", False, False
     for _ in range(10):  # a turn rarely needs more than three tool rounds; stop a loop early
         message = ask_evon(llm, usage, messages, tools, choice)
         messages.append(message.model_dump(exclude_none=True))
@@ -837,6 +847,12 @@ def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], cart: C
         if not message.tool_calls:
             reply = TAG_RE.sub("", message.content or "").replace("*", "").strip()  # spoken: drop stray markup
             hint, force = nudge(cart, transcript, made) if nudged < 3 else ("", "")
+            added = {c["arguments"].get("item_id") for c in made if c["name"] == "add_item" and c["result"].get("ok")}
+            dropped = sorted(added & set(cart.lines) & refused_items(cart, transcript)) if not cart.placed and not doubted else []
+            if dropped:  # "एक चिकन बिरयानी, पर बिरयानी रहने दीजिए": added, though the caller took it back
+                doubted = True
+                hint, force = (f"(The caller may have said no to {', '.join(dropped)} in that same sentence. Read it again. If they don't want it, "
+                               "call remove_item now. If they do, change nothing.)"), ""
             if hint:
                 messages.append({"role": "user", "content": hint})
                 nudged += 1
@@ -931,6 +947,59 @@ def kitchen_ticket(cart: Cart) -> str:
     return "\n".join(lines) + "\n"
 
 
+def open_list(path: Path, columns: list[str]) -> None:
+    """Get a list such as orders.csv ready before the first paid request. Rows from earlier runs stay in it.
+    If someone changed its columns, that file is kept under a new name and a new list is started."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        try:
+            with open(path, newline="", encoding="utf-8-sig") as f:
+                same = next(csv.reader(f), None) == columns
+        except UnicodeDecodeError:  # saved by a spreadsheet program in another encoding
+            same = False
+        if same:
+            ends_well = path.read_bytes().endswith(b"\n")
+            with open(path, "ab") as f:  # also fails here, before anything is paid for, if the file is locked
+                f.write(b"" if ends_well else b"\r\n")
+            return
+        kept, n = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}{path.suffix}"), 1
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}_{n}{path.suffix}")
+        path.rename(kept)
+        print(f"Note: the columns of {path.name} were changed, so it is kept as {kept.name} and a new {path.name} is started.")
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
+        csv.writer(f).writerow(columns)
+
+
+def add_row(path: Path, columns: list[str], row: dict) -> None:
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        csv.DictWriter(f, fieldnames=columns).writerow(row)
+
+
+def first_column(paths) -> list[str]:
+    """The first value of every row in these lists, to see which numbers earlier runs gave out."""
+    found = []
+    for path in paths:
+        with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
+            found += [row[0].strip() for row in csv.reader(f) if row]
+    return found
+
+
+ORDER_COLUMNS = ["order", "call", "phone", "name", "type", "address", "area", "items", "subtotal", "delivery_fee",
+                 "total", "ready_in_min"]
+
+
+def carry_on_numbers(shop: dict, out: Path) -> None:
+    """Start after the highest order number already in this folder, so two customers never hold the same number."""
+    used = [p.stem for p in (out / "tickets").glob("*.txt")] + first_column(out.glob("orders*.csv"))
+    used = [int(number) for number in used if re.fullmatch(r"[0-9]+", number)]
+    if used and max(used) >= shop["next_order"]:
+        shop["next_order"] = max(used) + 1
+        print(f"Note: {out} already has orders up to {max(used)}. They are kept, and this run starts at "
+              f"{shop['next_order']}. To start a separate list, use another --out folder.")
+
+
 def answer(args) -> None:
     shop = load_restaurant(args.restaurant)
     calls = load_calls(args.calls)
@@ -961,7 +1030,9 @@ def answer(args) -> None:
     log, orders, evon_turns = [], [], {}
     billable, prisma_seconds, everything = 0, 0.0, b""
     gap = bytes(int(0.5 * RATE) * 2)
-    tickets = args.out / "tickets"
+    tickets, order_list = args.out / "tickets", args.out / "orders.csv"
+    carry_on_numbers(shop, args.out)
+    open_list(order_list, ORDER_COLUMNS)
     for call in calls:
         cart = Cart(shop, call["phone"])
         cart.check_names = llm is not None  # the dry run's pretend Prisma never hears a name
@@ -1023,6 +1094,7 @@ def answer(args) -> None:
                            "items": "; ".join(f"{q} x {shop['menu'][i]['name']}" for i, q in p["items"].items()),
                            "subtotal": p["subtotal"], "delivery_fee": p["delivery_fee"], "total": p["total"],
                            "ready_in_min": p["minutes"]})
+            add_row(order_list, ORDER_COLUMNS, orders[-1])  # saved call by call, so a later failure loses no order
         write_wav(args.out / "calls" / call["id"] / "conversation.wav", conversation)
         everything += conversation + gap * 2
         print(f"  -> {status}")
@@ -1030,11 +1102,6 @@ def answer(args) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "calls.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (args.out / "evon_turns.json").write_text(json.dumps(evon_turns, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with open(args.out / "orders.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
-        writer = csv.DictWriter(f, fieldnames=["order", "call", "phone", "name", "type", "address", "area", "items",
-                                               "subtotal", "delivery_fee", "total", "ready_in_min"])
-        writer.writeheader()
-        writer.writerows(orders)
     write_wav(args.out / "conversation.wav", everything)
     print(f"Saved orders.csv, tickets, calls.json and conversation.wav to {args.out}. "
           f"{len(orders)} order(s) placed. Billable characters: {billable}. "

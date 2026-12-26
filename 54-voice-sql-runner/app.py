@@ -96,11 +96,13 @@ def check_sql(sql: str) -> str:
     s = sql.strip().rstrip(";").strip()
     if not s:
         raise gnani.GnaniError("Error: the model did not write a query. Try asking more specifically.")
-    if ";" in s:
+    # Quoted text is data, not commands: a product can be called 'Update Kit'. A comment could hide a quote, so then check it all.
+    code = s if "--" in s or "/*" in s else re.sub(r"'(?:[^']|'')*'", "''", s)
+    if ";" in code:
         raise gnani.GnaniError("Error: blocked a query with more than one statement.")
     if not re.match(r"(?is)^\s*(select|with)\b", s):
         raise gnani.GnaniError("Error: blocked a query that is not a SELECT.")
-    if re.search(r"(?i)\b(attach|detach|pragma|vacuum|insert|update|delete|drop|alter|create|replace)\b", s):
+    if re.search(r"(?i)\b(attach|detach|pragma|vacuum|insert|update|delete|drop|alter|create|replace)\b", code):
         raise gnani.GnaniError("Error: blocked a query with a write or admin keyword.")
     return s
 

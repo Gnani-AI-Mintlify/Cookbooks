@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import os
 import re
@@ -474,7 +475,45 @@ NOT_TOLD_RE = re.compile(r"\b(?:nahin?|not) (?:bata\w*|pata|diy[ae]|known|given|
 NO_LOAN_RE = re.compile(r"\b(?:no (?:\w+ )?(?:loans?|emis?|debts?)|nil|koi (?:\w+ )?nahin?)\b|कोई (?:\S+ )?नहीं|(?:कोणत\S+ )?(?:कर्ज|लोन|loan|EMI|हप्ता) नाही", re.I)
 LOAN_RE = re.compile(r"loan|emi\b|debt|borrowing|karz|limit|लोन|कर्ज|हप्ता", re.I)
 NOT_SAID_RE = re.compile(r"\b(?:bata\w*|di|diy[ae]|pata|given|shared|told|details?|figures?|papers?|info)\b|बता|दिय|दी|पता|जानकारी|सांगित|माहि|माहीत", re.I)
-NOT_YEARLY_RE = re.compile(r"\b(month|monthly|months|mahin[ae]|mahino|quarter|quarterly|half[- ]year)\b|महीन|महिन|तिमाही", re.I)
+NOT_YEARLY_RE = re.compile(r"\b(month|monthly|months|mahin[ae]|mahino|quarter|quarterly|half[- ]year|day|days|daily|roz|rozana|rozaana|din|"
+                           r"week|weeks|weekly|haft[ae]|season)\b|महीन|महिन|तिमाही|(?<!\S)(?:रोज|रोज़|रोज़ाना|रोजाना|दररोज|दिन|दैनिक|सीज़न|सीजन)(?!\S)"
+                           r"|हफ्त|हफ़्त|सप्ताह|आठवड", re.I)
+_YEARS = r"(?:saal|saalon|sal|years?|yrs?|varsh|साल|सालों|वर्ष|वर्षों|वर्षां\S*)"
+_MANY = r"(?:[2-9]|1\d|two|three|four|five|do|teen|char|chaar|paanch|panch|दो|दोन|तीन|चार|पाँच|पांच|पाच)"
+# "Pichhle 3 saal ka total turnover 9 crore" is three years added up. "4 crore last year" is one year.
+MANY_YEARS_RE = re.compile(rf"(?:\b(?:pich+l[ei]|last|past|previous)\b|पिछले|पिछली|गेल्या|मागील)\s+{_MANY}\s+(?:financial\s+)?{_YEARS}"
+                           rf"|(?<!\w){_MANY}\s+{_YEARS}\s+(?:\S+\s+)?(?:total|kul|mila\S*|combined|together|कुल|एकूण|मिला\S*|मिळून)"
+                           rf"|(?:total|kul|combined|कुल|एकूण)\s+(?:\S+\s+){{0,3}}{_MANY}\s+{_YEARS}|\b(?:in|of|over)\s+{_MANY}\s+{_YEARS}", re.I)
+# Read right after the amount: "5 crore tak le jaana hai" is a plan, and "80 lakh badh gaya" is only the change.
+PLAN_RE = re.compile(r"\s*(?:tak|तक|पर्यंत)\s+(?:\S+\s+)?(?:le|pahu\S*|kar\S*|badh\S*|jaa?\S*|ho\S*|ले|पहुँच\S*|पहुंच\S*|कर\S*|बढ़\S*|जा\S*|हो\S*|ने\S*)"
+                     r"|\s*(?:\S+\s+){0,2}(?:target|projected|expected|plan|chaht[ei]|lakshya|लक्ष्य|टारगेट|चाहते|चाहती)", re.I)
+PLAN_BEFORE_RE = re.compile(r"\b(?:target|projected|expected|estimated|next year|agle saal)\b|लक्ष्य|टारगेट|अगले साल|पुढील वर्ष", re.I)
+CHANGE_RE = re.compile(r"\s*(?:se\s+|से\s+|ne\s+|ने\s+)?(?:bad+h|ghat|gir(?:[aie]\b|\s+ga)|increase|decrease|growth|more than|less than|jyada hu|zyada hu|kam hu|बढ|बढ़|घट|गिर(?!वी)|वाढ|कमी झा)"
+                       r"|\s*(?:up|down|higher|lower)\b", re.I)
+LIMIT_AFTER_RE = re.compile(r"\s*(?:se\s+(?:bhi\s+)?(?:kam|zyada|jyada|jyaada|zyaada|upar|uper|neeche|niche|adhik)|(?:से|पेक्षा)\s+(?:भी\s+)?(?:कम|कमी|ज्यादा|ज़्यादा|जास्त|अधिक|ऊपर|नीचे))", re.I)
+LIMIT_BEFORE_RE = re.compile(r"(?:\b(?:below|under|less than|more than|above|over|at least|at most|up ?to|minimum|maximum|kam se kam|zyada se zyada)|कम से कम|ज़्यादा से ज़्यादा)\s*(?:rs\.?|inr|₹)?\s*$", re.I)
+MINUS_BEFORE_RE = re.compile(r"(?:(?:^|[\s:=(])[-−–](?:\s?(?:rs\.?|inr|₹)\s?)?|(?:\bminus|\bnegative|माइनस|मायनस|निगेटिव|ऋण)\s*(?:mein|me|of|में)?\s*(?:rs\.?|inr|₹)?\s*)$", re.I)
+MINUS_AFTER_RE = re.compile(r"\s*(?:\(?[-−]\)?ve\b|minus\b|negative\b|mein minus\b|माइनस|निगेटिव)", re.I)
+
+
+def not_plain(field: dict, note: str, start: int, end: int) -> str:
+    """Why the words right around an amount mean it is not simply this field's amount, or ""."""
+    before, after = note[max(0, start - 40):start], re.split(CLAUSE, note[end:end + 60])[0]  # up to the next comma or "aur"
+    if MINUS_BEFORE_RE.search(before) or MINUS_AFTER_RE.match(after):
+        return "the amount is written with a minus"
+    if "profit" in f"{field['id']} {field['label']}".lower() and re.search(r"\(\s*(?:rs\.?|inr|₹)?\s*$", before, re.I) and re.match(r"\s*\)", after):
+        return "the amount is in brackets, which can mean a loss"
+    if LIMIT_BEFORE_RE.search(before) or LIMIT_AFTER_RE.match(after):
+        return "the notes give a limit, not an amount"
+    if field.get("period") != "year":
+        return ""
+    if CHANGE_RE.match(after):
+        return "the notes say how much it changed, not the amount for the year"
+    if PLAN_RE.match(after) or PLAN_BEFORE_RE.search(sentence_at(note, start, end, stop=CLAUSE)):
+        return "the notes say this is a plan or a target"
+    return ""
+
+
 LOSS_RE = re.compile(r"\b(loss|losses|nuksa+n|ghata)\b|नुकसान|घाटा|तोटा", re.I)
 NOT_THIS_RE = re.compile(r"\s*(?:\S+\s+)?(?:nahin?\b|not\b|नहीं|नाही)", re.I)  # "60 lakh nahi, 45 lakh chahiye"
 ABOUT_RE = re.compile(r"\b(approx|approximately|around|about|almost|lagbhag|kar[ei]+b)\b|लगभग|करीब|क़रीब|सुमारे|अंदाजे", re.I)
@@ -529,10 +568,14 @@ def read_money(field: dict, fields: list[dict], note: str, span: tuple[int, int]
         return {"reason": "there is more than one amount"}
     if field.get("period") == "year" and NOT_YEARLY_RE.search(sentence):
         return {"reason": "the amount is not for a full year"}
+    if field.get("period") == "year" and MANY_YEARS_RE.search(sentence):
+        return {"reason": "the amount may be for more than one year"}
     if LOSS_RE.search(sentence):
         return {"reason": "the notes mention a loss"}
     if NOT_THIS_RE.match(note, here[0]["end"]):
         return {"reason": "the notes say \"nahi\" or \"not\" right after the amount"}
+    if doubt := not_plain(field, note, here[0]["start"], here[0]["end"]):
+        return {"reason": doubt}
     rupees, problem = read_rupees(here[0]["tokens"])
     if problem:
         return {"reason": problem}
@@ -737,6 +780,31 @@ def memo_page(memo: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+# --- keep-edits:start ---
+def save_text(path: Path, text: str, newline: str | None = None, encoding: str = "utf-8") -> None:
+    """Write a file that people may edit by hand. If someone changed it since this program wrote it, their version is
+    first kept under a new name. .written.json, in the same folder, remembers a fingerprint of what was written."""
+    import datetime
+    import hashlib
+
+    record = path.parent / ".written.json"
+    written = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    old = path.read_bytes() if path.exists() else b""
+    same = old.replace(b"\r\n", b"\n") == text.encode(encoding).replace(b"\r\n", b"\n")
+    if old and not same and hashlib.sha256(old).hexdigest() != written.get(path.name):
+        stamp, n = f"{datetime.datetime.now():%Y%m%d-%H%M%S}", 1
+        kept = path.with_name(f"{path.stem}_{stamp}{path.suffix}")
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{stamp}_{n}{path.suffix}")
+        kept.write_bytes(old)
+        print(f"Note: {path.name} was edited after the last run, so that version is kept as {kept.name}.")
+    path.write_text(text, encoding=encoding, newline=newline)
+    written[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record.write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8")
+# --- keep-edits:end ---
+
+
 def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -773,7 +841,7 @@ def main() -> None:
         memo = build_memo(name, note, turns[name], lender, fields)
         stem = Path(name).stem
         write_json(args.out / f"{stem}_memo.json", memo)
-        (args.out / f"{stem}_memo.md").write_text(memo_page(memo), encoding="utf-8")
+        save_text(args.out / f"{stem}_memo.md", memo_page(memo))
         print(f"  {name:<30} {memo['required_found']}/{memo['required_total']} found")
         if memo["warning"]:
             print(f"      WARNING: {memo['warning']}")
@@ -782,10 +850,11 @@ def main() -> None:
             follow_up.append({"notes_file": name, **m})
 
     # utf-8-sig, because Excel needs the marker to show Hindi correctly
-    with open(args.out / "missing_fields.csv", "w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, ["notes_file", "field", "label", "reason", "notes_say", "ask"])
-        writer.writeheader()
-        writer.writerows(follow_up)
+    table = io.StringIO(newline="")
+    writer = csv.DictWriter(table, ["notes_file", "field", "label", "reason", "notes_say", "ask"])
+    writer.writeheader()
+    writer.writerows(follow_up)
+    save_text(args.out / "missing_fields.csv", table.getvalue(), newline="", encoding="utf-8-sig")
     print(f"Saved {len(notes)} memo(s), missing_fields.csv and evon_turns.json to {args.out}. {len(follow_up)} missing field(s). "
           f"Evon: {usage['calls']} call(s), {usage['in'] + usage['out']} tokens ({usage['in']} in, {usage['out']} out).")
 

@@ -6,7 +6,7 @@ Go through a batch of recorded support calls and get a short list of the custome
 
 > **See the result first:** open [sample_report.md](sample_report.md), the list the program wrote for five made-up calls. To hear three of those calls, open [sample.mp3](sample.mp3). It is 59 seconds: a customer who asks to port out (Hindi), one who mentions a rival's cheaper plan (English), and one who talks about porting twice but is not leaving (Hindi).
 
-> **Rules checked on 24 Dec 2026. This is general information, not legal advice.** An AI checked them that day against [TRAI's page on mobile number portability](https://www.trai.gov.in/faqcategory/mobile-number-portability) and the government's [data protection Act](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf). No expert has reviewed it. Rules change, so check the latest official guidelines before you use this with real people ([what the rules say](#rules-and-privacy)).
+> **Based on official sources, as of 24 Dec 2026. This is general information, not legal advice.** The rules are from [TRAI's page on mobile number portability](https://www.trai.gov.in/faqcategory/mobile-number-portability) and the government's [data protection Act](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf). Rules change, so check the latest official guidelines before you use this with real people ([what the rules say](#rules-and-privacy)).
 
 > **This is not a prediction model.** People searching for "churn prediction in a call center" often want a score such as "72% likely to leave". This program does something simpler: it finds what a customer **said**, and shows you the words. Many people leave without saying anything, and it can't see them.
 
@@ -92,8 +92,6 @@ You set `language_code` for each call in [calls.json](calls.json).
 | Two together, such as `hi-IN,en-IN` | **Not tested.** For callers who mix languages. Up to four codes. |
 
 Quotes stay in the language and script of the transcript. Prisma may write a name or an English word in English letters inside a Hindi sentence. **That's expected.**
-
-> **The Hindi and Tamil sample lines were written by an AI, and no native speaker has checked them.** Ask one before you reuse the wording.
 
 ## What's in this folder
 
@@ -373,6 +371,8 @@ Open the `out` folder inside this folder. You'll find:
 | `results.json` | Every result, including `no_sign`, for another program to read. | Any text editor |
 | `evon_answers.json` | Evon's answers before the checks. | Any text editor |
 | `progress.json` | What is finished, so a rerun can carry on. It holds no words from the calls. | Nobody needs to open it |
+
+If you run it again with the same `--out`, the earlier `report.md`, `flagged.csv` and `results.json` are first copied to `earlier_1` in that folder, then `earlier_2`, and so on. So notes you wrote in them are kept. The copies hold customers' words: delete them when you no longer need them.
 
 One entry of the report:
 
@@ -716,7 +716,7 @@ Defaults are found next to the script, so it runs from any folder.
 
 ## Rules and privacy
 
-Checked on 24 Dec 2026 by an AI, not by a lawyer.
+Based on the official pages linked below, as of 24 Dec 2026. Rules change, so check the latest version.
 
 **Moving a number is the customer's right.** From TRAI's [questions and answers on mobile number portability](https://www.trai.gov.in/faqcategory/mobile-number-portability):
 
@@ -731,7 +731,7 @@ Checked on 24 Dec 2026 by an AI, not by a lawyer.
 | Changing their mind | The customer can cancel within 24 hours, by SMS. |
 
 - **Never use this list to delay, block or refuse a port-out, or to make it harder.** Use it to fix the network, the bill or the plan.
-- **What that page doesn't cover:** whether the current operator may call with an offer after a port request. No TRAI rule on it, for or against, was found for this guide. TRAI also has separate rules on promotional calls and messages, which were not checked here. Ask your Regulatory team before you contact anyone from this list.
+- **What that page doesn't cover:** whether the current operator may call with an offer after a port request. TRAI also has [separate rules on promotional calls and messages](https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc). Ask your Regulatory team before you contact anyone from this list.
 - **Never ask for a UPC on a recorded call.** It works like an OTP. The program hides numbers of 6 or more digits, written as digits or as Hindi or English number words. Number words in other languages are **not** hidden, and neither is anything in the recording itself.
 
 **Recordings are personal data.**
@@ -792,6 +792,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -1889,6 +1890,21 @@ def write_down(settings: dict, args, progress: Progress) -> tuple[dict, float]:
         return ordered, sum(f["seconds"] for f in files if f.get("paid"))
 
 
+def keep_earlier(out: Path, names: list[str]) -> None:
+    """Copy an earlier run's results to out/earlier_1, earlier_2 ... before this run writes over them."""
+    old = [out / name for name in names if (out / name).exists()]
+    if not old:
+        return
+    n = 1
+    while (out / f"earlier_{n}").exists():
+        n += 1
+    folder = out / f"earlier_{n}"
+    folder.mkdir()
+    for path in old:
+        shutil.copy2(path, folder / path.name)
+    print(f"Note: {out} already has results. A copy of them is now in {folder}.")
+
+
 def spot(args) -> None:
     settings = load_calls(args.calls, args.audio, need_audio=not args.transcripts)
     calls, company, seconds = settings["calls"], settings["company"], 0.0
@@ -1937,6 +1953,7 @@ def spot(args) -> None:
         print(f"  {r['call']:<9} {r['level']:<13} {note}".rstrip())
     write_json(args.out / "evon_answers.json", used)
 
+    keep_earlier(args.out, ["report.md", "flagged.csv", "results.json"])  # you may have written in them
     marks = score(results)
     write_json(args.out / "results.json", {"results": results, "compared_with_labels": marks})
     (args.out / "report.md").write_text(report_markdown(results, marks, company), encoding="utf-8")

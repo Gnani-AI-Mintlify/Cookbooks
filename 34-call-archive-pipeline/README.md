@@ -9,7 +9,7 @@ Turn a folder of recorded customer calls into one searchable file that says who 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1.25 to archive the three sample calls (224 seconds of audio). The optional accuracy test is about ₹5 more. The test in [Step 4](#step-4-test-it-for-free) is free. |
+| **Cost** | About ₹1.26 to archive the three sample calls (227 seconds of audio). The optional accuracy test is about ₹5 more. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you list your calls in a settings file. |
 | **Language of the sample** | Two calls in Hindi mixed with English, written in Hindi script (देवनागरी), and one in Indian English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. For your own calls: the recordings, and ffmpeg (free) if they aren't WAV or MP3. |
@@ -294,7 +294,7 @@ python3 dry_run.py archive_calls.py archive --poll 0 --out out/test_archive
 ```text
 Archiving 3 call(s) from sample_calls (format codemix, keyterms on, denoise on):
   call_01.wav     51.7 s  stereo: agent left, customer right
-  call_02.wav     40.2 s  stereo: agent left, customer right
+  call_02.wav     41.4 s  stereo: agent left, customer right
   call_03.wav     40.4 s  mono: Prisma tells the voices apart
   Waiting for 5 Prisma job(s)...
   5 job(s) finished in 0s
@@ -302,13 +302,13 @@ Archiving 3 call(s) from sample_calls (format codemix, keyterms on, denoise on):
   call_01  00:00  customer  Good morning. Rohit, payment API का status बताओ।
   ...
   call_03  amounts none | account ending none | masked nothing
-Saved archive.jsonl (14 lines), calls.csv and 3 transcript(s) to out\test_archive. Prisma audio: 224.3 s. Billable characters: 0
+Saved archive.jsonl (14 lines), calls.csv and 3 transcript(s) to out\test_archive. Prisma audio: 226.7 s. Billable characters: 0
 [dry run] 20 request(s), 0 billable characters
 ```
 
 (On a Mac the folder is shown as `out/test_archive`.)
 
-In a test run, the pretend Prisma sends back the same three-line placeholder transcript for every recording (a short meeting about a "payment API", not your calls). So nothing is found or masked. **That's expected.** What the test does check is your [calls.json](calls.json), every recording, the stereo split and the output files. `Prisma audio: 224.3 s` is what a real run would send.
+In a test run, the pretend Prisma sends back the same three-line placeholder transcript for every recording (a short meeting about a "payment API", not your calls). So nothing is found or masked. **That's expected.** What the test does check is your [calls.json](calls.json), every recording, the stereo split and the output files. `Prisma audio: 226.7 s` is what a real run would send.
 
 A `?` instead of a length means the recording isn't a WAV file. The free test can't measure those, so they are left out of the total, and it says so. Your phone or computer shows a file's length if you open it.
 
@@ -335,7 +335,7 @@ Measuring 3 call(s) under 4 setting(s): plain, denoise, keyterms, both
   setting      WER  keyterms  amounts  accounts  masked
   plain      97.2%    0/18      0/4       0/1      0/6
   ...
-Lowest word error rate: plain. Saved accuracy.md and accuracy.json to out\test_eval. Prisma audio: 897.1 s. Billable characters: 0
+Lowest word error rate: plain. Saved accuracy.md and accuracy.json to out\test_eval. Prisma audio: 906.8 s. Billable characters: 0
 [dry run] 80 request(s), 0 billable characters
 ```
 
@@ -373,12 +373,12 @@ python archive_calls.py archive
 python3 archive_calls.py archive
 ```
 
-This takes under a minute and costs about ₹1.25. **You should see** each turn of each call, already masked, then what was found in each call:
+This takes under a minute and costs about ₹1.26. **You should see** each turn of each call, already masked, then what was found in each call:
 
 ```text
 Archiving 3 call(s) from sample_calls (format codemix, keyterms on, denoise on):
   call_01.wav     51.7 s  stereo: agent left, customer right
-  call_02.wav     40.2 s  stereo: agent left, customer right
+  call_02.wav     41.4 s  stereo: agent left, customer right
   call_03.wav     40.4 s  mono: Prisma tells the voices apart
   Waiting for 5 Prisma job(s)...
   5 job(s) finished in 17s
@@ -397,7 +397,7 @@ Archiving 3 call(s) from sample_calls (format codemix, keyterms on, denoise on):
   call_03  00:18  customer  ठीक है अभी मेरे फोन पर एक ओटीपी आया है [OTP] यह किस लिए है।
   ...
   call_03  amounts 3500 | account ending none | masked NAME 3, OTP 1
-Saved archive.jsonl (20 lines), calls.csv and 3 transcript(s) to out\archive. Prisma audio: 224.3 s. Billable characters: 0
+Saved archive.jsonl (20 lines), calls.csv and 3 transcript(s) to out\archive. Prisma audio: 226.7 s. Billable characters: 0
 ```
 
 **How to read a summary line:**
@@ -492,12 +492,12 @@ python archive_calls.py evaluate
 python3 archive_calls.py evaluate
 ```
 
-This takes about 3 minutes and costs about ₹5 (897 seconds of audio: the three calls, four times). **You should see:**
+This takes about 3 minutes and costs about ₹5 (907 seconds of audio: the three calls, four times). **You should see:**
 
 ```text
 Measuring 3 call(s) under 4 setting(s): plain, denoise, keyterms, both
   call_01.wav     51.7 s  stereo: agent left, customer right
-  call_02.wav     40.2 s  stereo: agent left, customer right
+  call_02.wav     41.4 s  stereo: agent left, customer right
   call_03.wav     40.4 s  mono: Prisma tells the voices apart
   ...
   Waiting for 20 Prisma job(s)...
@@ -507,7 +507,7 @@ Measuring 3 call(s) under 4 setting(s): plain, denoise, keyterms, both
   denoise     4.2%   17/18      4/4       1/1      6/6
   keyterms    5.2%   17/18      4/4       1/1      6/6
   both        4.2%   17/18      4/4       1/1      6/6
-Lowest word error rate: denoise. Saved accuracy.md and accuracy.json to out\eval. Prisma audio: 897.1 s. Billable characters: 0
+Lowest word error rate: denoise. Saved accuracy.md and accuracy.json to out\eval. Prisma audio: 906.8 s. Billable characters: 0
 ```
 
 **How to read the table:**
@@ -530,11 +530,11 @@ Lowest word error rate: denoise. Saved accuracy.md and accuracy.json to out\eval
 | call_03 | 8.8% | 6.6% | 8.8% | 6.6% |
 ```
 
-**What this run shows.** Noise clean-up lowered the word error rate from 5.2% to 4.2%, most on the hissy mono call 3 (8.8% to 6.6%) and the street-noise call 1 (6.4% to 5.5%). Keyterms made no difference here, because the sample voices say every term clearly. The one term missed under every setting is the branch name बाणेर, which Prisma writes as बानेर. Amounts, the account number and every personal detail were right under every setting. Most of the remaining "errors" are not mishearings: they are English words written in Hindi script ("चार्ज" for "charge") and spelling variants (बताइये for बताइए). Your own calls will score differently, so run this on a labelled handful of them ([how](#measure-accuracy-on-your-own-calls)).
+**What this run shows.** Noise clean-up lowered the word error rate from 5.2% to 4.2%, most on the hissy mono call 3 (8.8% to 6.6%) and the street-noise call 1 (6.4% to 5.5%). Keyterms made no difference here, because the sample voices say every term clearly. The one term missed under every setting is the branch name बाणेर, which Prisma writes as बानेर. Amounts, the account number and every personal detail were right under every setting. Most of the remaining "errors" are not mishearings: they are English words written in Hindi script ("चार्ज" for "charge") and spelling variants (बताइये for बताइए). Scores change a little from run to run, and another setting can come out best. Your own calls will score differently too, so run this on a labelled handful of them ([how](#measure-accuracy-on-your-own-calls)).
 
 ### Step 8 (optional): Make the sample calls again
 
-You only need this if you change [sample_calls.json](sample_calls.json). Timbre 3 speaks every line, the program places the agent and the customer on a phone-quality timeline and adds the background noise, and it costs about ₹2.94 (1,633 characters). Save them to a new folder, so the recordings that come with this cookbook in `sample_calls/` stay as they are.
+You only need this if you change [sample_calls.json](sample_calls.json). Timbre 3 speaks every line, the program places the agent and the customer on a phone-quality timeline and adds the background noise, and it costs about ₹2.94 (1,635 characters). Save them to a new folder, so the recordings that come with this cookbook in `sample_calls/` stay as they are.
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -561,7 +561,7 @@ python3 archive_calls.py make-sample --out out/sample_calls
   -> call_01.wav  51.7 s, 8 kHz stereo: left agent, right customer, street noise at 8 dB on customer
   ...
   -> call_03.wav  40.4 s, 8 kHz mono: both people on one channel, hiss noise at 14 dB on both
-Saved 3 calls to out\sample_calls. Billable characters: 1633
+Saved 3 calls to out\sample_calls. Billable characters: 1635
 ```
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_calls is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
@@ -771,22 +771,26 @@ Masking uses plain rules, so you can predict exactly what it does:
 | 10 digits starting with 6, 7, 8 or 9 | `[PHONE]` | |
 | 6 digits just after "पिन कोड" or "pin code" | `[PINCODE]` | |
 | 4 to 8 digits soon after "OTP" or "ओटीपी" | `[OTP]` | Also when one speaker asks for the OTP and the other only says the digits, even after a pause like "एक मिनट", or in two halves. English digits written in Hindi script ("फोर सेवन वन नाइन") count too. A warning ("OTP किसी को मत बताइए") is not a question, and once the OTP was given, later bills and dates stay readable. |
+| 4 to 6 digits with "PIN" or "पिन" (UPI, ATM or mPIN), or 3 or 4 digits with "CVV" or "सीवीवी", in the same sentence | `[OTP]` | Before the number, or right after it ("4829 is my UPI PIN"). An amount such as "PIN से 5000 निकाले" stays readable. |
 | 4 or 5 digits said just after a question about an account, card or phone number | `[NUMBER]` | Half a number is still part of it. |
 | 12 digits, not after "account" | `[AADHAAR]` | |
-| A PAN like `ABCDE1234F`, or an email address | `[PAN]`, `[EMAIL]` | Spaced-out or spoken ones count too: "ABCDE 1234 F", "ए बी सी डी ई एक दो तीन चार एफ", "sunita @ gmail.com", "sunita dot d at the rate gmail dot com", "सुनीता एट द रेट जीमेल डॉट कॉम". |
+| A PAN like `ABCDE1234F`, or an email address | `[PAN]`, `[EMAIL]` | Spaced-out or spoken ones count too: "ABCDE 1234 F", "ए बी सी डी ई एक दो तीन चार एफ", "sunita @ example.com", "sunita dot d at the rate example dot com", "सुनीता एट द रेट एग्ज़ाम्पल डॉट कॉम". |
 | Any other number of 6 or more digits | `[NUMBER]` | Better masked than guessed. |
+| A number with a full stop or commas in the middle, such as "98765432. 10" or "98, 76, 54, 32, 10" | The same as the whole number | Prisma can write a pause as a full stop or a comma. The parts are put back together first. Commas are joined only when something names the number ("call me on", "नंबर", or the question before), so a list like "4500, 6000, 3000" stays as it was said. So does a count, a date or an amount after a full stop ("36 महीने", "5000 रुपये"). |
+| IFSC code, and passport, voter ID, driving licence and vehicle numbers | `[IFSC]`, `[PASSPORT]`, `[VOTER_ID]`, `[LICENCE]`, `[VEHICLE]` | Found when the caller names them ("पासपोर्ट नंबर ..."). IFSC codes and vehicle and licence numbers are also found by their shape. |
+| A password said after "password is" or "पासवर्ड है" | `[PASSWORD]` | Only if it has a digit or a sign in it. A password that is one plain word stays. |
 | A word listed in the call's `names` | `[NAME]` | Only the names you list. "Rohan's", "Mr.Kulkarni", "Kulkarni-ji", "सुनीताजी" and "Rameshbhai" (also -ben and -kumar) count too. |
 | An amount (a number followed by रुपये or rupees, or with हज़ार, लाख or thousand in it) | Kept as digits | Amounts are what auditors search for. "2.5 lakh", "साढ़े तीन लाख", "Rs.500" and "two point five lakh" are understood. Paise are left out of the amount but stay in the text. |
 
-**What it can't do:** turn a rough amount ("कुछ हज़ार", "2-3 lakh") into a figure, so it stays in the text and is not listed as an amount; mask every way a number can be split across a call (such as one digit per turn), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), a name you didn't list, a name spelled differently from your list, a number said in a language other than Hindi or English, or English tens written in Hindi script ("फोर्टी सेवन"). **Spot-check the transcripts** before you share the archive, and keep the raw recordings locked away.
+**What it can't do:** turn a rough amount ("कुछ हज़ार", "2-3 lakh") into a figure, so it stays in the text and is not listed as an amount; mask every way a number can be split across a call (such as one digit per turn), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), a name you didn't list, a name spelled differently from your list, a number said in a language other than Hindi or English, or English tens written in Hindi script ("फोर्टी सेवन"). Dates of birth, a password that is one plain word, and a passport or voter ID number that nobody names are left as they were said. **Spot-check the transcripts** before you share the archive, and keep the raw recordings locked away.
 
 ### Prisma tips for call recordings
 
 - **Split stereo calls rather than asking Prisma to tell the voices apart.** Each channel is transcribed on its own, so every line is labelled agent or customer with no guessing. It costs twice the audio, because both channels are billed for the whole call. On the mono call 3, Prisma's own speaker detection also got every turn right, so for mono recordings it is a good second choice.
-- **Turn on noise clean-up (`with_denoise`) for phone calls.** It lowered the word error rate on every noisy sample call and never made one worse. It adds processing time on Gnani's side, not cost.
+- **Turn on noise clean-up (`with_denoise`) for phone calls.** In the run above it lowered the word error rate on both of the noisiest sample calls. Results change a little from run to run, so check it on your own calls. It adds processing time on Gnani's side, not cost.
 - **Use keyterms for words Prisma can't guess**, like your branch names, product codes and customers' names. On clear speech they change little: बाणेर still came back as बानेर. Add the spelling Prisma uses (बानेर) as well, so searches find both.
 - **Expect English words in both scripts.** In `codemix`, Prisma wrote "charge" in English in one line and "चार्ज" in Hindi script in another, and "OTP" as "ओटीपी" once. Search for both spellings of the words that matter most.
-- **Hindi numbers come back as words, English ones as digits.** Prisma wrote "पच्चीस हज़ार" and the account number as Hindi words, but "1,20,000" and "9822014567" as digits. The program turns both into the same digits, so `search 25000` works either way.
+- **Hindi numbers come back as words, English ones as digits.** Prisma wrote "पच्चीस हज़ार" and the account number as Hindi words, but "1,20,000" and "9876543210" as digits. The program turns both into the same digits, so `search 25000` works either way.
 
 ## Use it in your bank's systems
 
@@ -1044,8 +1048,8 @@ Call recordings and their transcripts are customers' personal and financial data
 
 You pay for one thing when you archive, and Timbre 3 only for the sample:
 
-- **Prisma: the length of every file it hears.** The sample archive sent 224.3 s. Stereo calls count twice, once per side: 51.7 s and 40.2 s became 103.4 s and 80.4 s, plus 40.4 s for the mono call. The accuracy test sends everything once per setting, so 897.1 s for four settings.
-- **Timbre 3: only to make the sample calls.** 1,633 billable characters, once. You don't need it to run the included samples, or for your own calls.
+- **Prisma: the length of every file it hears.** The sample archive sent 226.7 s. Stereo calls count twice, once per side: 51.7 s and 41.4 s became 103.4 s and 82.8 s, plus 40.4 s for the mono call. The accuracy test sends everything once per setting, so 906.8 s for four settings.
+- **Timbre 3: only to make the sample calls.** 1,635 billable characters, once. You don't need it to run the included samples, or for your own calls.
 
 Finding numbers, masking and searching happen on your computer and cost nothing.
 
@@ -1056,7 +1060,7 @@ The rates:
 | Prisma (`prisma-v3.0`, Batch) | Hearing the calls | ₹20 per hour of audio (about ₹0.33 a minute) |
 | Timbre 3 (`timbre-v3.0`) | Voicing the sample calls | ₹18 per 10,000 characters (₹1.80 per 1,000) |
 
-At these rates, archiving the sample calls is about ₹1.25, the accuracy test about ₹4.98, and `make-sample` about ₹2.94. A month of 1,000 stereo calls of 4 minutes each is 8,000 minutes of channel audio, about ₹2,670. If your recorder saves mono, it is half that, but Prisma then has to tell the voices apart.
+At these rates, archiving the sample calls is about ₹1.26, the accuracy test about ₹5.04, and `make-sample` about ₹2.94. A month of 1,000 stereo calls of 4 minutes each is 8,000 minutes of channel audio, about ₹2,670. If your recorder saves mono, it is half that, but Prisma then has to tell the voices apart.
 
 [Step 4](#step-4-test-it-for-free) tells you the seconds of audio before you spend anything.
 
@@ -1492,6 +1496,24 @@ def piece_value(words: list[tuple]) -> tuple[str, bool]:
     return out, False
 
 
+def separate_amounts(words: list[tuple]) -> list[list[tuple]]:
+    """'four thousand five hundred six thousand and three thousand' is 4500, 6000 and 3000: a second "thousand" starts a new number."""
+    out, current = [], []
+    for w in words:
+        if w[0] == "mult":
+            big = [i for i, x in enumerate(current) if x[0] == "mult" and x[1] >= 1000]
+            again = (any(current[i][1] <= w[1] for i in big) if w[1] >= 1000
+                     else any(x[0] == "mult" for x in current[big[-1] + 1 if big else 0:]))
+            start = len(current)
+            while start and current[start - 1][0] in ("unit", "digits", "frac", "half", "and"):
+                start -= 1
+            if again and 0 < start < len(current):
+                out.append(current[:start])
+                current = current[start:]
+        current.append(w)
+    return [*out, current]
+
+
 def ends_run(word: dict, nxt: dict) -> bool:
     """A full stop ends a number. A comma does too, except between single digits read out one by one."""
     if word["decimal"] or nxt["decimal"]:
@@ -1513,7 +1535,7 @@ GROUPED_RE = re.compile(r"₹?\d{1,3}(?:,\d{2,3})+(?:/-)?")  # 1,20,000: commas 
 
 
 def join_split_digits(text: str) -> str:
-    """'98220-14567' and '982201। 4567' become one number, so a mobile, Aadhaar or card number is still recognised.
+    """'98765-43210' and '987654। 3210' become one number, so a mobile, Aadhaar or card number is still recognised.
 
     Only lengths those numbers have are joined, so two amounts said one after the other stay apart."""
     def join(match) -> str:
@@ -1522,6 +1544,11 @@ def join_split_digits(text: str) -> str:
             return match[0]
         if re.search(r"[.।,]", match[0]) and all(g.endswith("00") for g in re.findall(r"\d+", match[0])):
             return match[0]  # "60000, 50000" is two amounts
+        if re.match(r"[1-9]\d*0000[.।,]", match[0]):
+            return match[0]  # "750000, 1250" too
+        if "," in match[0] and (all(re.fullmatch(r"(?:19|20)\d\d", g) for g in re.findall(r"\d+", match[0]))
+                                or any(MONEY_LIST.match(bare(w)) for w in text[:match.start()].split()[-3:])):
+            return match[0]  # "2019, 2020, 2021", or "किस्तें 4520, 6035, 3010"
         whole = ((len(digits) == 10 and digits[0] in "6789" and min(sizes) >= (4 if re.search(r"[.।,]", match[0]) else 2))
                  or (len(digits) in (12, 16) and min(sizes) >= 4) or ("-" in match[0] and len(digits) >= 9)
                  or ("-" in match[0] and 4 <= len(digits) <= 8 and re.search(r"otp|ओटीपी", text[:match.start()], re.I)))
@@ -1585,15 +1612,19 @@ def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[di
         for w in run:  # 'दो पच्चीस हज़ार' is two numbers: a unit straight after a unit starts a new one
             if (has_mult and current and w[0] in ("unit", "digits") and current[-1][0] in ("unit", "digits")
                     and not is_compound(current[-1], w)
-                    # 'पाँच हज़ार 9822014567': an amount, then a phone number
+                    # 'पाँच हज़ार 9876543210': an amount, then a phone number
                     or has_mult and current and w[0] == "digits" and len(re.sub(r"\D", "", w[3])) >= 9):
                 pieces.append(current)
                 current = []
             current.append(w)
         pieces.append(current)
+        pieces = [part for piece in pieces for part in separate_amounts(piece)]
         before = parsed[i - 1]["key"] if i > 0 else ""
         after = parsed[j + 1]["key"] if j + 1 < len(parsed) else ""
         for n, piece in enumerate(pieces):
+            if n and piece[0][0] == "and":
+                words_out.append(piece[0][3])
+                piece = piece[1:]
             if any(w[0] in ("half", "frac") for w in piece) and not any(w[0] == "mult" for w in piece):
                 words_out.extend(w[3] for w in piece)  # 'पौने बारह बजे' is a time: leave it as it was said
                 continue
@@ -1604,7 +1635,7 @@ def to_digits(text: str, every_number: bool = False) -> tuple[list[str], list[di
             money = ((n == len(pieces) - 1 and after in CURRENCY)
                      or (n == 0 and (before in CURRENCY or before == "₹" or parsed[i]["core"].startswith("₹"))))
             if money and not multiplied and len(digits) >= 9 and not GROUPED_RE.fullmatch(piece[0][3]):
-                money = False  # nobody says a nine-digit amount digit by digit: "5000 रुपये 98220..." is a phone number
+                money = False  # nobody says a nine-digit amount digit by digit: "5000 रुपये 98765..." is a phone number
             single_small = len(piece) == 1 and piece[0][0] == "unit" and piece[0][1] < 10
             if single_small and not money and not every_number:
                 words_out.append(piece[0][3])
@@ -1625,7 +1656,7 @@ ACCOUNT_WORDS = {fold(w) for w in ("account", "acount", "a/c", "खाता", "
 OTP_WORDS = {fold(w) for w in ("otp", "ओटीपी")}
 PAN_RE = re.compile(r"[a-z]{5}\d{4}[a-z]")
 EMAIL_RE = re.compile(r"[^@\s]*@[^@\s]*")
-# Transcripts often space an email out or spell it: "sunita @ gmail.com", "sunita at the rate gmail dot com".
+# Transcripts often space an email out or spell it: "sunita @ example.com", "sunita at the rate example dot com".
 SPACED_EMAIL_RE = re.compile(r"(?<![\w.+-])([\w.+-]+) ?(?:@|at the rate) ?([\w-]+)((?: ?(?:\.|dot) ?(?:com|in|co|org|net|edu|gov|io))+)(?![\w])",
                              re.IGNORECASE)
 PINCODE_WORDS = {fold(w) for w in ("कोड", "code", "pincode", "पिनकोड")}
@@ -1678,7 +1709,7 @@ def said_digits(word: str) -> str:
 
 # --- how people say an email, a PAN or a code ---
 
-# An email read out: "anita dot sharma at the rate gmail dot com", "राकेश डॉट वर्मा एट द रेट जीमेल डॉट कॉम".
+# An email read out: "anita dot sharma at the rate example dot com", "राकेश डॉट वर्मा एट द रेट एग्ज़ाम्पल डॉट कॉम".
 # Every repeat below is limited, and a word never contains the signs that join words, so odd text can't slow the search down.
 WORD = r"[^\s@।,.?!;:()\[\]\"'’|/_-]+"
 DOT = r"(?:dot|डॉट|डाट|डौट|डोट)"
@@ -1689,7 +1720,7 @@ MAILBOX = r"(?:gmail|yahoo|hotmail|outlook|rediffmail|जीमेल|जी\s?�
 AT_SITE_RE = re.compile(r"\s{1,3}(?:(?:the|द|दि|दी|डी)\s|rate|रेट|" + MAILBOX + "|" + WORD + r"\s{1,3}" + DOT + r"\s)", re.I)  # "एट" is "at" before these
 EMAIL_SHAPE_RE = re.compile(r"(?<![^\s(\"'])(?P<local>" + WORD + "(?:" + JOIN + WORD + r"){0,8})(?:\s{1,3}(?P<rate>" + AT_RATE + r")\s{1,3}|\s{0,3}(?P<sign>@)\s{0,3}"
                             r"|\s{1,3}(?:at|एट|ऐट)\s{1,3})(?P<site>(?:" + MAILBOX + "|" + WORD + ")(?:" + JOIN + WORD + r"){0,6})(?=[\s।,.?!;:)\"']|$)", re.I)
-# Half an email, when the turn before asked for one: "anita dot sharma", then "at the rate gmail dot com".
+# Half an email, when the turn before asked for one: "anita dot sharma", then "at the rate example dot com".
 HALF_EMAIL_RE = re.compile(r"(?<!\S)(?:(?:" + AT_RATE + r"|at|एट|ऐट|" + WORD + r")\s{1,3})?" + MAILBOX + "(?:" + JOIN + WORD + r"){0,6}(?!\w)"
                            r"|(?<!\S)" + WORD + r"(?:(?:_|\.(?=[A-Za-z]{2})|\s{1,3}(?:" + DOT + r"|underscore|अंडरस्कोर)\s{1,3})" + WORD + "){1,8}", re.I)
 EMAIL_CUE_RE = re.compile(r"(?:e-?mail|ईमेल|ई-मेल|मेल आईडी|mail id)(?:\s(?:id|address|आईडी|आइडी|एड्रेस))?(?:\s(?:is|है))?[\s:,]{1,3}(?!(?:is|है|id|address|आईडी)\s)"
@@ -1744,14 +1775,14 @@ def loan_digits(text: str, asked: str = "", least: int = 4) -> str:
     return "".join(out) + text[pos:]
 
 
-# Words that come before an email but are not part of it: "जी लिखिए राहुल सिंह एट जीमेल डॉट कॉम"
+# Words that come before an email but are not part of it: "जी लिखिए राहुल सिंह एट एग्ज़ाम्पल डॉट कॉम"
 NOT_IN_EMAIL = set("to on is at it its it's the a my your his id mail email e-mail address write contact send sent mailed and or for from please sure yes yeah ok okay "
                    "so hello hi sir madam इस को का की के पर से है हैं मेरा मेरी आपका आपकी उनका उनकी ईमेल ई-मेल मेल आईडी आइडी एड्रेस और या तो लिखिए लिखो भेजिए भेज भेजो दीजिए मुझे मैं "
                    "जी हाँ हां ओके ठीक अच्छा सर मैडम नोट कीजिए ये यह वो वह हैलो नमस्ते".split())
 
 
 def email_start(text: str, start: int, asked: str) -> int:
-    """Where a spoken email really begins: 'rahul dot singh 92 at gmail dot com' begins at rahul, not at 92."""
+    """Where a spoken email really begins: 'rahul dot singh 92 at example dot com' begins at rahul, not at 92."""
     def is_digits(word: str) -> bool:
         return bool(word.isdigit() or said_digits(word.lower()) or loan_digit(word))
     for _ in range(12):  # back over digits, and over a word with "dot" or "underscore" after it
@@ -1765,10 +1796,10 @@ def email_start(text: str, start: int, asked: str) -> int:
         if not back:
             break
         start -= len(back[0])
-    cue = EMAIL_CUE_RE.search(text[max(0, start - 120):start])  # "my email is anita sharma at gmail dot com": the whole of it
+    cue = EMAIL_CUE_RE.search(text[max(0, start - 120):start])  # "my email is anita sharma at example dot com": the whole of it
     if cue:
         return start - len(cue[1])
-    # "राहुल सिंह एट जीमेल डॉट कॉम": the words before it too, if an email was asked for or they are all the turn says
+    # "राहुल सिंह एट एग्ज़ाम्पल डॉट कॉम": the words before it too, if an email was asked for or they are all the turn says
     clause = re.split(r"[।,.?!;:]", text[max(0, start - 200):start])[-1]
     said = list(re.finditer(r"\S+", clause))
     words = [w[0].lower() for w in said]
@@ -1800,7 +1831,7 @@ def spoken_emails(text: str, asked: str = "") -> list[tuple[int, int]]:
         if not good:
             pos = m.start("site")
             continue
-        tight = m["sign"] and text[m.start("sign") - 1] != " "  # "sure anita@gmail.com": "sure" is not part of it
+        tight = m["sign"] and text[m.start("sign") - 1] != " "  # "sure anita@example.com": "sure" is not part of it
         found.append((m.start() if tight else email_start(text, m.start(), asked), m.end()))
         pos = m.end()
     return found
@@ -1961,6 +1992,36 @@ def near(words: list[str], index: int, vocabulary: set[str], span: int = 8) -> b
     return any(fold(w.strip(PUNCT)) in vocabulary for w in words[max(0, index - span):index])
 
 
+PIN_WORDS = {fold(w) for w in ("pin", "mpin", "m-pin", "पिन", "एमपिन")}
+CVV_WORDS = {fold(w) for w in ("cvv", "cvv2", "cvc", "सीवीवी")}
+# May stand between a number and what it is: "4829 is my UPI PIN", "4719 मेरा ओटीपी है"
+SECRET_FILLERS = {fold(w) for w in ("is", "was", "my", "the", "your", "upi", "atm", "card", "debit", "मेरा", "मेरी", "आपका", "यह", "ये", "वो", "ही", "तो", "यूपीआई", "एटीएम", "कार्ड", "का", "की")}
+
+
+def is_secret(digits: str, words: list[str], index: int) -> bool:
+    """A PIN of 4 to 6 digits or a CVV of 3 or 4, named in the same sentence before the number or right after it."""
+    def fits(at: int) -> bool:
+        key, following = fold(words[at].strip(PUNCT)), fold(words[at + 1].strip(PUNCT)) if at + 1 < len(words) else ""
+        return (key in CVV_WORDS and len(digits) in (3, 4) or key in PIN_WORDS and following not in ("code", "कोड") and 4 <= len(digits) <= 6
+                or key in OTP_WORDS and 4 <= len(digits) <= 8)
+    after = words[index + 1].strip(PUNCT) if index + 1 < len(words) else ""
+    if digits.endswith("000") and after not in ("", "है", "था", "hai", "is", "was") or re.fullmatch(r"(?:19|20)\d\d", digits) and after in ("में", "से", "in"):
+        return False  # "PIN से 5000 निकाले", "PIN 2019 में बदला"
+    for at in range(index - 1, max(-1, index - 9), -1):
+        if set(words[at][-1:]) & SENTENCE_END:
+            break
+        if fits(at):
+            return True
+    for at in range(index + 1, min(len(words), index + 6)):
+        if set(words[at - 1][-1:]) & SENTENCE_END:
+            break
+        if fits(at):
+            return True
+        if fold(words[at].strip(PUNCT)) not in SECRET_FILLERS:
+            break
+    return False
+
+
 def mask_kind(digits: str, words: list[str], index: int, asked: str = "") -> str | None:
     """Which kind of personal number this is, or None for a number that can stay.
 
@@ -1969,12 +2030,13 @@ def mask_kind(digits: str, words: list[str], index: int, asked: str = "") -> str
     after = words[index + 1] if index + 1 < len(words) else ""
     year = re.fullmatch(r"(?:19|20)\d\d", digits) and after in ("में", "से", "साल", "के")
     otp_said = near(words, index, OTP_WORDS, 6)
+    secret = is_secret(digits, words, index)
     if not digits.endswith("000") and not year:
         before = asked.split()[-12:]
         words, index = before + words, index + len(before)
     if len(digits) == 6 and near(words, index, PINCODE_WORDS, 3):
         return "PINCODE"
-    if (kind == "OTP" or otp_said) and len(digits) <= 8 and (kind or len(digits) >= 4):
+    if secret or (kind == "OTP" or otp_said) and len(digits) <= 8 and (kind or len(digits) >= 4):
         return "OTP"
     if len(digits) >= 9 and near(words, index, ACCOUNT_WORDS):
         return "ACCOUNT"
@@ -1989,10 +2051,214 @@ def mask_kind(digits: str, words: list[str], index: int, asked: str = "") -> str
     return None
 
 
+CARD_WORDS = {fold(w) for w in ("card", "कार्ड")}
+AADHAAR_WORDS = {fold(w) for w in ("aadhaar", "aadhar", "adhaar", "adhar", "आधार")}
+NUMBER_WORDS_BEFORE = CARD_WORDS | AADHAAR_WORDS | ACCOUNT_WORDS | {fold(w) for w in (
+    "number", "नंबर", "नम्बर", "phone", "फोन", "फ़ोन", "mobile", "मोबाइल", "call", "कॉल", "whatsapp", "व्हाट्सएप")}
+# After a number these show it is a count, a date or money: "[NUMBER]. 36 महीने", "10 तारीख"
+COUNT_AFTER = re.compile(r"(?:₹|/-|%|रुप|रूप|rupee|rs$|हज़ार|हजार|लाख|करोड़|hundred|thousand|lakh|crore|percent|प्रतिशत|परसेंट|बजे|मिनट|minute|घंट|hour|"
+                         r"दिन|days?$|हफ्त|हफ़्त|week|महीन|month|साल|year|तारीख|लोग|people|बार$|times?$|किस्त|emis?$|चेक|cheque|am$|pm$|"
+                         r"जनवरी|फरवरी|फ़रवरी|मार्च|अप्रैल|मई$|जून$|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर|"
+                         r"january|february|march$|april|may$|june|july|august|september|october|november|december)", re.I)
+CALL_WORDS = {fold(w) for w in ("call", "कॉल", "phone", "फोन", "फ़ोन", "whatsapp", "व्हाट्सएप", "number", "नंबर")}
+MONEY_LIST = re.compile(r"(?:किस्त|emis?$|amounts?$|bills?$|payments?$|cheques?$|चेक|रकम|instal)", re.I)
+LIST_BEFORE = re.compile(r"(?:marks?|scores?|rates?|prices?|ages?|temperature|sugar|अंक|रेट|दाम|भाव|उम्र|शुगर)$", re.I)
+
+
+def one_listed(pieces: list[str], words: list[str], start: int, rest: list[str], asked: bool) -> bool:
+    """Whether numbers with only commas between them are one private number: 'call me on 98, 76, 54, 32, 10'.
+
+    Commas also separate ordinary numbers, as in "4500, 6000, 3000", so this needs a word or a question that names the number."""
+    digits, first, before = "".join(pieces), pieces[0], [bare(w) for w in words[max(0, start - 3):start]]
+    if COUNT_AFTER.match(rest[0] if rest else "") or any(LIST_BEFORE.match(w) or PLAIN_BEFORE.fullmatch(w) or MONEY_LIST.match(w) for w in before):
+        return False
+    if all(p.endswith("00") for p in pieces) or all(re.fullmatch(r"(?:19|20)\d\d", p) for p in pieces) or first.endswith("000"):
+        return False
+    if len(digits) in (4, 6) and max(map(len, pieces)) <= 4 and near(words, start, OTP_WORDS | PIN_WORDS, 6):
+        return True
+    if any(len(p) == 10 and p[0] in "6789" or len(p) >= 12 for p in pieces) and not near(words, start, CARD_WORDS | AADHAAR_WORDS) \
+            and not (asked and not rest and len(digits) > 12):  # "5010, 0234, 5678, 91" and nothing more, after "account number?"
+        return False
+    titled = near(words, start, NUMBER_WORDS_BEFORE - ACCOUNT_WORDS, 6)
+    named = asked or titled or any(fold(w) in CALL_WORDS for w in rest[:3])
+    if len(digits) == 10 and digits[0] in "6789" and (named or len(first) >= 7):
+        return True
+    if len(digits) == 12 and digits[0] in "23456789" or len(digits) == 16 and digits[0] in "23456" or len(digits) == 15 and digits[:2] in ("34", "37"):
+        return named or len(first) >= 7
+    if 9 <= len(digits) <= 19 and (asked and not rest or near(words, start, ACCOUNT_WORDS)) and (titled or asked or len(first) >= 7):
+        return True
+    return named and len(first) >= 6 and min(map(len, pieces)) >= 2 and not pieces[-1].endswith("00")
+
+
+def one_number(pieces: list[str], words: list[str], start: int, after: str) -> bool:
+    """Whether numbers with a full stop between them are one private number: 'card number 3782822463. 10005'."""
+    digits, first, last = "".join(pieces), pieces[0], pieces[-1]
+    if COUNT_AFTER.match(after) or any(LIST_BEFORE.match(bare(w)) for w in words[max(0, start - 3):start]):
+        return False
+    if len(digits) in (4, 6) and max(map(len, pieces)) <= 4 and (
+            near(words, start, OTP_WORDS, 6) or not first.endswith("000") and near(words, start, PIN_WORDS, 6)
+            or len(digits) == 6 and near(words, start, PINCODE_WORDS, 3)):
+        return True
+    named = near(words, start, NUMBER_WORDS_BEFORE)
+    if first.endswith("000") and not named or all(p.endswith("00") for p in pieces) and (not named or last.endswith("000")):
+        return False  # "60000. 50000" is two amounts
+    card = len(digits) == 16 and digits[0] in "23456" or len(digits) == 15 and digits[:2] in ("34", "37")
+    aadhaar = len(digits) == 12 and digits[0] in "23456789"
+    if card and near(words, start, CARD_WORDS) or aadhaar and near(words, start, AADHAAR_WORDS):
+        return True
+    ends = after in ("", "है", "hai")
+    sure = min(map(len, pieces)) >= 2 and (ends or not re.fullmatch(r"(?:19|20)\d\d", last))  # not "... 501002345678. 2019 में खोला"
+    if sure and 9 <= len(digits) <= 19 and near(words, start, ACCOUNT_WORDS) and (
+            len(first) < 9 or ends or not last.endswith("00")):  # not "... 501002345678. 2500 कटे"
+        return True
+    if any(len(p) == 10 and p[0] in "6789" or len(p) >= 12 for p in pieces):
+        return False  # one of them is a whole number already
+    if card or aadhaar or len(digits) == 10 and digits[0] in "6789":
+        return True
+    # A digit was missed, so the length fits nothing. The first part is masked, so the rest must be too.
+    return sure and len(first) >= 6 and not last.endswith("00") and not any(PLAIN_BEFORE.fullmatch(bare(w)) for w in words[max(0, start - 3):start])
+
+
+def join_stopped(words: list[str], numbers: list[dict], asked: str = "") -> tuple[list[str], list[dict]]:
+    """Prisma writes a pause in a long number as a full stop or a comma: '98765432. 10'. Such parts become one number again."""
+    asked_number = bool(asked_kinds(asked)[0])
+    said = {n["index"]: "" if n["amount"] else n["digits"] for n in numbers}
+    digits_at = [said[i] if i in said else d if len(d := said_digits(bare(w))) == 1 else "" for i, w in enumerate(words)]
+    out, found, i = [], [], 0
+    by_index = {n["index"]: n for n in numbers}
+    while i < len(words):
+        end = i
+        while digits_at[i] and end + 1 < len(words) and digits_at[end + 1] and len("".join(digits_at[i:end + 2])) <= 19:
+            end += 1
+        while end > i:  # the longest run that is one number
+            pieces, rest = digits_at[i:end + 1], [bare(w) for w in words[end + 1:end + 5]]
+            if any(set(w[-1:]) & set(".।…") for w in words[i:end]):
+                if one_number(pieces, words, i, rest[0] if rest else ""):
+                    break
+            elif any(set(w[-1:]) & set(",?") for w in words[i:end]) and one_listed(pieces, words, i, rest, asked_number):
+                break
+            end -= 1
+        if end > i:
+            digits = "".join(digits_at[i:end + 1])
+            found.append({"index": len(out), "digits": digits, "amount": False})
+            out.append(digits + words[end][len(words[end].rstrip(PUNCT)):])
+        else:
+            if i in by_index:
+                found.append({**by_index[i], "index": len(out)})
+            out.append(words[i])
+        i = end + 1
+    return out, found
+
+
+# --- identity codes and passwords: "IFSC SBIN0001234", "पासपोर्ट नंबर एम एक दो तीन ...", "my password is Ramesh@123" ---
+
+_STATES = "AN|AP|AR|AS|BH|BR|CG|CH|DD|DL|DN|GA|GJ|HP|HR|JH|JK|KA|KL|LA|LD|MH|ML|MN|MP|MZ|NL|OD|OR|PB|PY|RJ|SK|TN|TR|TS|UK|UP|WB"
+_ID_SHAPES = [  # recognisable with no word around them
+    ("IFSC", re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")),
+    ("LICENCE", re.compile(rf"\b(?:{_STATES})[ -]?\d{{2}}[ -]?(?:19|20)\d{{2}}[ -]?\d{{7}}\b")),
+    ("VEHICLE", re.compile(rf"\b(?:{_STATES})[ -]?\d{{1,2}}[ -]?[A-Z]{{1,3}}[ -]?\d{{4}}\b")),
+]
+_ID_LABELS = [  # (kind, what the code looks like, the words that name it)
+    ("IFSC", re.compile(r"[A-Z]{4}[0O][A-Z0-9]{6}|[A-Z]{0,4}\d{5,7}"), r"\bifsc\b|आई ?एफ ?एस ?सी"),
+    ("PASSPORT", re.compile(r"[A-Z]?\d{6,8}"), r"\bpassport\b|पासपोर्ट"),
+    ("VOTER_ID", re.compile(r"[A-Z]{2,3}\d{6,8}"), r"\bvoter\b|\bepic\b|वोटर|मतदाता"),
+    ("LICENCE", re.compile(rf"(?:{_STATES})\d{{9,15}}"), r"\blicen[cs]e\b|लाइसेंस"),
+    ("VEHICLE", re.compile(rf"(?:{_STATES})\d{{1,2}}[A-Z]{{0,3}}\d{{3,4}}"), r"\b(?:vehicle|car|bike|scooter)\b|गाड़ी|गाड़ी|बाइक|वाहन|स्कूटर"),
+]
+_ID_FILLERS = set("code number no id card is my the its it's it this and कोड नंबर नम्बर आईडी आइडी कार्ड है हैं मेरा मेरी मेरे का की ये यह".split())
+_PASSWORD = re.compile(r"(?:\bpassword\b|पासवर्ड)", re.I)
+_PASSWORD_SAID = re.compile(r"\s*(?:is\b|है(?!\S)|:)\s*(?:है(?!\S)|:)?\s*", re.I)
+_NOT_A_PASSWORD = set("""not wrong incorrect right correct same weak strong expired locked blocked working reset sent required needed invalid old new
+    being getting given asked asking showing coming your my the a an to in on at least minimum maximum too very only also still already never always
+    गलत ग़लत सही नहीं क्या भूल बदल बदलना वही पुराना नया कैसे कब कम""".split())
+
+
+def _id_part(word: str) -> str | None:
+    """The characters one word of a code stands for: 'एम' -> 'M', 'सात' -> '7', 'AB1234' -> itself. None for any other word."""
+    core = word.strip("।,.?!;:()\"'")
+    if core in LETTER_NAMES:
+        return LETTER_NAMES[core]
+    if said_digits(core.lower()):
+        return said_digits(core.lower())
+    if re.search(r"[^-][-/][^-]", core) and not re.fullmatch(r"[A-Za-z0-9/-]+", core):  # "M-एक"
+        parts = [_id_part(p) for p in re.split(r"[-/]", core) if p]
+        return None if None in parts else "".join(parts)
+    if re.fullmatch(r"[A-Z]{1,5}|(?=[A-Za-z/-]*\d)[A-Za-z0-9/-]{2,17}", core):
+        return re.sub(r"[/-]", "", core)
+    return None
+
+
+def private_ids(text: str) -> list[tuple[str, int, int]]:
+    """(kind, start, end) of IFSC, passport, voter ID, licence and vehicle numbers, and of passwords."""
+    found = [(kind, m.start(), m.end()) for kind, shape in _ID_SHAPES for m in shape.finditer(text)]
+    words = [(m.group(), m.start(), m.end()) for m in re.finditer(r"\S+", text)]
+    for kind, looks, label in _ID_LABELS:
+        for m in re.finditer(label, text, re.I):
+            i = next((n for n, w in enumerate(words) if w[1] >= m.end()), len(words))
+            skipped = 0
+            while i < len(words) and skipped < 5 and (words[i][0].strip("।,.?!;:").lower() in _ID_FILLERS or not words[i][0].strip("।,.?!;:-")):
+                i, skipped = i + 1, skipped + 1
+            code, end, best = "", i, None
+            while end < len(words) and (part := _id_part(words[end][0])) is not None and len(code + part) <= 17:
+                code, end = code + part, end + 1
+                if looks.fullmatch(code.upper()):
+                    best = end
+                if words[end - 1][0][-1] in "।?!":
+                    break
+            if best:
+                last = words[best - 1][0]
+                found.append((kind, words[i][1], words[best - 1][1] + len(last.rstrip("।,.?!;:()\"'"))))
+    for m in _PASSWORD.finditer(text):
+        said = _PASSWORD_SAID.match(text, m.end())
+        if not said and not text[m.end():m.end() + 1].isspace():  # "password.", "passwords"
+            continue
+        start = said.end() if said else m.end() + len(text[m.end():]) - len(text[m.end():].lstrip())
+        parts = [(w.group(), w.start(), w.end()) for w in re.finditer(r"\S+", text[start:start + 120])]
+        end = 0
+        for word, _, stop in parts[:10 if said else 1]:
+            core = word.strip("।,.?!;:\"'").lower()
+            if core in ("है", "हैं", "and", "और", "but", "लेकिन", "पर", "for", "please", "प्लीज़") or not end and core in _NOT_A_PASSWORD:
+                break
+            end = stop
+            if word[-1] in "।,?!." and len(word) > 1:
+                break
+        value = text[start:start + end].rstrip("।,?!.")
+        joined = "".join(said_digits(w.strip(",.").lower()) or w for w in value.split())
+        digits, letters = sum(c.isdigit() for c in joined), re.search(r"[^\W\d_]", joined)
+        strong = re.search(r"\S[@#$*_&!]\S?|\bat the rate\b|एट द रेट|\bhash\b|हैश|underscore|अंडरस्कोर", value, re.I)
+        mixed = any(re.search(r"\d", w) and re.search(r"[^\W\d_]", w) for w in value.split())
+        if value and (strong or mixed or said and digits >= 3 and (letters or len(value.split()) <= 8)):
+            found.append(("PASSWORD", start, start + len(value)))
+    found.sort(key=lambda f: (f[1], -f[2]))
+    out = []
+    for kind, a, b in found:
+        if out and a < out[-1][2]:
+            if b > out[-1][2]:  # two rules met: hide both
+                out[-1] = (out[-1][0], out[-1][1], b)
+            continue
+        out.append((kind, a, b))
+    return out
+
+
+DOTTED_PHONE_RE = re.compile(r"(?<![\d.])([6-9]\d{2,4})\.(\d{3})\.?(\d{2,4})(?![\d.]*\d)(?<=\d\d)")  # "9876.543.210"
+# "loan account number LN00452187": without its letters it is masked like any long number
+LOAN_CODE_RE = re.compile(r"((?:\b(?:account|loan)\b|खाता|खाते|अकाउंट|लोन)(?:\s+(?:account|number|no\.?|id|is|अकाउंट|खाता|नंबर|संख्या|आईडी|है)){0,4}\s+)[A-Z]{1,5}-?(\d{6,})\b", re.I)
+# "ramesh at the rate okaxis": a UPI ID said aloud becomes ramesh@okaxis, and is masked like an email
+UPI_SAID_RE = re.compile(r"(?<!\S)(" + WORD + r")\s+(at the rate|at|एट द रेट|ऐट द रेट|एट दी रेट|एट|ऐट)\s+"
+                         r"((?:ok ?(?:axis|sbi|icici|hdfc ?bank)|ybl|ibl|axl|paytm|upi|ओके ?एक्सिस|ओके ?एसबीआई|पेटीएम|वाईबीएल))(?!\w)", re.I)
+
+
 def process_turn(text: str, names: set[str], asked: str = "") -> dict:
     """Digits for numbers, then amounts, account numbers and masking. Nothing leaves your computer."""
-    words, numbers = to_digits(join_split_digits(join_pan(loan_digits(join_emails(text, asked), asked))))
-    amounts, accounts, masked = [], [], []
+    text = re.sub(r"(?<!\S)सी[. ]?वी[. ]?वी(?!\S)", "सीवीवी", re.sub(r"\bC[. ]V[. ]V\b", "CVV", text, flags=re.I))
+    text = DOTTED_PHONE_RE.sub(r"\1\2\3", LOAN_CODE_RE.sub(r"\1\2", text))
+    text = UPI_SAID_RE.sub(lambda m: re.sub(r"\s+", "", f"{m[1]}@{m[3]}")  # a plain "at" counts only after "UPI": "I paid at Paytm office"
+                           if " " in m[2] or re.search(r"\bupi\b|यूपीआई", text[max(0, m.start() - 40):m.start()], re.I) else m[0], text)
+    ids = private_ids(text)
+    for kind, a, b in reversed(ids):
+        text = f"{text[:a]}[{kind}]{text[b:]}"
+    words, numbers = join_stopped(*to_digits(join_split_digits(join_pan(loan_digits(join_emails(text, asked), asked)))), asked)
+    amounts, accounts, masked = [], [], [kind for kind, _, _ in ids]
     for num in numbers:
         i, digits = num["index"], num["digits"]
         if num["amount"]:

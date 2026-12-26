@@ -1,0 +1,57 @@
+name: Report a problem
+description: A cookbook fails, gives a wrong result, sounds wrong, or its README is out of date
+title: "[cookbook number] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please don't paste your API key, bot token, or anyone's real recording, name, phone number or account details.
+
+        Found a security problem? Don't use this form. Open this repository's **Security** tab and choose **Report a vulnerability**.
+  - type: input
+    id: cookbook
+    attributes:
+      label: Which cookbook?
+      placeholder: 03-quiz-host
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Paste the full error, or the `Retrying` lines, if there are any.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: command
+    attributes:
+      label: What command did you run?
+      render: shell
+  - type: dropdown
+    id: system
+    attributes:
+      label: What computer are you using?
+      options:
+        - Windows
+        - Mac
+        - Linux
+        - Raspberry Pi
+        - Something else
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Run `python --version` (on a Mac, `python3 --version`).
+      placeholder: "3.14"
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: I checked that there are no API keys and no real people's details above.
+          required: true

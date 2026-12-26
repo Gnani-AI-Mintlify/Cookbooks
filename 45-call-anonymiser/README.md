@@ -543,8 +543,9 @@ The leak check proves that **the details the program found** can't be heard in t
 - **Addresses, dates of birth, employers and places.** These are kept as they were said.
 - **A name with the company right after it**, like "मैं प्रिया सिटी बैंक से बोल रही हूँ", because a rule can't tell where the name ends. List your agents in `known_names`. (With a pause, "मैं प्रिया, सिटी बैंक से...", it is caught.)
 - **Numbers shorter than four digits**, like a PIN said in two parts ("पहले दो अंक बयालीस, फिर..."). They are caught only when the agent had just asked for a number or OTP and the turn is little more than digits. One digit per turn is missed.
+- **Codes with letters in them, and passwords**: IFSC codes, and passport, voter ID, driving licence and vehicle numbers. Listen for them, and don't share a call that has one.
 - **English tens written in Hindi script** ("फोर्टी सेवन"). Single digits ("फोर सेवन वन नाइन") are caught.
-- **An email split over two turns**, with only the name in the first one ("अनीता शर्मा", then "at gmail dot com"). The name stays.
+- **An email split over two turns**, with only the name in the first one ("अनीता शर्मा", then "at example dot com"). The name stays.
 - **An email spelled letter by letter**, or said without "at" (unless the turn before asked for an email), or said with a plain "at" so that it looks like a website ("anita at company.co.in").
 - **A sentence that only looks like someone giving a name.** "मैं X बोल रहा हूँ" is taken as a name unless X is in the list of everyday words (`NOT_SAID_NAMES`). If an ordinary word is swapped for a name, add it to that list.
 - **Numbers said with सौ, हज़ार or लाख** ("नौ लाख बयालीस हज़ार..."). Only digits said one after another count as one number, so these are kept, like amounts.
@@ -667,7 +668,7 @@ return "account" if before & ACCOUNT_WORDS else "number"
 
 `before` holds the ten words before the number, **including the end of the turn that asked**. The agent asks "अपना लोन अकाउंट नंबर बताइए", and the customer answers with only the digits. `last_ask()` finds that turn, looking back past short ones like "एक मिनट". A warning like "OTP किसी को मत बताइए" doesn't count as asking, and the question is over once it was answered.
 
-Names come from `known_names` and from `names_said()`, which reads "मेरा नाम X Y Z है", "मैं X बोल रहा/रही हूँ" (and takes the gender from रहा or रही), "my name is X" and "this is X speaking", with up to four words in the name. In "मैं सिटी बैंक से प्रिया बोल रही हूँ" the name is what follows the last everyday word (`NOT_SAID_NAMES`). Each part of a name is replaced on its own, so a first name said alone later in the call is caught too. `name_key()` turns a name into a rough sound-alike key (`सुनीता` and `Sunita` both become `sunit`), so a name Prisma writes in English letters is caught too. Emails and PANs are joined into one word first (`join_emails()`, `join_pan()`), so "sunita @ example.com", "sunita dot sharma at the rate example dot com", "सुनीता एट द रेट जीमेल डॉट कॉम", "ABCDE 1234 F" and "ए बी सी डी ई एक दो तीन चार एफ" are replaced whole. Six digits after "पिन कोड" or "pin code" count as a PIN code, not an OTP.
+Names come from `known_names` and from `names_said()`, which reads "मेरा नाम X Y Z है", "मैं X बोल रहा/रही हूँ" (and takes the gender from रहा or रही), "my name is X" and "this is X speaking", with up to four words in the name. In "मैं सिटी बैंक से प्रिया बोल रही हूँ" the name is what follows the last everyday word (`NOT_SAID_NAMES`). Each part of a name is replaced on its own, so a first name said alone later in the call is caught too. `name_key()` turns a name into a rough sound-alike key (`सुनीता` and `Sunita` both become `sunit`), so a name Prisma writes in English letters is caught too. Emails and PANs are joined into one word first (`join_emails()`, `join_pan()`), so "sunita @ example.com", "sunita dot sharma at the rate example dot com", "सुनीता एट द रेट एग्ज़ाम्पल डॉट कॉम", "ABCDE 1234 F" and "ए बी सी डी ई एक दो तीन चार एफ" are replaced whole. Six digits after "पिन कोड" or "pin code" count as a PIN code, not an OTP.
 
 ### Replace and re-voice
 
@@ -1085,7 +1086,7 @@ def said_digits(word: str) -> str:
 
 # --- how people say an email, a PAN or a code ---
 
-# An email read out: "anita dot sharma at the rate gmail dot com", "राकेश डॉट वर्मा एट द रेट जीमेल डॉट कॉम".
+# An email read out: "anita dot sharma at the rate example dot com", "राकेश डॉट वर्मा एट द रेट एग्ज़ाम्पल डॉट कॉम".
 # Every repeat below is limited, and a word never contains the signs that join words, so odd text can't slow the search down.
 WORD = r"[^\s@।,.?!;:()\[\]\"'’|/_-]+"
 DOT = r"(?:dot|डॉट|डाट|डौट|डोट)"
@@ -1096,7 +1097,7 @@ MAILBOX = r"(?:gmail|yahoo|hotmail|outlook|rediffmail|जीमेल|जी\s?�
 AT_SITE_RE = re.compile(r"\s{1,3}(?:(?:the|द|दि|दी|डी)\s|rate|रेट|" + MAILBOX + "|" + WORD + r"\s{1,3}" + DOT + r"\s)", re.I)  # "एट" is "at" before these
 EMAIL_SHAPE_RE = re.compile(r"(?<![^\s(\"'])(?P<local>" + WORD + "(?:" + JOIN + WORD + r"){0,8})(?:\s{1,3}(?P<rate>" + AT_RATE + r")\s{1,3}|\s{0,3}(?P<sign>@)\s{0,3}"
                             r"|\s{1,3}(?:at|एट|ऐट)\s{1,3})(?P<site>(?:" + MAILBOX + "|" + WORD + ")(?:" + JOIN + WORD + r"){0,6})(?=[\s।,.?!;:)\"']|$)", re.I)
-# Half an email, when the turn before asked for one: "anita dot sharma", then "at the rate gmail dot com".
+# Half an email, when the turn before asked for one: "anita dot sharma", then "at the rate example dot com".
 HALF_EMAIL_RE = re.compile(r"(?<!\S)(?:(?:" + AT_RATE + r"|at|एट|ऐट|" + WORD + r")\s{1,3})?" + MAILBOX + "(?:" + JOIN + WORD + r"){0,6}(?!\w)"
                            r"|(?<!\S)" + WORD + r"(?:(?:_|\.(?=[A-Za-z]{2})|\s{1,3}(?:" + DOT + r"|underscore|अंडरस्कोर)\s{1,3})" + WORD + "){1,8}", re.I)
 EMAIL_CUE_RE = re.compile(r"(?:e-?mail|ईमेल|ई-मेल|मेल आईडी|mail id)(?:\s(?:id|address|आईडी|आइडी|एड्रेस))?(?:\s(?:is|है))?[\s:,]{1,3}(?!(?:is|है|id|address|आईडी)\s)"
@@ -1151,14 +1152,14 @@ def loan_digits(text: str, asked: str = "", least: int = 4) -> str:
     return "".join(out) + text[pos:]
 
 
-# Words that come before an email but are not part of it: "जी लिखिए राहुल सिंह एट जीमेल डॉट कॉम"
+# Words that come before an email but are not part of it: "जी लिखिए राहुल सिंह एट एग्ज़ाम्पल डॉट कॉम"
 NOT_IN_EMAIL = set("to on is at it its it's the a my your his id mail email e-mail address write contact send sent mailed and or for from please sure yes yeah ok okay "
                    "so hello hi sir madam इस को का की के पर से है हैं मेरा मेरी आपका आपकी उनका उनकी ईमेल ई-मेल मेल आईडी आइडी एड्रेस और या तो लिखिए लिखो भेजिए भेज भेजो दीजिए मुझे मैं "
                    "जी हाँ हां ओके ठीक अच्छा सर मैडम नोट कीजिए ये यह वो वह हैलो नमस्ते".split())
 
 
 def email_start(text: str, start: int, asked: str) -> int:
-    """Where a spoken email really begins: 'rahul dot singh 92 at gmail dot com' begins at rahul, not at 92."""
+    """Where a spoken email really begins: 'rahul dot singh 92 at example dot com' begins at rahul, not at 92."""
     def is_digits(word: str) -> bool:
         return bool(word.isdigit() or said_digits(word.lower()) or loan_digit(word))
     for _ in range(12):  # back over digits, and over a word with "dot" or "underscore" after it
@@ -1172,10 +1173,10 @@ def email_start(text: str, start: int, asked: str) -> int:
         if not back:
             break
         start -= len(back[0])
-    cue = EMAIL_CUE_RE.search(text[max(0, start - 120):start])  # "my email is anita sharma at gmail dot com": the whole of it
+    cue = EMAIL_CUE_RE.search(text[max(0, start - 120):start])  # "my email is anita sharma at example dot com": the whole of it
     if cue:
         return start - len(cue[1])
-    # "राहुल सिंह एट जीमेल डॉट कॉम": the words before it too, if an email was asked for or they are all the turn says
+    # "राहुल सिंह एट एग्ज़ाम्पल डॉट कॉम": the words before it too, if an email was asked for or they are all the turn says
     clause = re.split(r"[।,.?!;:]", text[max(0, start - 200):start])[-1]
     said = list(re.finditer(r"\S+", clause))
     words = [w[0].lower() for w in said]
@@ -1207,7 +1208,7 @@ def spoken_emails(text: str, asked: str = "") -> list[tuple[int, int]]:
         if not good:
             pos = m.start("site")
             continue
-        tight = m["sign"] and text[m.start("sign") - 1] != " "  # "sure anita@gmail.com": "sure" is not part of it
+        tight = m["sign"] and text[m.start("sign") - 1] != " "  # "sure anita@example.com": "sure" is not part of it
         found.append((m.start() if tight else email_start(text, m.start(), asked), m.end()))
         pos = m.end()
     return found
@@ -1430,6 +1431,9 @@ def number_run(tokens: list[str], i: int) -> tuple[str, int]:
     return digits, j
 
 
+YEAR_WORDS = {norm(w) for w in ("में", "से", "साल", "सन", "तक", "in", "since", "year", "until", "till")}
+
+
 def number_kind(digits: str, tokens: list[str], start: int, end: int, asked: list[str]) -> str | None:
     """What a long number is, from its length and the words around it. None: not a personal detail.
 
@@ -1438,6 +1442,10 @@ def number_kind(digits: str, tokens: list[str], start: int, end: int, asked: lis
     if len(digits) < 4:  # "चार सात" is half a code if the turn is nothing else and answers "OTP बताइए". Otherwise it is kept
         return {"OTP": "otp", "": None}.get(kind, "number")
     english = any(norm(t) in ENGLISH_TENS or norm(t) in ENGLISH_TEENS for t in tokens[start:end])
+    if re.fullmatch(r"(?:19|20)\d\d", digits) and not kind and not {norm(t) for t in tokens[:start][-6:]} & (OTP_WORDS | ACCOUNT_WORDS):
+        around = {norm(t) for t in tokens[max(0, start - 1):start] + tokens[end:end + 1]}
+        if around & YEAR_WORDS:
+            return None  # "2019 में", "since 2021"
     if english and len(digits) < 8 and not kind and not {norm(t) for t in tokens[:start][-6:]} & (OTP_WORDS | ACCOUNT_WORDS):
         return None  # "nineteen eighty five" is a year and "eleven thirty" a time
     before = {norm(t) for t in (asked + tokens[:start])[-10:]}

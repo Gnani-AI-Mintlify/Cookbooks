@@ -654,7 +654,7 @@ If you make a typo like `<wisper>`, the program stops and tells you **before any
 - **Keep the short-command settings.** A search is two to five words. Ending a search after 300 milliseconds of quiet (`x-min-silence-ms`) gave words back about 0.64 seconds after each shopper stopped. The default, 500 milliseconds, waits a fifth of a second longer before it closes each search.
 - **Expect English words in English letters, and sometimes not.** In `codemix`, "Sparkleen detergent powder" and "mobile का charger" came back in English letters, but without keyterms the same charger search came back as "मोबाइल का चार्जर". The match handles both, so you don't need to list both spellings.
 - **Brands that sound like Hindi words get split.** "Shuddhika" came back as "शुद्धी का" (Shuddhi's) without keyterms. The match joins neighbouring words to catch this, but a keyterm prevents it.
-- **Searches without a brand are normal too.** For "आटा", "साबुन" or "toothpaste", the app offers what the shop sells of that kind, and asks which one if there are several. "Colgate toothpaste" stays `not found`, because another brand is not what the shopper asked for, and so does "आलू", because aloo bhujia is not potatoes.
+- **Searches without a brand are normal too.** For "आटा", "साबुन", "बर्तन धोने का साबुन" or "toothpaste", the app offers what the shop sells of that kind, and asks which one if there are several. "Colgate toothpaste" stays `not found`, because another brand is not what the shopper asked for, and so does "आलू", because aloo bhujia is not potatoes.
 - **Brand-only searches are normal.** People say "ज़ायकेदार मसाला" without the flavour. Asking which one is better than guessing; the sample's answer lists both.
 - **The live service takes one language per connection.** `hi-IN` with `codemix` already covers shoppers who mix Hindi and English.
 
@@ -1464,7 +1464,7 @@ ASKING_WORDS = set("""
 करना कीजिए करिए ऑर्डर आर्डर कार्ट दिखाना दिखाइये दिखाएँ बताओ बताइए बताना रखा रखते रखे रहा रही खरीदना खरीदनी चाहता चाहती चाहिये
 मैं मुझको मेरे मेरा हम हमको हमारे आप आपके आपका पास यहाँ यहां इधर घर लिए लिये भाई भईया दीदी बहन अंकल आंटी साहब सेठ बेटा सुनो सुनिए
 अरे अच्छा अच्छी अच्छे बढ़िया सस्ता सस्ती सस्ते ताज़ा ताज़ी नया नई थोड़ी थोड़े कितने कितना कितनी दाम कीमत रेट भी तो बस अभी आज फिर नमस्ते हेलो
-हैलो प्लीज़ प्लीज कृपया वाले पैकिट पैकेट्स पाउच थैली थैला बोतल बोतलें शीशी डिब्बी डब्बा दर्जन नग पीस टिकिया सामान चीज़ कौन कौनसा कौनसी इस उस
+हैलो प्लीज़ प्लीज कृपया वाले पैकिट पैकेट्स पाउच थैली थैला बोतल बोतलें शीशी डिब्बी डब्बा धोने धोना माँजने मांजने वाला वाली दर्जन नग पीस टिकिया सामान चीज़ कौन कौनसा कौनसी इस उस
 kya milega milegi milta lena leni dena de dedo bhej bhejo lao la do you have any is there price can could would will like get
 give us we our to buy order add cart my the some more also hi hello bro sir madam sell stock want looking take let bring send
 bottle bottles packets pouch bag box piece pieces kilo kilos litres liters it in on at with fresh good best cheap one

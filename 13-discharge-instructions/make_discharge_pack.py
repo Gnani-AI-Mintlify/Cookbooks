@@ -461,13 +461,45 @@ def swapped_numbers(english: str, text: str) -> str:
     return ""
 
 
+# Doses written in words. The digits check can't see "half tablet", so the word itself must be in the translation.
+FRACTIONS = {
+    "half": "half ½ आधा आधी आधे अर्धा अर्धी अर्धे अर्ध অর্ধেক আধা আধ অর্ধ அரை பாதி సగం అర అర్ధ ಅರ್ಧ അര പകുതി അർദ്ധ അർധ અડધો અડધી અડધું અડધા અર્ધો અર્ધી અર્ધ ਅੱਧਾ ਅੱਧੀ ਅੱਧੇ ਅੱਧ",
+    "quarter": "quarter ¼ चौथाई पाव চতুর্থাংশ সিকি পোয়া கால் పావు ಕಾಲು കാൽ ચોથા પા ਚੌਥਾਈ ਚੌਥਾ",
+}
+# "One and a half" and "two and a half" are often one word: डेढ़, ढाई. "Three and a half" is साढ़े तीन.
+AND_A_HALF = ("डेढ़ ढाई अढ़ाई साढ़े दीड अडीच साडे দেড় আড়াই সাড়ে ஒன்றரை இரண்டரை ఒకటిన్నర రెండున్నర ಒಂದೂವರೆ ಎರಡೂವರೆ "
+              "ഒന്നര രണ്ടര દોઢ અઢી સાડા ਡੇਢ ਢਾਈ ਸਾਢੇ")
+WORD_NUMBERS = {w: str(n) for n, w in enumerate("one two three four five six seven eight nine ten".split(), start=1)}
+
+
+def lost_fraction(english: str, text: str) -> str:
+    """'half' or 'quarter' if the English has it and the translation has no word for it, or ''."""
+    english, said = plain(english), plain(text)
+    words = [w for w in re.split(r"[\s\-–/(),.;:।]+", said) if w]
+    tablets = tuple(stem for stem, whole in stems(UNITS["tablets"]) if not whole and not stem.isascii())
+    for name, forms in FRACTIONS.items():
+        found = set(re.findall(r"[^\s,.;:()\-–/]+", english)) & ({"half", "halves", "½"} if name == "half" else {"quarter", "quarters", "¼"})
+        if not found:
+            continue
+        known = [plain(f) for f in forms.split()] + ([plain(f) for f in AND_A_HALF.split()] if name == "half" and re.search(r"\band (?:a )?half\b", english) else [])
+        joined = [w for w in words if any(w.startswith(f) and w[len(f):].startswith(tablets) for f in known)]  # అరమాత్ర: "half-tablet"
+        if not joined and not set(known) & set(words) and not re.search(r"[½¼¾]" if name == "half" else r"[¼¾]", said):
+            return name
+    return ""
+
+
+def dose_in_digits(dose: str) -> str:
+    """'two tablets' -> '2 tablets', so the digits check covers it. 'one and a half' and 'one 500 mg tablet' stay as they are."""
+    return re.sub(r"\b(" + "|".join(WORD_NUMBERS) + r")\b(?!(?: and(?: a)?|[ -]a)?[ -](?:half|halves|quarter|third|fourth|\d))", lambda m: WORD_NUMBERS[m[0].lower()], dose, flags=re.I)
+
+
 def medicine_sentence(med: dict) -> str:
     """Build the English line from the structured fields, so the doctor's numbers stay exact."""
     bad = [t for t in med["times"] if t not in TIMES]
     if bad or not med["times"]:
         raise ValueError(f"{med['name']}: times must be some of {', '.join(TIMES)}, got {med['times']}.")
     when = " and ".join(TIME_WORDS[t] for t in med["times"])
-    return f"{med['name']}. Take {med['dose']} {when}, {med['food']}, for {med['days']} days."
+    return f"{med['name']}. Take {dose_in_digits(med['dose'])} {when}, {med['food']}, for {med['days']} days."
 
 
 def build_lines(notes: dict) -> list[dict]:
@@ -520,6 +552,10 @@ def ask_evon(llm, source: dict[str, str], language: str, usage: dict) -> dict[st
     nums = sorted({d for text in source.values() for d in digits(text)})
     if nums:  # naming the numbers stops the model writing them as words or in another script
         system += f" These numbers must appear as digits: {', '.join(nums)}."
+    if parts := [name for name in FRACTIONS if any(re.search(rf"\b{name}\b", text, re.I) for text in source.values())]:
+        system += f" Part of a dose must never be left out: translate the word {' and '.join(parts)} every time, before its unit."
+    if any(re.search(r"\b(?:insulin|inject\w*|units?)\b", text, re.I) for text in source.values()):
+        system += " Insulin and other injections are injected: never use a word that means to eat, drink or swallow for taking them."
     response = llm.chat.completions.create(
         model=os.environ["LLM_MODEL"],
         temperature=0.2,
@@ -547,6 +583,8 @@ def problems(line: dict) -> str:
         return "has an audio tag; the script adds tags itself"
     if digits(line["text"]) != digits(line["en"]):
         return f"numbers differ from the English ({' '.join(digits(line['en'])) or 'none'})"
+    if lost := lost_fraction(line["en"], line["text"]):
+        return f"the English says '{lost}' but the translation has no word for it"
     return swapped_numbers(line["en"], line["text"])
 
 
@@ -555,6 +593,12 @@ def approval_hash(draft: dict) -> str:
     payload = {key: value for key, value in draft.items() if key != "approval"}
     payload["lines"] = [{k: v for k, v in line.items() if k != "check"} for line in draft["lines"]]
     payload["approved"] = [draft["approval"]["by"], draft["approval"]["at"]]
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def draft_mark(draft: dict) -> str:
+    """Fingerprint of a new draft, saved in it as "made". If it no longer fits, someone has edited the draft since."""
+    payload = {key: value for key, value in draft.items() if key not in ("approval", "made")}
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
@@ -576,9 +620,13 @@ def cmd_draft(args) -> None:
         raise ValueError(f"Language {language} is not in LANGUAGE_NAMES at the top of the script.")
     check_folder(args.out, notes["patient_ref"])
     old = args.out / "draft.json"
-    if old.exists() and json.loads(old.read_text(encoding="utf-8")).get("approval"):
+    earlier = json.loads(old.read_text(encoding="utf-8")) if old.exists() else None
+    if earlier and earlier.get("approval"):
         raise ValueError(f"{old} has been approved, so it is the record of what was approved and is not replaced. "
                          "Save the new draft in another folder, for example --out out/version_2.")
+    if earlier and earlier.get("made") != draft_mark(earlier):
+        raise ValueError(f"{old} has been edited since it was made, so it is not replaced and no edit is lost. Fix what is "
+                         "left in that file and approve it, or save a new draft in another folder, for example --out out/version_2.")
     lines = build_lines(notes)
 
     llm_key = llm_api_key()
@@ -605,6 +653,7 @@ def cmd_draft(args) -> None:
 
     draft = {"patient_ref": notes["patient_ref"], "language": language, "voice": notes["voice"],
              "notes": notes, "lines": lines, "approval": None}
+    draft["made"] = draft_mark(draft)  # draft uses this to see whether anyone has edited the file
     path = args.out / "draft.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")

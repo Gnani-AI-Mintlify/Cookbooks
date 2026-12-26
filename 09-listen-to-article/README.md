@@ -370,6 +370,7 @@ Save your article as a Markdown file (ending in `.md`) in this folder, say `my_a
 | **Link** | The words in `[ ]`, then the web address in `( )` | `[नगर निगम की वेबसाइट](https://example.org)` | Only the words are read, not the address. |
 | **Bold and italics** | `**bold**`, `*italics*` | `**ज़रूरी**` | The marks are removed and the word is read normally. |
 | **Code block** | Between two lines of three backticks. | | **Skipped.** |
+| **Table** | Rows with `\|` between the cells, and a line of dashes under the first row. | `\| City \| Trains \|` | One sentence per row, each cell after its column's name: "City: Pune, Trains: 12." |
 
 All pauses are added on your computer, so they're free. Numbers and dates stay as written. Timbre 3 reads them the way a person would, so `60,000 लीटर` comes out right.
 
@@ -587,7 +588,7 @@ flowchart LR
 Reading it left to right:
 
 1. **The article** is the Markdown file you give it.
-2. **Split into pieces.** The program goes through the file line by line and sorts it into the title, section headings and paragraphs. Code blocks are skipped.
+2. **Split into pieces.** The program goes through the file line by line and sorts it into the title, section headings and paragraphs. Each table row becomes a sentence. Code blocks are skipped.
 3. **Clean for speech and check tags.** Pictures are dropped, links keep only their words, and bold and italic marks are removed. Then every tag is checked against the allowed list. If anything is wrong, it stops here, before spending anything.
 4. **Send each piece to Timbre 3.** Every piece is its own request, so a slow heading never slows the paragraph after it. Titles and headings get a `<slow>` tag. Very long paragraphs are split at the end of a sentence first.
 5. **Join with pauses and note section times.** The pieces are joined with silences of different lengths (longest after the title, shorter between paragraphs). These pauses are added on your computer, so they're free. While joining, the program writes down the second each heading starts.
@@ -979,8 +980,22 @@ def clean_inline(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def table_cells(line: str) -> list[str]:
+    return [clean_inline(c.replace("\\|", "|")) for c in re.split(r"(?<!\\)\|", re.sub(r"^\||(?<!\\)\|$", "", line))]
+
+
+def read_table(lines: list[str]) -> list[str]:
+    """A Markdown table as sentences, one per row, each cell after its column's name: 'City: Pune, Trains: 12.'"""
+    heads, rows = table_cells(lines[0]), [table_cells(line) for line in lines[2:]]
+    said = [", ".join(f"{h}: {c}" if h else c for h, c in zip(heads + [""] * len(row), row) if c) for row in rows]
+    return [row + ("" if row[-1] in ".।?!" else ".") for row in said if row]
+
+
+TABLE_RULE_RE = re.compile(r"\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?")  # the |---|---| line under a table's first row
+
+
 def parse_article(path: Path) -> list[dict]:
-    """Return blocks: title (#), heading (##, ###) and paragraph. Code blocks are skipped."""
+    """Return blocks: title (#), heading (##, ###) and paragraph. A table becomes a sentence per row. Code blocks are skipped."""
     blocks, buffer, in_code = [], [], False
 
     def flush() -> None:
@@ -990,13 +1005,21 @@ def parse_article(path: Path) -> list[dict]:
                 blocks.append({"kind": "paragraph", "text": text})
             buffer.clear()
 
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
+    lines = [raw.strip() for raw in path.read_text(encoding="utf-8").splitlines()]
+    table_end = 0
+    for n, line in enumerate(lines):
+        if n < table_end:
+            continue
         if line.startswith("```"):
             in_code = not in_code
             flush()
             continue
         if in_code:
+            continue
+        if "|" in line and n + 1 < len(lines) and "|" in lines[n + 1] and TABLE_RULE_RE.fullmatch(lines[n + 1]):
+            flush()
+            table_end = next((i for i in range(n + 2, len(lines)) if "|" not in lines[i]), len(lines))
+            blocks += [{"kind": "paragraph", "text": row} for row in read_table(lines[n:table_end])]
             continue
         if not line:
             flush()

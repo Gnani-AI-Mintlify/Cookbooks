@@ -7,7 +7,7 @@ Turn a Hinglish engineering standup recording into decisions, blockers and owner
 | Models | Gnani Prisma v3.0 Batch (speech-to-text, speaker labels) and Gnani Evon v3.5 (LLM) |
 | You need | No coding. You copy and paste commands. |
 | Time | 15 minutes |
-| Cost | The preview is free. The 45-second sample standup costs about Rs 0.25, plus Evon tokens. |
+| Cost | The preview is free. The 35-second sample standup costs about Rs 0.20, plus Evon tokens. |
 
 > **You'll need a free Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=53-standup-action-items). New accounts get free credits, and Step 1 shows you how.
 
@@ -34,7 +34,7 @@ Indian engineering standups sound like "API latency spike ho rahi hai, Thursday 
 
 - **Decisions** ("bring back the Redis cache, not a read replica"), with who decided and when it was said.
 - **Blockers**, with who is blocked and who can unblock them.
-- **Tasks** with an owner, a due date ("Thursday tak" becomes the coming Thursday) and a priority.
+- **Tasks** with an owner, a due date ("Thursday tak" becomes the coming Thursday) and a priority. If the day isn't clear, the ticket says "check the date". Evon can still mix up two days said close together, so read the dates before you use `--post`.
 - **A per-person update**: what each person did, is doing, and is stuck on.
 
 Every decision, blocker and task has the `[mm:ss]` timestamp where it was said, and it goes into Slack, Linear and Jira too. The per-person updates in `notes.json` have none. You get a Slack digest (`slack_digest.md` and Block Kit JSON), and issue payloads for Linear and Jira. With `--post` and your Slack, Linear or Jira keys in `.env`, it sends them too. The sample team (Rahul, Priya, Arjun) is made up.
@@ -233,9 +233,9 @@ You should see something like this (numbers can differ slightly):
 ```text
   transcribing: COMPLETED
 [00:00] Rahul: ठीक है, standup शुरू करते हैं। मैं Rahul। कल मैंने payment webhook का retry logic merge किया। आज load test चलाऊँगा।
-[00:11] Priya: Priya here। API latency spike हो रही है, p95 800 ms तक जा रहा है। Thursday तक fix push कर देंगे। Blocker यह है कि staging database का access नहीं है।
-[00:26] Arjun: Arjun। मैंने तय किया है कि हम Redis cache वापस लाएँगे, Postgres read replica नहीं। Priya का access मैं आज शाम तक दिलवा दूँगा।
-[00:39] Rahul: ठीक है। और release अगले Monday ही रहेगी, freeze Friday को।
+[00:09] Priya: Priya here। API latency spike हो रही है, p95 अब 800 ms तक जा रहा है। Thursday तक fix push कर देंगे। Blocker यह है कि staging database का access नहीं है।
+[00:21] Arjun: Arjun। मैंने तय किया है कि हम Redis cache वापस लाएँगे, Postgres read replica नहीं। Priya का access मैं आज शाम तक दिलवा दूँगा।
+[00:30] Rahul: ठीक है। और release अगले Monday ही रहेगी, freeze Friday को।
 
 *Engineering standup · Tue 08 Dec*
 
@@ -252,7 +252,7 @@ You should see something like this (numbers can differ slightly):
 • *Rahul*: (preview) Run load test on payment webhook retries (due 2026-12-08) _(00:00)_
 
 Files in out/dry-run/standup: transcript.txt, notes.json, slack_digest.md, slack_payload.json, linear_issues.json, jira_issues.json
-[dry run] 2 request(s), 45.2 s of audio, 1 LLM call(s), about Rs 0.25 plus LLM tokens
+[dry run] 2 request(s), 35.5 s of audio, 1 LLM call(s), about Rs 0.20 plus LLM tokens
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
 Get your free Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=53-standup-action-items , then run the same command without --dry-run.
 ```
@@ -361,8 +361,8 @@ Names (`--names`) and jargon keyterms can't be used together; names give better 
 
 1. The recording goes to Prisma v3.0 Batch (`POST /stt/v3/batch/jobs`) with `with_diarization`, `format: codemix`, `language_code: hi-IN,en-IN`, and either `speaker_names` or your glossary as `keyterms`.
 2. Segments become lines like `[00:11] Priya: ...`. If speakers are only numbered, Evon works out names from what is said.
-3. Evon (`evon-v3.5`) returns decisions, blockers, tasks and people as JSON. Decisions, blockers and tasks each have a timestamp.
-4. Due dates are worked out in code. The Slack Block Kit message, Linear `issueCreate` inputs and Jira REST v3 issue bodies are built from the same data. Each ticket's description ends or starts with where it came from: "From standup at 00:12. Owner: Priya." `linear_issues.json` and `jira_issues.json` hold exactly what `--post` sends (Linear also gets your team ID).
+3. Evon (`evon-v3.5`) returns decisions, blockers, tasks and people as JSON. Decisions, blockers and tasks each have a timestamp. If it lists no decisions, one more short question asks for just those, so some runs make two Evon calls.
+4. Due dates are worked out in code. The code checks each one against the day said in that part of the recording, because Evon can send a day nobody said, or a date that is days wrong. "Next Monday" means the Monday of next week. If the day isn't clear, there is no due date: the digest and the ticket show the words and say "check the date". The Slack Block Kit message, Linear `issueCreate` inputs and Jira REST v3 issue bodies are built from the same data. Each ticket's description ends or starts with where it came from: "From standup at 00:12. Owner: Priya." `linear_issues.json` and `jira_issues.json` hold exactly what `--post` sends (Linear also gets your team ID).
 5. With `--post`, each is sent with the keys in `.env`; without them, nothing leaves your computer except the Gnani calls.
 
 ### Options

@@ -34,7 +34,7 @@ AUDIO_EXT = {".wav", ".mp3", ".m4a", ".ogg", ".aac", ".flac"}
 STATUSES = {"delivered", "failed", "partially_delivered", "returned", "rescheduled"}
 MODES = {"cash", "upi", "card", "prepaid", "none"}
 ROUTES = {  # exception -> team that handles it
-    "unknown_order": "ops", "amount_mismatch": "finance", "cash_on_prepaid": "finance",
+    "unknown_order": "ops", "amount_mismatch": "finance", "cash_on_prepaid": "finance", "paid_on_prepaid": "finance",
     "not_delivered": "customer_support", "unclear_update": "driver_callback", "missing_payment": "finance",
     "unknown_payment_type": "finance",
 }
@@ -123,6 +123,8 @@ def route(event: dict, manifest: dict) -> list[dict]:
                 issues.append({"type": "amount_mismatch", "detail": f"collected Rs {float(amount):.0f}, expected Rs {expected:.0f}{part}"})
         elif mode == "cash":
             issues.append({"type": "cash_on_prepaid", "detail": "cash collected on a prepaid order"})
+        elif mode in ("upi", "card") and amount and float(amount) > 0:  # "paid by UPI" with no amount is how it was prepaid
+            issues.append({"type": "paid_on_prepaid", "detail": f"Rs {float(amount):.0f} collected by {mode} on a prepaid order, so the customer may have paid twice"})
     elif order and status in ("failed", "rescheduled", "returned") and amount and mode in ("cash", "upi", "card"):
         issues.append({"type": "amount_mismatch", "detail": f"collected Rs {float(amount):.0f}, but the order was not delivered"})
     if event.get("status") in ("failed", "rescheduled", "returned"):

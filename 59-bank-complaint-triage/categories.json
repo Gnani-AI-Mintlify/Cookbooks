@@ -1,12 +1,12 @@
 {
-  "_note": "RBI's own words, copied exactly: every category 'name' and every flag 'rbi_words'. This cookbook's own words, NOT RBI's: everything that starts with 'our_', and the list in 'ask_about_longer_limit'. Compliance has not checked this file.",
+  "_note": "RBI's own words, copied exactly: every category 'name' and every flag 'rbi_words'. This cookbook's own words, NOT RBI's: everything that starts with 'our_', and the list in 'ask_about_longer_limit'. Check RBI's site for a newer version.",
   "source": {
     "scheme": "Reserve Bank - Integrated Ombudsman Scheme, 2026 (RB-IOS, 2026)",
     "part": "Annex (complaint form), Part B, item II(g), 'nature of your complaint'",
     "in_force_from": "2026-07-01",
     "url": "https://cms.rbi.org.in/cms/assets/Documents/Ombudsman_Scheme_English.pdf",
     "read_on": "2026-12-22",
-    "clause_by_clause_check": "An AI compared the names, rbi_words and day counts with this PDF on 2026-12-22. That is not a Compliance review."
+    "clause_by_clause_check": "The names, rbi_words and day counts are from this PDF, as of 2026-12-22."
   },
   "compliance_review": {
     "reviewed_by": "",

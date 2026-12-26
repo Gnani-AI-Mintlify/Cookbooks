@@ -9,7 +9,7 @@ Let someone who can't read or type fill in a government form by speaking: a voic
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹2.65 for the two sample applicants (1,315 characters spoken, 47 seconds listened to). Running it again costs only the listening, about ₹0.26, because every sentence the voice said is kept and reused. The test in [Step 4](#step-4-test-it-for-free) is free. |
+| **Cost** | About ₹2.53 for the two sample applicants (1,255 characters spoken, 48 seconds listened to). Running it again costs only the listening, about ₹0.27, because every sentence the voice said is kept and reused. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but making your own form means editing a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Nothing for the sample: recordings of two made-up applicants are included, **no microphone**. For your own recordings: the free tool ffmpeg to convert them ([how](#add-your-own-applicants)). |
@@ -282,8 +282,8 @@ python3 dry_run.py fill_form.py make-sample --out out/test_applicants
   ramvati    turn  2   0.3s  हाँ।
   ramvati    turn  3   0.8s  अड़सठ साल।
   ...
-Saved 32 recorded answers to out\test_applicants. Billable characters: 447
-[dry run] 32 request(s), 447 billable characters
+Saved 32 recorded answers to out\test_applicants. Billable characters: 444
+[dry run] 32 request(s), 444 billable characters
 ```
 
 **4b. Test filling the form with those answers:**
@@ -312,8 +312,8 @@ Applicant ramvati (16 recorded answers):
     = name: रामवती देवी
   ...
   -> receipt LHP-1042, 1 answer(s) for staff
-Saved applications.csv, applications, receipts and sessions to out\test. 2 form(s), 1 answer(s) for staff. Billable characters: 1315 (10 sentence(s) reused). Audio sent to Prisma: 35.8 s
-[dry run] 59 request(s), 1315 billable characters
+Saved applications.csv, applications, receipts and sessions to out\test. 2 form(s), 1 answer(s) for staff. Billable characters: 1255 (11 sentence(s) reused). Audio sent to Prisma: 48.5 s
+[dry run] 58 request(s), 1255 billable characters
 ```
 
 The audio files in `out/test` are just beeps, so the seconds are a guess; the real recordings are a little longer. On a Mac, the folder names show `/` instead of `\`.
@@ -336,7 +336,7 @@ python fill_form.py fill
 python3 fill_form.py fill
 ```
 
-This took about 2 and a half minutes and cost about ₹2.65 the first time. Run it again and it costs about ₹0.26, because every sentence is reused from `out/voice_cache/`.
+This took about 2 and a half minutes and cost about ₹2.53 the first time. Run it again and it costs about ₹0.27, because every sentence is reused from `out/voice_cache/`.
 
 **You should see:**
 
@@ -352,44 +352,44 @@ From a real run (Raghunath's part):
 
 ```text
 Applicant raghunath (16 recorded answers):
-  kiosk      10.4s  नमस्ते। मैं वृद्धावस्था पेंशन का फ़ॉर्म भरने में आपकी मदद करूँगी। ...  (reused)
-  kiosk       1.6s  अपना पूरा नाम बताइए।  (reused)
+  kiosk      11.3s  नमस्ते। मैं वृद्धावस्था पेंशन का फ़ॉर्म भरने में आपकी मदद करूँगी। ...  (reused)
+  kiosk       2.0s  अपना पूरा नाम बताइए।  (reused)
   applicant          रघुनाथ प्रसाद।
-  kiosk       3.2s  आपने कहा, रघुनाथ प्रसाद। सही है?
+  kiosk       3.5s  आपने कहा, रघुनाथ प्रसाद। सही है?
   applicant          हाँ जी।
     = name: रघुनाथ प्रसाद
-  kiosk       1.8s  आपकी उम्र कितने साल है?  (reused)
+  kiosk       2.1s  आपकी उम्र कितने साल है?  (reused)
   applicant          बासठ साल
-  kiosk       3.5s  आपने कहा, 62 साल। सही है?
+  kiosk       3.1s  आपने कहा, 62 साल। सही है?
   applicant          नहीं, 72 साल।
-  kiosk       3.2s  आपने कहा, 72 साल। सही है?
+  kiosk       3.4s  आपने कहा, 72 साल। सही है?
   applicant          हाँ
     = age: 72
   ...
-  kiosk       1.2s  आप किस गाँव से हैं?  (reused)
+  kiosk       1.8s  आप किस गाँव से हैं?  (reused)
   applicant          सरैय्या
-  kiosk       2.6s  आपने कहा, सरैया। सही है?
+  kiosk       3.0s  आपने कहा, सरैया। सही है?
   applicant          हाँ।
     = village: Saraiya
-  kiosk       3.3s  आपका या घर के किसी सदस्य का मोबाइल नंबर बताइए।  (reused)
-  applicant          7355018926
-  kiosk       7.9s  आपने कहा, सात तीन पाँच पाँच शून्य, एक आठ नौ दो छह। सही है?
+  kiosk       4.0s  आपका या घर के किसी सदस्य का मोबाइल नंबर बताइए।  (reused)
+  applicant          9, 8, 7, 6, 5, 4, 3, 2, 1, 0।
+  kiosk       6.6s  आपने कहा, नौ आठ सात छह पाँच, चार तीन दो एक शून्य। सही है?  (reused)
   applicant          हाँ
-    = mobile: 7355018926
+    = mobile: 9876543210
   ...
-  kiosk       1.6s  आपका खाता किस बैंक में है?  (reused)
+  kiosk       2.2s  आपका खाता किस बैंक में है?  (reused)
   applicant          सहकारी बैंक में है।
-  kiosk       9.0s  माफ़ कीजिए, मैं समझ नहीं पाई। इनमें से एक बोलिए: स्टेट बैंक, बड़ौदा यूपी बैंक, पंजाब नेशनल बैंक या डाकघर।
+  kiosk      10.1s  माफ़ कीजिए, मैं समझ नहीं पाई। इनमें से एक बोलिए: स्टेट बैंक, बड़ौदा यूपी बैंक, पंजाब नेशनल बैंक या डाकघर।
   applicant          वही गाँव वाला सहकारी बैंक।
-  kiosk       4.1s  कोई बात नहीं, यह जवाब हमारे कर्मचारी आपके साथ भरेंगे।
+  kiosk       4.6s  कोई बात नहीं, यह जवाब हमारे कर्मचारी आपके साथ भरेंगे।
     ! bank: for staff
   ...
-  kiosk      10.8s  धन्यवाद रघुनाथ प्रसाद जी। आपकी रसीद का नंबर 1042 है। 1 जवाब कर्मचारी के साथ भरने बाकी हैं। रसीद लेकर काउंटर पर जाइए।
+  kiosk      11.2s  धन्यवाद रघुनाथ प्रसाद जी। आपकी रसीद का नंबर 1042 है। 1 जवाब कर्मचारी के साथ भरने बाकी हैं। रसीद लेकर काउंटर पर जाइए।
   -> receipt LHP-1042, 1 answer(s) for staff
-Saved applications.csv, applications, receipts and sessions to out. 2 form(s), 1 answer(s) for staff. Billable characters: 1315 (10 sentence(s) reused). Audio sent to Prisma: 47.4 s
+Saved applications.csv, applications, receipts and sessions to out. 2 form(s), 1 answer(s) for staff. Billable characters: 1255 (11 sentence(s) reused). Audio sent to Prisma: 48.5 s
 ```
 
-**Every answer came out right, and the one bank that isn't on the form was left for the staff.** Prisma wrote some answers differently from how they were spoken: "बासठ" as words but "बहत्तर" as `72`, the mobile number as one block of digits, "सरैया" as `सरैय्या`, "तीन हज़ार" as `3,000`. The rules read all of these. The village matched because `सरैय्या` is listed as a `heard_as` spelling in the form.
+**Every answer came out right, and the one bank that isn't on the form was left for the staff.** Prisma wrote some answers differently from how they were spoken: "बासठ" as words but "बहत्तर" as `72`, the mobile number one digit at a time, "सरैया" as `सरैय्या`, "तीन हज़ार" as `3,000`. The rules read all of these. The village matched because `सरैय्या` is listed as a `heard_as` spelling in the form.
 
 ### Step 6: Look at the results
 
@@ -400,7 +400,7 @@ Open the `out` folder inside this folder. You'll find:
 | **receipts/LHP-1041.txt**, **receipts/LHP-1042.txt** | The slip for each applicant to take to the counter. | Any text editor, or print it. |
 | **applications.csv** | One row per applicant, for the back office. | Double-click to open in Excel, or open it in Google Sheets. Hindi names show correctly. |
 | **applications/LHP-1042.json** and so on | The full form: each value, its status (`ok`, `for_staff`, `skipped` or `not_answered`) and everything Prisma heard for it. | Any text editor. |
-| **sessions/raghunath.wav** and so on | One applicant's whole session: each question, their answer, the repeat-back. | Double-click it. |
+| **sessions/LHP-1042_raghunath.wav** and so on | One applicant's whole session: each question, their answer, the repeat-back. | Double-click it. |
 | **all_sessions.wav** | Both sessions, one after the other. | Double-click it. |
 | **log.json** | Every sentence said and every answer heard, in order. | Any text editor. |
 | **voice_cache/** | Every sentence the voice has said, kept so it is never paid for twice. | You don't need to open it. Delete it to make every sentence again. |
@@ -410,13 +410,13 @@ Open the `out` folder inside this folder. You'll find:
 ```text
 JAN SEVA KENDRA, LAHARPUR, SITAPUR
 Old-age pension application
-Receipt LHP-1042   20 Dec 2026   (raghunath)
+Receipt LHP-1042   25 Dec 2026   (raghunath)
 ----------------------------------------
 Name                      रघुनाथ प्रसाद
 Age                       72
 Gender                    Male
 Village                   Saraiya
-Mobile                    7355018926
+Mobile                    9876543210
 Has bank account          Yes
 Bank                      TO CHECK
 Family income per month   3000
@@ -429,14 +429,14 @@ To fill in with staff: Bank
 
 | receipt | applicant | Name | Age | Gender | Village | Mobile | Has bank account | Bank | Family income per month (Rs) | Gets another pension | to_check |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| LHP-1041 | ramvati | रामवती देवी | 68 | Female | Behta | 9839061504 | Yes | Baroda UP Bank | 2500 | No | |
-| LHP-1042 | raghunath | रघुनाथ प्रसाद | 72 | Male | Saraiya | 7355018926 | Yes | TO CHECK | 3000 | No | Bank |
+| LHP-1041 | ramvati | रामवती देवी | 68 | Female | Behta | 9876543210 | Yes | Baroda UP Bank | 2500 | No | |
+| LHP-1042 | raghunath | रघुनाथ प्रसाद | 72 | Male | Saraiya | 9876543210 | Yes | TO CHECK | 3000 | No | Bank |
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
 ### Step 7 (optional): Make the sample applicants again
 
-You only need this if you change [sample_applicants.json](sample_applicants.json). It has Timbre 3 speak every answer (447 characters, about ₹0.80). Test it for free first with [Step 4a](#step-4-test-it-for-free).
+You only need this if you change [sample_applicants.json](sample_applicants.json). It has Timbre 3 speak every answer (444 characters, about ₹0.80). Test it for free first with [Step 4a](#step-4-test-it-for-free).
 
 **7a. Make the recordings.** Save them to a new folder, so the recordings that come with this cookbook in `sample_applicants/` stay as they are:
 
@@ -452,7 +452,7 @@ python fill_form.py make-sample --out out/sample_applicants
 python3 fill_form.py make-sample --out out/sample_applicants
 ```
 
-**You should see** one line per answer, like the test in [Step 4a](#step-4-test-it-for-free), ending `Saved 32 recorded answers to ... Billable characters: 447`.
+**You should see** one line per answer, like the test in [Step 4a](#step-4-test-it-for-free), ending `Saved 32 recorded answers to ... Billable characters: 444`.
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_applicants is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
 
@@ -485,7 +485,7 @@ Open [pension_form.json](pension_form.json) in any text editor (Notepad, TextEdi
 | `form` | The form's name, printed on the receipt. | `"Old-age pension application"` |
 | `office` | Your office, printed on the receipt. | `"Jan Seva Kendra, Laharpur, Sitapur"` |
 | `office_code` | A short code before each receipt number. | `"LHP"`, so receipts are `LHP-1041`, `LHP-1042` |
-| `next_ref` | The number the first receipt gets. The program doesn't change this file, so each run starts again from this number. | `1041` |
+| `next_ref` | The number the first receipt gets. The program doesn't change this file. If the `--out` folder already has receipts, the next run carries on after the highest one, so no applicant's form is replaced. | `1041` |
 | `language` | The language applicants speak, for Prisma and the voice. | `"hi-IN"` |
 | `voice` | The Timbre 3 voice that asks the questions. | `"Vasudha"` ([the 13 voices](#the-13-voices)) |
 | `topic` | One sentence about the conversation. It helps Prisma hear the words that matter. | `"An elderly person applying for an old-age pension ..."` |
@@ -500,8 +500,8 @@ Each question has a `type`. It decides how the answer is read and checked:
 |---|---|---|---|
 | `name` | One to four words in Hindi script. "मेरा नाम ... है" ("my name is ...") and "जी" are left out. | "मेरा नाम रामवती देवी है।" | `रामवती देवी` |
 | `number` | Digits or Hindi number words, with हज़ार (thousand), सौ (hundred), लाख (lakh), ढाई (two and a half), डेढ़ (one and a half) and साढ़े (and a half). Must be between `min` and `max`. | "ढाई हज़ार रुपये", "2,500" | `2500` |
-| `phone` | A 10-digit Indian mobile number, as digits or Hindi digit words, said one by one or in pairs. "डबल सात" is 77. | "नौ आठ तीन नौ शून्य, छह एक पाँच शून्य चार" | `9839061504` |
-| `yes_no` | हाँ, जी, सही, ठीक for yes; नहीं, ना, ग़लत for no. "जी नहीं", "खाता ना है", "नाहीं" and "नइखे" are no; "है ना" at the end ("isn't it") is not. "पता नहीं", "मालूम नहीं", "शायद" ("don't know", "maybe") and an answer with both हाँ and नहीं are not understood, and neither is "सुनाई नहीं दिया", "मैं समझी नहीं", "जी, फिर से बोलिए" or "जी क्या?": the question is asked again, then left for the staff. | "नहीं, कोई पेंशन नहीं मिलती।" | `No` |
+| `phone` | A 10-digit Indian mobile number, as digits or Hindi digit words, said one by one or in pairs. "डबल सात" is 77. | "नौ आठ सात छह पाँच, चार तीन दो एक शून्य" | `9876543210` |
+| `yes_no` | हाँ, जी, सही, ठीक for yes; नहीं, ना, ग़लत for no. "जी नहीं", "खाता ना है", "नाहीं" and "नइखे" are no; "है ना" at the end ("isn't it") is not. "पता नहीं", "मालूम नहीं", "शायद" ("don't know", "maybe") and an answer with both हाँ and नहीं are not understood, nor is a yes about something that has stopped ("हाँ, पहले मिलती थी", "जी, अब बंद हो गई"), and neither is "सुनाई नहीं दिया", "मैं समझी नहीं", "जी, फिर से बोलिए" or "जी क्या?": the question is asked again, then left for the staff. | "नहीं, कोई पेंशन नहीं मिलती।" | `No` |
 | `choice` | One of the listed `options`, by its `spoken` name or any `heard_as` spelling. Two options in one answer, or none, is not understood. | "औरत हूँ, महिला।" | `Female` |
 
 #### The fields of one question
@@ -840,7 +840,7 @@ Everything is in one file, [fill_form.py](fill_form.py). The main pieces:
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get the `.txt` script next to the recording (or a fixed Hindi sentence if there is none). Runs `fill_form.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
 | `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
-| `norm()`, `NUMBERS`, `parse_number()`, `parse_phone()`, `parse_yes_no()`, `parse_name()`, `parse_choice()`, `parse()` | The rules that turn a Hindi answer into a value. |
+| `norm()`, `NUMBERS`, `parse_number()`, `parse_phone()`, `parse_yes_no()`, `parse_name()`, `parse_choice()`, `parse()` | The rules that turn a Hindi answer into a value. Two numbers ("पाँच छह हज़ार"), or a yearly or daily amount where the question asks for a month, are asked again. |
 | `spoken_value()` | How a value is said back: a phone number digit by digit in Hindi words, a choice by its Hindi name, a number with its unit. |
 | `load_form()`, `load_applicants()` | Read the form and applicants files and check every question, option, rule, voice, tag and sentence before anything is sent. |
 | `keyterms_for()`, `transcribe()` | Send one answer to Prisma with the words this question expects, retried when Prisma is busy or the connection drops. |
@@ -850,7 +850,7 @@ Everything is in one file, [fill_form.py](fill_form.py). The main pieces:
 
 ### Make test applicants with Timbre 3
 
-`make-sample` voices two made-up applicants from `sample_applicants.json` into `<out>/<applicant>/turn_N.wav` (447 billable characters) at 24 kHz, the same rate as the questions, so each session joins into one WAV. It also writes `turn_N.txt` with the words of each recording, which the free test reads back as the transcript. The shipped `sample_applicants/` is only replaced with `--force`.
+`make-sample` voices two made-up applicants from `sample_applicants.json` into `<out>/<applicant>/turn_N.wav` (444 billable characters) at 24 kHz, the same rate as the questions, so each session joins into one WAV. It also writes `turn_N.txt` with the words of each recording, which the free test reads back as the transcript. The shipped `sample_applicants/` is only replaced with `--force`.
 
 ### Hear each answer
 
@@ -864,7 +864,7 @@ def keyterms_for(field: dict) -> list[str]:
     return terms + list(field.get("keyterms", []))
 ```
 
-Prisma writes numbers as words or digits, and not always the same way in one session: "बासठ साल" but "नहीं, 72 साल", "3,000 रुपये", and a mobile number as `9839061504`. The rules accept all of these.
+Prisma writes numbers as words or digits, and not always the same way in one session: "बासठ साल" but "नहीं, 72 साल", "3,000 रुपये", and a mobile number as `9876543210` or `9, 8, 7, 6, 5, 4, 3, 2, 1, 0`. The rules accept all of these.
 
 ### Read the answer with rules
 
@@ -904,10 +904,10 @@ The rules know Hindi: the number words in `NUMBER_LIST` and `OTHER_SPELLINGS`, t
 You get:
 
 - `out/receipts/<receipt>.txt`: the slip for each applicant.
-- `out/applications.csv`: one row per applicant. It starts with a UTF-8 byte-order mark, so Excel opens it directly.
+- `out/applications.csv`: one row per applicant, added to across runs. If its columns no longer match the form's questions, it is kept under a dated name and a new one is started. It starts with a UTF-8 byte-order mark, so Excel opens it directly.
 - `out/applications/<receipt>.json`: every field with its value, status and everything heard for it.
-- `out/sessions/<applicant>.wav` and `out/all_sessions.wav`.
-- `out/log.json`: every sentence said and every answer heard, in order.
+- `out/sessions/<receipt>_<applicant>.wav`, and `out/all_sessions.wav` for the last run.
+- `out/log.json`: every sentence said and every answer heard in the last run, in order.
 - `out/voice_cache/`: every sentence the voice has said.
 
 ### Commands and options
@@ -941,10 +941,10 @@ A pension form holds a person's name, age, mobile number, bank and income. Tell 
 
 You pay for two things:
 
-- **Timbre 3: each sentence the voice says, once.** The first run of the sample made 1,315 billable characters: the welcome, the nine questions, the hints, and every repeat-back. The second applicant reused 10 sentences, and a second run reuses all of them.
-- **Prisma: the audio it listens to.** The 32 sample answers were 47.4 seconds in all, about 1.5 seconds each.
+- **Timbre 3: each sentence the voice says, once.** The first run of the sample made 1,255 billable characters: the welcome, the nine questions, the hints, and every repeat-back. The second applicant reused 11 sentences, and a second run reuses all of them.
+- **Prisma: the audio it listens to.** The 32 sample answers were 48.5 seconds in all, about 1.5 seconds each.
 
-At the rates below, the first run of the two sample applicants comes to about ₹2.65: ₹2.37 Timbre and ₹0.26 Prisma. Running the sample again costs about ₹0.26, because only the listening is paid for. `make-sample` used 447 Timbre characters (₹0.80), once, and you don't need it to run the included samples. There is no AI model to pay for.
+At the rates below, the first run of the two sample applicants comes to about ₹2.53: ₹2.26 Timbre and ₹0.27 Prisma. Running the sample again costs about ₹0.27, because only the listening is paid for. `make-sample` used 444 Timbre characters (₹0.80), once, and you don't need it to run the included samples. There is no AI model to pay for.
 
 [Step 4](#step-4-test-it-for-free) tells you the characters before you spend anything.
 
@@ -1255,26 +1255,34 @@ def word_value(tok: str) -> float | None:
 
 
 def parse_number(text: str) -> float | None:
-    """'अड़सठ' -> 68, 'ढाई हज़ार' -> 2500, 'दो हज़ार पाँच सौ' -> 2500, '3,000' -> 3000."""
-    total, current, before, seen = 0.0, 0.0, 0.0, False
+    """'अड़सठ' -> 68, 'ढाई हज़ार' -> 2500, 'दो हज़ार पाँच सौ' -> 2500, '3,000' -> 3000.
+
+    None for two numbers, such as 'पाँच छह हज़ार' (five or six thousand): adding them up would give 11,000."""
+    total, current, before, seen, smallest = 0.0, 0.0, 0.0, False, float("inf")
     for tok in tokens(text):
         if tok in BEFORE:
             before = BEFORE[tok]
             continue
         value = word_value(tok)
         if value is not None:
+            if current and value == current:  # "अड़सठ, अड़सठ साल": said twice
+                continue
+            if current and (current % 100 or value >= 100):
+                return None
             current, before, seen = current + value + before, 0.0, True
         elif tok in TIMES:
             seen = True
+            if current >= 100 or TIMES[tok] >= smallest:  # "सौ दो सौ", "दो हज़ार तीन हज़ार"
+                return None
             if TIMES[tok] == 100:
                 current = (current or 1) * 100
             else:
-                total, current = total + (current or 1) * TIMES[tok], 0.0
+                total, current, smallest = total + (current or 1) * TIMES[tok], 0.0, TIMES[tok]
     return total + current if seen else None
 
 
 def parse_phone(text: str) -> str | None:
-    """'नौ आठ तीन नौ शून्य...' or '98390 61504' -> '9839061504'. 'डबल सात' is 77."""
+    """'नौ आठ सात छह पाँच...' or '98765 43210' -> '9876543210'. 'डबल सात' is 77."""
     digits, double = "", False
     for tok in tokens(text):
         if tok in (norm("डबल"), "double"):
@@ -1356,8 +1364,15 @@ def without_tag(text: str) -> str:
 PLEASE_FIX_RE = re.compile(r"(?:ठीक|सही)(?: से)? (?:कर|करो|करें|करिए|करिये|करना|कीजिए|कीजिये|करवा\S*)(?!\S)|\b(?:correct|fix|change) (?:it|that|this|my)\b", re.I)
 
 
+# "हाँ, पहले मिलती थी, अब बंद हो गई" starts with a yes, but it isn't so any more. "पहले से है" (since before) is a yes.
+NO_LONGER_RE = re.compile(r"(?<!\S)(?:बंद|बन्द|रुक (?:गई|गयी|गया|गए)|कट (?:गई|गयी|गया|गए)|छूट (?:गई|गयी|गया|गए)|खत्म|समाप्त"
+                          r"|(?:पहले|पहिले)(?! (?:से|ही से))|\S*[तन](?:ा|ी|े)? (?:था|थी|थे|रहल|रही|रहा|रहे|रहै)"
+                          r"|used to|no longer|stopped|closed)(?!\S)")
+
+
 def parse_yes_no(text: str) -> bool | None:
-    """'जी नहीं' and 'पेंशन ना मिलती है' are no. None if the person doesn't know, or said both yes and no."""
+    """'जी नहीं' and 'पेंशन ना मिलती है' are no. None if the person doesn't know, said both yes and no, or says yes
+    about something that has stopped."""
     if dont_know(text) or not_heard(text) or PLEASE_FIX_RE.search(" ".join(tokens(text))):
         return None
     said = without_tag(text)
@@ -1371,7 +1386,7 @@ def parse_yes_no(text: str) -> bool | None:
         # "है ना" in the middle can be either: "मिलती है ना राशन", "खाता है ना कोई"
         doubt = words & CLEAR_YES or not words & NO - {"ना"} and re.search(r"(?<!\S)(?:है|हैं) ना (?!है)", said)
         return None if doubt else False
-    return True if words & YES and not asking(text) else None
+    return True if words & YES and not asking(text) and not NO_LONGER_RE.search(said) else None
 
 
 NAME_FILLERS = {norm(w) for w in ("मेरा", "मेरी", "नाम", "है", "हैं", "हूँ", "जी", "मैं", "का", "की", "के", "तो",
@@ -1403,6 +1418,10 @@ def turned_down(text: str, field: dict) -> bool:
     return dont_know(text) or bool(re.search(rf" (?:{names}) (?:\S+ )*(?:{no}) | (?:ना|न) (?:{names}) ", said))
 
 
+MONTHLY_RE = re.compile(r"(?<!\S)(?:महीने|माह|मासिक|month)")
+OTHER_PERIOD_RE = re.compile(r"(?<!\S)(?:सालाना|वार्षिक|साल (?:में|भर|का|की|के)|रोज(?:ाना)?|दिहाड़ी|दिहाडी|दिन (?:में|का|की|के)|हफ्ते|हफ्ता|yearly|a year|per year|daily|a day|weekly)(?!\S)")
+
+
 def parse(field: dict, text: str):
     """The answer as a value for this field, or None when the rules can't be sure."""
     kind = field["type"]
@@ -1416,6 +1435,8 @@ def parse(field: dict, text: str):
         return parse_phone(text)
     if kind == "choice":
         return parse_choice(text, field)
+    if MONTHLY_RE.search(norm(field["question"])) and OTHER_PERIOD_RE.search(norm(text)):
+        return None  # "बारह हज़ार सालाना" answers a question about a month: ask again
     value = parse_number(text)
     if value is None or value != int(value) or not field["min"] <= value <= field["max"]:
         return None  # out of range is treated like a mishearing: asked once more, then left for staff
@@ -1772,6 +1793,58 @@ def receipt(form: dict, code: str, person: str, result: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def open_list(path: Path, columns: list[str]) -> None:
+    """Get a list such as applications.csv ready before the first paid request. Rows from earlier runs stay in it.
+    If someone changed its columns, that file is kept under a new name and a new list is started."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        try:
+            with open(path, newline="", encoding="utf-8-sig") as f:
+                same = next(csv.reader(f), None) == columns
+        except UnicodeDecodeError:  # saved by a spreadsheet program in another encoding
+            same = False
+        if same:
+            ends_well = path.read_bytes().endswith(b"\n")
+            with open(path, "ab") as f:  # also fails here, before anything is paid for, if the file is locked
+                f.write(b"" if ends_well else b"\r\n")
+            return
+        kept, n = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}{path.suffix}"), 1
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}_{n}{path.suffix}")
+        path.rename(kept)
+        print(f"Note: the columns of {path.name} were changed, so it is kept as {kept.name} and a new {path.name} is started.")
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
+        csv.writer(f).writerow(columns)
+
+
+def add_row(path: Path, columns: list[str], row: dict) -> None:
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        csv.DictWriter(f, fieldnames=columns).writerow(row)
+
+
+def first_column(paths) -> list[str]:
+    """The first value of every row in these lists, to see which numbers earlier runs gave out."""
+    found = []
+    for path in paths:
+        with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
+            found += [row[0].strip() for row in csv.reader(f) if row]
+    return found
+
+
+def next_receipt(form: dict, out: Path) -> int:
+    """The number after the highest receipt already in this folder, so two people never hold the same receipt."""
+    used = [p.stem for p in [*(out / "applications").glob("*.json"), *(out / "receipts").glob("*.txt")]]
+    used += first_column(out.glob("applications*.csv"))
+    office = re.escape(form["office_code"])
+    used = [int(m[1]) for code in used if (m := re.fullmatch(office + r"-([0-9]+)", code))]
+    if not used or max(used) < form["next_ref"]:
+        return form["next_ref"]
+    print(f"Note: {out} already has receipts up to {form['office_code']}-{max(used)}. They are kept, and this run starts at "
+          f"{form['office_code']}-{max(used) + 1}. To start a separate list, use another --out folder.")
+    return max(used) + 1
+
+
 def fill(args) -> None:
     form = load_form(args.form)
     people = load_applicants(args.applicants)
@@ -1782,7 +1855,9 @@ def fill(args) -> None:
 
     voice = Voice(form, args.out / "voice_cache")
     stats = {"prisma_seconds": 0.0}
-    rows, log, everything, ref = [], [], b"", form["next_ref"]
+    rows, log, everything, ref = [], [], b"", next_receipt(form, args.out)
+    columns = ["receipt", "applicant", *[f["label"] for f in form["fields"]], "to_check"]
+    open_list(args.out / "applications.csv", columns)
     for person in people:
         print(f"Applicant {person['id']} ({len(person['turns'])} recorded answers):")
         result = fill_one(form, person, args.audio, voice, voice.client.api_key, ref, stats)
@@ -1799,16 +1874,13 @@ def fill(args) -> None:
         rows.append({"receipt": code, "applicant": person["id"],
                      **{f["label"]: shown(f, answers[f["id"]]) for f in form["fields"]},
                      "to_check": "; ".join(result["pending"])})
+        add_row(args.out / "applications.csv", columns, rows[-1])  # saved one by one, so a later failure loses no form
         log.append({"applicant": person["id"], "receipt": code, "events": result["events"]})
-        write_wav(args.out / "sessions" / f"{person['id']}.wav", result["session"])
+        write_wav(args.out / "sessions" / f"{code}_{person['id']}.wav", result["session"])
         everything += result["session"] + bytes(RATE * 2)
         print(f"  -> receipt {code}, {len(result['pending'])} answer(s) for staff")
         ref += 1
 
-    with open(args.out / "applications.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
-        writer = csv.DictWriter(f, fieldnames=["receipt", "applicant", *[x["label"] for x in form["fields"]], "to_check"])
-        writer.writeheader()
-        writer.writerows(rows)
     (args.out / "log.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_wav(args.out / "all_sessions.wav", everything)
     staff = sum(len(r["to_check"].split("; ")) for r in rows if r["to_check"])

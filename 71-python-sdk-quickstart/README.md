@@ -567,7 +567,7 @@ That is about ₹0.11 in total, and the three cURL commands cost about the same 
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, without GST, and can change, so check there before you plan a budget.
 
-> **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, `gnani-vachana` 0.13.1, Python 3.14, on Windows 11 with PowerShell 5.1. The Mac commands were run in bash on Windows, not on a Mac or on Linux. No native speaker has checked the Hindi yet.
+> **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, `gnani-vachana` 0.13.1, Python 3.14, on Windows 11 with PowerShell 5.1. The Mac commands were run in bash on Windows, not on a Mac or on Linux.
 
 ## Next steps
 

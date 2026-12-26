@@ -29,7 +29,7 @@
         {"speaker": "agent", "text": "Good afternoon, Sahyadri Sahakari Bank, this is Prakash. How may I help you?"},
         {"speaker": "customer", "text": "Hi, this is Rohan Kulkarni. I bought a laptop on my credit card for one lakh twenty thousand rupees, and I want to convert it into EMI."},
         {"speaker": "agent", "text": "Sure, Mr Kulkarni. For twelve months, your EMI will be ten thousand six hundred and fifty rupees."},
-        {"speaker": "customer", "text": "That's fine. Also, please update my mobile number. The new one is nine eight two two zero one four five six seven."},
+        {"speaker": "customer", "text": "That's fine. Also, please update my mobile number. The new one is nine eight seven six five four three two one zero."},
         {"speaker": "agent", "text": "Done. You will get an OTP on the new number. <pauses> Please don't share it with anyone, not even with bank staff."},
         {"speaker": "customer", "text": "Okay, thank you."}
       ],

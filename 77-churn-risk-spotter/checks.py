@@ -68,7 +68,7 @@ def check_numbers() -> None:
     check("split over segments and turns", [t["text"] for t in s.to_turns({}, sides)], ["नंबर?", "[number]।", "जी।", "[number]"])
     check("other words in between", hidden("C: 98765, लिख लीजिए, 43210"), ["[number], लिख लीजिए, [number]"])
     check("two prices with words in between", hidden("C: पहले 299 का था, अब 399 का है"), ["पहले 299 का था, अब 399 का है"])
-    check("email", hidden("C: a.b@x.co.in और c @ y.com"), ["[email] और [email]"])
+    check("email", hidden("C: a.b@example.co.in और c @ y.com"), ["[email] और [email]"])
 
 
 def judged(level: str, quote: str, *lines: str, moving: str = "own_number_out") -> tuple:

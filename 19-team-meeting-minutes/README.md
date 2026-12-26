@@ -587,6 +587,8 @@ The transcript stays as it was said. Only the minutes change language. (Not test
 
 ### Redo the minutes without sending the audio again
 
+If you changed `transcript.md`, `minutes.md` or `action_items.csv` by hand after the last run, your version isn't overwritten: it is kept beside the new one with the date and time in its name, such as `minutes_20260905-101500.md`. (`.written.json` in the same folder is how the program can tell. Leave it there.)
+
 Every run saves Prisma's answer as `prisma_transcript.json`. To redo the names and minutes (for example after fixing `team.json`, or to try again when Evon missed an action item), reuse it:
 
 **Windows:**
@@ -868,6 +870,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import os
 import re
@@ -1327,6 +1330,31 @@ def name_with_evon(llm, usage: dict, turns: list[dict], members: list[dict], lab
             left.remove(name)
 
 
+# --- keep-edits:start ---
+def save_text(path: Path, text: str, newline: str | None = None, encoding: str = "utf-8") -> None:
+    """Write a file that people may edit by hand. If someone changed it since this program wrote it, their version is
+    first kept under a new name. .written.json, in the same folder, remembers a fingerprint of what was written."""
+    import datetime
+    import hashlib
+
+    record = path.parent / ".written.json"
+    written = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    old = path.read_bytes() if path.exists() else b""
+    same = old.replace(b"\r\n", b"\n") == text.encode(encoding).replace(b"\r\n", b"\n")
+    if old and not same and hashlib.sha256(old).hexdigest() != written.get(path.name):
+        stamp, n = f"{datetime.datetime.now():%Y%m%d-%H%M%S}", 1
+        kept = path.with_name(f"{path.stem}_{stamp}{path.suffix}")
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{stamp}_{n}{path.suffix}")
+        kept.write_bytes(old)
+        print(f"Note: {path.name} was edited after the last run, so that version is kept as {kept.name}.")
+    path.write_text(text, encoding=encoding, newline=newline)
+    written[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record.write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8")
+# --- keep-edits:end ---
+
+
 def write_minutes(path: Path, title: str, minutes: dict, duration: float) -> None:
     lines = [f"# {title}", "", f"Recording: {stamp(duration)} long. Transcribed by Prisma; minutes drafted by Evon. "
              "Check against the recording before you share.", "", "## Summary", ""]
@@ -1336,7 +1364,7 @@ def write_minutes(path: Path, title: str, minutes: dict, duration: float) -> Non
     lines += ["", "## Action items", "", "| Owner | Task | Due | Said at |", "|---|---|---|---|"]
     for item in minutes.get("action_items", []):
         lines.append(f"| {item.get('owner', '')} | {item.get('task', '')} | {item.get('due', '')} | {item.get('said_at', '')} |")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    save_text(path, "\n".join(lines) + "\n")
 
 
 def main() -> None:
@@ -1430,17 +1458,18 @@ def main() -> None:
                 for spk, label in labels.items()]
     (args.out / "transcript.json").write_text(json.dumps({"speakers": speakers, "turns": turns},
                                                          ensure_ascii=False, indent=2), encoding="utf-8")
-    (args.out / "transcript.md").write_text(
+    save_text(
+        args.out / "transcript.md",
         f"# {team.get('meeting', 'Meeting')}: transcript\n\n"
-        + "\n\n".join(f"**[{stamp(t['start'])}] {t['speaker']}:** {t['text']}" for t in turns) + "\n",
-        encoding="utf-8")
+        + "\n\n".join(f"**[{stamp(t['start'])}] {t['speaker']}:** {t['text']}" for t in turns) + "\n")
     made = ["transcript.md", "transcript.json"]
     if minutes is not None:
         write_minutes(args.out / "minutes.md", team.get("meeting", "Meeting"), minutes, duration)
-        with open(args.out / "action_items.csv", "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=["owner", "task", "due", "said_at"], extrasaction="ignore")
-            writer.writeheader()
-            writer.writerows(minutes.get("action_items", []))
+        table = io.StringIO(newline="")
+        writer = csv.DictWriter(table, fieldnames=["owner", "task", "due", "said_at"], extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(minutes.get("action_items", []))
+        save_text(args.out / "action_items.csv", table.getvalue(), newline="")
         made += ["minutes.md", "action_items.csv"]
         print(f"  {len(minutes.get('decisions', []))} decision(s), {len(minutes.get('action_items', []))} action item(s)")
 

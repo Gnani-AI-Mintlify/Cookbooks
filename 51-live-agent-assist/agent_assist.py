@@ -121,6 +121,19 @@ d.querySelector('.src').textContent=m.source||'';sug.prepend(d);}};</script></bo
             q.put(data)
 
 
+# "Your card has been blocked", "कार्ड ब्लॉक कर दिया है". Not "will be blocked", "once it is blocked" or "कर दिया जाएगा".
+DONE_RE = re.compile(r"(?<!once )(?<!after )(?<!when )(?<!if )\b(?:has|have|is|are|was|were|we've|i've|we|i)\b(?: (?:been|now|already|just|also))* "
+                     r"(?:blocked|cancelled|canceled|refunded|sent|registered|raised|reversed|credited|resolved|fixed)\b"
+                     r"|(?:ब्लॉक|ब्लाक|रजिस्टर|दर्ज|रद्द|कैंसल|कैंसिल|रिफंड|वापस|भेज|ठीक|block|register|refund|cancel)\s+(?:(?:कर|हो|भेज)\s+)?"
+                     r"(?:दिया|दी|दिए|दिये|गया|गई|गयी|गए|चुक\S*)(?!\S)(?!\s+जा)", re.I)
+
+
+def claims_done(say, earlier: str) -> bool:
+    """True if a suggested line tells the customer something is already done, and nobody on the call has said so."""
+    found = DONE_RE.search(re.sub(r"\b(once|after|when|if) (?:the |your |my )?\w+ (?=(?:is|has|was)\b)", r"\1 ", str(say or ""), flags=re.I))
+    return bool(found) and not DONE_RE.search(earlier)
+
+
 def mock_suggest(messages: list[dict]) -> str:
     text = messages[-1]["content"]
     section = text.split("Playbook section:", 1)[-1].strip().splitlines()
@@ -185,7 +198,7 @@ async def run(args) -> None:
             score, section = book.search(" ".join(recent[-3:]))
         if score < args.min_score or section["title"] in suggested:   # one suggestion per playbook section per call
             return
-        reply = await asyncio.to_thread(llm.chat_json, [
+        messages = [
             {"role": "system", "content": (
                 "You help a human call-centre agent during a live call. Using ONLY the playbook section, give one short "
                 f"suggestion in {LANG_NAMES[args.language]} (or English for system names). Set relevant to false unless "
@@ -195,10 +208,17 @@ async def run(args) -> None:
                 '"do": "what to do, one sentence", "say": "one sentence the agent can say"}')},
             {"role": "user", "content": f"Earlier in the call: {earlier}\n"
                                         f"Customer just said: {masked}\n\n"
-                                        f"Playbook section: {section['title']}\n{section['text']}"}],
-            max_tokens=250, temperature=0.2)
+                                        f"Playbook section: {section['title']}\n{section['text']}"}]
+        reply = await asyncio.to_thread(llm.chat_json, messages, max_tokens=250, temperature=0.2)
         if reply.get("relevant") is not True:
             return
+        if claims_done(reply.get("say"), earlier):             # "we have blocked your card", before anyone has: ask once more
+            messages += [{"role": "assistant", "content": json.dumps(reply, ensure_ascii=False)},
+                         {"role": "user", "content": "Nothing has been done yet, but your say tells the customer it has. Return the same JSON with "
+                          "say rewritten as what the agent is about to do: 'I will block your card now', 'मैं अभी आपका कार्ड ब्लॉक करती हूँ'."}]
+            again = await asyncio.to_thread(llm.chat_json, messages, max_tokens=250, temperature=0.2)
+            said = again.get("say")
+            reply["say"] = said if said and not claims_done(said, earlier) else ""   # no line is better than a false one
         suggested.add(section["title"])
         msg = {"kind": "suggestion", "at": round(at, 1), "title": reply.get("title", section["title"]),
                "do": reply.get("do", ""), "say": reply.get("say", ""), "source": f"{section['file']} > {section['title']}"}

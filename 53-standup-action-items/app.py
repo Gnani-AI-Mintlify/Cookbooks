@@ -27,7 +27,13 @@ from pathlib import Path
 import gnani
 
 HERE = Path(__file__).resolve().parent
-WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+WEEKDAYS = [("monday", "सोमवार", "somvar", "somwar"), ("tuesday", "मंगलवार", "mangalvar", "mangalwar"),
+            ("wednesday", "बुधवार", "budhvar", "budhwar"), ("thursday", "गुरुवार", "गुरूवार", "guruvar", "guruwar"),
+            ("friday", "शुक्रवार", "shukravar", "shukrawar"), ("saturday", "शनिवार", "shanivar", "shaniwar"),
+            ("sunday", "रविवार", "ravivar", "raviwar")]
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+MONTH = (r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|"
+         r"nov(?:ember)?|dec(?:ember)?)")
 
 
 def mmss(seconds: float) -> str:
@@ -36,19 +42,69 @@ def mmss(seconds: float) -> str:
 
 
 def due_date(text: str | None, today: date) -> str | None:
-    if not text:
+    """The day as it was said ("Thursday तक", "kal", "28 December") -> a date, or None if it isn't clear.
+
+    'thursday' is the coming Thursday. 'next monday' is the Monday of next week. A finished date such as
+    2026-12-31 is refused here: nobody says that aloud, so Evon worked it out itself. See checked_due."""
+    t = " ".join(re.sub(r"[.,।?!]", " ", str(text or "").lower()).split())
+    def said(*words: str) -> bool:
+        return any(re.search(rf"(?<!\S){w}(?!\S)", t) for w in words)
+    if re.search(r"\d{4}-\d", t) or said("or", "ya", "या", "not", "last", "previous", "ago", "नहीं", "पिछले", "nahi", "pichle"):
         return None
-    t = str(text).lower()
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t):
-        return t
-    if "today" in t or "aaj" in t or "आज" in t:
-        return today.isoformat()
-    if "tomorrow" in t:
-        return (today + timedelta(days=1)).isoformat()
-    for i, d in enumerate(WEEKDAYS):
-        if d in t:
-            return (today + timedelta(days=(i - today.weekday()) % 7 or 7)).isoformat()
-    return None
+    if m := re.search(rf"\b(?:(\d{{1,2}})(?:st|nd|rd|th)? (?:of )?{MONTH}|{MONTH} (\d{{1,2}})(?:st|nd|rd|th)?)\b", t):
+        day, month = int(m[1] or m[4]), MONTHS.index((m[2] or m[3])[:3]) + 1
+        for year in (today.year, today.year + 1):  # the next time that date comes round
+            try:
+                found = date(year, month, day)
+            except ValueError:
+                continue
+            if 0 <= (found - today).days < 183:  # further off than that, it is more likely a slip
+                return found.isoformat()
+        return None
+    days = [i for i, names in enumerate(WEEKDAYS) if any(name in t for name in names)]
+    after = said("day after tomorrow", "परसों", "parso", "parson")
+    near = [n for n, hit in ((0, said("today", "tonight", "aaj", "आज")), (2, after),
+                             (1, not after and said("tomorrow", "kal", "कल"))) if hit]
+    if len(days) + len(near) != 1 or re.search(r"\d|\bweeks\b|month|महीन|mahin|after next", t) and days:
+        return None  # no day, two days, or something like "Friday in 2 weeks"
+    if near:
+        return (today + timedelta(days=near[0])).isoformat()
+    if said("next", "agle", "agli", "अगले", "अगली"):
+        return (today + timedelta(days=7 - today.weekday() + days[0])).isoformat()
+    return (today + timedelta(days=(days[0] - today.weekday()) % 7 or 7)).isoformat()
+
+
+def days_in(line: str, today: date) -> dict[str, str]:
+    """Every day named in a line of the transcript: {date: the words}."""
+    words, found, i = line.split(), {}, 0
+    while i < len(words):
+        for n in range(1, 5):  # "Thursday", "next Monday", "day after tomorrow"
+            said = " ".join(words[i:i + n])
+            if (day := due_date(said, today)) and (i == 0 or due_date(f"{words[i - 1]} {said}", today)):  # not "last Friday"
+                found.setdefault(day, said)
+                i += n - 1
+                break
+        i += 1
+    return found
+
+
+def checked_due(due: str | None, ts: str | None, transcript: str, today: date) -> str | None:
+    """Evon can send a finished date it worked out itself, days wrong, or a day nobody said. So its day counts only
+    if it was really said. If the task's line names one other day, that day is used instead."""
+    due = str(due or "").strip()
+    due = due if re.fullmatch(r"\d{4}-\d{2}-\d{2}", due) else due_date(due, today)
+    if not due:
+        return None
+    at = (re.search(r"\d+:\d{2}", str(ts or "")) or [""])[0].zfill(7)
+    rows = [(line[1:line.index("]")], line.split(": ", 1)[-1]) for line in transcript.splitlines() if line.startswith("[")]
+    line = next((text for start, text in reversed(rows) if start.zfill(7) <= at), "")
+    here = days_in(line, today)
+    if due in here:
+        return due
+    if here:  # "कल" can also mean yesterday, so it never replaces a date
+        sure = [day for day, words in here.items() if not re.search(r"कल|\bkal\b", words.lower())]
+        return sure[0] if len(sure) == len(here) == 1 else None
+    return due if any(due in days_in(text, today) for _, text in rows) else None
 
 
 def mock_extract(messages: list[dict]) -> str:
@@ -65,6 +121,27 @@ def mock_extract(messages: list[dict]) -> str:
     })
 
 
+def ask_decisions(llm: gnani.LLM, transcript: str, people: list) -> list[dict]:
+    """A second, smaller question, asked only when the first answer listed no decisions. Evon sometimes leaves them out."""
+    names = ", ".join(str(p["name"]) for p in people if isinstance(p, dict) and p.get("name"))
+    try:
+        reply = llm.chat_json([
+            {"role": "system", "content": (
+                "List the decisions in this engineering standup transcript (Hindi-English code-mixed). A decision is something "
+                "the team settled: choosing one option over another, or when a release or freeze happens. Work someone "
+                "plans to do is not a decision. Never invent one. Write in clear English, translating the Hindi. "
+                f"The people are: {names or 'not known'}. If speakers are labelled 'Speaker N', use the name the person says. "
+                "Return JSON: decisions [{text, owner (who decided), ts ([mm:ss] where it was said)}], an empty list if there are none.")},
+            {"role": "user", "content": transcript}], max_tokens=600, temperature=0.1)
+    except gnani.GnaniError as exc:  # the rest of the notes are ready and paid for: keep them
+        print(f"Note: could not check for decisions again. {exc}")
+        return []
+    found = reply.get("decisions") if isinstance(reply, dict) else None
+    return [{"text": str(d["text"]), "owner": str(d.get("owner") or ""),
+             "ts": (re.search(r"\d+:\d{2}", str(d.get("ts") or "")) or [""])[0]}
+            for d in found if isinstance(d, dict) and d.get("text")] if isinstance(found, list) else []
+
+
 def slack_blocks(data: dict, title: str, today: date) -> list[dict]:
     def section(text):
         return {"type": "section", "text": {"type": "mrkdwn", "text": text[:2900]}}
@@ -75,14 +152,15 @@ def slack_blocks(data: dict, title: str, today: date) -> list[dict]:
         blocks.append(section("*Blockers*\n" + "\n".join(f"• {b['text']} _({b.get('owner', '')}, {b.get('ts', '')})_" for b in data["blockers"])))
     if data.get("tasks"):
         blocks.append(section("*Tasks*\n" + "\n".join(
-            f"• *{t.get('owner') or '?'}*: {t['title']}" + (f" (due {t['due']})" if t.get("due") else "")
+            f"• *{t.get('owner') or '?'}*: {t['title']}" + (f" (due {t['due']})" if t.get("due") else f" (due \"{t['due_said']}\", check the date)" if t.get("due_said") else "")
             + (f" _({t['ts']})_" if t.get("ts") else "") for t in data["tasks"])))
     return blocks
 
 
 def said_at(task: dict) -> str:
     """Where a ticket came from, so anyone can find it in the recording."""
-    return f"From standup at {task.get('ts') or 'an unknown time'}. Owner: {task.get('owner') or 'not clear'}."
+    unclear = f" Due \"{task['due_said']}\": check the date." if task.get("due_said") else ""
+    return f"From standup at {task.get('ts') or 'an unknown time'}. Owner: {task.get('owner') or 'not clear'}.{unclear}"
 
 
 def linear_issues(data: dict) -> list[dict]:
@@ -199,8 +277,13 @@ def main() -> None:
             "[{text, owner, ts, unblocker}], tasks [{title (imperative, under 70 chars), description, owner, due "
             "(weekday, 'today' or YYYY-MM-DD, null if none), priority: high|medium|low, ts}], people [{name, done, today, blocked}].")},
         {"role": "user", "content": transcript}], max_tokens=1500, temperature=0.1)
+    if not data.get("decisions") and not args.dry_run:
+        data["decisions"] = ask_decisions(llm, transcript, data.get("people") or [])
     for task in data.get("tasks", []):
-        task["due"] = due_date(task.get("due"), today)
+        said = task.get("due")
+        task["due"] = checked_due(said, task.get("ts"), transcript, today)
+        if said and not task["due"] and str(said).strip().lower() not in ("null", "none"):
+            task["due_said"] = str(said)  # no clear date: show the words and let a person decide
 
     out_dir = Path(args.out) / ("dry-run" if args.dry_run else "") / "standup"
     out_dir.mkdir(parents=True, exist_ok=True)

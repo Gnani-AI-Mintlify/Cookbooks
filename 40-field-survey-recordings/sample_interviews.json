@@ -26,12 +26,12 @@
         {"speaker": "enumerator", "text": "परिवार की महीने की कुल आमदनी कितनी है?"},
         {"speaker": "respondent", "text": "लगभग साढ़े सात हज़ार रुपये।"},
         {"speaker": "enumerator", "text": "आपका मोबाइल नंबर बता दीजिए।"},
-        {"speaker": "respondent", "text": "नौ आठ दो छह, पाँच शून्य, एक चार सात तीन।"},
+        {"speaker": "respondent", "text": "नौ आठ सात छह पाँच, चार तीन दो एक शून्य।"},
         {"speaker": "enumerator", "text": "धन्यवाद रमेश जी, सर्वे पूरा हुआ।"}
       ],
       "expected": {"head_name": "रमेश भूरिया", "village": "जामली", "members": 6, "children_under5": 2,
                    "ration_card": "BPL", "anganwadi": "yes", "water_source": "handpump",
-                   "monthly_income": 7500, "mobile": "9826501473"}
+                   "monthly_income": 7500, "mobile": "9876543210"}
     },
     {
       "id": "HH-0142",
@@ -58,12 +58,12 @@
         {"speaker": "enumerator", "text": "परिवार की महीने की कुल आमदनी कितनी है?"},
         {"speaker": "respondent", "text": "मज़दूरी से करीब छह हज़ार रुपये महीना।"},
         {"speaker": "enumerator", "text": "मोबाइल नंबर बता दीजिए।"},
-        {"speaker": "respondent", "text": "सात आठ शून्य शून्य, चार एक दो, नौ छह पाँच।"},
+        {"speaker": "respondent", "text": "नौ आठ सात छह पाँच, चार तीन दो एक शून्य।"},
         {"speaker": "enumerator", "text": "बहुत धन्यवाद दीदी।"}
       ],
       "expected": {"head_name": "मुकेश डामोर", "village": "कुंडी", "members": 5, "children_under5": 1,
                    "ration_card": "AAY", "anganwadi": "no", "water_source": "well",
-                   "monthly_income": 6000, "mobile": "7800412965"}
+                   "monthly_income": 6000, "mobile": "9876543210"}
     },
     {
       "id": "HH-0143",

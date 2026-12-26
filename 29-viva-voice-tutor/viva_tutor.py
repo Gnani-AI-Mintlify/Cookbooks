@@ -529,10 +529,35 @@ def feedback_text(viva: dict, question: dict, rows: list[dict]) -> str:
     return f"{text} {say['model'].format(answer=question['model_answer'])}"
 
 
+# --- keep-edits:start ---
+def save_text(path: Path, text: str, newline: str | None = None, encoding: str = "utf-8") -> None:
+    """Write a file that people may edit by hand. If someone changed it since this program wrote it, their version is
+    first kept under a new name. .written.json, in the same folder, remembers a fingerprint of what was written."""
+    import datetime
+    import hashlib
+
+    record = path.parent / ".written.json"
+    written = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    old = path.read_bytes() if path.exists() else b""
+    same = old.replace(b"\r\n", b"\n") == text.encode(encoding).replace(b"\r\n", b"\n")
+    if old and not same and hashlib.sha256(old).hexdigest() != written.get(path.name):
+        stamp, n = f"{datetime.datetime.now():%Y%m%d-%H%M%S}", 1
+        kept = path.with_name(f"{path.stem}_{stamp}{path.suffix}")
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{stamp}_{n}{path.suffix}")
+        kept.write_bytes(old)
+        print(f"Note: {path.name} was edited after the last run, so that version is kept as {kept.name}.")
+    path.write_text(text, encoding=encoding, newline=newline)
+    written[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record.write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8")
+# --- keep-edits:end ---
+
+
 def write_report(viva: dict, results: list[dict], got: int, total: int, out: Path) -> None:
     report = {"subject": viva["subject"], "student": viva["student_name"], "marks": got, "out_of": total,
               "percent": round(100 * got / total) if total else 0, "questions": results}
-    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    save_text(out / "report.json", json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     lines = [f"# {viva['subject']}: {viva['student_name']}", "",
              f"**{got} / {total}** ({report['percent']}%)", ""]
     for r in results:
@@ -542,7 +567,7 @@ def write_report(viva: dict, results: list[dict], got: int, total: int, out: Pat
             evidence = f"\"{row['quote']}\"" if row["quote"] else ""
             lines.append(f"| {row['point']} | {row['got']}/{row['marks']} | {evidence} | {row['note']} |")
         lines += ["", f"Feedback: {' '.join(TAG_RE.sub('', r['feedback']).split())}", ""]
-    (out / "report.md").write_text("\n".join(lines), encoding="utf-8")
+    save_text(out / "report.md", "\n".join(lines))
 
 
 # ---------------------------------------------------------------------------

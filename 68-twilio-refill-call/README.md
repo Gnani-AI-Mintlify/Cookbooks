@@ -8,7 +8,7 @@ Twilio Hindi text to speech for a real job: a computer voice phones a patient, a
 
 > **No real phone call has been made with this cookbook.** It was tested with a pretend Twilio that runs on your computer and speaks the format in Twilio's documentation, with Gnani's real voice and real speech recognition. It never dials unless you ask it to, and the sample can't dial at all. Read [Before you call a real person](#before-you-call-a-real-person) first.
 
-> **Rules checked on 24 Dec 2026.** This is general information, not legal advice. Rules change, so check the latest official guidelines before you use this with real people. The links are in [The rules in India](#the-rules-in-india).
+> **Based on TRAI's and the government's own pages, as of 24 Dec 2026.** This is general information, not legal advice. Rules change, so check the latest official guidelines before you use this with real people. The links are in [The rules in India](#the-rules-in-india).
 
 | | |
 |---|---|
@@ -68,7 +68,8 @@ It is built for a neighbourhood pharmacy, निरोग मेडिकल स
 | "Yes, prepare it" | Says the pharmacist will check the prescription first | `refill_yes` |
 | "No" | Prepares nothing | `refill_no` |
 | "Not now, later" | Prepares nothing. The patient may be called again another day. | `call_later` |
-| Someone else has the phone, also if they say so later in the call | Stops talking, apologises, and never calls that number again | `wrong_person` |
+| A wrong number, or the patient no longer has it | Stops talking, apologises, and never calls that number again | `wrong_person` |
+| Family or someone else who knows the patient picks up: "I'm her daughter, she is asleep" | Says a person will phone, and nothing about the medicine. **The number is not blocked.** Staff read what was said and decide. | `needs_person` |
 | "Don't call me", "take my number off the list", "leave me alone" and similar, at any time in the call, or key 9 | Stops talking, confirms, and never calls that number again | `do_not_call` |
 | A health question, or two unclear answers | Says a person will phone. The staff list shows what the patient said, **to read before phoning**. | `needs_person` |
 | A machine or fax picks up | Hangs up. **No message is left**, because anyone could hear it. | `voicemail` |
@@ -96,7 +97,7 @@ It is built for a neighbourhood pharmacy, निरोग मेडिकल स
 
 **Why Hindi script and not English letters?** The voice reads `दवा तैयार कर दें` the way a Hindi speaker says it. It has to guess at `dawa taiyaar kar dein`. **Hindi typed in English letters is not recommended, and not tested.**
 
-> **The Hindi needs a native speaker's check before any patient hears it.** The lines and the word lists were written for this cookbook and haven't been reviewed by a Hindi-speaking pharmacist. Look hardest at the closing lines, the one that sends people to 112 (India's emergency number), and the words that mean "don't call me".
+> **Go through the Hindi with your pharmacist before any patient hears it.** Fit the lines and the word lists to how your patients talk. Look hardest at the closing lines, the one that sends people to 112 (India's emergency number), and the words that mean "don't call me".
 
 > **Tip: typing in Hindi script without a Hindi keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the Hindi keyboard built into Windows, Mac or your phone. You type `namaste` in English letters and it turns into `नमस्ते` as you go. Paste the result into your file.
 
@@ -111,7 +112,7 @@ It is built for a neighbourhood pharmacy, निरोग मेडिकल स
 | [call_script.json](call_script.json) | **What the voice says,** the calling hours and the answer words. | **Yes**, for your own ([how](#change-what-the-voice-says)) |
 | [sample_patients.json](sample_patients.json) | **The practice calls:** what the pretend patients say. | No, unless you want others ([how](#add-your-own-practice-calls)) |
 | `sample_patients/` | **The patients' recordings.** They are the Timbre 3 voices Vasudha and Prakash, not real people. | No |
-| [sample_answers.json](sample_answers.json) | 952 answers and what each should be understood as. | Add your own patients' words ([how](#teach-it-new-answers)) |
+| [sample_answers.json](sample_answers.json) | 967 answers and what each should be understood as. | Add your own patients' words ([how](#teach-it-new-answers)) |
 | [sample_heard.json](sample_heard.json) | What Prisma heard on a real run, saved so the free test can replay it. | No |
 | [.env.example](.env.example) | **A template for your private keys.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -584,7 +585,7 @@ The words are under `words` in the call script:
 | `yes_refill` | Every accepted yes to the refill |
 | `polite` | Words that may stand beside an answer, such as `जी` and `धन्यवाद` |
 | `no`, `later` | A no to the refill, and "not now" |
-| `relatives` | Who else may pick up, such as `बेटा` ("son"). "I'm her son" ends the call; "my son will collect it" doesn't. |
+| `relatives` | Who else may pick up, such as `बेटा` ("son"). "I'm her son" ends the call and goes to a person; "my son will collect it" doesn't. |
 | `someone_else` | Other words that mean the patient isn't on the phone. They count only at the first question. |
 | `stop` | More ways to say "don't call me". The common ones are built in. |
 | `symptoms`, `question` | Health words, and questions about the medicine, that a person should deal with |
@@ -604,7 +605,7 @@ The words are under `words` in the call script:
 
 **This doesn't cover everything people say.** What it misses ends as unclear, and then as `needs_person` in the staff list, with the patient's words beside it. Read them before you phone. The opposite happens too: when it could be a refusal, it is treated as one, so now and then a number is blocked by mistake. The words are shown for `do_not_call` as well. "Call me later" and "my phone was off" aren't refusals.
 
-**"I'm not her" counts at any point.** So does "I'm her son", "she has gone out" and "wrong number". If the program can't place a sentence about who is speaking, a later yes is not taken as an order: it ends as `needs_person`.
+**"I'm not her" counts at any point,** and so does "wrong number". Both end the call, and the number is never called again. "I'm her son" and "she has gone out" also end the call, but the number is right, so it goes to a person instead (`needs_person`). "Her number has changed" or news that the patient has died blocks the number. If the program can't place a sentence about who is speaking, a later yes is not taken as an order: it ends as `needs_person`.
 
 Spelling differences (`फ़ोन` and `फोन`, `हाँ` and `हां`) are handled for you. Put what your patients really say into [sample_answers.json](sample_answers.json), with what it should mean, then check. It is free and takes a second:
 
@@ -628,7 +629,7 @@ python3 call_refills.py check-answers
   ok    greeting       yes      मैं सुनिता बोल रही हूं
   ok    greeting       unclear  जी?
   ...
-All 952 answers understood as expected. Nothing was sent.
+All 967 answers understood as expected. Nothing was sent.
 ```
 
 ### Add your own practice calls
@@ -674,7 +675,7 @@ The program won't dial until someone has checked the rules for your shop and wri
 
 ### The rules in India
 
-> **Rules checked on 24 Dec 2026.** This is general information, not legal advice. Rules change, so check the latest official guidelines before you use this with real people. Start with [TRAI's list of regulations](https://trai.gov.in/release-publication/regulations) and [what's new](https://www.trai.gov.in/what-s-new).
+> **Based on TRAI's and the government's own pages, as of 24 Dec 2026.** This is general information, not legal advice. Rules change, so check the latest official guidelines before you use this with real people. Start with [TRAI's list of regulations](https://trai.gov.in/release-publication/regulations) and [what's new](https://www.trai.gov.in/what-s-new).
 
 TRAI, the telecom regulator, has rules for business calls, the [TCCCPR 2018](https://www.trai.gov.in/sites/default/files/2026-05/CA_21052026.pdf) (TRAI's own combined copy, which it says is for easy reading only). They changed again in [September 2026](https://www.trai.gov.in/sites/default/files/2026-09/PR_No119of2026.pdf).
 
@@ -687,7 +688,7 @@ TRAI, the telecom regulator, has rules for business calls, the [TCCCPR 2018](htt
 | What if they are on the do-not-disturb (DND) list? | People can block kinds of business calls, health included, and automatic calls as a group, by calling or texting [1909](https://trai.gov.in/preference-registration). | **Can't see the DND list.** Your phone company checks it. |
 | What if they say stop? | Consent can be taken back, and you must wait 90 days before asking for it again. | Never calls that number again. |
 
-**What could not be confirmed:** only TRAI's press release about the September 2026 change was read, not its full text, and the release doesn't say when each part starts. TRAI's pages also don't say how a refill reminder is classed.
+**When the September 2026 change starts:** most of it 30 days after it was published in the Gazette, and some parts after 60 or 90 days ([TRAI's full text](https://www.trai.gov.in/sites/default/files/2026-09/Regulation_18092026.pdf), as of 25 Dec 2026). Treat it as already in force.
 
 India's data protection law (the [DPDP Rules, 2025](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf)) is being phased in over 18 months. A [government press release](https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2336151) gives 13 May 2027 as the start of the main duties for businesses that hold personal data. A list of names, phone numbers and medicines is personal data, so plan how you will tell patients what you keep and how they can say no.
 
@@ -904,14 +905,14 @@ if refuses_calls(text, words["stop"]):
 if found(text, words["symptoms"]):
     return "question"
 if not_the_patient(text, names, words["relatives"], confirmed=not first_question):
-    return "not_me"
+    return "away" if right_number(text, names, words["relatives"]) else "not_me"
 ...
 if found(text, accepted) and made_of(text, [*accepted, *polite]):
     return "yes"
 ```
 
 - **`refuses_calls()` comes first.** It looks for kinds of words, anywhere in the answer: `CALL`, `SERVICE` or `RECORD` (number, list) together with `NOT`, `REMOVE` or `COMPLAIN`. Let through are "don't cut the call", "my phone was off", "I couldn't pick up the phone", and "don't call now, call me later".
-- **`not_the_patient()`** is stricter after the first yes: from then on, "Sunita has gone out" or another name also ends the call. `about_the_speaker()` notes a sentence it can't place, and then a later yes goes to a person.
+- **`not_the_patient()`** is stricter after the first yes: from then on, "Sunita has gone out" or another name also ends the call. `right_number()` then tells "I'm her daughter" from a wrong number, so that a customer isn't blocked because she was asleep. `about_the_speaker()` notes a sentence it can't place, and then a later yes goes to a person.
 - **`made_of()`** checks that the whole answer can be laid out from accepted phrases, like tiles, with nothing left over. There is no list of harmless words to hide behind.
 - **`जी` alone** can mean "go on", so it is a yes only after the question has been asked a second time.
 - **After the decision,** `_finish()` and `_last_words()` keep listening for "don't call me" and "I'm not her" only.
@@ -1591,6 +1592,25 @@ def not_the_patient(text: str, names: list[str], relatives: list[str], confirmed
     return any(re.search(sign, text) for sign in signs)
 
 
+# The number is not the patient's (any more): never treat these as "she is only out".
+NOT_HER_NUMBER = re.compile(
+    r"(?:गलत|रॉन्ग|रॉग|wrong) (?:नबर|नम्बर|number|जगह)|(?:नबर|नम्बर|number) .*(?:नहि|not|बदल|changed)|(?:नया|दुसरा|new) (?:नबर|नम्बर|number)"
+    r"|(?<!\S)कोइ |नहि (?:रह|जानत)|(?:don't|do not) know|दुनिया|गुजर|देहात|मृत्यु|चल बस|dead|died|passed|किराएदार")
+AWAY = re.compile(r"सो रह|सोई हु|सोइ हु|नहा रह|घर (?:पर|पे|मे) नहि|बाहर|अस्पताल|नहि है अभि|अभि नहि है|sleeping|asleep|(?:she|he|name)(?:'s| is)? (?:out|not (?:here|at home|in))(?= |$)")
+
+
+def right_number(text: str, names: list[str], relatives: list[str]) -> bool:
+    """Someone else is speaking, but they know the patient: her family, or "she is asleep". The number is right, so it must
+    not be blocked. A person reads the words and decides. Any sign that the number isn't hers keeps it a wrong number."""
+    if NOT_HER_NUMBER.search(text):
+        return False
+    for name in sorted((plain(n) for n in names), key=len, reverse=True):
+        text = re.sub(rf"(?<!\S){re.escape(name)}(?= |$|')", "name", text)
+    family = "(?:" + "|".join(sorted((re.escape(plain(r)) for r in relatives), key=len, reverse=True)) + ")"
+    return bool(AWAY.search(text) or re.search(
+        rf"(?<!\S){family}(?= |$)|(?<!\S)(?:उनका|उनकि|उनके|her|his) (?:फोन|phone|घर)|name(?: जि)? (?:का|कि|के) (?:फोन|घर)|name's phone", text))
+
+
 def about_the_speaker(text: str, names: list[str]) -> bool:
     """Something about who is speaking, or about "her". If decide() couldn't place it, a person should read it."""
     words = set(text.split())
@@ -1603,7 +1623,8 @@ def decide(said: str, question: str, names: list[str], words: dict) -> str:
     """The answer that needs care is yes. So a yes must be made up of accepted answers, with not one word left over.
 
     The rest only makes the program do less, so it is accepted more easily. question is the name of the line that was spoken:
-    greeting, greeting_again, refill or refill_again. The answer is yes, no, later, stop, question, not_me or unclear.
+    greeting, greeting_again, refill or refill_again. The answer is yes, no, later, stop, question, not_me, away or unclear.
+    not_me is a wrong number, which is never called again. away is somebody who knows the patient, such as her son.
     """
     text = plain(said)
     first_question, again = question.startswith("greeting"), question.endswith("_again")
@@ -1611,10 +1632,9 @@ def decide(said: str, question: str, names: list[str], words: dict) -> str:
         return "stop"
     if found(text, words["symptoms"]):
         return "question"  # whoever is speaking, a person should hear about this today
-    if not_the_patient(text, names, words["relatives"], confirmed=not first_question):
-        return "not_me"
-    if first_question and found(text, words["someone_else"]):
-        return "not_me"
+    if not_the_patient(text, names, words["relatives"], confirmed=not first_question) \
+            or first_question and found(text, words["someone_else"]):
+        return "away" if right_number(text, names, words["relatives"]) else "not_me"
     if found(text, words["question"]):
         return "question"
     if "?" in said:
@@ -1628,7 +1648,7 @@ def decide(said: str, question: str, names: list[str], words: dict) -> str:
         # Before the patient is known, any no ends the call and gives nothing away. "I can't hear you" isn't one.
         no = found(text, ("नहीं", "नही", "नो", "not", "ग़लत", "रॉन्ग", "रॉंग"))
         if (no or text in ("ना", "न")) and not found(text, ("हाँ", "यस", "मत", "सुनाई", "समझ", "आवाज़", "problem")):
-            return "no"
+            return "away" if AWAY.search(text) and right_number(text, names, words["relatives"]) else "no"  # "no, she is asleep"
         text = re.sub(r"^(?:हेलो|हैलो|hello) (?=.)", "", text)
     elif found(text, words["no"]) and made_of(text, [*words["no"], *polite]):
         return "no"
@@ -1902,7 +1922,7 @@ class Call:
                 # problem always count, and so does a no or later to the refill, because they only make us do less. A yes
                 # said before the question is out doesn't: "हाँ" may only mean hello. After that, it counts even over the list
                 # of choices. Three or more words from the line itself are our own voice, sent back by the phone line.
-                does_less = answer in ("stop", "not_me", "question") or question == "refill" and answer in ("no", "later")
+                does_less = answer in ("stop", "not_me", "away", "question") or question == "refill" and answer in ("no", "later")
                 too_early = not does_less and (answer == "unclear" or self.started_talking < self.question_out)
                 echo = len(value.split()) > 2 and plain(value) in plain(self.texts[line])
                 if answer == "unclear" and question == "refill" and not echo and about_the_speaker(plain(value), self.names):
@@ -1918,6 +1938,8 @@ class Call:
                 return "do_not_call", "do_not_call"
             if answer == "not_me":
                 return "wrong_person", "wrong_person"
+            if answer == "away":  # the right number, but not the patient: nothing more is said, and staff decide
+                return "needs_person", "needs_person"
             if answer == "question":
                 return "needs_person", "question"
             if answer == "later":
@@ -1935,11 +1957,11 @@ class Call:
             playing = await self._say(line)
 
     def _too_late_answer(self, value: str, line: str, unused: str) -> str:
-        """The result that words said after the decision still lead to: do_not_call, wrong_person or none."""
+        """The result that words said after the decision still lead to: do_not_call, wrong_person, needs_person or none."""
         self.transcripts.append(value)
         answer = decide(value, line, self.names, self.words)
-        self.note("patient", value, answer if answer in ("stop", "not_me") else unused)
-        return {"stop": "do_not_call", "not_me": "wrong_person"}.get(answer, "")
+        self.note("patient", value, answer if answer in ("stop", "not_me", "away") else unused)
+        return {"stop": "do_not_call", "not_me": "wrong_person", "away": "needs_person"}.get(answer, "")
 
     async def _last_words(self, line: str) -> None:
         """They hung up. "Don't call me" said just before that is still on its way from Prisma, and it counts."""
@@ -1950,8 +1972,11 @@ class Call:
                 return
             if kind == "heard":
                 if outcome := self._too_late_answer(value, line, "hung up, not used"):
+                    if outcome != "needs_person":
+                        self.on_block(self.contact, outcome)
+                    elif self.outcome in ("do_not_call", "wrong_person"):
+                        continue  # already blocked, and it stays blocked
                     self.outcome = outcome
-                    self.on_block(self.contact, outcome)
                     return
 
     def _is_echo(self, value: str, line: str) -> bool:
@@ -1980,7 +2005,7 @@ class Call:
             elif kind == "heard" and outcome not in ("do_not_call", "wrong_person"):
                 if self._is_echo(value, line):
                     self.note("patient", value, "our own voice, not used")
-                elif changed := self._too_late_answer(value, "refill", "after the goodbye began, not used"):
+                elif (changed := self._too_late_answer(value, "refill", "after the goodbye began, not used")) not in ("", outcome):
                     await self._hush()
                     return await self._finish(changed, changed)
             elif kind == "key" and value == "9" and outcome != "do_not_call":

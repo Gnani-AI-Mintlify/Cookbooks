@@ -333,7 +333,7 @@ def said_digits(word: str) -> str:
 
 # --- how people say an email, a PAN or a code ---
 
-# An email read out: "anita dot sharma at the rate gmail dot com", "राकेश डॉट वर्मा एट द रेट जीमेल डॉट कॉम".
+# An email read out: "anita dot sharma at the rate example dot com", "राकेश डॉट वर्मा एट द रेट एग्ज़ाम्पल डॉट कॉम".
 # Every repeat below is limited, and a word never contains the signs that join words, so odd text can't slow the search down.
 WORD = r"[^\s@।,.?!;:()\[\]\"'’|/_-]+"
 DOT = r"(?:dot|डॉट|डाट|डौट|डोट)"
@@ -344,7 +344,7 @@ MAILBOX = r"(?:gmail|yahoo|hotmail|outlook|rediffmail|जीमेल|जी\s?�
 AT_SITE_RE = re.compile(r"\s{1,3}(?:(?:the|द|दि|दी|डी)\s|rate|रेट|" + MAILBOX + "|" + WORD + r"\s{1,3}" + DOT + r"\s)", re.I)  # "एट" is "at" before these
 EMAIL_SHAPE_RE = re.compile(r"(?<![^\s(\"'])(?P<local>" + WORD + "(?:" + JOIN + WORD + r"){0,8})(?:\s{1,3}(?P<rate>" + AT_RATE + r")\s{1,3}|\s{0,3}(?P<sign>@)\s{0,3}"
                             r"|\s{1,3}(?:at|एट|ऐट)\s{1,3})(?P<site>(?:" + MAILBOX + "|" + WORD + ")(?:" + JOIN + WORD + r"){0,6})(?=[\s।,.?!;:)\"']|$)", re.I)
-# Half an email, when the turn before asked for one: "anita dot sharma", then "at the rate gmail dot com".
+# Half an email, when the turn before asked for one: "anita dot sharma", then "at the rate example dot com".
 HALF_EMAIL_RE = re.compile(r"(?<!\S)(?:(?:" + AT_RATE + r"|at|एट|ऐट|" + WORD + r")\s{1,3})?" + MAILBOX + "(?:" + JOIN + WORD + r"){0,6}(?!\w)"
                            r"|(?<!\S)" + WORD + r"(?:(?:_|\.(?=[A-Za-z]{2})|\s{1,3}(?:" + DOT + r"|underscore|अंडरस्कोर)\s{1,3})" + WORD + "){1,8}", re.I)
 EMAIL_CUE_RE = re.compile(r"(?:e-?mail|ईमेल|ई-मेल|मेल आईडी|mail id)(?:\s(?:id|address|आईडी|आइडी|एड्रेस))?(?:\s(?:is|है))?[\s:,]{1,3}(?!(?:is|है|id|address|आईडी)\s)"
@@ -399,14 +399,14 @@ def loan_digits(text: str, asked: str = "", least: int = 4) -> str:
     return "".join(out) + text[pos:]
 
 
-# Words that come before an email but are not part of it: "जी लिखिए राहुल सिंह एट जीमेल डॉट कॉम"
+# Words that come before an email but are not part of it: "जी लिखिए राहुल सिंह एट एग्ज़ाम्पल डॉट कॉम"
 NOT_IN_EMAIL = set("to on is at it its it's the a my your his id mail email e-mail address write contact send sent mailed and or for from please sure yes yeah ok okay "
                    "so hello hi sir madam इस को का की के पर से है हैं मेरा मेरी आपका आपकी उनका उनकी ईमेल ई-मेल मेल आईडी आइडी एड्रेस और या तो लिखिए लिखो भेजिए भेज भेजो दीजिए मुझे मैं "
                    "जी हाँ हां ओके ठीक अच्छा सर मैडम नोट कीजिए ये यह वो वह हैलो नमस्ते".split())
 
 
 def email_start(text: str, start: int, asked: str) -> int:
-    """Where a spoken email really begins: 'rahul dot singh 92 at gmail dot com' begins at rahul, not at 92."""
+    """Where a spoken email really begins: 'rahul dot singh 92 at example dot com' begins at rahul, not at 92."""
     def is_digits(word: str) -> bool:
         return bool(word.isdigit() or said_digits(word.lower()) or loan_digit(word))
     for _ in range(12):  # back over digits, and over a word with "dot" or "underscore" after it
@@ -420,10 +420,10 @@ def email_start(text: str, start: int, asked: str) -> int:
         if not back:
             break
         start -= len(back[0])
-    cue = EMAIL_CUE_RE.search(text[max(0, start - 120):start])  # "my email is anita sharma at gmail dot com": the whole of it
+    cue = EMAIL_CUE_RE.search(text[max(0, start - 120):start])  # "my email is anita sharma at example dot com": the whole of it
     if cue:
         return start - len(cue[1])
-    # "राहुल सिंह एट जीमेल डॉट कॉम": the words before it too, if an email was asked for or they are all the turn says
+    # "राहुल सिंह एट एग्ज़ाम्पल डॉट कॉम": the words before it too, if an email was asked for or they are all the turn says
     clause = re.split(r"[।,.?!;:]", text[max(0, start - 200):start])[-1]
     said = list(re.finditer(r"\S+", clause))
     words = [w[0].lower() for w in said]
@@ -455,7 +455,7 @@ def spoken_emails(text: str, asked: str = "") -> list[tuple[int, int]]:
         if not good:
             pos = m.start("site")
             continue
-        tight = m["sign"] and text[m.start("sign") - 1] != " "  # "sure anita@gmail.com": "sure" is not part of it
+        tight = m["sign"] and text[m.start("sign") - 1] != " "  # "sure anita@example.com": "sure" is not part of it
         found.append((m.start() if tight else email_start(text, m.start(), asked), m.end()))
         pos = m.end()
     return found
@@ -678,6 +678,9 @@ def number_run(tokens: list[str], i: int) -> tuple[str, int]:
     return digits, j
 
 
+YEAR_WORDS = {norm(w) for w in ("में", "से", "साल", "सन", "तक", "in", "since", "year", "until", "till")}
+
+
 def number_kind(digits: str, tokens: list[str], start: int, end: int, asked: list[str]) -> str | None:
     """What a long number is, from its length and the words around it. None: not a personal detail.
 
@@ -686,6 +689,10 @@ def number_kind(digits: str, tokens: list[str], start: int, end: int, asked: lis
     if len(digits) < 4:  # "चार सात" is half a code if the turn is nothing else and answers "OTP बताइए". Otherwise it is kept
         return {"OTP": "otp", "": None}.get(kind, "number")
     english = any(norm(t) in ENGLISH_TENS or norm(t) in ENGLISH_TEENS for t in tokens[start:end])
+    if re.fullmatch(r"(?:19|20)\d\d", digits) and not kind and not {norm(t) for t in tokens[:start][-6:]} & (OTP_WORDS | ACCOUNT_WORDS):
+        around = {norm(t) for t in tokens[max(0, start - 1):start] + tokens[end:end + 1]}
+        if around & YEAR_WORDS:
+            return None  # "2019 में", "since 2021"
     if english and len(digits) < 8 and not kind and not {norm(t) for t in tokens[:start][-6:]} & (OTP_WORDS | ACCOUNT_WORDS):
         return None  # "nineteen eighty five" is a year and "eleven thirty" a time
     before = {norm(t) for t in (asked + tokens[:start])[-10:]}

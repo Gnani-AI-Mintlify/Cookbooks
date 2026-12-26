@@ -3,7 +3,7 @@
   "calls": [
     {
       "id": "hi_new_booking",
-      "phone": "+91 98450 11223",
+      "phone": "+91 00000 00001",
       "language": "hi-IN",
       "voice": "Harshad",
       "turns": [
@@ -13,7 +13,7 @@
     },
     {
       "id": "ta_reschedule",
-      "phone": "+91 98860 44556",
+      "phone": "+91 00000 00002",
       "language": "ta-IN",
       "voice": "Chetana",
       "turns": [
@@ -23,7 +23,7 @@
     },
     {
       "id": "bn_cancel",
-      "phone": "+91 98300 77889",
+      "phone": "+91 00000 00003",
       "language": "bn-IN",
       "voice": "Prakash",
       "turns": [
@@ -32,7 +32,7 @@
     },
     {
       "id": "hi_medical_question",
-      "phone": "+91 99723 40018",
+      "phone": "+91 00000 00004",
       "language": "hi-IN",
       "voice": "Kalpana",
       "turns": [

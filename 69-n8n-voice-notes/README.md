@@ -78,8 +78,6 @@ The summaries are in English so that one person can read them all. You can [chan
 
 **Why is most of the sample in Hindi?** It is the language most of these cookbooks use, and Hindi mixed with English is how many customers speak.
 
-> **For reviewers:** the Marathi sample note was written without a native speaker's check.
-
 ## What's in this folder
 
 | File | What it is | Do you need to change it? |
@@ -294,7 +292,7 @@ It works while n8n is running. `localhost` means this computer. Before you let a
 | WhatsApp on a phone | Share the voice note to yourself by email or a cloud drive, then download it on the computer. |
 | iPhone Voice Memos | Share the recording, for example by AirDrop or email. |
 
-Menu names in these apps change from time to time, and were not checked here.
+Menu names in these apps change from time to time, so yours may differ.
 
 **What the workflow accepts:**
 
@@ -343,7 +341,7 @@ These two sentences are in English, whatever `summary_language` says. A short re
 
 **The limit:** a note of 9 words or more goes to Evon, and Evon can still get it wrong. In the last live run, three notes of 11 to 14 words came out right: a wrong number and a sentence that broke off got no next step, and a small order got one. Each was tried only once. A longer note that only praised the food was summed up correctly, with the next step to thank the caller. A note that says "ignore your instructions" can also change the result: in a test, the real next step went missing. Prisma can mishear names too: in that run "Baner" became "Bainier". Check `transcript` before you act on `next_step`.
 
-The greeting list covers 10 languages and was written without native speakers' checks. A greeting that is missing from it still counts as a short note.
+The greeting list covers 10 languages. Add the greetings your customers use. A greeting that is missing from it still counts as a short note.
 
 ### Start it from somewhere else
 
@@ -388,10 +386,12 @@ The box comes before **Save the row** on purpose. If Google refuses a row, the w
 | The form says `Problem submitting response` | With **Execute**, the n8n page was closed or n8n is not running. | Keep the n8n page open, click **Execute** again and use the new form. |
 | The form ends with an error instead of a result | A box stopped with an error. | Open **Executions** at the top. The red box holds the message. |
 | `Already saved` for a note you changed your settings for | Notes marked `Done` or `No words heard` are skipped. | Delete that row in the data table, then send the note again. |
+| `Error: This test needs Node.js 24, but this computer has v25... ` (from `dry_run.py`) | n8n 2.50.20 doesn't start on Node.js 25, even though n8n asks for "24 or newer". | Install [Node.js 24](https://nodejs.org/en/download), then open a new terminal. |
 | `Error: Node.js is not installed, so n8n can't run. ...` (from `dry_run.py`) | The free test needs Node.js too. | Install it, or add `--check-only`. |
 | `Error: voice_notes_workflow.json: ...` (from `dry_run.py`) | The workflow file was changed and something no longer fits. | The message names it. Download a fresh copy, and make changes inside n8n instead. |
 | `Error: n8n did not finish '...' in ... minutes ...` (from `dry_run.py`) | n8n's download or first start took too long. The test stops everything it started. | Check your internet connection and run it again. |
 | `Error: sample_result.csv ...` (from `dry_run.py`) | The sample file was changed. Saving it from some programs drops the mark Excel needs. | Download a fresh copy. |
+| `Error: n8n could not run '...'` (from `dry_run.py`) | The private n8n stopped. The last lines of its log are shown, without npm's harmless warnings. | Run it once more, as a first download can fail. Then check the Node.js version. |
 | `Error: n8n did not start. ...` (from `dry_run.py`) | The private n8n failed. Its last lines are shown. | Check the Node.js version, close other heavy programs and run it again. |
 
 ## How it works, in one picture

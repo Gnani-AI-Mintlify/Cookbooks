@@ -468,7 +468,11 @@ class Heard:
                 said.add("other")
             return said, unknown
 
-        whole, _ = rhythm(0, len(words))
+        whole, unknown_word = rhythm(0, len(words))
+        # At most one amount and one time, none ruled out: the program's own reading can be trusted without Evon's.
+        # An income or EMI also needs a sentence without unknown words, which could say whose it is or how often it comes.
+        self.plain_loan = not bad and len(everything) == len(amounts) + len(self.months) and max(len(amounts), len(self.months)) == 1
+        self.plain_income = self.plain_loan and not unknown_word
         for value, start, end in amounts:
             low, high = start, end  # the part of the sentence around this amount
             while low and words[low - 1] not in ",।?!;":
@@ -1163,6 +1167,11 @@ class Prescreen:
                 self.facts["emi"], changed = 0.0, True
                 continue
             pool = months if field.endswith("_months") else rupees
+            # Evon can hear "पैंतीस हज़ार" and write 45000. If the caller gave one plain number for the question just asked,
+            # that number is used. It is read back before any sums, like every other.
+            plain_one = heard.plain_loan if field.startswith("loan") else heard.plain_income
+            if field == first and value and value not in pool and value != known[field] and len(pool) == 1 and plain_one:
+                value = float(pool[0])
             # An income can be for a month or a year. An EMI only for a month. Evon may also have converted it itself.
             rhythm = {"income_amount": {"other"}, "emi_per_month": {"other", "year"}}.get(field, set())
             if value in pool and heard.period[value] & rhythm if rhythm else False:

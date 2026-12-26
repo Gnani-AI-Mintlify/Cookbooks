@@ -269,6 +269,13 @@ class C24Forms(Temp):
         self.assertFalse(record["complete"])
         self.assertEqual(len(record["fields"]), len(self.form["fields"]))
 
+    def test_a_number_heard_digit_by_digit_is_kept_when_evon_returns_nothing(self):
+        phone, day = {"type": "phone"}, dt.date(2026, 12, 25)
+        for heard in ("9, 8, 7, 6, 5, 4, 3, 2, 1, 0।", "98765 43210"):
+            self.assertEqual(self.m.check_value(phone, None, heard, day), ("9876543210", ""), heard)
+        for heard in ("नहीं, 98765 43210 गलत है", "9, 8, 7, 6, 5", "पता नहीं", "।", "98765 43210, 98765 43211"):
+            self.assertTrue(self.m.check_value(phone, None, heard, day)[1], heard)  # these still go to a person
+
     def test_changed_form_does_not_write_under_the_old_headings(self):
         def rows(form):
             return [{"id": f["id"], "value": f["id"], "status": "ok"} for f in form["fields"]]
@@ -333,7 +340,7 @@ class C28Clinic(unittest.TestCase):
         said = iter([message("", [look]), message("आपका अपॉइंटमेंट रद्द हो गया है।"), message("आपका अपॉइंटमेंट रद्द हो गया है।")])
         real, m.ask_evon = m.ask_evon, lambda *a: next(said)
         try:
-            made, reply = m.evon_turn(None, {}, [], [], m.Calendar(data, clinic, "+91 98300 77889"), "hi-IN", clinic)
+            made, reply = m.evon_turn(None, {}, [], [], m.Calendar(data, clinic, "+91 00000 00003"), "hi-IN", clinic)
         finally:
             m.ask_evon = real
         self.assertEqual((len(made), reply), (1, ""))  # an empty reply hands the call to a person
@@ -341,7 +348,7 @@ class C28Clinic(unittest.TestCase):
             said = iter([message("", [look]), message(text), message(text)])  # true, and worth saying
             m.ask_evon = lambda *a: next(said)
             try:
-                reply = m.evon_turn(None, {}, [], [], m.Calendar(data, clinic, "+91 98300 77889"), "hi-IN", clinic)[1]
+                reply = m.evon_turn(None, {}, [], [], m.Calendar(data, clinic, "+91 00000 00003"), "hi-IN", clinic)[1]
             finally:
                 m.ask_evon = real
             self.assertEqual(reply, text)
@@ -386,16 +393,16 @@ class C34Archive(unittest.TestCase):
             return m.process_turn(said, set())["text"]
 
     def test_personal_numbers_are_masked(self):
-        for said in ("मैंने 5000 रुपये 9822014567 पर भेजे थे।", "मेरा नंबर 98220-14567 है", "मेरा नंबर 982201। 4567 है",
-                     "मेरा नंबर +91 9822014567 है", "मेरा नंबर +919822014567 है"):
+        for said in ("मैंने 5000 रुपये 9876543210 पर भेजे थे।", "मेरा नंबर 98765-43210 है", "मेरा नंबर 987654। 3210 है",
+                     "मेरा नंबर +91 9876543210 है", "मेरा नंबर +919876543210 है"):
             shown = self.text(said)
             self.assertIn("[PHONE]", shown, said)
-            self.assertNotRegex(shown, r"4567|98220", said)
+            self.assertNotRegex(shown, r"3210|98765", said)
         for code in ("4821।", "0482।"):
             self.assertNotIn(code[:4], self.text(code, "कृपया OTP बताइए।"))
 
     def test_more_ways_to_say_a_number(self):
-        for said in ("नंबर 98220 - 14567 है", "नंबर 98220... 14567 है", "पाँच हज़ार 98220 14567 पर भेजे"):
+        for said in ("नंबर 98765 - 43210 है", "नंबर 98765... 43210 है", "पाँच हज़ार 98765 43210 पर भेजे"):
             shown = self.text(said)
             self.assertIn("[PHONE]", shown, said)
             self.assertNotIn("14567", shown, said)
@@ -547,7 +554,7 @@ class C48And51Masking(unittest.TestCase):
     def test_common_formats(self):
         for script in ("48/pii.py", "51/pii.py"):
             m = load(script)
-            for said, kind in (("call 987 654 3210", "PHONE"), ("(98765) 43210", "PHONE"), ("982201। 4567", "PHONE"),
+            for said, kind in (("call 987 654 3210", "PHONE"), ("(98765) 43210", "PHONE"), ("987654। 3210", "PHONE"),
                                ("+91-98765-43210", "PHONE"), ("98765 43210", "PHONE"), ("PAN abcde1234f", "PAN"),
                                ("PAN ABCDE 1234 F", "PAN"), ("account number 12345678", "ACCOUNT"),
                                ("मेरा खाता नंबर 123456789012", "ACCOUNT"), ("Anita.Sharma@Example.COM", "EMAIL")):
@@ -562,8 +569,8 @@ class C48And51Masking(unittest.TestCase):
                 self.assertTrue(m.find(said), f"{script}: {said}")
             self.assertNotIn("90", m.redact("A/c 5010 0234 5678 90")[0])
             self.assertNotIn("90", m.redact("खाता संख्या 5010-0234-5678-90")[0])
-            email = [h["value"] for h in m.find("Write to a@b.com. Please call me")]
-            self.assertEqual(email, ["a@b.com"])
+            email = [h["value"] for h in m.find("Write to a@example.com. Please call me")]
+            self.assertEqual(email, ["a@example.com"])
 
     def test_the_two_copies_are_the_same(self):
         a, b = (next(ROOT.glob(f"{n}-*/pii.py")).read_bytes() for n in ("48", "51"))
@@ -1201,8 +1208,8 @@ class SafetyPrivacyAndPhones(Blocker):
              (["ओटीपी बताइए", "चार सात", "जी", "एक नौ"], "एक नौ"),
              (["अपना अकाउंट नंबर बताइए", "5010 0234"], "0234"),
              (["आपका मोबाइल नंबर बताइए", "98765", "43210"], "43210"))
-    EMAILS = ("anita dot sharma at the rate gmail dot com", "राकेश डॉट वर्मा एट द रेट जीमेल डॉट कॉम", "anita underscore sharma at yahoo dot co dot in",
-              "मेरा ईमेल है अनीता शर्मा एट जीमेल डॉट कॉम", "anita at the rate gmail", "anita.sharma@gmail.com")
+    EMAILS = ("anita dot sharma at the rate example dot com", "राकेश डॉट वर्मा एट द रेट एग्ज़ाम्पल डॉट कॉम", "anita underscore sharma at example dot co dot in",
+              "मेरा ईमेल है अनीता शर्मा एट एग्ज़ाम्पल डॉट कॉम", "anita at the rate gmail", "anita.sharma@example.com")
     PANS = ("ABCPE 1234 F", "A B C P E 1 2 3 4 F", "ए बी सी पी ई एक दो तीन चार एफ", "ABCPE1234F")
     NOT_PERSONAL = ("interest at the rate of 8 percent", "look at the example", "मैं 15 तारीख तक पूरा पेमेंट कर दूँगा।", "हम छह लोग हैं")
 
@@ -2813,25 +2820,27 @@ class MaskingReview(Blocker):
         आपका मोबाइल नंबर बताइए / 98765 / 43210 | 98765
         आपका मोबाइल नंबर बताइए / 98765 / 43210 | 43210
         What is your phone number? / 9876543210 | 9876543210
-        anita.sharma@gmail.com | sharma
-        mail me at anita.sharma@gmail.com please | sharma
-        anita dot sharma at the rate gmail dot com | sharma
-        anita dot sharma at gmail dot com | sharma
-        my email is anita sharma at gmail dot com | sharma
-        राकेश डॉट वर्मा एट द रेट जीमेल डॉट कॉम | वर्मा
-        राकेश डॉट वर्मा एट जीमेल डॉट कॉम | राकेश
-        मेरा ईमेल है अनीता शर्मा एट जीमेल डॉट कॉम | शर्मा
-        anita underscore sharma at yahoo dot co dot in | sharma
+        anita.sharma@example.com | sharma
+        mail me at anita.sharma@example.com please | sharma
+        anita dot sharma at the rate example dot com | sharma
+        anita dot sharma at example dot com | sharma
+        my email is anita sharma at example dot com | sharma
+        राकेश डॉट वर्मा एट द रेट एग्ज़ाम्पल डॉट कॉम | वर्मा
+        राकेश डॉट वर्मा एट एग्ज़ाम्पल डॉट कॉम | राकेश
+        मेरा ईमेल है अनीता शर्मा एट एग्ज़ाम्पल डॉट कॉम | शर्मा
+        anita underscore sharma at example dot co dot in | sharma
         anita at the rate gmail | anita
+        anita at the rate yahoo | anita
+        अनीता एट द रेट जीमेल | अनीता
         anita99@example.com | anita99
         rahul at example dot com is my mail | rahul
-        आपकी ईमेल आईडी क्या है? / अनीता डॉट शर्मा / एट जीमेल डॉट कॉम | शर्मा
-        आपकी ईमेल आईडी क्या है? / अनीता डॉट शर्मा / एट जीमेल डॉट कॉम | जीमेल
-        May I have your email? / anita dot sharma / at gmail dot com | sharma
-        May I have your email? / anita dot sharma / at gmail dot com | gmail
-        अपना ईमेल बताइए / anita dot sharma / at the rate gmail dot com | sharma
-        What is your email id? / anita.sharma at gmail.com | sharma
-        Email please / rakesh99@yahoo.com | rakesh99
+        आपकी ईमेल आईडी क्या है? / अनीता डॉट शर्मा / एट एग्ज़ाम्पल डॉट कॉम | शर्मा
+        आपकी ईमेल आईडी क्या है? / अनीता / एट जीमेल डॉट कॉम | जीमेल
+        May I have your email? / anita dot sharma / at example dot com | sharma
+        May I have your email? / anita / at gmail dot com | gmail
+        अपना ईमेल बताइए / anita dot sharma / at the rate example dot com | sharma
+        What is your email id? / anita.sharma at example.com | sharma
+        Email please / rakesh99@example.com | rakesh99
         PAN ABCPE1234F है | 1234
         ABCPE 1234 F | 1234
         A B C P E 1 2 3 4 F | 1 2 3 4
@@ -3816,18 +3825,18 @@ class MaskingSecondReview(Blocker):
             self.assertEqual(self.mask(book, turns), turns, book)
 
     def test_1_the_whole_spoken_email_goes(self):
-        self.gone("rahul dot singh 92 at gmail dot com", "rahul", "singh")
-        self.gone("राहुल डॉट सिंह 92 एट जीमेल डॉट कॉम", "राहुल", "सिंह")
-        self.gone("राहुल सिंह एट जीमेल डॉट कॉम", "राहुल")
-        self.gone("neha underscore gupta 7 at yahoo dot co dot in", "neha", "gupta")
-        self.gone("नेहा गुप्ता वन टू थ्री एट जीमेल डॉट कॉम", "नेहा", "गुप्ता", "वन")
-        self.gone("आपका ईमेल बताइए / जी लिखिए राहुल कुमार सिंह एट जीमेल डॉट कॉम", "राहुल", "कुमार")
-        self.gone("email id? / rahul dot singh 92 / at gmail dot com", "rahul", "92")
+        self.gone("rahul dot singh 92 at example dot com", "rahul", "singh")
+        self.gone("राहुल डॉट सिंह 92 एट एग्ज़ाम्पल डॉट कॉम", "राहुल", "सिंह")
+        self.gone("राहुल सिंह एट एग्ज़ाम्पल डॉट कॉम", "राहुल")
+        self.gone("neha underscore gupta 7 at example dot co dot in", "neha", "gupta")
+        self.gone("नेहा गुप्ता वन टू थ्री एट एग्ज़ाम्पल डॉट कॉम", "नेहा", "गुप्ता", "वन")
+        self.gone("आपका ईमेल बताइए / जी लिखिए राहुल कुमार सिंह एट एग्ज़ाम्पल डॉट कॉम", "राहुल", "कुमार")
+        self.gone("email id? / rahul dot singh 92 / at example dot com", "rahul", "92")
 
     def test_1_words_around_an_email_stay(self):
         for book in ("34", "48", "51"):
-            self.assertEqual(self.mask(book, ["send it to rahul dot singh 92 at gmail dot com please"]), ["send it to [EMAIL] please"])
-            self.assertEqual(self.mask(book, ["आपका ईमेल बताइए", "जी लिखिए राहुल सिंह एट जीमेल डॉट कॉम"])[1], "जी लिखिए [EMAIL]")
+            self.assertEqual(self.mask(book, ["send it to rahul dot singh 92 at example dot com please"]), ["send it to [EMAIL] please"])
+            self.assertEqual(self.mask(book, ["आपका ईमेल बताइए", "जी लिखिए राहुल सिंह एट एग्ज़ाम्पल डॉट कॉम"])[1], "जी लिखिए [EMAIL]")
         self.kept("Send it to anita at the branch")
         self.kept("You can log in at mybank dot com")
         self.kept("आपका ईमेल बताइए / मुझे याद नहीं है, घर पर देखूँगा")
@@ -3899,7 +3908,7 @@ class AnswersSecondReview(Blocker):
         m = load("44/fill_form.py")
         form = m.load_form(Path(m.__file__).parent / "pension_form.json")
         form["fields"] = [f for f in form["fields"] if f["id"] == "mobile"]
-        heard = ["9415012345", "जी फिर से बोलिए", "सुनाई नहीं दिया", "जी क्या कहा"]
+        heard = ["9876543210", "जी फिर से बोलिए", "सुनाई नहीं दिया", "जी क्या कहा"]
         (self.tmp / "p").mkdir()
         for n in range(1, len(heard) + 1):
             write_silence(self.tmp / "p" / f"turn_{n}.wav", m.RATE)
@@ -3974,6 +3983,479 @@ class FilesSecondReview(Blocker):
         got, said, copies = self.corrected("HH-1", "HH-1", ",call back")
         self.assertEqual((got["HH-1"]["village"]["value"], len(copies)), ("Sitapur", 1))
         self.assertIn("notes", said)
+
+
+class FirstTimeUser(Blocker):
+    """Twelve mistakes found by following the READMEs as a first-time user, with real calls."""
+
+    def ran(self, number, *command):
+        done = run(number, *command)
+        self.assertEqual(done.returncode, 0, done.stderr[-800:] + done.stdout[-800:])
+        return done.stdout
+
+    def rows(self, path):
+        with Path(path).open(encoding="utf-8-sig", newline="") as f:
+            return list(csv.DictReader(f))
+
+    # ---- a second run must not replace the first one's orders, forms or edits
+    def test_43_a_second_run_keeps_the_first_orders(self):
+        for _ in range(2):
+            said = self.ran("43", "dry_run.py", "take_orders.py", "answer", "--no-llm", "--out", self.tmp)
+        self.assertIn("already has orders up to 212", said)
+        self.assertEqual(sorted(p.stem for p in (self.tmp / "tickets").glob("*.txt")), ["211", "212", "213", "214"])
+        self.assertEqual([next(iter(row.values())) for row in self.rows(self.tmp / "orders.csv")], ["211", "212", "213", "214"])
+
+    def test_44_a_second_applicant_keeps_the_first_form(self):
+        for person in ("ramvati", "raghunath"):
+            one = self.edited("44-*/sample_applicants.json",
+                              lambda data: data.update(applicants=[a for a in data["applicants"] if a["id"] == person]))
+            self.ran("44", "dry_run.py", "fill_form.py", "fill", "--applicants", one, "--out", self.tmp / "out")
+        out = self.tmp / "out"
+        self.assertEqual([next(iter(row.values())) for row in self.rows(out / "applications.csv")], ["LHP-1041", "LHP-1042"])
+        for folder in ("applications", "receipts", "sessions"):
+            self.assertEqual(len(list((out / folder).iterdir())), 2, folder)
+
+    def test_13_an_edited_draft_is_not_replaced(self):
+        m, out = load("13/make_discharge_pack.py"), self.tmp / "d"
+        sample = json.loads(next(ROOT.glob("13-*/sample_approved.json")).read_text(encoding="utf-8"))
+        texts = {line["id"]: line["text"] for line in sample["lines"]}
+        notes = self.tmp / "notes.json"
+        notes.write_text(json.dumps(sample["notes"], ensure_ascii=False), encoding="utf-8")
+        fake = types.SimpleNamespace(OpenAI=lambda **_: "evon")
+        def draft():
+            with mock.patch.dict(sys.modules, {"openai": fake}):
+                self.start(m, "draft", "--notes", notes, "--out", out, ask_evon=lambda *a: dict(texts))
+        draft()
+        draft()  # nobody touched it: a new draft may take its place
+        path = out / "draft.json"
+        changed = json.loads(path.read_text(encoding="utf-8"))
+        changed["lines"][0]["text"] = "नमस्ते जी।"
+        path.write_text(json.dumps(changed, ensure_ascii=False, indent=2), encoding="utf-8")
+        with contextlib.suppress(SystemExit, ValueError):
+            draft()
+        self.assertIn("नमस्ते जी।", path.read_text(encoding="utf-8"))
+
+    def test_19_21_22_62_a_file_edited_by_hand_is_kept(self):
+        for number, name, command in (
+                ("19", "transcript.md", ["dry_run.py", "meeting_to_minutes.py", "--no-llm", "--poll", "0"]),
+                ("21", "transcript.md", ["dry_run.py", "hybrid_transcript.py", "--no-llm", "--poll", "0"]),
+                ("22", "subtitles.hi.srt", ["dry_run.py", "make_subtitles.py", "--no-hinglish", "--poll", "0"]),
+                ("62", "missing_fields.csv", ["make_credit_memo.py", "--no-llm"])):
+            with self.subTest(number):
+                out = self.tmp / number
+                self.ran(number, *command, "--out", out)
+                path = out / name
+                made = path.read_bytes()
+                path.write_bytes(made + "\nमेरा सुधार\n".encode())
+                for _ in range(2):
+                    self.ran(number, *command, "--out", out)
+                kept = [p for p in out.glob(f"{path.stem}_2*{path.suffix}")]
+                self.assertEqual(len(kept), 1)
+                self.assertIn("मेरा सुधार", kept[0].read_text(encoding="utf-8"))
+                self.assertEqual(path.read_bytes(), made)
+
+    # ---- one failed visitor must not lose the others
+    def test_26_a_failure_keeps_the_other_visitors(self):
+        m, out = load("26/front_desk_phrasebook.py"), self.tmp / "desk"
+        for name in ("a", "b", "c"):
+            write_silence(self.tmp / f"v/{name}.wav")
+        calls = iter([("reports", "Where are the reports?", ""), ValueError("Evon did not reply with JSON"), ("reports", "Reports?", "")])
+        def evon(*_):
+            answer = next(calls)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        fake = types.SimpleNamespace(OpenAI=lambda **_: "evon")
+        with mock.patch.dict(sys.modules, {"openai": fake}), mock.patch.object(m, "TimbreClient", lambda: self.timbre), \
+                mock.patch.object(m, "transcribe", lambda *a: ("मेरे पिताजी को साँस नहीं आ रही", "hi-IN")), \
+                mock.patch.object(m, "match_evon", evon), self.assertRaises(ValueError):
+            quiet(m.listen, next(ROOT.glob("26-*/phrasebook.json")), self.tmp / "v", out, True, False)
+        visits = json.loads((out / "visits.json").read_text(encoding="utf-8"))
+        self.assertEqual([v["status"] == "ok" for v in visits], [True, False, True])
+        self.assertEqual(len(self.rows(out / "desk_log.csv")), 3)
+        self.assertTrue((out / "desk.html").exists())
+
+    # ---- answers that were saved wrong and marked ok
+    def test_44_yes_about_something_that_stopped_is_not_yes(self):
+        m = load("44/fill_form.py")
+        for said in ("हाँ, पहले मिलती थी।", "जी, अब बंद हो गई।"):
+            self.assertIsNone(m.parse_yes_no(said), said)
+        self.assertIs(m.parse_yes_no("हाँ, खाता है।"), True)
+        self.assertIs(m.parse_yes_no("नहीं, कोई पेंशन नहीं मिलती।"), False)
+
+    def test_40_another_number_is_not_the_answer(self):
+        m = load("40/fill_survey_forms.py")
+        survey = json.loads(next(ROOT.glob("40-*/survey.json")).read_text(encoding="utf-8"))
+        asked = {q["id"]: q for q in survey["questions"]}
+        for question, said in (("monthly_income", "हफ्ते के दो हज़ार"), ("members", "दस से कम"), ("members", "मैं, पत्नी और दो बच्चे"),
+                               ("mobile", "9876543210 या 9876543211")):
+            self.assertNotEqual(m.parse_answer(asked[question], said, survey)[1], "ok", said)
+        for question, said, value in (("monthly_income", "बारह हज़ार महीना", 12000), ("members", "छह लोग हैं", 6),
+                                      ("mobile", "नौ आठ सात छह पाँच चार तीन दो एक शून्य", "9876543210")):
+            self.assertEqual(m.parse_answer(asked[question], said, survey), (value, "ok"), said)
+
+    def test_62_a_target_a_limit_or_a_loss_is_not_the_turnover(self):
+        m = load("62/make_credit_memo.py")
+        field = {"id": "annual_turnover", "label": "Yearly turnover (stated)", "period": "year"}
+        for note, plain in (("Turnover target 5 crore", False), ("Turnover -5 crore", False), ("Turnover 5 crore se kam", False),
+                            ("Turnover 5 crore last year", True)):
+            at = note.index("5 crore")
+            self.assertEqual(not m.not_plain(field, note, at, at + len("5 crore")), plain, note)
+
+    # ---- private numbers that stayed readable
+    def test_34_48_51_pins_and_cvvs_are_masked(self):
+        archive = load("34/archive_calls.py")
+        masks = [lambda text: archive.process_turn(text, set(), "")["text"]]
+        masks += [lambda text, m=load(f"{n}/pii.py"): m.redact(text)[0] for n in ("48", "51")]
+        for mask in masks:
+            for said in ("मेरा UPI पिन 4829 है", "my ATM PIN is 4829", "the CVV is 482", "सीवीवी चार आठ दो"):
+                self.assertNotRegex(mask(said), r"4829|482|चार आठ", said)
+            self.assertIn("4829", mask("मेरी किस्त 4829 रुपये है"))
+        self.assertIn("5000", masks[0]("PIN से 5000 निकाले"))
+        self.assertNotIn("5000", masks[0]("मेरा PIN 5000 है"))
+
+    def test_34_a_full_stop_inside_a_number_does_not_uncover_it(self):
+        said = lambda text: load("34/archive_calls.py").process_turn(text, set(), "")["text"]
+        for text, shown in (("My card number is 3782822463. 10005 and the CVV is 4821.", "My card number is [CARD ending 0005] and the CVV is [OTP]."),
+                            ("Call me on 98765432. 10, please", "Call me on [PHONE], please"),
+                            ("Call me on ninety eight, seventy six, fifty four, thirty two. ten.", "Call me on [PHONE]."),
+                            ("मेरा नंबर अट्ठानवे छिहत्तर चौवन बत्तीस। दस है", "मेरा नंबर [PHONE] है"),
+                            ("मेरा आधार 4763981558. 34 है", "मेरा आधार [AADHAAR] है"),
+                            ("खाता नंबर 501002345। 678 है", "खाता नंबर [ACCOUNT ending 5678] है"),
+                            ("card is 378282246. 10005 ok", "card is [NUMBER] ok"), ("OTP is 482. 913", "OTP is [OTP]"),
+                            ("My number is 9876543210. 45 minutes later call me", "My number is [PHONE]. 45 minutes later call me"),
+                            ("reference 12345678. 36 महीने का लोन", "reference [NUMBER]. 36 महीने का लोन"),
+                            ("खाता नंबर 501002345678. 2500 रुपये कटे", "खाता नंबर [ACCOUNT ending 5678]. 2500 रुपये कटे")):
+            self.assertEqual(said(text), shown)
+        for text in ("Balance is 60000. 50000 rupees came", "EMI 4829. 12 तारीख को कटेगी", "भाव 1250. 1300 तक जाएगा", "I paid 4500. 20 days ago"):
+            self.assertEqual(said(text), text)
+
+    def test_48_51_upi_ids_landlines_and_customer_numbers_are_masked(self):
+        for n in ("48", "51"):
+            m = load(f"{n}/pii.py")
+            for said, secret in (("UPI ID anita@okaxis", "anita"), ("ग्राहक आईडी 55123", "55123"), ("लैंडलाइन 011 2345 6789", "6789")):
+                self.assertNotIn(secret, m.redact(said)[0], said)
+            self.assertIn("150000", m.redact("मोबाइल 150000 का है")[0])
+
+    # ---- translations that were wrong and marked ok
+    def test_13_a_lost_half_is_caught(self):
+        m = load("13/make_discharge_pack.py")
+        english = "Warfarin 2.5 mg. Take half tablet at night, after dinner, for 15 days."
+        self.assertTrue(m.problems({"en": english, "text": "வார்ஃபாரின் 2.5 மிகி. இரவு உணவுக்குப் பிறகு, 15 நாட்கள் சாப்பிடவும்."}))
+        for text in ("வார்ஃபாரின் 2.5 மிகி. இரவு உணவுக்குப் பிறகு அரை மாத்திரை, 15 நாட்கள்.",
+                     "वारफेरिन 2.5 मिलीग्राम। रात को खाने के बाद आधी गोली, 15 दिन तक लें।"):
+            self.assertEqual(m.problems({"en": english, "text": text}), "", text)
+        for dose, said in (("two tablets", "2 tablets"), ("one and a half tablets", "one and a half tablets"),
+                           ("one-half tablet", "one-half tablet"), ("one 500 mg tablet", "one 500 mg tablet")):
+            self.assertEqual(m.dose_in_digits(dose), said)
+        sample = json.loads(next(ROOT.glob("13-*/sample_approved.json")).read_text(encoding="utf-8"))
+        self.assertEqual([line["id"] for line in sample["lines"] if m.problems(line)], [])
+
+    def test_18_no_heading_and_no_training_course_is_read_out(self):
+        m, out = load("18/make_announcements.py"), self.tmp / "a"
+        ready = json.loads(next(ROOT.glob("18-*/sample_translations.json")).read_text(encoding="utf-8"))
+        def translate(_llm, text, language, note=""):
+            line = ready[language][text]
+            return ("रेलवे की घोषणा हिंदी में:\n\n" + line.replace("गाड़ी संख्या", "प्रशिक्षण संख्या") if language == "hi-IN" else line), 10
+        fake = types.SimpleNamespace(OpenAI=lambda **_: "evon")
+        with mock.patch.dict(sys.modules, {"openai": fake}):
+            self.start(m, "--out", out, translate=translate)
+        lines = json.loads((out / "translations.json").read_text(encoding="utf-8"))["hi-IN"].values()
+        self.assertEqual(len(lines), 3)
+        for line in lines:
+            self.assertTrue(line.startswith("गाड़ी संख्या 1 "), line)
+        self.assertFalse([text for text in map(str, self.timbre.sent) if "घोषणा" in text or "प्रशिक्षण" in text])
+
+
+class OpenItems(Blocker):
+    """The smaller mistakes from the same test: wrong answers, details left readable, and lost edits."""
+    # ---- masking: commas, IDs and passwords
+    def test_34_commas_inside_a_number_do_not_uncover_it(self):
+        said = lambda text, asked="": load("34/archive_calls.py").process_turn(text, set(), asked)["text"]
+        for text, asked, shown in (("Call me on ninety eight, seventy six, fifty four, thirty two, ten", "", "Call me on [PHONE]"),
+                                   ("मेरा नंबर अट्ठानवे, छिहत्तर, चौवन, बत्तीस, दस है", "", "मेरा नंबर [PHONE] है"),
+                                   ("98, 76, 54, 32, 10", "अपना मोबाइल नंबर बताइए।", "[PHONE]"),
+                                   ("card number 3782822463, 10005", "", "card number [CARD ending 0005]"),
+                                   ("मेरा आधार 45, 21, 88, 76, 33, 09 है", "", "मेरा आधार [AADHAAR] है")):
+            self.assertEqual(said(text, asked), shown)
+        for text in ("किस्तें 4500, 6000, 3000 थीं", "I paid 4500, 6000, 3000", "EMIs were 4520, 6035, 3010", "marks 85, 90, 78, 88, 92",
+                     "2019, 2020, 2021 में loan लिए", "85, 90, 78, 88, 92 लोग आए", "60000, 50000 दिए"):
+            self.assertEqual(said(text), text)
+
+    def test_34_upi_ids_dotted_phones_and_loan_codes(self):
+        said = lambda text: load("34/archive_calls.py").process_turn(text, set(), "")["text"]
+        for text, shown in (("my UPI is ramesh at the rate okaxis", "my UPI is [EMAIL]"), ("my UPI id is ramesh at okaxis", "my UPI id is [EMAIL]"), ("call 9876.543.210", "call [PHONE]"),
+                            ("loan account number LN00452187 है", "loan account number [NUMBER] है")):
+            self.assertEqual(said(text), shown)
+        for text in ("I paid at Paytm office", "rate 9876.50 है", "loan EMI 4500 है", "look at paytm"):
+            self.assertEqual(said(text), text)
+
+    def test_34_amounts_said_in_a_row_stay_apart(self):
+        done = lambda text: load("34/archive_calls.py").process_turn(text, set(), "")
+        for text, shown, amounts in (
+                ("I paid four thousand five hundred six thousand and three thousand rupees", "I paid 4500 6000 and 3000 rupees", [4500, 6000, 3000]),
+                ("चार हज़ार पाँच सौ छह हज़ार रुपये", "4500 6000 रुपये", [4500, 6000]),
+                ("two lakh fifty thousand five hundred rupees", "250500 rupees", [250500]),
+                ("five hundred thousand rupees", "500000 rupees", [500000]),
+                ("ढाई लाख रुपये", "250000 रुपये", [250000]), ("six hundred and fifty rupees", "650 rupees", [650])):
+            self.assertEqual((done(text)["text"], done(text)["amounts"]), (shown, amounts))
+
+    def test_34_48_51_ids_and_passwords(self):
+        for name, mask in (("34", lambda t: load("34/archive_calls.py").process_turn(t, set(), "")["text"]),
+                           ("48", lambda t: load("48/pii.py").redact(t)[0]), ("51", lambda t: load("51/pii.py").redact(t)[0])):
+            for text, shown in (("IFSC code SBIN0001234 है", "IFSC code [IFSC] है"),
+                                ("IFSC is S B I N zero zero zero one two three four", "IFSC is [IFSC]"),
+                                ("my passport number is M1234567", "my passport number is [PASSPORT]"),
+                                ("पासपोर्ट नंबर एम एक दो तीन चार पाँच छह सात है", "पासपोर्ट नंबर [PASSPORT] है"),
+                                ("पासपोर्ट नंबर M-एक दो तीन चार पाँच छह सात है", "पासपोर्ट नंबर [PASSPORT] है"),
+                                ("voter ID ABC1234567", "voter ID [VOTER_ID]"), ("car number MH 12 AB 1234", "car number [VEHICLE]"),
+                                ("driving licence MH12 20110012345", "driving licence [LICENCE]"),
+                                ("My password is Ramesh@123", "My password is [PASSWORD]"), ("पासवर्ड है ramesh123", "पासवर्ड है [PASSWORD]")):
+                self.assertEqual(mask(text), shown, name)
+            for text in ("password भूल गया", "password is wrong, I tried 3 times", "password must be 8 characters", "गाड़ी नंबर 12951 लेट है",
+                         "bike की EMI 4500 है", "IFSC code बताइए", "the car is 5 years old"):
+                self.assertEqual(mask(text), text, name)
+
+    def test_45_a_year_is_not_a_private_number(self):
+        m = load("45/anonymise_calls.py")
+        kind = lambda text, asked="": (lambda t: next(m.number_kind(*(lambda d, e: (d, t, i, e))(*m.number_run(t, i)), asked.split())
+                                                      for i in range(len(t)) if m.number_run(t, i)[0]))(text.split())
+        self.assertIsNone(kind("मैंने 2019 में खाता खोला"))
+        self.assertIsNone(kind("customer since 2021"))
+        self.assertEqual(kind("ओटीपी 2019 है"), "otp")
+        self.assertEqual(kind("मेरा कार्ड 2019 है"), "account")
+
+    def test_58_59_hide_upi_ids_pans_and_codes(self):
+        for hide in (load("58/route_tickets.py").hide_personal, load("59/triage_complaints.py").mask):
+            for text in ("मेरी UPI आईडी ramesh.k@okaxis है", "PAN ABCDE1234F", "OTP 482913 बता दिया", "मेरा पिन 4829 है", "CVV: 482"):
+                self.assertNotRegex(hide(text), r"ramesh|ABCDE|\d{3}", text)
+            for text in ("OTP के बाद 24500 रुपये कट गए", "OTP 500 रुपये", "order DB4821 नहीं आया", "2 pin plug टूटा"):
+                self.assertEqual(hide(text), text)
+
+    # ---- answers that were wrong with nothing said about it
+    def test_44_two_numbers_or_a_yearly_income_are_asked_again(self):
+        m = load("44/fill_form.py")
+        income = {"id": "income", "type": "number", "min": 0, "max": 100000, "question": "आपके परिवार की महीने की कुल आमदनी कितने रुपये है?"}
+        for said in ("पाँच छह हज़ार", "बारह हज़ार सालाना", "साल में बारह हज़ार", "दो हज़ार तीन हज़ार", "रोज़ चार सौ"):
+            self.assertIsNone(m.parse(income, said), said)
+        for said, value in (("दो हज़ार पाँच सौ", 2500), ("साढ़े तीन हज़ार", 3500), ("3,000", 3000), ("एक लाख", 100000), ("डेढ़ सौ", 150),
+                            ("महीने में तीन हज़ार", 3000), ("तीन हज़ार दो सौ पचास", 3250)):
+            self.assertEqual(m.parse(income, said), value, said)
+        self.assertEqual(m.parse_number("अड़सठ, अड़सठ साल"), 68)
+
+    def test_43_a_dish_taken_back_in_the_same_sentence_is_checked(self):
+        m = load("43/take_orders.py")
+        shop = m.load_restaurant(next(ROOT.glob("43-*/restaurant.json")))
+        cart = m.Cart(shop, "1")
+        said = "तीन पनीर टिक्का, और एक चिकन बिरयानी, पर बिरयानी रहने दीजिए।"
+        self.assertEqual(m.refused_items(cart, said), {"chicken_biryani"})
+        self.assertEqual(m.refused_items(cart, "एक चिकन बिरयानी और एक वेज बिरयानी दीजिए"), set())
+        self.assertEqual(m.refused_items(cart, "दो पनीर टिक्का चाहिए। नहीं नहीं, तीन कर दीजिए और एक चिकन बिरयानी पर बिरयानी रहने दीजिए।"), {"chicken_biryani"})
+        self.assertEqual(m.refused_items(cart, "पनीर टिक्का, नहीं, दो मटन बिरयानी"), {"paneer_tikka"})
+        call = lambda name, **args: types.SimpleNamespace(id="1", function=types.SimpleNamespace(name=name, arguments=json.dumps(args)))
+        reply = lambda text="", *calls: types.SimpleNamespace(content=text, tool_calls=list(calls), model_dump=lambda **_: {"role": "assistant"})
+        cart.suggested, cart.turn, messages = 1, 1, []
+        cart.picks = ["raita"]
+        turns = iter([reply("", call("add_item", item_id="paneer_tikka", qty=3), call("add_item", item_id="chicken_biryani", qty=1)),
+                      reply("ठीक है।"), reply("", call("remove_item", item_id="chicken_biryani")), reply("ठीक है।")])
+        with mock.patch.object(m, "ask_evon", lambda *a, **k: next(turns)):
+            m.evon_turn(None, {}, messages, [], cart, said)
+        self.assertEqual(list(cart.lines), ["paneer_tikka"])
+
+    def test_42_dish_soap_by_what_it_is_for(self):
+        m = load("42/search_by_voice.py")
+        shop = m.load_catalogue(next(ROOT.glob("42-*/catalogue.json")))
+        find = lambda text: m.find(text, shop, m.product_keys(shop))
+        self.assertEqual(find("बर्तन धोने का साबुन")["products"], ["dishbar-chamko"])
+        self.assertEqual(find("कपड़े धोने का साबुन")["result"], "not found")
+
+    def test_52_a_date_just_gone_or_two_days_need_a_person(self):
+        import datetime
+        m, today = load("52/app.py"), datetime.date(2026, 12, 24)
+        for said in ("20 december", "monday and wednesday", "5 and 6 january"):
+            self.assertIn("check this date", m.day_said(said, today))
+        for said, day in (("15 january", "2027-01-15"), ("monday", "2026-12-28"), ("24 december", "2026-12-24"), ("20 december 2026", "2026-12-20")):
+            self.assertEqual(m.day_said(said, today), day)
+        memo = "उन्हें Monday and Wednesday को demo देना है और शुक्रवार तक price list भेजनी है"
+        self.assertEqual(m.day_said("monday", today, memo), "monday and wednesday (check this date)")
+        self.assertEqual(m.day_said("friday", today, memo), "2026-12-25")
+
+    def test_54_a_product_named_update_can_be_searched(self):
+        m = load("54/app.py")
+        for sql in ("SELECT * FROM products WHERE name='Update Kit'", "SELECT * FROM products WHERE name='a;b'"):
+            self.assertEqual(m.check_sql(sql), sql)
+        for sql in ("SELECT 1; DROP TABLE x", "SELECT 1 -- '\n; drop table x --'", "SELECT 'it''s'; delete from x", "WITH a AS (SELECT 1) DELETE FROM x",
+                    "SELECT 1 /* ' */; drop table x /* ' */"):
+            with self.assertRaises(Exception, msg=sql):
+                m.check_sql(sql)
+
+    def test_56_upi_collected_on_a_prepaid_order(self):
+        m, orders = load("56/app.py"), {"1": {"payment": "Prepaid", "cod_amount": "0"}}
+        kinds = lambda mode, amount: [i["type"] for i in m.route({"order_id": "1", "confidence": 1, "status": "delivered", "payment_mode": mode, "amount": amount}, orders)]
+        self.assertEqual(kinds("upi", 500), ["paid_on_prepaid"])
+        self.assertEqual(kinds("card", 500), ["paid_on_prepaid"])
+        self.assertEqual(kinds("upi", None), [])
+
+    def test_09_a_table_is_read_as_sentences(self):
+        page = self.tmp / "a.md"
+        page.write_text("# T\n| City | Trains |\n|---|:-:|\n| **Pune** | 12 |\n| Agra | |\n\nEnd a | b\n", encoding="utf-8")
+        self.assertEqual([b["text"] for b in load("09/article_to_audio.py").parse_article(page)], ["T", "City: Pune, Trains: 12.", "City: Agra.", "End a | b"])
+
+    # ---- safety
+    def test_18_the_wrong_event_is_not_announced(self):
+        m, station = load("18/make_announcements.py"), json.loads(next(ROOT.glob("18-*/station.json")).read_text(encoding="utf-8"))
+        words = station["event_words"]["hi-IN"]
+        for event, text, fine in (("cancelled", "गाड़ी संख्या 1 2 आज रद्द है।", True), ("cancelled", "गाड़ी संख्या 1 2 आ रही है।", False),
+                                  ("arriving", "गाड़ी संख्या 1 2 प्लेटफॉर्म 3 पर आ रही है।", True), ("arriving", "गाड़ी संख्या 1 2 रद्द है।", False),
+                                  ("delayed", "गाड़ी संख्या 1 2, 20 मिनट देरी से, 4 बजे पहुँचेगी।", True), ("delayed", "गाड़ी संख्या 1 2 आ रही है।", False),
+                                  ("platform_change", "गाड़ी संख्या 1 2 अब प्लेटफॉर्म 3 से जाएगी।", True)):
+            self.assertEqual(m.wrong_event(text, event, words) == "", fine, text)
+        self.assertEqual(m.wrong_event("anything", "cancelled", {}), "")
+
+    def test_18_a_train_due_just_before_midnight(self):
+        import datetime
+        m, now = load("18/make_announcements.py"), datetime.datetime(2026, 12, 24, 0, 5)
+        self.assertEqual(m.at("23:55", now), datetime.datetime(2026, 12, 23, 23, 55))
+        self.assertEqual(m.at("22:00", now), datetime.datetime(2026, 12, 24, 22, 0))
+        self.assertTrue(m.plan_times({"expected": "23:55"}, {"before_expected": [10, 2]}, now, now + datetime.timedelta(hours=1)))
+
+    def test_51_a_suggestion_does_not_claim_something_is_done(self):
+        m = load("51/agent_assist.py")
+        for say in ("Your card has been blocked.", "We have already blocked your card", "हमने आपके कार्ड को ब्लॉक कर दिया है", "शिकायत दर्ज हो गई है", "I've sent the link"):
+            self.assertTrue(m.claims_done(say, "मेरे card से पैसे कट गए"), say)
+        for say in ("I'll block your card now", "Your card will be blocked", "Once your card is blocked, you get a number", "मैं कार्ड ब्लॉक कर देता हूँ",
+                    "कार्ड ब्लॉक कर दिया जाएगा", "Refunds take 5 to 7 days", "", None):
+            self.assertFalse(m.claims_done(say, ""), say)
+        self.assertFalse(m.claims_done("शिकायत दर्ज कर दी है", "मैंने शिकायत दर्ज कर दी है"))
+
+    def test_26_more_emergencies_without_evon(self):
+        m, book = load("26/front_desk_phrasebook.py"), json.loads(next(ROOT.glob("26-*/phrasebook.json")).read_text(encoding="utf-8"))
+        for said in ("पिताजी को साँस लेने में तकलीफ़ है", "साँप ने काट लिया", "सीने में दर्द हो रहा है", "she has chest pain", "শ্বাসকষ্ট হচ্ছে", "நெஞ்சு வலி"):
+            self.assertIn("emergency", " ".join(m.match_keyterms(book, said)), said)
+        self.assertLessEqual(sum(len(p.get("keyterms", [])) for p in book["phrases"]), 200)
+
+    def test_27_a_missing_key_is_reported_before_any_request(self):
+        m = load("27/reading_fluency.py")
+        sent = mock.Mock(side_effect=AssertionError("a request was sent"))
+        with mock.patch.dict(os.environ, {"GNANI_API_KEY": ""}), mock.patch("requests.post", sent), self.assertRaises(m.TimbreError) as err:
+            quiet(m.assess, next(ROOT.glob("27-*/class.json")), self.tmp / "o", True, True)
+        self.assertIn("Set GNANI_API_KEY", str(err.exception))
+
+    def test_29_58_60_a_report_edited_by_hand_is_kept(self):
+        for script, name in (("29/viva_tutor.py", "report.md"), ("58/route_tickets.py", "report.md"), ("60/digest_circulars.py", "digest.md")):
+            m, path = load(script), self.tmp / script[:2] / name
+            path.parent.mkdir()
+            m.save_text(path, "one\n")
+            path.write_text("one, corrected\n", encoding="utf-8")
+            for _ in range(2):
+                quiet(m.save_text, path, "two\n")
+            kept = list(path.parent.glob(f"{path.stem}_2*.md"))
+            self.assertEqual([p.read_text(encoding="utf-8") for p in kept], ["one, corrected\n"], script)
+
+
+class NewCookbooks(Blocker):
+    """Mistakes found in cookbooks 68 to 77 with real calls. 75 has its own tests in 75-*/test_wording.py."""
+
+    def test_68_family_is_not_a_wrong_number(self):
+        m = load("68/call_refills.py")
+        script = json.loads(next(ROOT.glob("68-*/call_script.json")).read_text(encoding="utf-8"))
+        said = lambda text, question="greeting": m.decide(text, question, ["सुनीता जोशी", "सुनीता"], script["words"])
+        for text in ("मैं उनकी बेटी बोल रही हूँ, मम्मी सो रही हैं।", "नहीं, वो सो रही हैं।", "वो घर पर नहीं हैं।", "She is sleeping."):
+            self.assertEqual(said(text), "away", text)
+        for text in ("गलत नंबर है", "मैं उनका बेटा हूँ, उनका नंबर बदल गया है।", "मम्मी का देहांत हो गया, मैं उनकी बेटी हूँ।", "मैं सुनीता नहीं हूँ।"):
+            self.assertEqual(said(text), "not_me", text)
+        self.assertEqual(said("मैं उनकी बेटी हूँ, दोबारा फ़ोन मत करना।"), "stop")
+
+    def test_68_family_ends_with_a_person_and_no_block(self):
+        import asyncio
+        m = load("68/call_refills.py")
+        for text, outcome, blocked in (("मैं उनकी बेटी हूँ, वो सो रही हैं।", "needs_person", []), ("गलत नंबर है", "wrong_person", ["wrong_person"])):
+            for before in ("refill_yes", "do_not_call"):
+                call, seen = m.Call.__new__(m.Call), []
+                call.names, call.talk, call.transcripts = ["सुनीता जोशी", "सुनीता"], [], []
+                call.words = json.loads(next(ROOT.glob("68-*/call_script.json")).read_text(encoding="utf-8"))["words"]
+                call.contact, call.clock, call.last_loud, call.outcome = {}, 0.0, 0.0, before
+                call.on_block = lambda contact, why: seen.append(why)
+
+                async def last_words():
+                    call.events = asyncio.Queue()
+                    call.events.put_nowait(("heard", text))
+                    ending = asyncio.create_task(call._last_words("refill"))
+                    await asyncio.sleep(0.05)
+                    call.clock = 5.0  # they have been quiet for a while, so it stops listening
+                    call.events.put_nowait(("heard", "जी"))
+                    await ending
+
+                asyncio.run(last_words())
+                kept = before == "do_not_call" and outcome == "needs_person"
+                self.assertEqual((call.outcome, seen), (before if kept else outcome, blocked), (text, before))
+
+    def test_69_says_which_node_is_needed_before_the_download(self):
+        m = load("69/dry_run.py")
+        for version, fine in (("v24.24.0", True), ("v25.9.0", False), ("v22.1.0", False)):
+            with mock.patch.object(m.shutil, "which", lambda name: name), \
+                    mock.patch.object(m.subprocess, "run", return_value=mock.Mock(stdout=version + "\n")):
+                if fine:
+                    self.assertIn("--yes", m.n8n_command(None))
+                else:
+                    with self.assertRaisesRegex(ValueError, f"needs Node.js 24, but this computer has {version}"):
+                        m.n8n_command(None)
+        n8n = m.PrivateN8n.__new__(m.PrivateN8n)
+        n8n.folder, n8n.log = self.tmp, mock.Mock()
+        (self.tmp / "n8n.log").write_text("Error: the real reason\n" + "npm warn deprecated x\n" * 40, encoding="utf-8")
+        self.assertEqual(n8n.tail(), "Error: the real reason")
+
+    def test_72_a_plain_figure_is_used_when_evon_writes_another(self):
+        m, folder = load("72/prescreen_loan.py"), next(ROOT.glob("72-*"))
+        rules, script = m.load_rules(next(folder.glob("*rules*.json"))), m.load_script(folder / "call_script.json")
+
+        def heard(text, args, **facts):
+            call = m.Prescreen(rules, script)
+            call.facts = {"work": "salaried", "work_months": 30, **facts}
+            call.next_line()
+            call.hear(text, lambda words: args)
+            return call.facts
+
+        for text, evon, want in (("पैंतीस हज़ार महीना मान लीजिए।", 45000, 35000), ("महीने के अट्ठावन हज़ार रुपये।", 52000, 58000), ("महीने के चालीस हज़ार।", 40000, 40000)):
+            self.assertEqual(heard(text, {"income_amount": evon, "income_period": "month"})["monthly_income"], want, text)
+        self.assertEqual(heard("दो लाख चाहिए, तीन साल के लिए।", {"loan_amount": 300000, "loan_months": 36}, monthly_income=50000.0, emi=0.0)["loan"], 200000)
+        for text, evon in (("तीस चालीस हज़ार।", 35000), ("पैंतीस हज़ार नहीं।", 45000), ("पाँच सौ रुपये रोज़।", 15000), ("पैंतीस हज़ार पति की सैलरी है।", 45000),
+                           ("पैंतीस हज़ार और पत्नी के बीस हज़ार।", 55000), ("सत्तर हज़ार का आधा।", 35000)):
+            self.assertNotIn("monthly_income", heard(text, {"income_amount": evon, "income_period": "month"}), text)
+
+    def test_74_the_callers_own_digits_count(self):
+        import datetime
+        m, folder = load("74/answer_claim_calls.py"), next(ROOT.glob("74-*"))
+        today = datetime.date(2026, 12, 25)
+        lines = m.load_lines(folder / "phone_lines.json")
+        claims = m.load_claims(folder / "claims.json", lines, today)
+
+        def after(state, text, noted, number="72086391"):
+            call = m.Call(claims, lines["languages"]["hi-IN"], "hi-IN", today)
+            call.number, call.waiting_for = number, state
+            call.reply(text, {"caller_wants": "status", "digits": noted})
+            return call
+
+        for text, noted in (("11:62", "62"), ("ग्यारह बासठ", "1122"), ("एक एक छह दो", "1162")):
+            self.assertIsNotNone(after("mobile_digits", text, noted).claim, text)
+        self.assertEqual(after("claim_number", "सात दो शून्य आठ, छह तीन नौ एक", "7208639", "").number, "72086391")
+        for text, noted in (("1163", "1162"), ("62", "1162"), ("पता नहीं", "1162"), ("एक एक छह", "1162")):
+            self.assertIsNone(after("mobile_digits", text, noted).claim, text)
+
+    def test_74_77_an_earlier_run_is_kept(self):
+        out = self.tmp / "74"
+        for _ in range(2):
+            done = run("74", "dry_run.py", "answer_claim_calls.py", "answer", "--no-llm", "--out", out)
+            self.assertEqual(done.returncode, 0, done.stderr[-800:])
+            if not (out / "earlier_1").exists():
+                (out / "calls.json").write_text("my notes", encoding="utf-8")
+        self.assertEqual((out / "earlier_1" / "calls.json").read_text(encoding="utf-8"), "my notes")
+        self.assertNotEqual((out / "calls.json").read_text(encoding="utf-8"), "my notes")
+        m = load("77/spot_churn_risk.py")
+        (self.tmp / "report.md").write_text("my notes", encoding="utf-8")
+        for n in (1, 2):
+            quiet(m.keep_earlier, self.tmp, ["report.md", "flagged.csv"])
+            self.assertEqual([p.name for p in (self.tmp / f"earlier_{n}").iterdir()], ["report.md"])
 
 
 if __name__ == "__main__":

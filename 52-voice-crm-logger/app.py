@@ -66,8 +66,13 @@ def resolve_date(text: str | None, today: date) -> str | None:
     t = " ".join(re.sub(r"[.,]", " ", (text or "").lower().replace("\u093c", "")).split())
     if not t:
         return None
+    days = sum(any(name in t for name in names) for names in WEEKDAYS)
+    near = len(re.findall(r"\btomorrow\b|\btoday\b|(?<!\S)(?:कल|परसों|आज)(?!\S)", t))
+    if days > 1 or near + days > 1 and re.search(r"\band\b|&|(?<!\S)और(?!\S)", t):  # "monday and wednesday": one date would drop the other
+        return None
     # Two days, or a day this can't work out: "5 or 6 january", "friday in 2 weeks", "next month monday"
     if (re.search(r"\bor\b|(?<!\S)या(?!\S)|\d ?(?:to|-|–|से) ?\d|\bmonth|महीने|\bafter next\b", t)
+            or re.search(r"\d(?:st|nd|rd|th)? ?(?:and|&|और) ?\d", t)
             or re.search(r"\bweeks?\b", t) and re.search(r"\d", t) and re.search(r"day\b", t)):
         return None
     m = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)? (?:of )?" + MONTH + r"(?: (\d{4}))?", t)
@@ -80,6 +85,8 @@ def resolve_date(text: str | None, today: date) -> str | None:
                 found = date(y, MONTHS.index(month[:3]) + 1, int(day))
                 if year or found >= today:
                     return found.isoformat()
+                if (today - found).days <= 31:  # "20 december" said on the 24th: just gone, or a slip? Not next year without asking
+                    return None
         return None
     if re.search(MONTH + r"|\b(?:not|last|previous|ago)\b|नहीं|पिछले|पिछली", t):  # "first monday of january", "last friday"
         return None
@@ -99,11 +106,24 @@ def resolve_date(text: str | None, today: date) -> str | None:
     return None
 
 
-def day_said(text: str | None, today: date) -> str | None:
+def days_together(text: str, transcript: str) -> str | None:
+    """'monday' -> 'monday and wednesday' when the memo named both days together. Evon can pass on only the first."""
+    days = {name.replace("\u093c", ""): i for i, names in enumerate(WEEKDAYS) for name in names}
+    memo, one = " ".join(transcript.lower().replace("\u093c", "").split()), text.lower().replace("\u093c", "")
+    names = "|".join(sorted(map(re.escape, days), key=len, reverse=True))
+    for m in re.finditer(rf"({names}),? (?:and|or|और|या|&) ({names})", memo):
+        pair = {days[m[1]], days[m[2]]}
+        if len(pair) == 2 and any(name in one and i in pair for name, i in days.items()):
+            return m[0]
+    return None
+
+
+def day_said(text: str | None, today: date, transcript: str = "") -> str | None:
     """A date worked out here in code. Evon's own arithmetic can be a day out, so a finished date from it is only a hint."""
     if isinstance(text, (dict, list)):  # now and then it wraps the day in an object
         text = " ".join(str(v) for v in (text.values() if isinstance(text, dict) else text) if v)
     text = None if str(text or "").strip().lower() in ("", "null", "none") else str(text).strip()
+    text = text and days_together(text, transcript) or text
     found = resolve_date(text, today)
     if found or not text:
         return found
@@ -315,10 +335,10 @@ def main() -> None:
         {"role": "user", "content": f"Known contacts:\n{known or '(none)'}\n\nMemo:\n{transcript}"}], max_tokens=900, temperature=0.1)
 
     for item in data.get("action_items", []):
-        item["due"] = day_said(item.get("due"), today)
+        item["due"] = day_said(item.get("due"), today, transcript)
     meeting = data.get("follow_up_meeting") or None
     if meeting:
-        meeting["when"] = day_said(meeting.get("when"), today)
+        meeting["when"] = day_said(meeting.get("when"), today, transcript)
         if not TIME_SAID_RE.search(transcript):  # don't put an invented time in someone's calendar
             meeting["time"] = None
 

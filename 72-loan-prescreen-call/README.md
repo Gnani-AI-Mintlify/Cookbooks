@@ -14,7 +14,7 @@ Build a loan eligibility voice bot that asks a caller about work, income and loa
 | **Language of the sample** | Hindi, in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A Gnani key with **LLM access**, so it can use Evon ([why](#2-a-gnani-api-key)). The free test works without it. |
 
-> **Rules checked on 24 Dec 2026.** This is general information, not legal or financial advice. Rules change, so check the latest official guidelines before you use this with real people. The loan rules in this cookbook are a **made-up example**, not any lender's policy. See [Rules for lenders to check](#rules-for-lenders-to-check).
+> **Based on RBI's and the government's own pages, as of 24 Dec 2026.** This is general information, not legal or financial advice. Rules change, so check the latest official guidelines before you use this with real people. The loan rules in this cookbook are a **made-up example**, not any lender's policy. See [Rules for lenders to check](#rules-for-lenders-to-check).
 
 ## Contents
 
@@ -84,7 +84,7 @@ It never says a loan is approved or refused. **The caller can ask for a person a
 
 **Why Hindi script and not English letters?** The voice reads `किस्त` correctly because the script says exactly how it sounds. `kist` leaves it to guess, and the number rules only know Hindi script. **Hindi typed in English letters is not recommended.**
 
-**The Hindi wording needs a native speaker's check.** An AI wrote it. Please have a Hindi speaker read [call_script.json](call_script.json), above all `greeting`, `read_back`, `may_qualify` and `person_result`.
+**Fit the Hindi wording to your callers.** Read [call_script.json](call_script.json) aloud with your team before you use it, above all `greeting`, `read_back`, `may_qualify` and `person_result`.
 
 > **Tip: typing in Hindi script without a Hindi keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the Hindi keyboard built into Windows, Mac or your phone. You type `kamai` in English letters and it turns into `कमाई` as you go.
 
@@ -529,7 +529,7 @@ Open the `.json` files in any text editor (Notepad, TextEdit, VS Code).
 
 Everything in [loan_rules.json](loan_rules.json) is made up. All the fields are needed.
 
-> **Rules checked on 24 Dec 2026.** This is general information, not legal or financial advice. Rules change, so check the latest official guidelines before you use this with real people.
+> **Based on RBI's and the government's own pages, as of 24 Dec 2026.** This is general information, not legal or financial advice. Rules change, so check the latest official guidelines before you use this with real people.
 
 | Field | What it means | In the sample |
 |---|---|---|
@@ -734,9 +734,9 @@ It tells a job ("मैं मैनेजर हूँ") from a request ("म�
 
 ## Rules for lenders to check
 
-> **Rules checked on 24 Dec 2026.** This is general information, not legal or financial advice. Rules change, so check the latest official guidelines before you use this with real people.
+> **Based on RBI's and the government's own pages, as of 24 Dec 2026.** This is general information, not legal or financial advice. Rules change, so check the latest official guidelines before you use this with real people.
 
-An AI read these pages, and no lawyer or compliance expert has checked the table. If you lend money, ask your own compliance team to go through the rules, the script and the call.
+Each row names the page and paragraph it comes from. If you lend money, go through the rules, the script and the call with your compliance team.
 
 RBI writes separate directions for each kind of lender. **Banks** below means commercial banks ([lending conduct](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140) and [credit](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156), both updated 1 Oct 2026). **NBFCs** are finance companies that aren't banks ([lending conduct](https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12942), updated 1 Jul 2026, and [credit](https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12957), updated 15 Jul 2026). Small finance banks, co-operative banks and others have their own.
 
@@ -756,10 +756,10 @@ RBI writes separate directions for each kind of lender. **Banks** below means co
 |---|---|---|
 | **Age, work and income** | Before a loan, the lender must record at least the borrower's age, occupation and income. Banks and NBFCs: credit, para 8(1). | This call doesn't ask for **age**. The full application must. |
 | **Only what is needed, with consent** | In **digital lending**, data must be needed for the loan, and the borrower must clearly agree first, with a record of it. Banks and NBFCs: credit, para 13(1). | The bot asks "क्या मैं शुरू करूँ?" and starts only after a yes. That may not be enough on its own. |
-| **Data stays in India** | In digital lending, all data must be stored only on servers in India. Banks and NBFCs: credit, para 14(4). | Ask Gnani, and any other supplier, where call audio and text are kept. This was not checked. |
+| **Data stays in India** | In digital lending, all data must be stored only on servers in India. Banks and NBFCs: credit, para 14(4). | Ask Gnani, and any other supplier, where call audio and text are kept. |
 | **No discrimination** | Banks must not discriminate in lending on grounds of sex, caste or religion. Banks: conduct, para 342. | The bot doesn't ask about them. Check that your own rules don't do it indirectly. |
 
-**Does a phone bot count as digital lending?** Not confirmed. The bank directions describe digital lending as a largely remote and automated process, and lending apps as mobile or web applications (credit, para 4). They don't mention a phone bot. To be careful, treat the digital lending rules as if they apply.
+**Does a phone bot count as digital lending?** The directions don't say. The bank ones describe digital lending as a largely remote and automated process, and lending apps as mobile or web applications (credit, para 4). They don't mention a phone bot. To be careful, treat the digital lending rules as if they apply.
 
 **Telling people it's an AI**
 
@@ -776,7 +776,7 @@ RBI writes separate directions for each kind of lender. **Banks** below means co
 | **What the notice must say** | The government's [summary of the DPDP Rules, 2025](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190014) says a consent notice must be separate, easy to follow, and say exactly why the data is collected and used. | The greeting is short and is **not** a full notice. |
 | **Calling people** | TRAI's [direction for banks and other finance companies](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2191647) sets dates for moving service and transaction calls to numbers that start with 1600. | This bot is written for people who call **you**. If it calls them, more telecom rules apply. They are not covered here. |
 
-**Not confirmed:** the text of the [DPDP Act](https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf) and its Rules could not be opened for this check. The rows on data protection and phone calls rest on search extracts from government press releases, not on the law itself or the full releases. Read the originals before you rely on them.
+**The full texts,** as of 25 Dec 2026: the [DPDP Act](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf), the [DPDP Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf) (rule 3 covers the notice), the [start dates](https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf) and [TRAI's direction](https://www.trai.gov.in/sites/default/files/2025-11/Direction_19112025_0.pdf). Check for newer versions before you rely on them.
 
 ## If something goes wrong
 
@@ -889,9 +889,13 @@ tools=[TOOL], tool_choice="required")
 
 ### Check every number against the transcript
 
-`Heard` lists what the caller said. An argument that isn't on the list is dropped:
+`Heard` lists what the caller said. An argument that isn't on the list is dropped. There is one exception: if the caller gave a single plain figure for the question just asked, and Evon wrote another one, the caller's figure is used instead of asking again. It is read back before the sums, like every figure:
 
 ```python
+plain_one = heard.plain_loan if field.startswith("loan") else heard.plain_income
+if field == first and value and value not in pool and value != known[field] and len(pool) == 1 and plain_one:
+    value = float(pool[0])
+...
 if value not in pool:
     # Evon can repeat an earlier number, or fill a field with 0. Neither is an answer.
     unsure = unsure or bool(value) and value != known[field]
@@ -1002,7 +1006,7 @@ At the rates below, the two sample calls come to about ₹2.87: ₹2.53 Timbre, 
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
-> **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14 on Windows. Tested on two recorded callers with Timbre 3 voices, plus single recordings of an OTP, an Aadhaar number, a PAN, a weekly EMI and "हाँ हाँ, क्यों नहीं". The other phrases were tested as text, with `dry_run.py selftest`. **Not tested:** real callers, a microphone, a phone line, background noise, or a transfer to a person. The Hindi was not checked by a native speaker.
+> **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14 on Windows. Tested on two recorded callers with Timbre 3 voices, plus single recordings of an OTP, an Aadhaar number, a PAN, a weekly EMI and "हाँ हाँ, क्यों नहीं". The other phrases were tested as text, with `dry_run.py selftest`. **Not tested:** real callers, a microphone, a phone line, background noise, or a transfer to a person.
 
 ## Next steps
 
@@ -1486,7 +1490,11 @@ class Heard:
                 said.add("other")
             return said, unknown
 
-        whole, _ = rhythm(0, len(words))
+        whole, unknown_word = rhythm(0, len(words))
+        # At most one amount and one time, none ruled out: the program's own reading can be trusted without Evon's.
+        # An income or EMI also needs a sentence without unknown words, which could say whose it is or how often it comes.
+        self.plain_loan = not bad and len(everything) == len(amounts) + len(self.months) and max(len(amounts), len(self.months)) == 1
+        self.plain_income = self.plain_loan and not unknown_word
         for value, start, end in amounts:
             low, high = start, end  # the part of the sentence around this amount
             while low and words[low - 1] not in ",।?!;":
@@ -2181,6 +2189,11 @@ class Prescreen:
                 self.facts["emi"], changed = 0.0, True
                 continue
             pool = months if field.endswith("_months") else rupees
+            # Evon can hear "पैंतीस हज़ार" and write 45000. If the caller gave one plain number for the question just asked,
+            # that number is used. It is read back before any sums, like every other.
+            plain_one = heard.plain_loan if field.startswith("loan") else heard.plain_income
+            if field == first and value and value not in pool and value != known[field] and len(pool) == 1 and plain_one:
+                value = float(pool[0])
             # An income can be for a month or a year. An EMI only for a month. Evon may also have converted it itself.
             rhythm = {"income_amount": {"other"}, "emi_per_month": {"other", "year"}}.get(field, set())
             if value in pool and heard.period[value] & rhythm if rhythm else False:

@@ -3,7 +3,7 @@
   "calls": [
     {
       "id": "delivery_order",
-      "phone": "+91 94150 22871",
+      "phone": "+91 00000 00001",
       "language": "hi-IN",
       "voice": "Harshad",
       "turns": [
@@ -14,7 +14,7 @@
     },
     {
       "id": "pickup_sold_out",
-      "phone": "+91 98390 61504",
+      "phone": "+91 00000 00002",
       "language": "hi-IN",
       "voice": "Kalpana",
       "turns": [
@@ -25,7 +25,7 @@
     },
     {
       "id": "late_order_complaint",
-      "phone": "+91 99350 44120",
+      "phone": "+91 00000 00003",
       "language": "hi-IN",
       "voice": "Prakash",
       "turns": [

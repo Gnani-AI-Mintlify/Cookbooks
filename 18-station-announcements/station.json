@@ -20,6 +20,18 @@
       "delay_min": ["# ನಿಮಿಷ"]
     }
   },
+  "event_words": {
+    "hi-IN": {
+      "cancelled": ["रद्द", "निरस्त", "कैंसिल", "कैंसल"],
+      "delayed": ["देरी", "देर से", "विलंब", "विलम्ब", "लेट"],
+      "arriving": ["आ रही", "आ रहा", "आने वाली", "आगमन", "पहुँच", "पहुंच"]
+    },
+    "kn-IN": {
+      "cancelled": ["ರದ್ದ"],
+      "delayed": ["ತಡ", "ವಿಳಂಬ"],
+      "arriving": ["ಬರುತ್ತ", "ಬರಲಿ", "ಆಗಮಿಸ", "ಆಗಮನ", "ತಲುಪ"]
+    }
+  },
   "templates": {
     "arriving": "Train number {train_no}, {train_name}, from {from} to {to}, is arriving on platform number {platform}.",
     "delayed": "Train number {train_no}, {train_name}, from {from} to {to}, is running late by {delay_min} minutes and is now expected at {expected}. We regret the inconvenience.",

@@ -8,7 +8,7 @@ Turn a spreadsheet of customers into an outbound call campaign: clean the list, 
 
 > **Not tested on the live service.** This program can make real phones ring, so it was only run against a pretend Campaign Manager on one computer, written from [Gnani's documentation](https://docs.gnani.ai/getting-started-campaign-manager-api). No real list was uploaded and no real call was made. See [What was tested, and what wasn't](#what-was-tested-and-what-wasnt).
 
-> **Rules checked on 24 December 2026.** The calling rules in this guide are general information, not legal advice, and no expert has reviewed them. Rules change, so check the latest official guidelines before you use this with real people. See [The calling rules in India](#the-calling-rules-in-india).
+> **Based on RBI's and TRAI's own pages, as of 24 December 2026.** The calling rules in this guide are general information, not legal advice. Rules change, so check the latest official guidelines before you use this with real people. See [The calling rules in India](#the-calling-rules-in-india).
 
 | | |
 |---|---|
@@ -521,9 +521,9 @@ Open the `out` folder inside this folder, then the `test` folder. You'll find:
 
 ## The calling rules in India
 
-> **Rules checked on 24 December 2026.** This is general information, not legal advice, and no expert has reviewed it. Rules change, so check the latest official guidelines before you use this with real people. Have a qualified person, such as your compliance officer or a lawyer, confirm which rules apply to you.
+> **Based on RBI's and TRAI's own pages, as of 24 December 2026.** This is general information, not legal advice. Rules change, so check the latest official guidelines before you use this with real people. Your compliance officer or lawyer can tell you which ones apply to you.
 
-Each row was read on the official page it links to:
+Each row is from the official page it links to:
 
 | Topic | What the official page says | Source |
 |---|---|---|
@@ -535,10 +535,10 @@ Each row was read on the official page it links to:
 | **Consent** | A service call to your **own customer** about a product they have doesn't need "explicit consent", if it promotes nothing. Adding any promotion makes it a promotional call. Where explicit consent is needed, it must be in the telecom Consent Register. | The same amendment, and the [Second Amendment, 12 February 2025](https://trai.gov.in/sites/default/files/2025-02/Regulation_12022025.pdf) |
 | **Do not disturb (DND)** | People can block commercial calls by registering on 1909. The block covers promotional calls, and service calls that need explicit consent. | [TRAI questions and answers](https://www.trai.gov.in/faqcategory/unsolicited-commercial-communicationsucc) and the Second Amendment |
 
-**Not confirmed from an official source:**
+**What the official pages leave open:**
 
 - **Which kind of call a loan reminder is.** The TRAI texts above don't name loan recovery calls. The answer decides which consent and DND rules apply to you.
-- **The exact day the A2P rule started.** The text says 60 days after publication in the Gazette, and the publication date was not found. Treat it as already in force.
+- **The exact day the A2P rule started.** The text says 60 days after publication in the Gazette. Treat it as already in force.
 - **Lenders other than banks and NBFCs.** RBI has separate directions for them. Look up yours.
 
 > **Many web pages still quote RBI's recovery agent circular of 12 August 2022.** RBI now lists it as [withdrawn](https://rbi.org.in/Scripts/NotificationUserWithdrawnCircularDOR.aspx). Use the directions above.

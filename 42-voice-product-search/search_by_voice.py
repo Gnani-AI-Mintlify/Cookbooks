@@ -552,7 +552,7 @@ ASKING_WORDS = set("""
 करना कीजिए करिए ऑर्डर आर्डर कार्ट दिखाना दिखाइये दिखाएँ बताओ बताइए बताना रखा रखते रखे रहा रही खरीदना खरीदनी चाहता चाहती चाहिये
 मैं मुझको मेरे मेरा हम हमको हमारे आप आपके आपका पास यहाँ यहां इधर घर लिए लिये भाई भईया दीदी बहन अंकल आंटी साहब सेठ बेटा सुनो सुनिए
 अरे अच्छा अच्छी अच्छे बढ़िया सस्ता सस्ती सस्ते ताज़ा ताज़ी नया नई थोड़ी थोड़े कितने कितना कितनी दाम कीमत रेट भी तो बस अभी आज फिर नमस्ते हेलो
-हैलो प्लीज़ प्लीज कृपया वाले पैकिट पैकेट्स पाउच थैली थैला बोतल बोतलें शीशी डिब्बी डब्बा दर्जन नग पीस टिकिया सामान चीज़ कौन कौनसा कौनसी इस उस
+हैलो प्लीज़ प्लीज कृपया वाले पैकिट पैकेट्स पाउच थैली थैला बोतल बोतलें शीशी डिब्बी डब्बा धोने धोना माँजने मांजने वाला वाली दर्जन नग पीस टिकिया सामान चीज़ कौन कौनसा कौनसी इस उस
 kya milega milegi milta lena leni dena de dedo bhej bhejo lao la do you have any is there price can could would will like get
 give us we our to buy order add cart my the some more also hi hello bro sir madam sell stock want looking take let bring send
 bottle bottles packets pouch bag box piece pieces kilo kilos litres liters it in on at with fresh good best cheap one

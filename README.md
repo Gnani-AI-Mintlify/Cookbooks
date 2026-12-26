@@ -4,6 +4,12 @@ Seventy-six ready-made projects that show what you can build with Gnani's voice 
 
 Each project (we call them "cookbooks" or "recipes") is a folder with a small program, sample files to try it on, and a step-by-step guide. You don't need to write any code to try one. If you can copy and paste a command, you can run it.
 
+> **Before you use these for real:** these are sample projects to learn from and build on, not finished products. Test a cookbook with your own data before you use it with real customers, and see [SECURITY.md](SECURITY.md) before you put one on the internet.
+>
+> **Something not working?** Tell us through [GitHub Issues](../../issues). Never paste your API key, or a real customer's recording or details, into an issue.
+
+The cookbooks are numbered from 01 to 77. Some numbers aren't used, so a gap doesn't mean a folder is missing.
+
 ## Contents
 
 1. [New here? Start with this](#new-here-start-with-this)
@@ -211,7 +217,7 @@ These cookbooks have no audio. Each one has a sample result file to read instead
 | 57 | [Voice accessibility widget for any website](57-accessibility-widget) | One script tag that gives a website "Listen in Hindi, Tamil or English" and spoken navigation | A web browser | Advanced |
 | 65 | [Live translator in your own voice](65-live-voice-translator) | You speak Tamil and the other person hears Hindi, about two seconds later in a stock voice or about three in your own cloned voice, with the delay of every sentence | A web browser and microphone (optional) | Advanced |
 | 66 | [LiveKit phone agent for hotel bookings](66-livekit-hotel-agent) | A LiveKit Hindi voice agent that answers calls in Hindi or English, reads the booking back and saves it after a yes | Nothing extra for the sample calls; a LiveKit project and a phone number for real calls | Advanced |
-| 67 | [Telecom plan advisor with Pipecat](67-pipecat-plan-advisor) | A Pipecat voice bot that hears a caller's usage in Hindi, picks the cheapest recharge plan that covers it and says the exact price | About 300 MB of free disk space | Advanced |
+| 67 | [Telecom plan advisor with Pipecat](67-pipecat-plan-advisor) | A Pipecat voice bot that hears a caller's usage in Hindi, picks the cheapest recharge plan that covers it and says the exact price | About 300 MB of free disk space. On a Mac: an Apple chip and macOS 14 or newer | Advanced |
 | 71 | [Python SDK in 30 seconds](71-python-sdk-quickstart) | One short script that turns a Hindi question into text, answers it and speaks the answer, with a matching cURL command for each step | Nothing extra | Beginner |
 | 68 | [Pharmacy refill reminder calls with Twilio](68-twilio-refill-call) | A Hindi phone call that asks if a refill is wanted, hears yes, no or later, and leaves the staff a list. Tested with practice calls only, not a real phone call | Nothing extra to practise; a paid Twilio account for real calls | Advanced |
 
@@ -386,6 +392,7 @@ This is normal. It isn't stuck, and only that one line takes longer. If all 4 tr
 - The root `requirements.txt` pins the versions last tested. Each cookbook's own `requirements.txt` uses the same versions, so bump them together and re-run every cookbook.
 - `tools/tags.json` holds the Timbre 3 model ID, the 13 tags and the 13 voices, and `tools/client_block.py` holds the API client every script uses. Edit either, then run `python3 tools/sync_tags.py` to update every script. `--check` fails if anything is out of sync or a sample uses an unknown tag.
 - `tools/key_block.py` holds `load_key()`, which reads `.env`. It is copied into every script the same way. Cookbooks 46 to 57 have their own version in `gnani.py`: keep the 12 copies identical.
+- `tools/edits_block.py` holds `save_text()`, which keeps a file someone edited by hand instead of overwriting it. Cookbooks 19, 21, 22 and 62 have it, copied in the same way.
 - `tools/client_block.py` also retries empty audio and temporary 429/5xx responses (`TRIES` at the top). Change it there and run `sync_tags.py`.
 - `sync_tags.py` refreshes the "Full script" block (folded at the bottom of each cookbook README) from the script, so edit the script, never the README copy.
 - Each cookbook README follows the same beginner-first layout: plain summary, folder map, one-time setup, step-by-step run, make it your own, troubleshooting, diagram explained, then developer notes. Keep new cookbooks to it.

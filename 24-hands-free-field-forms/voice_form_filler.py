@@ -559,6 +559,8 @@ def ask_evon(llm, usage: dict, system: str, user: str) -> dict:
 def check_value(field: dict, value, transcript: str, today: dt.date):
     """Return (value, problem). Numbers and digits are checked in code, never taken on trust."""
     kind = field["type"]
+    if kind == "phone" and not value and re.fullmatch(r"[\d\s,.।-]*\d[\d\s,.।-]*", transcript):
+        value = transcript  # nothing but digits was heard ("9, 8, 7, ..."), so Evon's empty answer doesn't lose them
     if value in (None, "", []):
         return None, "no value heard"
     if kind == "phone":

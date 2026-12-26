@@ -584,6 +584,25 @@ def not_the_patient(text: str, names: list[str], relatives: list[str], confirmed
     return any(re.search(sign, text) for sign in signs)
 
 
+# The number is not the patient's (any more): never treat these as "she is only out".
+NOT_HER_NUMBER = re.compile(
+    r"(?:गलत|रॉन्ग|रॉग|wrong) (?:नबर|नम्बर|number|जगह)|(?:नबर|नम्बर|number) .*(?:नहि|not|बदल|changed)|(?:नया|दुसरा|new) (?:नबर|नम्बर|number)"
+    r"|(?<!\S)कोइ |नहि (?:रह|जानत)|(?:don't|do not) know|दुनिया|गुजर|देहात|मृत्यु|चल बस|dead|died|passed|किराएदार")
+AWAY = re.compile(r"सो रह|सोई हु|सोइ हु|नहा रह|घर (?:पर|पे|मे) नहि|बाहर|अस्पताल|नहि है अभि|अभि नहि है|sleeping|asleep|(?:she|he|name)(?:'s| is)? (?:out|not (?:here|at home|in))(?= |$)")
+
+
+def right_number(text: str, names: list[str], relatives: list[str]) -> bool:
+    """Someone else is speaking, but they know the patient: her family, or "she is asleep". The number is right, so it must
+    not be blocked. A person reads the words and decides. Any sign that the number isn't hers keeps it a wrong number."""
+    if NOT_HER_NUMBER.search(text):
+        return False
+    for name in sorted((plain(n) for n in names), key=len, reverse=True):
+        text = re.sub(rf"(?<!\S){re.escape(name)}(?= |$|')", "name", text)
+    family = "(?:" + "|".join(sorted((re.escape(plain(r)) for r in relatives), key=len, reverse=True)) + ")"
+    return bool(AWAY.search(text) or re.search(
+        rf"(?<!\S){family}(?= |$)|(?<!\S)(?:उनका|उनकि|उनके|her|his) (?:फोन|phone|घर)|name(?: जि)? (?:का|कि|के) (?:फोन|घर)|name's phone", text))
+
+
 def about_the_speaker(text: str, names: list[str]) -> bool:
     """Something about who is speaking, or about "her". If decide() couldn't place it, a person should read it."""
     words = set(text.split())
@@ -596,7 +615,8 @@ def decide(said: str, question: str, names: list[str], words: dict) -> str:
     """The answer that needs care is yes. So a yes must be made up of accepted answers, with not one word left over.
 
     The rest only makes the program do less, so it is accepted more easily. question is the name of the line that was spoken:
-    greeting, greeting_again, refill or refill_again. The answer is yes, no, later, stop, question, not_me or unclear.
+    greeting, greeting_again, refill or refill_again. The answer is yes, no, later, stop, question, not_me, away or unclear.
+    not_me is a wrong number, which is never called again. away is somebody who knows the patient, such as her son.
     """
     text = plain(said)
     first_question, again = question.startswith("greeting"), question.endswith("_again")
@@ -604,10 +624,9 @@ def decide(said: str, question: str, names: list[str], words: dict) -> str:
         return "stop"
     if found(text, words["symptoms"]):
         return "question"  # whoever is speaking, a person should hear about this today
-    if not_the_patient(text, names, words["relatives"], confirmed=not first_question):
-        return "not_me"
-    if first_question and found(text, words["someone_else"]):
-        return "not_me"
+    if not_the_patient(text, names, words["relatives"], confirmed=not first_question) \
+            or first_question and found(text, words["someone_else"]):
+        return "away" if right_number(text, names, words["relatives"]) else "not_me"
     if found(text, words["question"]):
         return "question"
     if "?" in said:
@@ -621,7 +640,7 @@ def decide(said: str, question: str, names: list[str], words: dict) -> str:
         # Before the patient is known, any no ends the call and gives nothing away. "I can't hear you" isn't one.
         no = found(text, ("नहीं", "नही", "नो", "not", "ग़लत", "रॉन्ग", "रॉंग"))
         if (no or text in ("ना", "न")) and not found(text, ("हाँ", "यस", "मत", "सुनाई", "समझ", "आवाज़", "problem")):
-            return "no"
+            return "away" if AWAY.search(text) and right_number(text, names, words["relatives"]) else "no"  # "no, she is asleep"
         text = re.sub(r"^(?:हेलो|हैलो|hello) (?=.)", "", text)
     elif found(text, words["no"]) and made_of(text, [*words["no"], *polite]):
         return "no"
@@ -895,7 +914,7 @@ class Call:
                 # problem always count, and so does a no or later to the refill, because they only make us do less. A yes
                 # said before the question is out doesn't: "हाँ" may only mean hello. After that, it counts even over the list
                 # of choices. Three or more words from the line itself are our own voice, sent back by the phone line.
-                does_less = answer in ("stop", "not_me", "question") or question == "refill" and answer in ("no", "later")
+                does_less = answer in ("stop", "not_me", "away", "question") or question == "refill" and answer in ("no", "later")
                 too_early = not does_less and (answer == "unclear" or self.started_talking < self.question_out)
                 echo = len(value.split()) > 2 and plain(value) in plain(self.texts[line])
                 if answer == "unclear" and question == "refill" and not echo and about_the_speaker(plain(value), self.names):
@@ -911,6 +930,8 @@ class Call:
                 return "do_not_call", "do_not_call"
             if answer == "not_me":
                 return "wrong_person", "wrong_person"
+            if answer == "away":  # the right number, but not the patient: nothing more is said, and staff decide
+                return "needs_person", "needs_person"
             if answer == "question":
                 return "needs_person", "question"
             if answer == "later":
@@ -928,11 +949,11 @@ class Call:
             playing = await self._say(line)
 
     def _too_late_answer(self, value: str, line: str, unused: str) -> str:
-        """The result that words said after the decision still lead to: do_not_call, wrong_person or none."""
+        """The result that words said after the decision still lead to: do_not_call, wrong_person, needs_person or none."""
         self.transcripts.append(value)
         answer = decide(value, line, self.names, self.words)
-        self.note("patient", value, answer if answer in ("stop", "not_me") else unused)
-        return {"stop": "do_not_call", "not_me": "wrong_person"}.get(answer, "")
+        self.note("patient", value, answer if answer in ("stop", "not_me", "away") else unused)
+        return {"stop": "do_not_call", "not_me": "wrong_person", "away": "needs_person"}.get(answer, "")
 
     async def _last_words(self, line: str) -> None:
         """They hung up. "Don't call me" said just before that is still on its way from Prisma, and it counts."""
@@ -943,8 +964,11 @@ class Call:
                 return
             if kind == "heard":
                 if outcome := self._too_late_answer(value, line, "hung up, not used"):
+                    if outcome != "needs_person":
+                        self.on_block(self.contact, outcome)
+                    elif self.outcome in ("do_not_call", "wrong_person"):
+                        continue  # already blocked, and it stays blocked
                     self.outcome = outcome
-                    self.on_block(self.contact, outcome)
                     return
 
     def _is_echo(self, value: str, line: str) -> bool:
@@ -973,7 +997,7 @@ class Call:
             elif kind == "heard" and outcome not in ("do_not_call", "wrong_person"):
                 if self._is_echo(value, line):
                     self.note("patient", value, "our own voice, not used")
-                elif changed := self._too_late_answer(value, "refill", "after the goodbye began, not used"):
+                elif (changed := self._too_late_answer(value, "refill", "after the goodbye began, not used")) not in ("", outcome):
                     await self._hush()
                     return await self._finish(changed, changed)
             elif kind == "key" and value == "9" and outcome != "do_not_call":

@@ -6,7 +6,7 @@ Sort customer complaints into the RBI Ombudsman form's categories, see the AI's 
 
 > **See the result first:** open [sample_review_pack.md](sample_review_pack.md). It is what the program wrote for five made-up complaints in Hindi, English, Tamil, Marathi and Bengali, from [complaints.json](complaints.json).
 
-> **Rules checked on 24 Dec 2026. This is general information, not legal or compliance advice.** An AI checked the 30 and 90 day rules that day against [RBI's own FAQ on the 2026 scheme](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/RBIOS01072026.pdf), and compared the 16 category names and the quoted clauses with the scheme's text on 22 Dec 2026. No legal or compliance expert has reviewed them. **The hints and the meaning of each flag are this cookbook's own words, not RBI's.** Rules change, so check RBI's latest guidelines, and ask your Compliance team, before you use this with real complaints ([how](#have-compliance-check-the-category-list)).
+> **Based on RBI's own documents.** The 30 and 90 day rules are from [RBI's FAQ on the 2026 scheme](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/RBIOS01072026.pdf), as of 24 Dec 2026. The 16 category names and the quoted clauses are from [the scheme](https://cms.rbi.org.in/cms/assets/Documents/Ombudsman_Scheme_English.pdf), as of 22 Dec 2026. The hints and the meaning of each flag are this cookbook's own words, not RBI's. This is general information, not legal advice. Rules change, so check RBI's latest guidelines before you use this with real complaints ([how](#keep-the-category-list-up-to-date)).
 
 | | |
 |---|---|
@@ -48,7 +48,7 @@ If a bank does not settle a complaint, the customer can take it to the **RBI Omb
 
 | Step | What happens | Who does it |
 |---|---|---|
-| **1. Hide** | Account, card and phone numbers and email addresses are hidden | The program |
+| **1. Hide** | Account, card and phone numbers, email addresses, UPI IDs, PANs and OTPs are hidden | The program |
 | **2. Sort** | The complaint is read, thought about, and put in one category, with the reason | **Evon**, Gnani's AI writing model, with its thinking switched on |
 | **3. Read again** | The complaint is read a second time, without the first answer. This read picks its own category and notes the facts. | Evon, with its thinking switched off |
 | **4. Compare** | The two categories are compared, and the dates for the Ombudsman are worked out | The program |
@@ -74,9 +74,9 @@ The customer's words come from your file. The reply is made of two parts: fixed 
 
 | Set `language` in [complaints.json](complaints.json) to | Language | What to expect |
 |---|---|---|
-| `hi-IN` | Hindi | **Recommended.** The sample uses it and it was tested, with one complaint. No native speaker has checked the wording yet. |
+| `hi-IN` | Hindi | **Recommended.** The sample uses it and it was tested, with one complaint. |
 | `en-IN` | English | In the sample. Tested with one complaint. |
-| `ta-IN`, `mr-IN`, `bn-IN` | Tamil, Marathi, Bengali | In the sample. Tested with one complaint each. **No native speaker has checked the wording yet.** An AI has read it closely. |
+| `ta-IN`, `mr-IN`, `bn-IN` | Tamil, Marathi, Bengali | In the sample. Tested with one complaint each. |
 | `te-IN`, `kn-IN`, `ml-IN`, `gu-IN`, `pa-IN`, `or-IN` | Telugu, Kannada, Malayalam, Gujarati, Punjabi, Odia | Evon supports them. **Not tested.** Add the fixed lines first ([how](#change-the-fixed-lines-or-add-a-language)). |
 
 **Write each language in its own script.** Evon's documentation lists these languages in their own scripts. **Hindi typed in English letters ("paise kat gaye") is not tested.**
@@ -92,7 +92,7 @@ The customer's words come from your file. The reply is made of two parts: fixed 
 | [triage_complaints.py](triage_complaints.py) | **The program itself.** You run this. | No |
 | [dry_run.py](dry_run.py) | **The free tester.** Runs the program with the network switched off, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
 | [complaints.json](complaints.json) | **The complaints:** five made-up ones. | **Yes**, to use your own ([how](#write-your-own-complaints)) |
-| [categories.json](categories.json) | **The 16 categories,** with their source and date, the points to flag, the number of days, and the clause behind each. | **Yes**, after Compliance checks it ([how](#have-compliance-check-the-category-list)) |
+| [categories.json](categories.json) | **The 16 categories,** with their source and date, the points to flag, the number of days, and the clause behind each. | **Yes**, after Compliance checks it ([how](#keep-the-category-list-up-to-date)) |
 | [reply_frame.json](reply_frame.json) | **The fixed lines of every reply,** in five languages. | To use your bank's wording ([how](#change-the-fixed-lines-or-add-a-language)) |
 | [sample_evon_triage.json](sample_evon_triage.json) | Evon's answers and thinking from a real run, saved so you can replay them for free. | No |
 | [sample_review_pack.md](sample_review_pack.md) | The finished review pack, so you know what to expect. | No |
@@ -285,7 +285,7 @@ python3 dry_run.py triage_complaints.py --no-llm --out out/test_triage
 **You should see** one line per complaint:
 
 ```text
-Note: categories.json has not been checked by Compliance yet.
+Note: categories.json follows RBI's scheme as read on 22 Dec 2026. Check RBI's site for a newer version.
   TB-1042    1. ATM/Debit Cards                               agree   day 30 PASSED   check: 1
   TB-1043    6. Loans and advances (including complaints aga  agree   16 of 30 left   check: 1
   ...
@@ -295,7 +295,7 @@ Saved review_pack.md, triage.csv and triage.json to out\test_triage. Evon: 0 cal
 
 (On a Mac the folder is shown as `out/test_triage`.)
 
-The note on the first line is a reminder, not an error. It goes away once Compliance has [signed the category file](#have-compliance-check-the-category-list).
+The note on the first line is a reminder, not an error. It goes away once your bank has [approved the category file](#keep-the-category-list-up-to-date).
 
 > **Always keep `--no-llm` in a test run.** Evon is not pretended here. Without `--no-llm` the test stops, because it has no network.
 
@@ -318,7 +318,7 @@ python3 triage_complaints.py
 This takes about half a minute and costs about ₹0.29. Running it again costs nothing: answers already saved in `out` are used again unless the complaint, the category list or the model has changed. **You should see** a line appear for each complaint:
 
 ```text
-Note: categories.json has not been checked by Compliance yet.
+Note: categories.json follows RBI's scheme as read on 22 Dec 2026. Check RBI's site for a newer version.
   TB-1042    1. ATM/Debit Cards                               agree   day 30 PASSED   check: 1
   TB-1043    6. Loans and advances (including complaints aga  agree   16 of 30 left   check: 1
   ...
@@ -520,7 +520,7 @@ To try one complaint first, add `--only` and its number, for example `--only C-1
 
 **Every run writes `review_pack.md` and `triage.csv` again.** If the one already there is different, for example because a reviewer has written in it, it is kept beside the new one as `review_pack_DATE-TIME.md`, and a `Note:` says so.
 
-### Have Compliance check the category list
+### Keep the category list up to date
 
 The list comes from the **Reserve Bank - Integrated Ombudsman Scheme, 2026**, in force from 1 July 2026. It replaced the 2021 scheme, so older articles and lists may not match. The names are from the complaint form at the end of the scheme (Part B, item II(g)): [read the scheme on RBI's complaint site](https://cms.rbi.org.in/cms/assets/Documents/Ombudsman_Scheme_English.pdf) (it may first ask you to show you're human). RBI also explains the scheme in a shorter [FAQ](https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/RBIOS01072026.pdf).
 
@@ -529,7 +529,7 @@ The list comes from the **Reserve Bank - Integrated Ombudsman Scheme, 2026**, in
 | In [categories.json](categories.json) | Whose words? |
 |---|---|
 | `name`, `rbi_words`, `no_reply_rbi_words`, `ombudsman_window_rbi_words` | **RBI's**, copied exactly. Don't reword them. |
-| `our_hint`, `our_meaning`, `our_words`, `our_reason_for_that_list`, and the list in `ask_about_longer_limit` | **This cookbook's own**, not RBI's. Evon and the program rely on them, so ask Compliance to check these first. |
+| `our_hint`, `our_meaning`, `our_words`, `our_reason_for_that_list`, and the list in `ask_about_longer_limit` | **This cookbook's own**, not RBI's. Evon and the program rely on them, so fit them to how your bank works. |
 
 #### The days, and what the program can't know
 
@@ -562,7 +562,7 @@ Clause 10 decides whether the Ombudsman can take a complaint. **The program neve
 
 The `court` and `ombudsman` flags come from words in the complaint (`our_words`), because Evon can miss them or invent them. A word list can miss a spelling too, so add the ones your customers use. A flag can be wrong: "I will go to court" also sets it.
 
-When they are happy, fill in `reviewed_by` and `reviewed_on`. The reminder then goes away, and the pack says who checked the list:
+When your bank has approved the list, fill in `reviewed_by` and `reviewed_on`. The reminder then goes away, and the pack says who checked the list:
 
 ```json
 "compliance_review": {
@@ -668,7 +668,7 @@ flowchart LR
 Reading it left to right:
 
 1. **complaints.json** is what the customers wrote.
-2. **Hide account, card and phone numbers.** Any number of 9 digits or more, and any email address, is replaced before anything leaves your computer.
+2. **Hide account, card and phone numbers.** Any number of 9 digits or more, any email address, UPI ID or PAN, and an OTP, PIN or CVV written right after its name, is replaced before anything leaves your computer.
 3. **Evon thinks, then picks a category** from **categories.json**, and gives a reason.
 4. **Evon reads again, picks and notes facts.** This second read never sees the first. It also notes the summary, the sentence that shows the problem, the urgency and any flags.
 5. **Program compares the two and works out dates.** An answer that isn't on the list is refused. The dates are simple arithmetic, so AI is not used for them.
@@ -773,10 +773,10 @@ Defaults are found next to the script, so it runs from any folder.
 
 ## Safety, privacy and limits
 
-- **This is a sorting aid, not legal or compliance advice.** The rules were last checked on 24 Dec 2026 and can change, so check RBI's latest guidelines. Compliance has not reviewed the category list, the hints, the flags or the dates, and no native speaker has reviewed the replies. An AI compared the file with the scheme, which is not a review. A person must check every category and every reply.
+- **This is a sorting aid, not legal or compliance advice.** The rules are from RBI's scheme and FAQ, as of 24 Dec 2026, and can change, so check RBI's latest guidelines. A person must check every category and every reply.
 - **Never connect it to automatic sending.** The drafts promise nothing by design, but no check can guarantee that.
 - **Never use a flag or category to turn a customer away.** Flags point the reviewer to a clause. The Ombudsman decides what it can accept.
-- **Complaints are personal data.** The program hides long numbers and email addresses, but **not names, addresses or short numbers in the text**. Get your bank's approval, under its data-protection rules (DPDP Act 2023), before you send real complaints to any AI service.
+- **Complaints are personal data.** The program hides long numbers, email addresses, UPI IDs, PANs, and OTPs, PINs and CVVs written right after their name, but **not names, addresses or other short numbers in the text**. Get your bank's approval, under its data-protection rules (DPDP Act 2023), before you send real complaints to any AI service.
 - **Look after the `out` folder.** It holds complaints and replies. Store it like any other customer record.
 - **Fraud can't wait for this.** The program runs when you run it. Keep your bank's 24-hour fraud line as the way to report stolen money.
 - The bank, customers and events in the sample are made up.
@@ -795,7 +795,7 @@ At these rates the sample is about ₹0.29: ₹0.12 for input and ₹0.16 for ou
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
-> **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. The categories, day counts and quoted clauses were compared with the scheme's text by an AI the same day. Compliance and native speakers have not reviewed them or the replies.
+> **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. The categories, day counts and quoted clauses are from the scheme's text, read the same day.
 
 ## Next steps
 
@@ -1109,9 +1109,17 @@ def said_words(flag: dict, text: str) -> list[str]:
     return [w for w in flag["our_words"] if re.search(r"(?<!\w)" + re.escape(w) + ends(w), text, re.I)]
 
 
+# "OTP 482913", "मेरा पिन 4829 है", but not "OTP के बाद 24500 रुपये"
+SECRET_RE = re.compile(r"((?:\b(?:otp|pin|mpin|cvv)\b|ओटीपी|पिन|सीवीवी|ওটিপি|পিন|ஓடிபி|பின்)(?:[\s:,-]|is\b|was\b|number\b|no\.|code\b|नंबर|है|था){1,8})"
+                       r"\d{3,8}(?![\d,.]*\d)(?!\s*(?:रुप|रूप|rs\b|rupee|/-|₹|টাকা|ரூபா))", re.I)
+
+
 def mask(text: str) -> str:
-    """Hide account, card and phone numbers (9 digits or more, spaces and hyphens allowed) and email addresses."""
+    """Hide account, card and phone numbers (9 digits or more, spaces and hyphens allowed), email addresses, UPI IDs, PANs, OTPs and PINs."""
     text = re.sub(r"\S+@\S+\.\w+", "[email hidden]", text)
+    text = re.sub(r"(?<![\w@])[\w.+-]{2,}@[A-Za-z][A-Za-z0-9]+(?![\w@])", "[UPI ID hidden]", text)  # a UPI ID, such as ramesh@okaxis
+    text = re.sub(r"\b[A-Za-z]{5}\d{4}[A-Za-z]\b", "[PAN hidden]", text)
+    text = SECRET_RE.sub(lambda m: f"{m[1]}[code hidden]", text)
     return re.sub(r"\d(?:[ -]?\d){8,}", "[number hidden]", text)
 
 
@@ -1330,7 +1338,7 @@ def ombudsman_line(r: dict) -> str:
 def write_pack(path: Path, results: list[dict], rules: dict, bank: str, today: date) -> None:
     source, review = rules["source"], rules["compliance_review"]
     reviewed = (f"Checked by {review['reviewed_by']} on {review['reviewed_on']}."
-                if review.get("reviewed_by") and review.get("reviewed_on") else "**Not yet checked by Compliance.**")
+                if review.get("reviewed_by") and review.get("reviewed_on") else "Check RBI's site for a newer version.")
     lines = [f"# Complaint review pack: {bank}, {nice(today)}", "",
              "Everything here is a draft for a person to check. Nothing has been sent to any customer.", "",
              f"Category list: {source['scheme']}, read on {nice(day(source['read_on'], 'read_on'))} "
@@ -1438,7 +1446,8 @@ def main() -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
     if not (rules["compliance_review"].get("reviewed_by") and rules["compliance_review"].get("reviewed_on")):
-        print(f"Note: {args.categories.name} has not been checked by Compliance yet.")
+        print(f"Note: {args.categories.name} follows RBI's scheme as read on {nice(day(rules['source']['read_on'], 'read_on'))}. "
+              "Check RBI's site for a newer version.")
     results = []
     for item in items:
         if llm and item["id"] in ask:

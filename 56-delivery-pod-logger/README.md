@@ -36,7 +36,7 @@ Drivers shouldn't type while riding. With this, they say "Order 4821 Koramangala
 - **Exceptions, routed by rules you can read in `app.py`:**
   - unknown order goes to ops
   - an amount that doesn't match the manifest goes to finance, and so does a COD delivery with no payment heard. This includes partial deliveries: the program can't know what the delivered part cost, so finance checks it
-  - cash taken on a prepaid order goes to finance
+  - cash taken on a prepaid order goes to finance, and so does a UPI or card amount collected on one, because the customer may have paid twice
   - money collected on an order that wasn't delivered (failed, rescheduled or returned) goes to finance
   - an order whose payment type in the manifest isn't COD or prepaid goes to finance, because its payment can't be checked
   - failed, rescheduled or returned delivery goes to customer support

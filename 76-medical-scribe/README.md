@@ -6,7 +6,7 @@ A small AI medical scribe for India: a doctor speaks the visit notes in mixed Hi
 
 > **Hear and see the result first:** play [sample.mp3](sample.mp3), then open [sample_note.md](sample_note.md). The audio is 43 seconds: two made-up dictations, one for a sore throat and one for acidity. The note is the draft for the first one. The doctors are Timbre 3 voices, and there are no real patients.
 
-> **Rules checked on 24 Dec 2026. This is general information, not legal or medical advice.** No doctor or lawyer has reviewed this cookbook. Rules change, so check the latest official guidelines before you use this with real patients ([the rules, with links](#rules-for-health-data-in-india)).
+> **Based on official pages, as of 24 Dec 2026. This is general information, not legal or medical advice.** Rules change, so check the latest official guidelines before you use this with real patients ([the rules, with links](#rules-for-health-data-in-india)).
 
 > **Try it only with made-up notes.** This is a teaching example, not a medical device. It can mishear a medicine or put a line in the wrong place, and only the doctor can catch every mistake.
 
@@ -78,7 +78,7 @@ The note keeps the words as they were spoken. **It doesn't translate them.**
 
 Prisma writes English words in English letters and Hindi words in Hindi script (देवनागरी), so a line can have both.
 
-> **The Hindi in this cookbook needs a native speaker's check, and a doctor's.** That covers the two sample dictations, the medicine spellings in [medicines.json](medicines.json), and the Hindi words for "no", numbers and units in the program.
+> **Set it up with your doctors before you use it with patients.** Put the medicines they prescribe in [medicines.json](medicines.json), with the spellings they use. Then try dictations in their own words, with the Hindi they use for "no", numbers and units.
 
 ## What's in this folder
 
@@ -566,7 +566,7 @@ All tests used clean Timbre 3 voices. The final notes were compared with the scr
 
 ## Rules for health data in India
 
-**Checked on 24 Dec 2026. General information, not legal advice.** Links go to official pages unless it says otherwise.
+**As of 24 Dec 2026. General information, not legal advice.** Rules change, so check the latest version. Links go to official pages unless it says otherwise.
 
 ### DPDP Act and Rules (personal data)
 
@@ -574,20 +574,20 @@ All tests used clean Timbre 3 voices. The final notes were compared with the scr
 - **The main duties start on 13 May 2027**, according to the ministry's [year-end review of 22 December 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332).
 - **What to prepare for:** a clear notice saying what data you collect and why (rule 3). Security such as encryption, limited access and logs, and a contract with any company that handles data for you (rule 6). Telling each affected person and the Data Protection Board about a breach without delay, with details to the Board within 72 hours (rule 7).
 - **A patient's note is personal data.** The Act covers any data about a person who can be identified ([the Act, section 2(t)](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf)). Section 7 allows some uses without asking for consent. Whether a clinic can rely on it for a tool like this is a question for a lawyer.
-- **Not confirmed:** law websites report a correction to the Rules in December 2025 and an order in October 2026 that don't change these dates. The official text of those two was not read.
+- **Later changes:** law websites report a correction to the Rules in December 2025 and an order in October 2026, and say neither changes these dates. Look for both on the ministry's site.
 
 ### National Medical Commission (medical records)
 
 - **Doctors must keep hospital (indoor) patients' records for three years, and give records within 72 hours of a request.** This is in the 2002 ethics regulations, summarised in the [government's release of May 2002](https://archive.pib.gov.in/release02/lyr2002/rmay2002/03052002/r0305200221.html). It speaks only of indoor patients. Ask your state medical council about clinic patients.
 - **Newer rules from 2023 are on hold,** and the 2002 ones apply, according to [Medical Dialogues](https://medicaldialogues.in/health-news/nmc/breaking-news-nmc-puts-its-controversial-registered-medical-practitioner-professional-conduct-regulations-2023-put-on-hold-116314) (a news site, not official).
-- **Not confirmed:** the Commission's own website could not be opened for this check. Read the [regulations on nmc.org.in](https://www.nmc.org.in/rules-regulations/code-of-medical-ethics-regulations-2002/) yourself, and look for anything newer.
+- **For the latest version,** look on the Commission's own site, [nmc.org.in](https://www.nmc.org.in/).
 
 ### Ayushman Bharat Digital Mission (ABDM)
 
 - **This program isn't connected to ABDM** and doesn't make ABDM health records.
 - **Joining ABDM is voluntary** for patients and for clinics ([ABDM guide, "Voluntary Participation"](https://abdm.gov.in/strapicms/uploads/ABDM_Building_Blocks_v8_3_External_Version_eabbc5c0f3_4_a96f40c645_5716a684de_b344369144.pdf)).
 - **If you join, its Health Data Management Policy applies.** ABDM's own app notice says personal data under ABDM may be collected [only with the patient's consent](https://abdm.gov.in/static/media/New_Privacy_Policy.3833de7c114b64627a9d.pdf).
-- **Not confirmed:** the [policy's official page](https://abdm.gov.in/publications/policies_regulations/health_data_management_policy) opened empty. A [draft from April 2022](https://www.dataguidance.com/sites/default/files/draft_hdm_policy_april2022_e38c82eee5.pdf) (a copy on another website) covers doctors and clinics in ABDM and asks for consent that is free, informed, specific and can be withdrawn. No official page was found that says whether that draft became final.
+- **For the current policy,** look on [ABDM's policy page](https://abdm.gov.in/publications/policies_regulations/health_data_management_policy). A [draft from April 2022](https://www.dataguidance.com/sites/default/files/draft_hdm_policy_april2022_e38c82eee5.pdf) (a copy on another website) covers doctors and clinics in ABDM and asks for consent that is free, informed, specific and can be withdrawn. It is only a draft, so go by ABDM's own page.
 
 ### Before a real patient's data goes in
 

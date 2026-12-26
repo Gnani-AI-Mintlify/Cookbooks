@@ -108,9 +108,17 @@ def load_queues(path: Path) -> dict:
     return config
 
 
+# "OTP 482913", "मेरा पिन 4829 है", but not "OTP के बाद 24500 रुपये"
+SECRET_RE = re.compile(r"((?:\b(?:otp|pin|mpin|cvv)\b|ओटीपी|पिन|सीवीवी|ওটিপি|পিন|ஓடிபி|பின்)(?:[\s:,-]|is\b|was\b|number\b|no\.|code\b|नंबर|है|था){1,8})"
+                       r"\d{3,8}(?![\d,.]*\d)(?!\s*(?:रुप|रूप|rs\b|rupee|/-|₹|টাকা|ரூபா))", re.I)
+
+
 def hide_personal(text: str) -> str:
     """Cover email addresses and long numbers. Sorting doesn't need them, so they never leave the computer."""
     text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "[email]", text)
+    text = re.sub(r"(?<![\w@])[\w.+-]{2,}@[A-Za-z][A-Za-z0-9]+(?![\w@])", "[upi id]", text)  # a UPI ID, such as ramesh@okaxis
+    text = re.sub(r"\b[A-Za-z]{5}\d{4}[A-Za-z]\b", "[pan]", text)
+    text = SECRET_RE.sub(lambda m: f"{m[1]}[code]", text)
     return re.sub(r"\+?\d(?:[ -]?\d){8,}", "[number]", text)
 
 
@@ -358,18 +366,44 @@ def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+# --- keep-edits:start ---
+def save_text(path: Path, text: str, newline: str | None = None, encoding: str = "utf-8") -> None:
+    """Write a file that people may edit by hand. If someone changed it since this program wrote it, their version is
+    first kept under a new name. .written.json, in the same folder, remembers a fingerprint of what was written."""
+    import datetime
+    import hashlib
+
+    record = path.parent / ".written.json"
+    written = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    old = path.read_bytes() if path.exists() else b""
+    same = old.replace(b"\r\n", b"\n") == text.encode(encoding).replace(b"\r\n", b"\n")
+    if old and not same and hashlib.sha256(old).hexdigest() != written.get(path.name):
+        stamp, n = f"{datetime.datetime.now():%Y%m%d-%H%M%S}", 1
+        kept = path.with_name(f"{path.stem}_{stamp}{path.suffix}")
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{stamp}_{n}{path.suffix}")
+        kept.write_bytes(old)
+        print(f"Note: {path.name} was edited after the last run, so that version is kept as {kept.name}.")
+    path.write_text(text, encoding=encoding, newline=newline)
+    written[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record.write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8")
+# --- keep-edits:end ---
+
+
 def save_results(out: Path, tickets: list[dict], config: dict, result: dict) -> None:
     order = {name: n for n, name in enumerate(config["priorities"])}
     ranked = sorted(tickets, key=lambda t: order[t["evon"]["priority"]])  # most serious first
     routed = [{**{k: t[k] for k in ("id", "channel", "language", "text")}, **t["evon"]} for t in ranked]
     write_json(out / "routed.json", routed)
-    with (out / "routed.csv").open("w", encoding="utf-8-sig", newline="") as f:  # -sig: Excel shows Hindi correctly
-        writer = csv.DictWriter(f, fieldnames=list(routed[0]))
-        writer.writeheader()
-        writer.writerows({k: safe_cell(v) for k, v in row.items()} for row in routed)
+    sheet = io.StringIO(newline="")
+    writer = csv.DictWriter(sheet, fieldnames=list(routed[0]))
+    writer.writeheader()
+    writer.writerows({k: safe_cell(v) for k, v in row.items()} for row in routed)
+    save_text(out / "routed.csv", sheet.getvalue(), newline="", encoding="utf-8-sig")  # -sig: Excel shows Hindi correctly
     if result["queue"]["total"] or result["priority"]["total"]:
         write_json(out / "accuracy.json", result)
-        (out / "report.md").write_text(report_markdown(tickets, config, result), encoding="utf-8")
+        save_text(out / "report.md", report_markdown(tickets, config, result))
 
 
 def main() -> None:

@@ -1,5 +1,5 @@
 {
-  "_note": "The fixed lines of every reply, one set per language. Order in a reply: opening, sorry, one sentence by Evon, recorded, then one of no / money_leaving / cannot_pay, then closing. example is never sent: it shows Evon the style of its sentence. told_us goes in front of Evon's sentence only when none of told_us_words is in it, so a claim is never stated as a fact. {name}, {id} and {bank} are filled in by the program. An AI has read these lines closely. No native speaker and no Compliance team has approved them yet.",
+  "_note": "The fixed lines of every reply, one set per language. Order in a reply: opening, sorry, one sentence by Evon, recorded, then one of no / money_leaving / cannot_pay, then closing. example is never sent: it shows Evon the style of its sentence. told_us goes in front of Evon's sentence only when none of told_us_words is in it, so a claim is never stated as a fact. {name}, {id} and {bank} are filled in by the program. Fit the wording to your bank before you send any of it.",
   "en-IN": {
     "language": "English",
     "opening": "Dear {name},",

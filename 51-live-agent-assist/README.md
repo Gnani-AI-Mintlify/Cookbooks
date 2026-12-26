@@ -37,7 +37,7 @@ New agents struggle on live calls and usually only get coaching afterwards. This
 - **One short suggestion.** Evon turns the section into what to do and a line the agent can say, in the agent's language. If the section doesn't fit, nothing is shown.
 - **On screen and in the ear.** Suggestions show in the terminal and on a local web page (`--web`). With `--whisper`, Timbre's `<whispers>` tag speaks the tip quietly into the agent's headset.
 
-Captions and suggestions are saved, and sent to Evon, with common formats of personal data masked (phone, account, card, Aadhaar, PAN, email, OTP). A bare answer such as "चार सात एक नौ" is masked too, when the agent had just asked for it. Names are not masked. The agent's own screen shows the captions as they were said.
+Captions and suggestions are saved, and sent to Evon, with common formats of personal data masked (phone and landline, account, card, Aadhaar, PAN, email, UPI ID, customer ID, OTP, PIN and CVV). A bare answer such as "चार सात एक नौ" is masked too, when the agent had just asked for it. Names are not masked. The agent's own screen shows the captions as they were said.
 
 > **Privacy.** Live call audio is personal data under India's DPDP Act, and RBI guidelines apply to banks. Logs are masked, but the live stream still needs consent and secure handling. The sample call is synthetic.
 
@@ -407,7 +407,7 @@ Run `python agent_assist.py --help` for the same list.
 
 - **Model and endpoint.** `evon-v3.5` through the OpenAI-compatible endpoint `https://api.vachana.ai/v1`, with the same `GNANI_API_KEY`. `gnani.LLM` in `gnani.py` wraps it.
 - **No thinking pause.** Evon reasons before answering by default, and those tokens count towards `max_tokens`. These calls send `reasoning_effort: "none"` so answers start straight away, which matters for voice.
-- **Structured output.** Each suggestion is JSON with `relevant`, `title`, `do` and `say`; irrelevant ones are dropped before the agent sees them.
+- **Structured output.** Each suggestion is JSON with `relevant`, `title`, `do` and `say`; irrelevant ones are dropped before the agent sees them. If `say` tells the customer that something is already done, such as a blocked card, before anyone on the call has said so, the program asks once more, and shows no line if that one says it too.
 - **Low temperature.** Extraction and scoring calls use 0 to 0.2, so the same input gives the same result.
 - **Language check.** When the reply has to be in a particular language, `gnani.ensure_language` checks the script and asks Evon once to rewrite if it answered in the wrong one.
 - **Where to change the prompt.** Search the script for `llm.chat`; each call's instructions are in its `system` message.
@@ -457,7 +457,7 @@ It matches each customer sentence to your playbook sections, using keywords in t
 Yes. Prisma transcribes code-mixed speech, and keyword lines can mix scripts.
 
 **Is the call recorded?**
-The call's audio is not saved. With `--whisper`, the generated tips are saved as `whisper_*.wav`: a Timbre voice reading the suggestion, never the caller. Captions and suggestions are logged with common formats of personal data masked. Names stay in the log. Masking is by patterns, so it can miss a number given one digit per turn, English tens written in Hindi script ("फोर्टी सेवन"), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), or a code asked for in a language other than Hindi or English. After a question about an OTP or account, it can also mask a harmless number.
+The call's audio is not saved. With `--whisper`, the generated tips are saved as `whisper_*.wav`: a Timbre voice reading the suggestion, never the caller. Captions and suggestions are logged with common formats of personal data masked. Names stay in the log. Masking is by patterns, so it can miss a number given one digit per turn, English tens written in Hindi script ("फोर्टी सेवन"), an email spelled letter by letter, a card number read in many small pieces, an email split over two turns with only the name in the first, an email said with a plain "at" that looks like a website ("anita at company.co.in"), or a code asked for in a language other than Hindi or English. IFSC codes, passport, voter ID, licence and vehicle numbers and passwords are masked when the caller names them, so one said without its name, or a password that is one plain word, can stay. After a question about an OTP or account, it can also mask a harmless number.
 
 **Can I show it inside our CRM?**
 Yes. The local page uses Server-Sent Events and can be embedded or replaced.

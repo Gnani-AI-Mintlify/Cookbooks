@@ -41,6 +41,7 @@ WORKFLOW = HERE / "voice_notes_workflow.json"
 N8N_VERSION = "2.50.20"  # the version this workflow was tested with
 GNANI_URL = "https://api.vachana.ai"
 TEST_KEY = "vach_pretend_key"
+NODE_MAJOR = 24  # n8n's own rule is "24 or newer", but n8n 2.50.20 stops on Node.js 25 with "Could not initialize the vm expression engine"
 DOWNLOAD_MINUTES = 60  # how long the first n8n command may take, because npx downloads n8n first
 COLUMNS = ["received_at", "sent_by", "file_name", "status", "language", "transcript", "summary", "next_step", "note_id"]
 
@@ -302,8 +303,11 @@ class PrivateN8n:
             raise ValueError(f"n8n could not run '{args[0]}'.\n{self.tail()}")
 
     def tail(self) -> str:
+        """The end of n8n's log. npm fills it with warnings that stop nothing, so those are left out."""
         self.log.flush()
-        return "\n".join((self.folder / "n8n.log").read_text(encoding="utf-8", errors="replace").splitlines()[-15:])
+        lines = (self.folder / "n8n.log").read_text(encoding="utf-8", errors="replace").splitlines()
+        useful = [line for line in lines if line.strip() and not re.match(r"npm (warn|notice)\b", line, re.I)]
+        return "\n".join(useful[-25:]) or "n8n gave no reason. Run the test once more, as a first download can fail."
 
     def __enter__(self) -> "PrivateN8n":
         try:
@@ -389,6 +393,12 @@ def n8n_command(given: str | None) -> list[str]:
     if not npx:
         raise ValueError("Node.js is not installed, so n8n can't run. Install Node.js 24 from https://nodejs.org, "
                          "or add --check-only to test the workflow file alone.")
+    node = shutil.which("node")
+    version = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip() if node else ""
+    if not version.startswith(f"v{NODE_MAJOR}."):  # said before the long download, not after it
+        raise ValueError(f"This test needs Node.js {NODE_MAJOR}, but this computer has {version or 'no node command'}. n8n {N8N_VERSION} may not "
+                         f"start on another version. Install Node.js {NODE_MAJOR} from https://nodejs.org, open a new terminal and "
+                         "run it again, or add --check-only to test the workflow file alone.")
     return [npx, "--yes", f"n8n@{N8N_VERSION}"]
 
 

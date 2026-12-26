@@ -454,8 +454,83 @@ def number_doubt(text: str) -> str | None:
     return None
 
 
+def word_re(words: str) -> re.Pattern:
+    """Matches any of these as whole words, in the spelling norm() gives."""
+    return re.compile(r"(?<!\S)(?:" + "|".join(fold(w).replace("_", " ") for w in words.split()) + r")(?!\S)")
+
+
+# Lengths of time. "तीन साल" is an age, not three children, and "रोज़ का चार सौ" is not a month's income.
+PERIODS = {
+    "day": word_re("दिन दिनों रोज़ रोज़ाना दिहाड़ी दैनिक प्रतिदिन day days daily"),
+    "week": word_re("हफ़्ता हफ़्ते हफ़्तों सप्ताह साप्ताहिक week weeks weekly"),
+    "month": word_re("महीना महीने महीनों माह मासिक month months monthly"),
+    "season": word_re("फ़सल सीज़न season"),
+    "year": word_re("साल सालों सालाना वर्ष वर्षों वार्षिक year years yearly annual annually"),
+}
+AGE_ASKED_RE = re.compile(r"उम्र (?:कितनी|क्या)|कितनी उम्र|कब से|कितने समय|how old|how long|(?:कितन\S*|how many) (?:\S+ )?"
+                          r"(?:साल|वर्ष|महीन|माह|दिन|हफ्त|year|month|week|day)")
+LIMIT_RE = re.compile(r"से (?:भी )?(?:कम|ज्यादा|अधिक|ऊपर|नीचे)|(?<!\S)तक(?!\S)|(?:less|more|fewer) than|\b(?:under|over|below|above|up to|at least)\b")
+GROUPS = word_re("दर्जन दर्जनों जोड़ी जोड़े कोड़ी dozen dozens pair pairs")
+PEOPLE = word_re("पति पत्नी घरवाले घरवाली सास ससुर माँ माता पिता पापा मम्मी बाप दादा दादी नाना नानी भाई बहन भाभी देवर ननद जेठ जेठानी देवरानी बहू "
+                 "बेटा बेटे बेटी बेटियाँ लड़का लड़के लड़की लड़कियाँ बच्चा बच्चे बच्ची बच्चियाँ बच्चों पोता पोते पोती दामाद चाचा चाची दोनों "
+                 "husband wife son sons daughter daughters mother father brother sister child children")
+IN_ALL = word_re("कुल टोटल मिलाकर मिलाके मिला_के मिला_कर समेत सहित total altogether including")
+# "बीपीएल था, कट गया" and "नल सूख गया है": the card or the tap is named, but the household may not have it now.
+NO_LONGER = word_re("था थे थी पहले बंद बन्द कट_गया कट_गयी कट_गई खराब ख़राब सूख_गया सूख_गई सूख_गयी सूखा टूट_गया टूट_गई टूटा रद्द खो_गया गुम "
+                    "closed stopped cancelled broken used_to no_longer")
+HEADS = word_re("लोग जने जन सदस्य people members")
+SINCE_BEFORE_RE = re.compile(r"(?<!\S)पहले (?:ही )?से(?!\S)")
+
+
+def period_doubt(q: dict, heard: str) -> str | None:
+    """Why the number may count years, or be for a day or a year instead of what the question asks, or None."""
+    said, ask = norm(heard), norm(q.get("ask", ""))
+    if AGE_ASKED_RE.search(ask):
+        return None
+    for period in PERIODS.values():
+        if (match := period.search(said)) and not period.search(ask):
+            return f"heard '{match[0]}', which is not what the question asks for"
+    words = said.split()
+    for before, word in zip(words, words[1:]):  # "तीन साल", but not "बारह हज़ार महीना"
+        kind = word_kind(before)
+        if kind and kind[0] in ("unit", "digits", "frac") and kind[1] < 100 and any(p.fullmatch(word) for p in PERIODS.values()):
+            return f"heard '{before} {word}', which may be an age or a length of time"
+    return None
+
+
+def people_doubt(heard: str) -> str | None:
+    """'पति-पत्नी और दो बच्चे' is four people, not two. Someone named without a number means the total isn't clear."""
+    said = norm(heard.replace("-", " "))
+    if IN_ALL.search(said):
+        return None
+    words = said.split()
+    first = next((i for i, w in enumerate(words) if HEADS.fullmatch(w)), len(words))
+    if first < len(words) and not any(PEOPLE.fullmatch(w) for w in words[:first]) and words[first + 1:first + 2] != ["और"] \
+            and fold("भी") not in words:
+        return None  # "तीन लोग: मैं, बेटा और बहू" gives the total first, then names them
+    named = {w for i, w in enumerate(words) if PEOPLE.fullmatch(w) and words[i + 1:i + 2] not in (["के"], ["की"], ["का"])}
+    if fold("मैं") in words and (i := words.index(fold("मैं"))) + 1 < len(words) and words[i + 1] in ("और", "मेरे", "मेरी", "मेरा"):
+        named.add("मैं")
+    return "heard people named one by one, so the number may be only some of them" if len(named) > 1 else None
+
+
+def no_longer(heard: str) -> str | None:
+    match = NO_LONGER.search(SINCE_BEFORE_RE.sub(" ", norm(heard)))
+    return f"heard '{match[0]}', so it may not be true any more" if match else None
+
+
+def nothing_there(q: dict, heard: str) -> bool:
+    """'बच्चे हैं ही नहीं' to "do the children go to the anganwadi?" is not a no: there are no children."""
+    if not re.search(r"\S+(?:ता|ती|ते) (?:है|हैं)(?!\S)", norm(q.get("ask", ""))) and not re.search(r"^(?:do|does) ", norm(q.get("ask", ""))):
+        return False
+    said = norm(heard)
+    there = re.search(r"(\S+) (?:(?:तो|अभी|कोई|ही) )*(?:नहीं|नही) (?:है|हैं)(?!\S)", said)
+    return bool(re.search(r"(?:है|हैं) ही (?:नहीं|नही)(?!\S)|\bno (?:children|kids)\b", said)
+                or there and not re.search(r"(?:ता|ती|ते)$|^(?:जी|नहीं|नही|हां)$", there[1]))
+
+
 def numbers_in(text: str) -> list[str]:
-    """Every number in a sentence, as digits: 'साढ़े सात हज़ार रुपये' -> ['7500'], 'नौ आठ दो छह, ...' -> ['9826...']."""
+    """Every number in a sentence, as digits: 'साढ़े सात हज़ार रुपये' -> ['7500'], 'नौ आठ सात छह, ...' -> ['9876...']."""
     parsed = []
     for tok in join_points(split_money(SPLIT_HYPHEN_RE.sub(" ", text)).split()):  # 'दो-तीन हज़ार' is two numbers
         core = tok.strip(PUNCT)
@@ -597,7 +672,7 @@ def prisma(method: str, url: str, key: str | None, **kwargs):
             time.sleep(wait)
         LAST_CALL[0] = time.monotonic()
         try:
-            response = getattr(requests, method)(url, headers=headers, timeout=120, **kwargs)
+            response = getattr(requests, method)(url, headers=headers, timeout=(5, 120), **kwargs)  # 5 seconds to connect
         except requests.RequestException as err:
             raise ValueError(f"Could not reach Prisma: {err.__class__.__name__}") from None
         if response.status_code in (200, 201, 202):
@@ -758,7 +833,13 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
             elif not q.get("min", 0) <= value <= q.get("max", 10**9):
                 why = f"{value} is outside {q.get('min', 0)} to {q.get('max', 10**9)}"
             else:
-                why = number_doubt(used)
+                why = number_doubt(used) or period_doubt(q, used)
+                if why is None and LIMIT_RE.search(norm(used)):
+                    why = "heard a limit, like 'less than 10,000', not a number"
+                if why is None and GROUPS.search(norm(used)):
+                    why = "heard a number of dozens or pairs"
+                if why is None and value < 100:
+                    why = people_doubt(used)
     elif q["type"] == "choice":
         found, partial = match_options(q["options"], heard)
         if len(found) == 1:
@@ -769,6 +850,8 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
                 why = "heard a 'no' or 'not' with the option"
             elif partial:
                 why = f"also heard '{partial[0]}', which may be another answer"
+            else:
+                why = no_longer(heard)
         elif partial and not found:
             why = f"heard '{partial[0]}', which is close to an option but not the same word"
         else:
@@ -778,14 +861,28 @@ def parse_answer(q: dict, heard: str, survey: dict) -> tuple:
         no = has_phrase(survey.get("no_words", NO_WORDS), heard)
         value = "yes" if yes and not no else "no" if no and not yes else None
         why = None if value else ("heard both yes and no" if yes else "no yes or no heard")
+        if value == "yes":
+            why = no_longer(heard)
+        elif value == "no" and nothing_there(q, heard):
+            why = "the household may have nobody or nothing the question asks about"
     elif q["type"] == "phone":
+        corrected = after_last(survey.get("correction_words", []), heard)
+        if corrected is not None and any(len(n) == 10 for n in numbers_in(corrected)):
+            heard = corrected  # "90000 00001, नहीं नहीं, 90000 00002": the second one
         numbers = numbers_in(heard)
-        whole = next((n for n in numbers if len(n) == 10), "".join(numbers))
+        full = [n for n in numbers if len(n) == 10]
+        whole = full[0] if full else "".join(numbers)
         value = whole or None
         if not whole:
             why = "no phone number heard"
         elif len(whole) != 10 or whole[0] not in "6789":
             why = f"heard {len(whole)} digits, not a 10-digit mobile number"
+        elif len(set(full)) > 1:
+            why = "heard more than one phone number: " + ", ".join(dict.fromkeys(full))
+        elif full and any(len(n) > 1 for n in numbers[numbers.index(whole) + 1:] if n != whole):
+            why = "heard more digits after the phone number"
+        elif NEGATIVES & set(norm(heard).split()):
+            why = "heard a 'no' or 'not' with the number"
     if (why is None or why.startswith("heard a 'no'")) and has_phrase(survey.get("unsure_words", []), heard):
         why = "the answer sounds unsure"
     return value, ("ok" if why is None else f"check: {why}")

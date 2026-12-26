@@ -12,7 +12,7 @@ Build a Pipecat Hindi voice bot for a mobile operator: a caller says how much vi
 | **Cost** | About ₹1.50 for the sample call. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Advanced. No coding, but three Gnani services and Pipecat work together in a live call. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
-| **What else you need** | A Gnani key with **LLM access** ([why](#2-a-gnani-api-key-with-llm-access)) and about 300 MB of free disk space. No microphone, phone line or other account. |
+| **What else you need** | A Gnani key with **LLM access** ([why](#2-a-gnani-api-key-with-llm-access)) and about 300 MB of free disk space. **On a Mac:** an Apple chip (M1 or newer) and macOS 14 or newer. Intel Macs won't work. No microphone, phone line or other account. |
 
 ## Contents
 
@@ -96,14 +96,14 @@ The caller can speak Hindi with everyday English words mixed in, as most callers
 
 ## Before you start (one time only)
 
-You need three things. If you have already done this for another cookbook **and your Python is 3.11 to 3.14**, skip to [How to copy the commands](#how-to-copy-the-commands-in-this-guide).
+You need three things. **On a Mac, first check that yours can run this:** open the Apple menu and choose **About This Mac**. It must show an Apple chip (M1 or newer) and macOS 14 or newer. One of Pipecat's add-ons (`onnxruntime`) has no version for Intel Macs or older macOS, so Step 2 fails there. If you have already done this setup for another cookbook **and your Python is 3.11 to 3.14**, skip to [How to copy the commands](#how-to-copy-the-commands-in-this-guide).
 
 ### 1. Python 3.11 to 3.14
 
 Python is the language this program is written in. Pipecat needs version 3.11, 3.12, 3.13 or 3.14. **Don't use 3.15 yet:** one of Pipecat's add-ons (`loudness`) has no ready-made version for it, so Step 2 fails. The big download button on python.org gives 3.15, so use this link instead: [python.org/downloads/latest/python3.14](https://www.python.org/downloads/latest/python3.14/). Scroll to **Files** at the bottom of that page.
 
 - **Windows:** download the **Windows installer (64-bit)**. When the installer opens, **tick "Add python.exe to PATH"** at the bottom before you click **Install**.
-- **Mac:** download the **macOS installer** and run it.
+- **Mac (Apple chip, macOS 14 or newer):** download the **macOS installer** and run it.
 
 **Already have 3.15?** Keep it and install 3.14 as well. Then, in [Step 1a](#step-1-make-a-private-python-space) only, type `py -3.14 -m venv .venv` (Windows) or `python3.14 -m venv .venv` (Mac).
 
@@ -629,7 +629,8 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `command not found: python` (Mac) | A Mac calls it `python3`. | Use the **Mac** boxes in this guide, which all say `python3`. |
 | `No module named 'dotenv'` or `Error: No module named 'pipecat'. Run Step 2 again: ...` | The add-ons aren't installed, or `(.venv)` isn't active. | Run [Step 1b](#step-1-make-a-private-python-space), then [Step 2](#step-2-install-the-add-ons) again. |
 | `ERROR: No matching distribution found for pipecat-ai` during Step 2 | Your Python is older than 3.11. | Install 3.14 ([how](#1-python-311-to-314)), delete the `.venv` folder and start again from [Step 1](#step-1-make-a-private-python-space). |
-| An error that mentions `loudness` during Step 2 | Your Python is 3.15 or newer, and that add-on isn't ready for it. | Install 3.14 ([how](#1-python-311-to-314)), delete the `.venv` folder and start again from [Step 1](#step-1-make-a-private-python-space) with the `3.14` command. |
+| An error that mentions `loudness` during Step 2 | Your Python is 3.15 or newer, or your Mac has an Intel chip. That add-on has no ready-made version for either. | **Python 3.15:** install 3.14 ([how](#1-python-311-to-314)), delete the `.venv` folder and start again from [Step 1](#step-1-make-a-private-python-space) with the `3.14` command. **Intel Mac:** this cookbook can't run on it. Use a Mac with an Apple chip and macOS 14 or newer, or a Windows computer. |
+| `ERROR: No matching distribution found for onnxruntime` during Step 2 (Mac) | Your Mac has an Intel chip, or its macOS is older than 14. | **Apple chip:** update to macOS 14 or newer, then run [Step 2](#step-2-install-the-add-ons) again. **Intel chip:** this cookbook can't run on it. Use a Mac with an Apple chip, or a Windows computer. |
 | `Error: Set GNANI_API_KEY in your environment or in a .env file.` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Error: Gnani refused the key (...)` | The key is wrong or has expired, or it can't use Evon yet. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai), or ask Gnani there to turn on LLM access. |

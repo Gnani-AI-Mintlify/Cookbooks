@@ -360,7 +360,7 @@ Try a question that should be refused, like "delete the sales table": it is bloc
 
 1. The question is transcribed by `POST /stt/v3` (`model: prisma-v3.0`, `format: codemix`).
 2. Evon (`evon-v3.5`) gets the schema (with example rows), today's date and what "last month" means, and returns JSON: `sql`, `params`, `meaning`.
-3. `check_sql` refuses anything with more than one statement, anything not starting with SELECT or WITH, and write or admin keywords. The parameter count must match the `?` placeholders.
+3. `check_sql` refuses anything with more than one statement, anything not starting with SELECT or WITH, and write or admin keywords. Words inside quotes are data, so a product called 'Update Kit' is fine. The parameter count must match the `?` placeholders.
 4. `run_readonly` opens the file with `mode=ro`, installs an authorizer that allows only SELECT, READ and FUNCTION, wraps the query in `SELECT * FROM (...) LIMIT 50`, and stops it after 3 seconds.
 5. Evon writes a one- or two-sentence answer in the question's language; Timbre (`timbre-v3.0`) speaks it.
 

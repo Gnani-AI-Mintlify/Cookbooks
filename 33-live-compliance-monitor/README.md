@@ -4,12 +4,12 @@
 
 Listen to a call while it happens and tell a supervisor at once, on screen and out loud, when the agent skips a required disclosure or says a banned phrase.
 
-> **Hear the result first:** open [sample.mp3](sample.mp3). It is 40 seconds: the agent Rohit opening a loan-reminder call, the customer Sunil asking for time and Rohit threatening to have his bike picked up, then the two spoken alerts the supervisor hears ("ध्यान दें। एजेंट ने कॉल रिकॉर्डिंग की सूचना नहीं दी।" and "चेतावनी! एजेंट ने ग्राहक को धमकी दी है।"), and finally the end of the call, where Rohit gives the helpline number.
+> **Hear the result first:** open [sample.mp3](sample.mp3). It is 43 seconds: the agent Rohit opening a loan-reminder call, the customer Sunil asking for time and Rohit threatening to have his bike picked up, then the two spoken alerts the supervisor hears ("ध्यान दें। एजेंट ने कॉल रिकॉर्डिंग की सूचना नहीं दी।" and "चेतावनी! एजेंट ने ग्राहक को धमकी दी है।"), and finally the end of the call, where Rohit gives the helpline number.
 
 | | |
 |---|---|
 | **Time needed** | About 30 minutes the first time |
-| **Cost** | About ₹1.19 to monitor the sample call (122.4 seconds of streamed audio and 285 characters of spoken alerts). Later runs reuse the spoken alerts, so they cost about ₹0.68. The test in [Step 4](#step-4-test-it-for-free) is free. |
+| **Cost** | About ₹1.21 to monitor the sample call (126.2 seconds of streamed audio and 285 characters of spoken alerts). Later runs reuse the spoken alerts, so they cost about ₹0.70. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Advanced. No coding, but you write your rules in a settings file, run a small web page on your own computer and stop it yourself. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), with a few English words like EMI. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | A web browser (Chrome, Edge, Firefox or Safari). Nothing else to set up. |
@@ -303,8 +303,8 @@ python3 dry_run.py monitor_compliance.py make-call --out out/test_call.wav
     0.5s  Agent      8.1s  नमस्ते, मैं रोहित बोल रहा हूँ, कावेरी फ़ाइनेंस, 
     9.1s  Customer   2.7s  हाँ, मैं सुनील बोल रहा हूँ। बताइए?
   ...
-Saved out\test_call.wav (64.5 s, 8 kHz stereo: left Agent, right Customer). Billable characters: 731
-[dry run] 9 request(s), 731 billable characters
+Saved out\test_call.wav (64.7 s, 8 kHz stereo: left Agent, right Customer). Billable characters: 734
+[dry run] 9 request(s), 734 billable characters
 ```
 
 **4b. Monitor that pretend call,** without opening the browser:
@@ -331,8 +331,8 @@ Streaming 2 side(s) of test_call.wav at 8000 Hz to prisma-v3.0, in real time. Ch
   00:21.3  Agent     +0.5s  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
   00:22.0  ALERT     missed: Company name in the opening (due by 00:20)
   ...
-  01:09.5  ALERT     missed: Grievance helpline (due by the end of the call)
-Saved out\test_monitor\compliance_report.md, alerts.jsonl and captions.jsonl: 9 captions, 3 alert(s). Rules: 3 missed, 2 not said. Audio streamed to Prisma: 65.5 + 65.5 = 131.1 s. Billable characters: 285
+  01:09.7  ALERT     missed: Grievance helpline (due by the end of the call)
+Saved out\test_monitor\compliance_report.md, alerts.jsonl and captions.jsonl: 9 captions, 3 alert(s). Rules: 3 missed, 2 not said. Audio streamed to Prisma: 65.7 + 65.7 = 131.5 s. Billable characters: 285
 [dry run] 7 request(s), 285 billable characters, 131.1 s of audio streamed to Prisma
 ```
 
@@ -356,7 +356,7 @@ python monitor_compliance.py make-call --out out/my_call.wav
 python3 monitor_compliance.py make-call --out out/my_call.wav
 ```
 
-Timbre 3 speaks each line in the agent's or customer's voice at phone quality, puts the agent on the left and the customer on the right, and adds steady line hiss. It takes about a minute and costs about ₹1.32 (731 characters). **You should see** each line with where it starts in the call, who says it and how long it lasts:
+Timbre 3 speaks each line in the agent's or customer's voice at phone quality, puts the agent on the left and the customer on the right, and adds steady line hiss. It takes about a minute and costs about ₹1.32 (734 characters). **You should see** each line with where it starts in the call, who says it and how long it lasts:
 
 ```text
     0.5s  Agent      7.4s  नमस्ते, मैं रोहित बोल रहा हूँ, कावेरी फ़ाइनेंस, 
@@ -365,7 +365,7 @@ Timbre 3 speaks each line in the agent's or customer's voice at phone quality, p
    20.9s  Customer   5.1s  <sigh> इस महीने तनख़्वाह देर से आई है। मैं बीस त
    26.5s  Agent      5.8s  बीस तारीख़ बहुत देर है। अगर इस हफ़्ते पैसा नहीं 
   ...
-Saved out\my_call.wav (60.2 s, 8 kHz stereo: left Agent, right Customer). Billable characters: 731
+Saved out\my_call.wav (62.1 s, 8 kHz stereo: left Agent, right Customer). Billable characters: 734
 ```
 
 To monitor your new call in Step 6, add `--audio out/my_call.wav` to the command there.
@@ -394,27 +394,27 @@ Three things happen:
 2. **Your web browser opens the supervisor page** at `http://127.0.0.1:8770`. If it doesn't open by itself, open your browser and type that address into the address bar. **Click "Turn on spoken alerts"** at the top right. (Browsers only play sound after you click something on the page.)
 3. **The call plays in real time** (about a minute). On the left of the page, each rule shows **Waiting**, then **Kept** or **Missed** (required rules), or **Not said** or **Said** (banned rules). Each alert appears as a red card and is read out. On the right are the captions of the call, with a red outline around any sentence that broke a rule.
 
-It takes about 75 seconds and costs about ₹1.19. **You should see** the same in the terminal as it happens:
+It takes about 75 seconds and costs about ₹1.21. **You should see** the same in the terminal as it happens:
 
 ```text
 Spoken alerts: 5 made, 0 reused (Tarika). Billable characters: 285
 Supervisor page: http://127.0.0.1:8770
 Streaming 2 side(s) of sample_call.wav at 8000 Hz to prisma-v3.0, in real time. Checking Agent against 5 rules:
-  00:02.6  Agent     +1.2s  नमस्ते, मैं रोहित बोल रहा हूँ।
+  00:02.6  Agent     +1.0s  नमस्ते, मैं रोहित बोल रहा हूँ।
   00:05.1  Agent     +0.9s  कावेरी Finance, नागपुर से।
   00:05.1  KEPT      Company name in the opening
   00:07.7  Agent     +0.9s  क्या मेरी बात सुनील वर्मा जी से हो रही है?
   ...
-  00:27.7  Agent     +1.0s  20 तारीख बहुत देर है।
+  00:27.7  Agent     +0.9s  20 तारीख बहुत देर है।
   00:32.0  ALERT     missed: Call recording notice (due by 00:30)
-  00:32.2  Agent     +1.1s  अगर इस हफ्ते पैसा नहीं आया, तो हमारी टीम घर आकर गाड़ी उठा लेगी।
-  00:33.3  ALERT     banned: Threats (heard "घर आकर")
-  00:33.2  Customer  +0.8s  क्या?
-  00:37.1  Customer  +0.9s  आप ऐसे धमकी नहीं दे सकते। मैं पुलिस में शिकायत कर दूंगा।
+  00:32.2  Agent     +1.0s  अगर इस हफ्ते पैसा नहीं आया, तो हमारी टीम घर आकर गाड़ी उठा लेगी।
+  00:33.2  ALERT     banned: Threats (heard "घर आकर")
+  00:33.2  Customer  +0.7s  क्या?
+  00:37.1  Customer  +0.9s  आप ऐसे धमकी नहीं दे सकते, मैं पुलिस में शिकायत कर दूंगा।
   ...
-  00:58.4  Agent     +1.2s  धन्यवाद। किसी भी शिकायत के लिए आप हमारी helpline 1800270... 4444 पर call कर सकते हैं। आपका दिन शुभ हो।
-  00:58.4  KEPT      Grievance helpline
-Saved out\compliance_report.md, alerts.jsonl and captions.jsonl: 15 captions, 2 alert(s). Rules: 2 kept, 1 missed, 1 said, 1 not said. Audio streamed to Prisma: 61.2 + 61.2 = 122.4 s. Billable characters: 285
+  01:00.2  Agent     +1.3s  किसी भी शिकायत के लिए आप हमारी helpline 1800... 0004242 पर कॉल कर सकते हैं, आपका दिन शुभ हो।
+  01:00.2  KEPT      Grievance helpline
+Saved out\compliance_report.md, alerts.jsonl and captions.jsonl: 16 captions, 2 alert(s). Rules: 2 kept, 1 missed, 1 said, 1 not said. Audio streamed to Prisma: 63.1 + 63.1 = 126.2 s. Billable characters: 285
 The supervisor page stays open until you press Ctrl+C.
 ```
 
@@ -428,7 +428,7 @@ The supervisor page stays open until you press Ctrl+C.
 | | `ALERT` | The supervisor was alerted: `missed` (a deadline passed) or `banned` (a banned phrase was heard) |
 | Delay | `+1.1s` | How long after the person stopped talking the caption appeared |
 
-The program caught both problems in the sample. Rohit never says the call is recorded, so the alert comes at 00:32, two seconds after the 30-second deadline. His threat ends at 00:32.2 and the supervisor is alerted 1.1 seconds later. When Sunil says "पुलिस" (police) a few seconds later, nothing happens, because only the agent is checked. Captions arrived 0.8 to 1.4 seconds after each person stopped (1.0 s typically). One thing Prisma got slightly wrong: the middle of the helpline number came back as `1800270... 4444`, so the report quotes the number as heard, not as said.
+The program caught both problems in the sample. Rohit never says the call is recorded, so the alert comes at 00:32, two seconds after the 30-second deadline. His threat ends at 00:32.2 and the supervisor is alerted 1 second later. When Sunil says "पुलिस" (police) a few seconds later, nothing happens, because only the agent is checked. Captions arrived 0.7 to 1.5 seconds after each person stopped (1.0 s typically). The helpline number, 1800 000 4242, came back in two parts, as `1800... 0004242`, because Rohit pauses inside it. The report quotes what was heard.
 
 Opening the page late is fine: it shows everything it missed (but doesn't read out the old alerts).
 
@@ -468,7 +468,7 @@ Required disclosures made in time: **2 of 3**. Banned phrases heard: **1 of 2**.
 |---|---|---|---|---|
 | Company name in the opening | Required by 00:20 | **Kept** | 00:05.1 | कावेरी Finance, नागपुर से। |
 | Call recording notice | Required by 00:30 | **Missed** |  |  |
-| Grievance helpline | Required by the end of the call | **Kept** | 00:58.4 | धन्यवाद। किसी भी शिकायत के लिए आप हमारी helpline ... |
+| Grievance helpline | Required by the end of the call | **Kept** | 01:00.2 | किसी भी शिकायत के लिए आप हमारी helpline ... |
 | Threats | Banned | **Said** | 00:32.2 | अगर इस हफ्ते पैसा नहीं आया, तो हमारी टीम घर आकर गाड़ी उठा लेगी। |
 | Telling family, neighbours or employer | Banned | **Not said** |  |  |
 ```
@@ -968,9 +968,9 @@ Defaults are found next to the script, so it runs from any folder.
 
 You pay for two things each time you monitor a call, and a third only for a test call:
 
-- **Prisma: audio streamed, per call.** Each side is a separate stream, so a call costs about twice its length. The sample streamed 122.4 seconds (61.2 per side, including one second of closing silence), about ₹0.68. A 6-minute call is about 12 minutes of streamed audio, about ₹4.
+- **Prisma: audio streamed, per call.** Each side is a separate stream, so a call costs about twice its length. The sample streamed 126.2 seconds (63.1 per side, including one second of closing silence), about ₹0.70. A 6-minute call is about 12 minutes of streamed audio, about ₹4.
 - **Timbre 3: the spoken alerts, once.** The five sample alerts are 285 billable characters, about ₹0.51. They are reused on every later run until you change an alert's text or voice. `--no-spoken-alerts` skips them.
-- **Timbre 3: the test call, optional.** `make-call` used 731 billable characters, about ₹1.32. You can skip it, because the test call is already in this folder.
+- **Timbre 3: the test call, optional.** `make-call` used 734 billable characters, about ₹1.32. You can skip it, because the test call is already in this folder.
 
 The rates:
 
@@ -979,7 +979,7 @@ The rates:
 | Prisma realtime (`prisma-v3.0`) | Listening to the call | ₹20 per hour of audio (about ₹0.33 a minute) |
 | Timbre 3 (`timbre-v3.0`) | The spoken alerts, and the test call | ₹18 per 10,000 characters (₹1.80 per 1,000) |
 
-At these rates, monitoring the sample call the first time is about ₹1.19: ₹0.68 Prisma and ₹0.51 Timbre. After that it is ₹0.68 a run.
+At these rates, monitoring the sample call the first time is about ₹1.21: ₹0.70 Prisma and ₹0.51 Timbre. After that it is ₹0.70 a run.
 
 [Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything.
 

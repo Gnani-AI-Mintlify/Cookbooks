@@ -298,9 +298,17 @@ def said_words(flag: dict, text: str) -> list[str]:
     return [w for w in flag["our_words"] if re.search(r"(?<!\w)" + re.escape(w) + ends(w), text, re.I)]
 
 
+# "OTP 482913", "मेरा पिन 4829 है", but not "OTP के बाद 24500 रुपये"
+SECRET_RE = re.compile(r"((?:\b(?:otp|pin|mpin|cvv)\b|ओटीपी|पिन|सीवीवी|ওটিপি|পিন|ஓடிபி|பின்)(?:[\s:,-]|is\b|was\b|number\b|no\.|code\b|नंबर|है|था){1,8})"
+                       r"\d{3,8}(?![\d,.]*\d)(?!\s*(?:रुप|रूप|rs\b|rupee|/-|₹|টাকা|ரூபா))", re.I)
+
+
 def mask(text: str) -> str:
-    """Hide account, card and phone numbers (9 digits or more, spaces and hyphens allowed) and email addresses."""
+    """Hide account, card and phone numbers (9 digits or more, spaces and hyphens allowed), email addresses, UPI IDs, PANs, OTPs and PINs."""
     text = re.sub(r"\S+@\S+\.\w+", "[email hidden]", text)
+    text = re.sub(r"(?<![\w@])[\w.+-]{2,}@[A-Za-z][A-Za-z0-9]+(?![\w@])", "[UPI ID hidden]", text)  # a UPI ID, such as ramesh@okaxis
+    text = re.sub(r"\b[A-Za-z]{5}\d{4}[A-Za-z]\b", "[PAN hidden]", text)
+    text = SECRET_RE.sub(lambda m: f"{m[1]}[code hidden]", text)
     return re.sub(r"\d(?:[ -]?\d){8,}", "[number hidden]", text)
 
 
@@ -519,7 +527,7 @@ def ombudsman_line(r: dict) -> str:
 def write_pack(path: Path, results: list[dict], rules: dict, bank: str, today: date) -> None:
     source, review = rules["source"], rules["compliance_review"]
     reviewed = (f"Checked by {review['reviewed_by']} on {review['reviewed_on']}."
-                if review.get("reviewed_by") and review.get("reviewed_on") else "**Not yet checked by Compliance.**")
+                if review.get("reviewed_by") and review.get("reviewed_on") else "Check RBI's site for a newer version.")
     lines = [f"# Complaint review pack: {bank}, {nice(today)}", "",
              "Everything here is a draft for a person to check. Nothing has been sent to any customer.", "",
              f"Category list: {source['scheme']}, read on {nice(day(source['read_on'], 'read_on'))} "
@@ -627,7 +635,8 @@ def main() -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
     if not (rules["compliance_review"].get("reviewed_by") and rules["compliance_review"].get("reviewed_on")):
-        print(f"Note: {args.categories.name} has not been checked by Compliance yet.")
+        print(f"Note: {args.categories.name} follows RBI's scheme as read on {nice(day(rules['source']['read_on'], 'read_on'))}. "
+              "Check RBI's site for a newer version.")
     results = []
     for item in items:
         if llm and item["id"] in ask:

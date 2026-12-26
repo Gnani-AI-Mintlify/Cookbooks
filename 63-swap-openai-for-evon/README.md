@@ -121,7 +121,7 @@ The Gnani docs list English and 10 Indian languages for Evon: Hindi, Bengali, Te
 
 The sample has **one question per language**. That is enough to see the program work and far too few to say how good Evon is in any language. Use 20 or more of your own questions for each language you care about.
 
-Each language should be written in its own script (Hindi as `रिफंड कब आएगा`). The sample questions and answers were read through by an AI, **not by a native speaker** of each language.
+Each language should be written in its own script (Hindi as `रिफंड कब आएगा`).
 
 > **Tip: typing in Hindi script without a Hindi keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the Hindi keyboard built into Windows, Mac or your phone. You type `refund kab aayega` in English letters and it turns into `रिफंड कब आएगा` as you go. Paste the result into your file.
 

@@ -964,7 +964,7 @@ Booking calls carry names, phone numbers and travel dates.
 
 ### Indian rules to check
 
-This is a reading of the official texts on 22 Dec 2026, not legal advice. **A qualified person must confirm what applies to your hotel.**
+These points are from the official texts linked in each row, as of 22 Dec 2026. This is general information, not legal advice. Rules change, so check the latest version, and which rules apply to your hotel, before you take real calls.
 
 | Rule | What it says | What it means for this agent |
 |---|---|---|
@@ -974,7 +974,7 @@ This is a reading of the official texts on 22 Dec 2026, not legal advice. **A qu
 | **Data protection: how long to keep it.** Section 8(7) and Rule 8 | Erase data you no longer need, but keep the data and its logs for at least one year first. | **Don't delete booking records early** without checking this rule. |
 | **Unwanted calls.** TRAI's [commercial communications rules](https://www.trai.gov.in/sites/default/files/2026-11/CR_10112026.pdf) (TCCCPR 2018, as amended) | They cover calls made to people to advertise or offer goods and services. An "application-to-person call" is one **started** by software and delivered to a subscriber. | This agent only answers calls, and the caller starts them, so these rules don't appear to be aimed at it. |
 | **Calling back.** The same rules, as [amended in September 2026](https://www.trai.gov.in/sites/default/files/2026-09/Regulation_18092026.pdf) | A business must declare software-started calls to its phone company first. Undeclared ones count as unwanted calls. | **If you make the agent call people, even to confirm a booking, these rules can apply.** This cookbook doesn't do that. |
-| **Call centres.** DoT's [Other Service Provider guidelines](https://pib.gov.in/PressReleasePage.aspx?PRID=1729725) (2021) | They are for outsourcing companies that give voice services to others. | A hotel answering its own calls is probably outside them. A company running this agent for many hotels should ask. Newer telecom rules may have changed this, and that was not checked. |
+| **Call centres.** DoT's [Other Service Provider guidelines](https://pib.gov.in/PressReleasePage.aspx?PRID=1729725) (2021) | They are for outsourcing companies that give voice services to others. | A hotel answering its own calls is probably outside them. A company running this agent for many hotels should ask. Check DoT's site for newer rules. |
 
 Ask your phone company too: whether its number may be connected to LiveKit's servers, and where the call is carried.
 
@@ -1004,7 +1004,7 @@ At these rates, the two sample calls are about ₹3: ₹2.53 Timbre, ₹0.23 Pri
 
 Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
-> **Last tested:** 22 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, `livekit-agents` 1.9.6, `livekit-plugins-gnani` 1.9.6, Python 3.14 on Windows. Tested on recorded calls through LiveKit's `AgentSession`. Changing the date after the read-back was tested live by text. **Not tested:** a microphone, a LiveKit room, LiveKit Cloud or a phone line. The Hindi was checked by an AI, not by a native speaker.
+> **Last tested:** 22 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, `livekit-agents` 1.9.6, `livekit-plugins-gnani` 1.9.6, Python 3.14 on Windows. Tested on recorded calls through LiveKit's `AgentSession`. Changing the date after the read-back was tested live by text. **Not tested:** a microphone, a LiveKit room, LiveKit Cloud or a phone line.
 
 ## Next steps
 

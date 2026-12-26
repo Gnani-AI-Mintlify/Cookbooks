@@ -795,9 +795,10 @@ The program checks your phrasebook and recordings before it sends anything, so m
 | `Error: Evon returned 403. Your key needs LLM access.` | Your key can't use Evon. | Ask Gnani to turn on LLM access, or add `--no-llm`. |
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Retrying (1 of 3): ...` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
-| `Error: Prisma returned 429 on all 4 tries.` or `Error: Evon is busy ... on all 4 tries.` | The service stayed busy. | Wait a minute and run the same command again. The reply clips are kept. |
-| `Error: Could not reach Prisma: ...` or `Could not reach the Timbre API` | Your computer can't reach Gnani. | Check your internet connection and try again. |
-| `Error: Evon did not reply with JSON` | Evon sent back an answer the program couldn't read. | Run the same command again. |
+| `!! Prisma returned 429 on all 4 tries.` or `!! Evon is busy ... on all 4 tries.` | The service stayed busy, so this visitor was handed to staff. | Go to that visitor. If it keeps happening, wait a minute before the next one. |
+| `!! Could not reach Prisma: ...` or `Could not reach the Timbre API` | Your computer can't reach Gnani. | Check your internet connection and try again. |
+| `!! Prisma returned 500 ...`, `!! Evon did not reply with JSON` or another line starting `!!` | Gnani couldn't be used for this one visitor, so they heard "please wait" and were handed to staff. The next visitors are still answered. | Go to that visitor. If the desk page shows a red row, go at once: their words may be an emergency. |
+| `Error: 1 of 4 visitors could not be answered and were handed to staff. ...` | One or more visitors had a `!!` line. Every visitor, answered or not, is in `desk.html`, `desk_log.csv` and `visits.json`. | Look at the `status` column of `desk_log.csv` to see who they are. |
 | `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Or add `--no-llm`. |
 | `check: no phrase fits` | No reply answers what the visitor asked, so they heard "please wait". | If the question comes up often, add a reply for it. |
 | `check: unsure, maybe reports` | Evon thought a reply might fit but wasn't sure, so the visitor heard "please wait". | Staff can play the suggested reply from the desk page. |
@@ -835,7 +836,7 @@ Reading it:
 6. **Match and sure?** The program decides which way to go.
 7. **Play that reply in their language.** If Evon found a reply and is sure, that clip plays.
 8. **Play "please wait, calling someone" and flag staff.** If not, the visitor hears the "please wait" reply, and the visit is marked for a person. A wrong direction in a hospital is worse than a short wait.
-9. **desk.html and desk_log.csv.** Every visit is shown on the desk page and added to the log.
+9. **desk.html and desk_log.csv.** Every visit is shown on the desk page and added to the log as soon as the visitor has been answered, so a problem with a later visitor can't lose it.
 
 ## For developers: how the code works
 
@@ -1366,6 +1367,10 @@ SCRIPTS = [(0x0900, 0x097F, "hi-IN"), (0x0980, 0x09FF, "bn-IN"), (0x0A00, 0x0A7F
            (0x0C00, 0x0C7F, "te-IN"), (0x0C80, 0x0CFF, "kn-IN"), (0x0D00, 0x0D7F, "ml-IN")]
 
 
+class KeyProblem(ValueError):
+    """The key was refused. Every visitor would fail the same way, so the program stops instead of carrying on."""
+
+
 def check_recording(path: Path) -> None:
     seconds = seconds_of(path)
     if seconds > 30:
@@ -1394,8 +1399,9 @@ def transcribe(path: Path, book: dict, key: str) -> tuple[str, str]:
             reply = response.json()
             return reply.get("transcript", "").strip(), reply.get("detected_language_code") or ""
         if response.status_code != 429 and response.status_code < 500:
-            hint = " Check GNANI_API_KEY." if response.status_code in (401, 403) else ""
-            raise ValueError(f"Prisma returned {response.status_code}: {response.text[:200]}{hint}")
+            if response.status_code in (401, 403):
+                raise KeyProblem(f"Prisma returned {response.status_code}: {response.text[:200]} Check GNANI_API_KEY.")
+            raise ValueError(f"Prisma returned {response.status_code}: {response.text[:200]}")
         if attempt == TRIES:
             raise ValueError(f"Prisma returned {response.status_code} on all {TRIES} tries. Try again in a minute.")
         print(f"  Retrying ({attempt} of {TRIES - 1}): Prisma returned {response.status_code}. Waiting {2 * attempt}s.")
@@ -1480,7 +1486,8 @@ def ask_evon(llm, usage: dict, system: str, user: str) -> dict:
             hint = ("" if err.status_code not in (401, 403)
                     else " Your key needs LLM access." if "scope" in str(err).lower()
                     else " The key is wrong or no longer active. Copy a fresh one from https://app.gnani.ai into .env.")
-            raise ValueError(f"Evon returned {err.status_code}.{hint}") from None
+            problem = KeyProblem if err.status_code in (401, 403) else ValueError
+            raise problem(f"Evon returned {err.status_code}.{hint}") from None
     usage["calls"] += 1
     usage["tokens"] += getattr(response.usage, "total_tokens", 0) or 0
     reply = response.choices[0].message.content or ""
@@ -1533,6 +1540,26 @@ def status_of(phrase: str, match_problem: str, language_problem: str) -> str:
     return alert + (f" ({language_problem.removeprefix('check: ')})" if language_problem else "")
 
 
+def without_evon(book: dict, transcript: str) -> tuple[str, str, str]:
+    """Evon failed for this visitor: hand them to staff, and say so loudly if their words sound like an emergency."""
+    emergency = any(p["id"] == "emergency" and any(t.lower() in transcript.lower() for t in p.get("keyterms", []))
+                    for p in book["phrases"])
+    return NO_MATCH, "", "check: Evon failed, maybe emergency" if emergency else "check: Evon failed, ask the visitor"
+
+
+LOG_COLUMNS = ["date", "time", "file", "language", "detected", "transcript", "heard_en", "phrase", "status", "reply"]
+
+
+def save_visit(book: dict, out: Path, visits: list[dict]) -> Path:
+    """Save after every visitor, so a later failure never loses who was here. desk_log.csv keeps every session's visitors."""
+    (out / "visits.json").write_text(json.dumps(visits, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    page = write_desk_page(book, out, visits)
+    with (out / "desk_log.csv").open("a", newline="", encoding="utf-8") as f:
+        csv.DictWriter(f, fieldnames=LOG_COLUMNS, extrasaction="ignore").writerow(
+            {"date": dt.date.today().isoformat(), **visits[-1]})
+    return page
+
+
 def play(path: Path) -> None:
     if os.getenv("TIMBRE_DRY_RUN"):
         return  # dry-run audio is a placeholder tone
@@ -1570,17 +1597,36 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     client = TimbreClient()
     billable = build_clips(book, out, client)  # replies are pre-rendered: a visitor never waits on Timbre
     replies_by_id = {p["id"]: p for p in book["phrases"]} | {NO_MATCH: book["no_match"]}
-    visits, seconds, conversation = [], 0.0, b""
+    visits, seconds, conversation, failed = [], 0.0, b"", 0
+    if not (log_path := out / "desk_log.csv").exists():
+        with log_path.open("w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Indian scripts
+            csv.writer(f).writerow(LOG_COLUMNS)
+    else:
+        log_path.open("a").close()  # if the log is locked, stop here, before any visitor is heard
     gap = bytes(int(0.6 * RATE) * 2)
     print(f"Listening to {len(files)} visitors with {STT_MODEL} (indic-auto):")
     for path in files:
-        transcript, detected = transcribe(path, book, client.api_key)
-        seconds += seconds_of(path)
-        code, problem = pick_language(detected, transcript, book)
-        if not transcript:
+        transcript, detected, trouble = "", "", ""
+        try:
+            transcript, detected = transcribe(path, book, client.api_key)
+            seconds += seconds_of(path)
+        except KeyProblem:
+            raise
+        except ValueError as err:  # this visitor goes to staff, and the next one is still heard
+            trouble = str(err)
+        code, problem = pick_language(detected, transcript, book) if not trouble else (book["fallback_language"], "")
+        if trouble:
+            phrase, heard_en, match_problem = NO_MATCH, "", "check: Prisma failed, ask the visitor"
+        elif not transcript:
             phrase, heard_en, match_problem = NO_MATCH, "", "check: nothing heard"
         elif llm is not None:
-            phrase, heard_en, match_problem = match_evon(book, transcript, llm, usage)
+            try:
+                phrase, heard_en, match_problem = match_evon(book, transcript, llm, usage)
+            except KeyProblem:
+                raise
+            except ValueError as err:
+                trouble = str(err)
+                phrase, heard_en, match_problem = without_evon(book, transcript)
         else:
             phrase, heard_en, match_problem = match_keyterms(book, transcript)
         status = status_of(phrase, match_problem, problem)
@@ -1591,7 +1637,11 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
             "heard_en": heard_en, "phrase": phrase, "reply": replies_by_id[phrase]["reply"][code],
             "reply_en": replies_by_id[phrase]["reply_en"], "clip": clip, "status": status,
         })
+        page = save_visit(book, out, visits)
         print(f"  {path.name:<16} {detected or '?':<6} {transcript}")
+        if trouble:
+            failed += 1
+            print(f"  {'':<16} !! {trouble}")
         print(f"  {'':<16} -> {phrase:<10} {code:<6} {status:<6} | {heard_en}")
         if status.startswith("ALERT"):
             print(f"\a  !!!!!!!!!!!!!!!! {status}")  # \a: a beep, where the terminal allows it
@@ -1601,26 +1651,17 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
         if rate == RATE:  # visitor, then the desk's reply: one file to hear the whole exchange
             conversation += pcm + gap + read_wav(out / "clips" / clip)[1] + gap + gap
 
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "visits.json").write_text(json.dumps(visits, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    log_path = out / "desk_log.csv"  # one row per visitor, kept across sessions for the desk supervisor
-    columns = ["date", "time", "file", "language", "detected", "transcript", "heard_en", "phrase", "status", "reply"]
-    new = not log_path.exists()
-    with log_path.open("a", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Indian scripts
-        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
-        if new:
-            writer.writeheader()
-        for v in visits:
-            writer.writerow({"date": dt.date.today().isoformat(), **v})
     if conversation:
         write_wav(out / "conversation.wav", conversation)
-    page = write_desk_page(book, out, visits)
     answered = sum(v["status"] == "ok" for v in visits)
     saved = "desk_log.csv, visits.json and conversation.wav" if conversation else "desk_log.csv and visits.json"
     print(f"Saved {page.name}, {saved} to {out}. "
           f"{answered}/{len(visits)} answered from the phrasebook, the rest handed to staff. "
           f"Billable characters: {billable}. Audio sent to Prisma: {seconds:.1f} s. "
           f"Evon: {usage['calls']} calls, {usage['tokens']} tokens")
+    if failed:
+        raise ValueError(f"{failed} of {len(visits)} visitors could not be answered and were handed to staff. "
+                         f"Everything is saved in {out}: the status column of desk_log.csv shows who they are.")
 
 
 def main() -> None:

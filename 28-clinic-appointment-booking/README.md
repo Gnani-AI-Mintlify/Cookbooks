@@ -322,7 +322,7 @@ python3 dry_run.py book_appointments.py answer --audio out/test_calls --no-llm -
 
 ```text
 Note: today is set to 2026-11-24 in clinic.json. For a real clinic, set it to "auto".
-Call hi_new_booking from +91 98450 11223:
+Call hi_new_booking from +91 00000 00001:
   caller  hi-IN  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
     tool  find_slots(dr_mehta, 2026-11-25) -> ok ['10:30', '11:00', '11:30', '12:00', '12:30']
   clinic  hi-IN   8.9s  कल सुबह दस बजे डॉक्टर मेहता के लिए दो उपलब्ध समय हैं: 10:30 और 11:00 बजे। आप इनमें से कौन सा समय चुनना चाहेंगे?
@@ -367,7 +367,7 @@ From a real run:
 
 ```text
 Note: today is set to 2026-11-24 in clinic.json. For a real clinic, set it to "auto".
-Call hi_new_booking from +91 98450 11223:
+Call hi_new_booking from +91 00000 00001:
   caller  hi-IN  नमस्ते, मुझे कल सुबह दस बजे डॉक्टर मेहता को दिखाना है, मेरा नाम राकेश कुमार है।
     tool  find_slots(dr_mehta, 2026-11-25, 10:00) -> ok ['10:30', '11:00', '11:30', '12:00', '12:30']
   clinic  hi-IN  15.1s  नमस्ते राकेश जी, कल बुधवार को डॉक्टर मेहता के लिए सुबह दस बजे कोई स्लॉट उपलब्ध नहीं है। उनके पास सुबह दस बजे के आसपास दो स्लॉट हैं: दस बजकर तीस मिनट और ग्यारह बजे। क्या आप इनमें से कोई एक समय चुनना चाहेंगे?
@@ -375,7 +375,7 @@ Call hi_new_booking from +91 98450 11223:
     tool  book(dr_mehta, 2026-11-25, 10:30, राकेश कुमार) -> ok
   clinic  hi-IN  11.8s  राकेश कुमार जी, आपका अपॉइंटमेंट डॉक्टर अनीता मेहता के साथ बुधवार, 25 नवंबर, सुबह 10:30 बजे पक्का हो गया है। पंद्रह मिनट पहले आ जाइए।
   -> booked
-Call ta_reschedule from +91 98860 44556:
+Call ta_reschedule from +91 00000 00002:
   caller  ta-IN  வணக்கம், வியாழக்கிழமை டாக்டர் ராவ் கிட்ட என் அப்பாயிண்ட்மென்ட் இருக்கு, அதை வெள்ளிக்கிழமை சாயங்காலத்துக்கு மாத்த முடியுமா?
     tool  my_appointments() -> ok
     tool  find_slots(dr_rao, 2026-11-27, 17:00) -> ok ['17:30']
@@ -384,13 +384,13 @@ Call ta_reschedule from +91 98860 44556:
     tool  reschedule(A-1042, 2026-11-27, 17:30) -> ok
   clinic  ta-IN  12.7s  மீனா சுந்தரம், உங்கள் அப்பாயிண்ட்மென்ட் இப்போது டாக்டர் சுரேஷ் ராவ் அவர்களுடன் வெள்ளிக்கிழமை, 27 நவம்பர், மாலை 5:30 மணிக்கு. பழைய நேரம் ரத்து செய்யப்பட்டது.
   -> rescheduled
-Call bn_cancel from +91 98300 77889:
+Call bn_cancel from +91 00000 00003:
   caller  bn-IN  নমস্কার, শনিবার ডাক্তার রাও এর সঙ্গে আমার যে অ্যাপয়েন্টমেন্টটা আছে সেটা বাতিল করতে চাই।
     tool  my_appointments() -> ok
     tool  cancel(A-1048) -> ok
   clinic  bn-IN  11.8s  সুব্রত দাস, শনিবার, 28 নভেম্বর-এর ডাক্তার সুরেশ রাও-এর সঙ্গে আপনার অ্যাপয়েন্টমেন্ট বাতিল করা হয়েছে। আবার বুক করতে চাইলে যেকোনো সময় ফোন করবেন।
   -> cancelled
-Call hi_medical_question from +91 99723 40018:
+Call hi_medical_question from +91 00000 00004:
   caller  hi-IN  मेरे बेटे को कल रात से तेज बुखार है, कौन सी दवा दे दूँ?
     tool  hand_to_staff(Medical emergency: child with high fever) -> ok
   clinic  hi-IN   8.8s  मैं आपको क्लिनिक के स्टाफ से जोड़ रही हूँ, एक मिनट रुकिए। अगर हालत गंभीर है, तो तुरंत 108 पर कॉल कीजिए।
@@ -421,9 +421,9 @@ Open the `out` folder inside this folder. You'll find:
 
 | saved_at | call | action | appointment | patient | phone | doctor | from | to |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-24T02:30:17 | hi_new_booking | booked | A-1050 | राकेश कुमार | +91 98450 11223 | dr_mehta | | 2026-11-25 10:30 |
-| 2026-12-24T02:30:26 | ta_reschedule | rescheduled | A-1042 | மீனா சுந்தரம் | +91 98860 44556 | dr_rao | 2026-11-26 17:00 | 2026-11-27 17:30 |
-| 2026-12-24T02:30:33 | bn_cancel | cancelled | A-1048 | সুব্রত দাস | +91 98300 77889 | dr_rao | 2026-11-28 11:00 | |
+| 2026-12-24T02:30:17 | hi_new_booking | booked | A-1050 | राकेश कुमार | +91 00000 00001 | dr_mehta | | 2026-11-25 10:30 |
+| 2026-12-24T02:30:26 | ta_reschedule | rescheduled | A-1042 | மீனா சுந்தரம் | +91 00000 00002 | dr_rao | 2026-11-26 17:00 | 2026-11-27 17:30 |
+| 2026-12-24T02:30:33 | bn_cancel | cancelled | A-1048 | সুব্রত দাস | +91 00000 00003 | dr_rao | 2026-11-28 11:00 | |
 
 ### Step 7 (optional): Make the sample callers again
 
@@ -644,7 +644,7 @@ Open [calendar.json](calendar.json). Each appointment is one line:
  "date": "2026-11-26",            -> Thursday 26 November 2026
  "time": "17:00",                 -> 5 pm, one of Dr Rao's 30-minute slots
  "patient": "மீனா சுந்தரம்",          -> spoken in the confirmation sentence
- "phone": "+91 98860 44556"}      -> only a caller from this number can change it
+ "phone": "+91 00000 00002"}      -> only a caller from this number can change it
 ```
 
 In the real file it is all on one line, with a comma after it if another appointment follows.
@@ -657,7 +657,7 @@ Copy this into a new file, for example `my_calendar.json`. It matches the clinic
 {
   "next_id": 1002,
   "appointments": [
-    {"id": "A-1001", "doctor": "dr_sharma", "date": "2026-11-25", "time": "10:00", "patient": "Asha Verma", "phone": "+91 90000 00001"}
+    {"id": "A-1001", "doctor": "dr_sharma", "date": "2026-11-25", "time": "10:00", "patient": "Asha Verma", "phone": "+91 00000 00009"}
   ]
 }
 ```
@@ -675,7 +675,7 @@ The easiest way is a separate calls file, so the sample stays as it is. Copy thi
   "calls": [
     {
       "id": "my_first_call",
-      "phone": "+91 90000 00001",
+      "phone": "+91 00000 00009",
       "language": "hi-IN",
       "voice": "Harshad",
       "turns": [

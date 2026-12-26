@@ -313,7 +313,7 @@ python3 dry_run.py take_orders.py answer --audio out/test_calls --no-llm --out o
 **You should see** each call, ending:
 
 ```text
-Call delivery_order from +91 94150 22871:
+Call delivery_order from +91 00000 00001:
   caller           यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
     tool  add_item(chicken_biryani, 2) -> ok
     tool  add_item(paneer_tikka, 1) -> ok
@@ -361,7 +361,7 @@ This takes about 45 seconds and costs about ₹2.70.
 From a real run:
 
 ```text
-Call delivery_order from +91 94150 22871:
+Call delivery_order from +91 00000 00001:
   caller           नमस्ते, दो चिकन बिरयानी और एक पनीर टिक्का भेज दीजिए।
     tool  add_item(chicken_biryani, 2) -> ok
     tool  add_item(paneer_tikka, 1) -> ok
@@ -376,7 +376,7 @@ Call delivery_order from +91 94150 22871:
     tool  place_order() -> ok order 211
   restaurant   8.2s  शुक्रिया सुरेश वर्मा जी! आपका ऑर्डर नंबर 211 है। खाना लगभग 45 मिनट में पहुँच जाएगा। पैसे डिलीवरी पर दे दीजिए।
   -> order 211 placed
-Call pickup_sold_out from +91 98390 61504:
+Call pickup_sold_out from +91 00000 00002:
   caller           एक मटन कोरमा और चार रुमाली रोटी चाहिए, मैं खुद लेने आऊँगी।
     tool  add_item(mutton_korma, 1) -> sold_out_tonight ['chicken_korma']
     tool  add_item(rumali_roti, 4) -> ok
@@ -391,7 +391,7 @@ Call pickup_sold_out from +91 98390 61504:
     tool  place_order() -> ok order 212
   restaurant   7.5s  शुक्रिया नाज़िया जी! आपका ऑर्डर नंबर 212 है। खाना 25 मिनट में तैयार होगा, अमीनाबाद वाले काउंटर से ले लीजिए।
   -> order 212 placed
-Call late_order_complaint from +91 99350 44120:
+Call late_order_complaint from +91 00000 00003:
   caller           सुनिए, मेरा ऑर्डर एक घंटे से नहीं आया, ऑर्डर नंबर 210 है, क्या हो रहा है?
     tool  hand_to_staff(Late order complaint) -> ok
   restaurant   4.0s  मैं आपको हमारे मैनेजर से जोड़ रही हूँ, एक मिनट रुकिए।
@@ -413,15 +413,17 @@ Open the `out` folder inside this folder. You'll find:
 | **calls/delivery_order/conversation.wav** and so on | One whole call each. | Double-click it. |
 | **calls/delivery_order/reply_1.wav** and so on | Each single reply the restaurant spoke. | Double-click it. |
 | **tickets/211.txt**, **tickets/212.txt** | The kitchen ticket for each order. | Any text editor. |
-| **orders.csv** | One row per order, for the counter. | Double-click to open in Excel, or open it in Google Sheets. Hindi names show correctly. |
+| **orders.csv** | One row per order, for the counter. Every run adds rows; nothing is deleted. | Double-click to open in Excel, or open it in Google Sheets. Hindi names show correctly. |
 | **calls.json** | Every turn in detail: what was heard, each tool and its result, Evon's words, what was spoken and the cart after the turn. | Any text editor. |
 | **evon_turns.json** | What Evon decided this time, in the same form as [sample_evon_turns.json](sample_evon_turns.json). | Any text editor. |
+
+**Running it again** adds new orders with new numbers (213, 214 and so on), so running the same recordings twice puts the same orders in twice. `calls.json`, `evon_turns.json` and the recordings cover the last run only. For a separate list, such as a new day, use another `--out` folder.
 
 `tickets/211.txt` from the run above:
 
 ```text
 ORDER 211  DELIVERY  ready in 45 min
-सुरेश वर्मा  +91 94150 22871
+सुरेश वर्मा  +91 00000 00001
 बी बारा, सेक्टर सी, अलीगंज
 --------------------------------
   2 x Lucknowi chicken biryani
@@ -436,8 +438,8 @@ TOTAL  Rs 1100  (cash on delivery)
 
 | order | call | phone | name | type | address | area | items | subtotal | delivery_fee | total | ready_in_min |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 211 | delivery_order | +91 94150 22871 | सुरेश वर्मा | delivery | बी बारा, सेक्टर सी | अलीगंज | 2 x Lucknowi chicken biryani; 1 x Paneer tikka; 2 x Boondi raita | 1060 | 40 | 1100 | 45 |
-| 212 | pickup_sold_out | +91 98390 61504 | नाज़िया | pickup | | | 4 x Rumali roti; 1 x Chicken korma | 460 | 0 | 460 | 25 |
+| 211 | delivery_order | +91 00000 00001 | सुरेश वर्मा | delivery | बी बारा, सेक्टर सी | अलीगंज | 2 x Lucknowi chicken biryani; 1 x Paneer tikka; 2 x Boondi raita | 1060 | 40 | 1100 | 45 |
+| 212 | pickup_sold_out | +91 00000 00002 | नाज़िया | pickup | | | 4 x Rumali roti; 1 x Chicken korma | 460 | 0 | 460 | 25 |
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
@@ -510,7 +512,7 @@ Open [restaurant.json](restaurant.json) in any text editor (Notepad, TextEdit, V
 | `restaurant` | The restaurant's name and area. Evon is told it takes orders for this restaurant. | `"Awadh Rasoi, Aminabad, Lucknow"` |
 | `language` | The language callers speak, for Prisma and the voice. | `"hi-IN"` |
 | `voice` | The Timbre 3 voice that answers. | `"Riyaa"` ([the 13 voices](#the-13-voices)) |
-| `next_order` | The number the first order gets. The program doesn't change this file, so each run starts again from this number. | `211` |
+| `next_order` | The number the first order gets. The program doesn't change this file. If the `--out` folder already has orders, the next run carries on after the highest one, so no ticket is replaced. | `211` |
 | `delivery` | The delivery rules ([below](#the-delivery-rules)). | `{"min_order": 300, ...}` |
 | `pickup_minutes` | How long a pickup order takes. Said in the order-number sentence. | `25` |
 | `max_per_item` | The most of one dish in one order. Bigger orders are for the manager. | `20` |
@@ -642,7 +644,7 @@ The easiest way is a separate calls file, so the sample stays as it is. Copy thi
   "calls": [
     {
       "id": "my_first_call",
-      "phone": "+91 90000 00001",
+      "phone": "+91 00000 00009",
       "language": "hi-IN",
       "voice": "Harshad",
       "turns": [
@@ -773,7 +775,7 @@ If you make a typo like `<pause>`, the program stops and tells you **before anyt
 ## Put it on a phone line
 
 - **Connect it to your telephony provider's** call webhook or media stream. Record each caller turn until about a second of silence, then run the same steps: `transcribe`, `evon_turn`, then play the reply. Keep `messages` and the `Cart` for the length of the call.
-- **Send the ticket to the kitchen** printer or display, and the `orders.csv` row to your billing software, when `place_order` succeeds. Keep the order counter there instead of `next_order`, so numbers carry on between calls.
+- **Send the ticket to the kitchen** printer or display, and the `orders.csv` row to your billing software, when `place_order` succeeds. If more than one computer takes orders, keep the order counter there: the numbers here carry on only within one `--out` folder.
 - **Mark dishes sold out during service** by setting `available` to `false`, or read it from your kitchen system inside `Cart.add_item`.
 - **Send an SMS** with the order number and total after each order, so a misheard address can be fixed before the rider leaves.
 
@@ -862,7 +864,7 @@ Reading it left to right:
 9. **Hand-off sentence.** If Evon passed the call to the manager, the caller hears your `handoff` sentence.
 10. **Evon's words.** Otherwise, for example when offering a side or asking for a name, the caller hears what Evon wrote.
 11. **Timbre 3 speaks** the chosen reply.
-12. **Ticket, orders.csv, conversation.wav.** At the end, each placed order gets a kitchen ticket and a row in `orders.csv`, and the calls are saved as recordings.
+12. **Ticket, orders.csv, conversation.wav.** As soon as a call ends, its order gets a kitchen ticket and a row in `orders.csv`. At the end, the calls are saved as recordings.
 
 ## For developers: how the code works
 
@@ -952,7 +954,7 @@ Evon can answer in words and skip the tool the turn needed, or say a dish was ad
 - `nudge()` runs when Evon answers in words. If a dish the caller named isn't in the cart, or the add-ons, details or read-back are due, it tells Evon and names the function in `tool_choice` for the next request. Evon returns `400` for `tool_choice: "required"` with more than one tool, so the function is named. `place_order` is never forced, because the caller may want a change.
 - `stray_items()` asks once more if Evon's reply names a dish that is neither in the cart nor on offer this turn.
 
-A dish is not nudged when the caller says no to it ("नहीं", "हटा दीजिए", "छोड़ दीजिए", "कैंसल", "मत", "की जगह" and similar, listed in `NOT_WANTED`), or when Evon has just added or removed it. `refused_items()` judges each request on its own: "रायता नहीं, गुलाब जामुन दीजिए" still nudges the gulab jamun, and "एक पनीर टिक्का, प्याज़ मत डालिए" still nudges the paneer, because onion is in `INSIDE`, the list of things that go into a dish. So "गुलाब जामुन नहीं" doesn't add gulab jamun, and "पनीर टिक्का हटा दीजिए" doesn't put the paneer back. "बिना रायता के" refuses only the raita.
+A dish is not nudged when the caller says no to it ("नहीं", "हटा दीजिए", "छोड़ दीजिए", "कैंसल", "मत", "की जगह" and similar, listed in `NOT_WANTED`), or when Evon has just added or removed it. `refused_items()` judges each request on its own: "रायता नहीं, गुलाब जामुन दीजिए" still nudges the gulab jamun, and "एक पनीर टिक्का, प्याज़ मत डालिए" still nudges the paneer, because onion is in `INSIDE`, the list of things that go into a dish. So "गुलाब जामुन नहीं" doesn't add gulab jamun, and "पनीर टिक्का हटा दीजिए" doesn't put the paneer back. "बिना रायता के" refuses only the raita. If Evon added a dish that the caller took back in the same sentence ("एक चिकन बिरयानी, पर बिरयानी रहने दीजिए"), the program asks Evon once to read the sentence again and remove it.
 
 A question about a dish isn't nudged either ("फिरनी कितने की है?", "क्या मुझे दो बिरयानी मिल सकती है"), unless the caller also says to send it ("है क्या? एक दे दीजिए"). Evon answers those by itself, so a polite request worded as a question depends on Evon alone. The words are in `QUESTION_RE` and `SEND_RE`.
 
@@ -977,8 +979,8 @@ The prompt asks for Hindi, `in_devanagari()` checks Evon's reply is in Hindi scr
 
 You get:
 
-- `out/tickets/<order>.txt`: one kitchen ticket per placed order.
-- `out/orders.csv`: one row per order. It starts with a UTF-8 byte-order mark, so Excel opens it directly.
+- `out/tickets/<order>.txt`: one kitchen ticket per placed order. Numbers carry on from the highest one in the folder.
+- `out/orders.csv`: one row per order, added to across runs. If its columns were changed, it is kept under a dated name and a new one is started. It starts with a UTF-8 byte-order mark, so Excel opens it directly.
 - `out/calls.json`: every turn, with the transcript, each tool call and its result, Evon's reply, what was spoken and the cart after the turn.
 - `out/calls/<call>/reply_N.wav` and `conversation.wav`, plus `out/conversation.wav` with all the calls.
 - `out/evon_turns.json`: Evon's tool calls and replies, which `--no-llm` replays for free.
@@ -1061,6 +1063,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import json
 import os
 import re
@@ -1799,6 +1802,10 @@ ONLY_REFUSED_RE = re.compile(r"\s*(?:(?:वो|वह|उसे|उसको|इ
                              + NOT_WANTED, re.I)
 
 
+# "दो पनीर टिक्का, नहीं नहीं, तीन कर दीजिए" changes how many. "नहीं, दो रायता" is about another dish.
+NEW_COUNT_RE = re.compile(rf"(?:\s*(?:नहीं|नही|no)[\s,]*)+(?:{COUNT})\s+(?!{DISH})", re.I)
+
+
 def refused_items(cart: Cart, transcript: str) -> set[str]:
     """Dishes the caller names only to say no to them, or to ask about them. Each request is judged on its own.
 
@@ -1808,6 +1815,10 @@ def refused_items(cart: Cart, transcript: str) -> set[str]:
     for n, (name, item) in enumerate(sorted(names, key=lambda pair: -len(pair[0]))):
         marks[chr(0xE000 + n)] = item  # one sign per dish, so "मसाला" in a dish name isn't read as spice
         text = text.replace(name, chr(0xE000 + n))
+    for c in {c for c in text if c in marks}:  # "एक चिकन बिरयानी, पर बिरयानी रहने दीजिए": its short name, if no other dish ends the same
+        short = cart.menu[marks[c]]["spoken"].split()[-1]
+        if sum(cart.menu[marks[o]]["spoken"].split()[-1] == short for o in {o for o in text if o in marks}) == 1:
+            text = re.sub(rf"(?<!\S){re.escape(short)}(?=[\s,।.?!]|$)", c, text)
     refused = {marks[c] for found in WITHOUT_RE.findall(text) for c in found if c in marks}  # "बिना रायता के"
     text = WITHOUT_RE.sub(" ", TELL_RE.sub(" ", COOKING_RE.sub(" ", text)))
     text = REQUEST_END_RE.sub(lambda m: f"{m[0]}, ", text).replace("?", " ?,")
@@ -1822,7 +1833,8 @@ def refused_items(cart: Cart, transcript: str) -> set[str]:
         later_order = any(SEND_RE.search(p) and not NOT_WANTED_RE.search(p) and not any(c in marks for c in p) for p in pieces[n + 1:])
         if asked and not SEND_RE.search(piece) and not later_order:  # "है क्या? एक दे दीजिए" is an order
             refused |= named - {marks[c] for c in COUNTED_RE.findall(QUESTION_RE.split(piece)[0])}
-        no = NOT_WANTED_RE.search(piece) or n + 1 < len(pieces) and ONLY_REFUSED_RE.match(pieces[n + 1])
+        no = NOT_WANTED_RE.search(piece) or (n + 1 < len(pieces) and ONLY_REFUSED_RE.match(pieces[n + 1])
+                                             and not NEW_COUNT_RE.match(", ".join(pieces[n + 1:])))
         if not no and not SURE_RE.search(piece):  # a list: "पनीर टिक्का, रायता हटा दीजिए"
             for later in pieces[n + 1:]:
                 if not any(c in marks for c in later) or SURE_RE.search(NOT_WANTED_RE.split(later)[0]):
@@ -1879,7 +1891,7 @@ def stray_items(cart: Cart, reply: str, made: list[dict]) -> list[str]:
 def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], cart: Cart,
               transcript: str) -> tuple[list[dict], str]:
     """Let the LLM call tools until it has something to say. Returns (tool calls made, its reply)."""
-    made, nudged, choice, rephrased = [], 0, "auto", False
+    made, nudged, choice, rephrased, doubted = [], 0, "auto", False, False
     for _ in range(10):  # a turn rarely needs more than three tool rounds; stop a loop early
         message = ask_evon(llm, usage, messages, tools, choice)
         messages.append(message.model_dump(exclude_none=True))
@@ -1887,6 +1899,12 @@ def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], cart: C
         if not message.tool_calls:
             reply = TAG_RE.sub("", message.content or "").replace("*", "").strip()  # spoken: drop stray markup
             hint, force = nudge(cart, transcript, made) if nudged < 3 else ("", "")
+            added = {c["arguments"].get("item_id") for c in made if c["name"] == "add_item" and c["result"].get("ok")}
+            dropped = sorted(added & set(cart.lines) & refused_items(cart, transcript)) if not cart.placed and not doubted else []
+            if dropped:  # "एक चिकन बिरयानी, पर बिरयानी रहने दीजिए": added, though the caller took it back
+                doubted = True
+                hint, force = (f"(The caller may have said no to {', '.join(dropped)} in that same sentence. Read it again. If they don't want it, "
+                               "call remove_item now. If they do, change nothing.)"), ""
             if hint:
                 messages.append({"role": "user", "content": hint})
                 nudged += 1
@@ -1981,6 +1999,59 @@ def kitchen_ticket(cart: Cart) -> str:
     return "\n".join(lines) + "\n"
 
 
+def open_list(path: Path, columns: list[str]) -> None:
+    """Get a list such as orders.csv ready before the first paid request. Rows from earlier runs stay in it.
+    If someone changed its columns, that file is kept under a new name and a new list is started."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        try:
+            with open(path, newline="", encoding="utf-8-sig") as f:
+                same = next(csv.reader(f), None) == columns
+        except UnicodeDecodeError:  # saved by a spreadsheet program in another encoding
+            same = False
+        if same:
+            ends_well = path.read_bytes().endswith(b"\n")
+            with open(path, "ab") as f:  # also fails here, before anything is paid for, if the file is locked
+                f.write(b"" if ends_well else b"\r\n")
+            return
+        kept, n = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}{path.suffix}"), 1
+        while kept.exists():
+            n += 1
+            kept = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}_{n}{path.suffix}")
+        path.rename(kept)
+        print(f"Note: the columns of {path.name} were changed, so it is kept as {kept.name} and a new {path.name} is started.")
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
+        csv.writer(f).writerow(columns)
+
+
+def add_row(path: Path, columns: list[str], row: dict) -> None:
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        csv.DictWriter(f, fieldnames=columns).writerow(row)
+
+
+def first_column(paths) -> list[str]:
+    """The first value of every row in these lists, to see which numbers earlier runs gave out."""
+    found = []
+    for path in paths:
+        with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
+            found += [row[0].strip() for row in csv.reader(f) if row]
+    return found
+
+
+ORDER_COLUMNS = ["order", "call", "phone", "name", "type", "address", "area", "items", "subtotal", "delivery_fee",
+                 "total", "ready_in_min"]
+
+
+def carry_on_numbers(shop: dict, out: Path) -> None:
+    """Start after the highest order number already in this folder, so two customers never hold the same number."""
+    used = [p.stem for p in (out / "tickets").glob("*.txt")] + first_column(out.glob("orders*.csv"))
+    used = [int(number) for number in used if re.fullmatch(r"[0-9]+", number)]
+    if used and max(used) >= shop["next_order"]:
+        shop["next_order"] = max(used) + 1
+        print(f"Note: {out} already has orders up to {max(used)}. They are kept, and this run starts at "
+              f"{shop['next_order']}. To start a separate list, use another --out folder.")
+
+
 def answer(args) -> None:
     shop = load_restaurant(args.restaurant)
     calls = load_calls(args.calls)
@@ -2011,7 +2082,9 @@ def answer(args) -> None:
     log, orders, evon_turns = [], [], {}
     billable, prisma_seconds, everything = 0, 0.0, b""
     gap = bytes(int(0.5 * RATE) * 2)
-    tickets = args.out / "tickets"
+    tickets, order_list = args.out / "tickets", args.out / "orders.csv"
+    carry_on_numbers(shop, args.out)
+    open_list(order_list, ORDER_COLUMNS)
     for call in calls:
         cart = Cart(shop, call["phone"])
         cart.check_names = llm is not None  # the dry run's pretend Prisma never hears a name
@@ -2073,6 +2146,7 @@ def answer(args) -> None:
                            "items": "; ".join(f"{q} x {shop['menu'][i]['name']}" for i, q in p["items"].items()),
                            "subtotal": p["subtotal"], "delivery_fee": p["delivery_fee"], "total": p["total"],
                            "ready_in_min": p["minutes"]})
+            add_row(order_list, ORDER_COLUMNS, orders[-1])  # saved call by call, so a later failure loses no order
         write_wav(args.out / "calls" / call["id"] / "conversation.wav", conversation)
         everything += conversation + gap * 2
         print(f"  -> {status}")
@@ -2080,11 +2154,6 @@ def answer(args) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "calls.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (args.out / "evon_turns.json").write_text(json.dumps(evon_turns, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with open(args.out / "orders.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel shows Hindi
-        writer = csv.DictWriter(f, fieldnames=["order", "call", "phone", "name", "type", "address", "area", "items",
-                                               "subtotal", "delivery_fee", "total", "ready_in_min"])
-        writer.writeheader()
-        writer.writerows(orders)
     write_wav(args.out / "conversation.wav", everything)
     print(f"Saved orders.csv, tickets, calls.json and conversation.wav to {args.out}. "
           f"{len(orders)} order(s) placed. Billable characters: {billable}. "

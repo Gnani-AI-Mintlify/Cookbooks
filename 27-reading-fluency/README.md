@@ -1225,7 +1225,7 @@ def transcribe(audio: bytes, language: str, previous_text: str = "") -> str:
         data["previous_text"] = previous_text  # only the child's own earlier words, when a reading is split
     for attempt in range(1, 4):
         response = requests.post(STT_URL, headers={"X-API-Key-ID": key},
-                                 files={"audio_file": ("reading.wav", audio, "audio/wav")}, data=data, timeout=60)
+                                 files={"audio_file": ("reading.wav", audio, "audio/wav")}, data=data, timeout=(5, 60))  # 5 seconds to connect
         if response.status_code == 200:
             return response.json().get("transcript", "").strip()
         if response.status_code != 429 and response.status_code < 500:
@@ -1502,6 +1502,8 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
     cache_path = out / "transcripts.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if reuse and cache_path.exists() else {}
 
+    if speak or any(student["id"] not in cache for student in cls["students"]):
+        TimbreClient()  # a missing or mistyped key is reported here, before anything is sent
     print(f"Passage '{cls['passage']['title']}': {len(passage_words)} words. Listening with {STT_MODEL}:")
     rows, prisma_seconds = [], 0.0
     for student in cls["students"]:
@@ -1540,7 +1542,7 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
     if speak:
         for text in [model_text, *practice.values()]:
             check_tags(text)
-        client = TimbreClient()
+        client = TimbreClient(timeout=(5, 60))
         manifest_path = out / "audio_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
         billable += render_if_changed(client, manifest, "model_reading", model_text, out / "model_reading.wav",
