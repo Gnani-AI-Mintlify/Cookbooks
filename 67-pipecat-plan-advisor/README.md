@@ -9,7 +9,6 @@ Build a Pipecat Hindi voice bot for a mobile operator: a caller says how much vi
 | | |
 |---|---|
 | **Time needed** | About 25 minutes the first time |
-| **Cost** | About ₹1.50 for the sample call. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Advanced. No coding, but three Gnani services and Pipecat work together in a live call. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | A Gnani key with **LLM access** ([why](#2-a-gnani-api-key-with-llm-access)) and about 300 MB of free disk space. **On a Mac:** an Apple chip (M1 or newer) and macOS 14 or newer. Intel Macs won't work. No microphone, phone line or other account. |
@@ -28,8 +27,7 @@ Build a Pipecat Hindi voice bot for a mobile operator: a caller says how much vi
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -58,7 +56,7 @@ Lehar Mobile, a made-up operator, gets the same call all day: "which recharge sh
 | You get | What it is |
 |---|---|
 | `call.wav` | The whole call, both voices |
-| `result.json` | What the caller needs, the plan, whether they accepted it, each turn, and what was billed |
+| `result.json` | What the caller needs, the plan, whether they accepted it, each turn, and what was used |
 
 A Python file you can point at your own microphone, or adapt for a phone line, comes with it.
 
@@ -81,11 +79,11 @@ The caller can speak Hindi with everyday English words mixed in, as most callers
 |---|---|---|
 | [advise_plan.py](advise_plan.py) | **The program itself.** You run this. | No, unless you change the bot's sentences ([how](#change-what-the-bot-says)) |
 | [plans.json](plans.json) | **The plans:** eight made-up plans, the greeting, the goodbye and the voice. | **Yes**, to use your own ([how](#write-your-own-plans)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs a whole call against a pretend Gnani service on your computer, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs a whole call against a pretend Gnani service on your computer, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [talk_in_browser.py](talk_in_browser.py) | Lets you talk to the bot with your microphone ([Step 8](#step-8-optional-talk-to-it-yourself)), and the starting point for a phone line. | No |
 | `sample_caller/` | **Farhan's four recordings**, one per turn. Farhan is a Timbre 3 voice, not a real person. | No. Use your own recordings instead ([how](#use-your-own-recordings)) |
 | [sample_caller.json](sample_caller.json) | What Farhan says, and the plan he should end with. | Only to change the sample caller |
-| [sample_turns.json](sample_turns.json) | What Prisma heard and Evon noted on a real run, saved so the free test can replay it. | No |
+| [sample_turns.json](sample_turns.json) | What Prisma heard and Evon noted on a real run, saved so the test run can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -109,9 +107,9 @@ Python is the language this program is written in. Pipecat needs version 3.11, 3
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -259,7 +257,7 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **4a. Try the plan rules.** This picks a plan for two hours of video a day, 28 days and up to ₹350. It uses no internet and no key.
 
@@ -283,7 +281,7 @@ python3 advise_plan.py pick --hours 2 --days 28 --budget 350
   says    आपके लिए लहर वीडियो प्लान ठीक रहेगा। रोज़ दो जीबी डेटा, अट्ठाईस दिन, और अनलिमिटेड कॉल। कीमत है तीन सौ उन्नीस रुपये। क्या यह प्लान ठीक है?
 ```
 
-**4b. Test a whole call.** This runs the real Pipecat bot against a pretend version of Gnani's services on your own computer. **Nothing is sent to Gnani and nothing is charged.** It takes about a minute, because the call runs in real time.
+**4b. Test a whole call.** This runs the real Pipecat bot against a pretend version of Gnani's services on your own computer. **Nothing is sent to Gnani.** It takes about a minute, because the call runs in real time.
 
 **Windows:**
 
@@ -308,9 +306,9 @@ Calling लहर मोबाइल with 4 caller turns. This runs in real time
   ...
 Plan: video_28, ₹319 (accepted).
 Bot answered 0.6 to 1.1 s after the caller stopped.
-Saved the call to out\test. Billable characters: 752. Prisma audio: about 14.9 s. Evon: 4 call(s), 0 tokens.
+Saved the call to out\test. Characters: 752. Prisma audio: about 14.9 s. Evon: 4 call(s), 0 tokens.
 Check: OK, the sample caller should end with video_28 at ₹319.
-[dry run] 13 request(s), 752 billable characters
+[dry run] 13 request(s), 752 characters
 ```
 
 (On a Mac the folder is shown as `out/test`.) If you play `out/test/call.wav`, you hear Farhan and a beep for each of the bot's lines. **That's expected.** The words Prisma and Evon "heard" come from [sample_turns.json](sample_turns.json).
@@ -331,7 +329,7 @@ python advise_plan.py call
 python3 advise_plan.py call
 ```
 
-This takes about a minute and a half and costs about ₹1.50. **You should see** the same call, now with the real services:
+This takes about a minute and a half. **You should see** the same call, now with the real services:
 
 ```text
 Calling लहर मोबाइल with 4 caller turns. This runs in real time.
@@ -350,7 +348,7 @@ Calling लहर मोबाइल with 4 caller turns. This runs in real time
       bot     ठीक है, लहर वीडियो प्लान, अट्ठाईस दिन, कीमत तीन सौ उन्नीस रुपये। रिचार्ज आप लहर ऐप या नज़दीकी दुकान से कर सकते हैं। इस कॉल पर कोई पैसा नहीं लिया गया। धन्यवाद!
 Plan: video_28, ₹319 (accepted).
 Bot answered 1.7 to 2.1 s after the caller stopped.
-Saved the call to ...\67-pipecat-plan-advisor\out. Billable characters: 752. Prisma audio: about 14.9 s. Evon: 4 call(s), 3778 tokens.
+Saved the call to ...\67-pipecat-plan-advisor\out. Characters: 752. Prisma audio: about 14.9 s. Evon: 4 call(s), 3778 tokens.
 Check: OK, the sample caller should end with video_28 at ₹319.
 ```
 
@@ -371,7 +369,7 @@ Open the `out` folder inside this folder. You'll find:
 | File | What it is | How to open it |
 |---|---|---|
 | `call.wav` | The whole call, about a minute and a half | Double-click to play. |
-| `result.json` | The caller's needs, the plan, each turn and what was billed | Any text editor, such as VS Code. |
+| `result.json` | The caller's needs, the plan, each turn and what was used | Any text editor, such as VS Code. |
 
 The top of `result.json` from the sample call:
 
@@ -399,7 +397,7 @@ The top of `result.json` from the sample call:
 
 ### Step 7 (optional): Make the sample caller again
 
-You only need this if you change [sample_caller.json](sample_caller.json). It costs about ₹0.40. Save it to a new folder:
+You only need this if you change [sample_caller.json](sample_caller.json). Save it to a new folder:
 
 **Windows:**
 
@@ -445,7 +443,7 @@ python talk_in_browser.py -t webrtc --port 8767
 python3 talk_in_browser.py -t webrtc --port 8767
 ```
 
-Open [http://localhost:8767](http://localhost:8767), allow the microphone when the browser asks (the bot needs no camera), and click **Connect**. Use headphones, so the bot doesn't hear itself. The terminal fills with Pipecat's own log; that's normal. Press **Ctrl + C** in the terminal to stop. This uses the real services, at about ₹1 a minute.
+Open [http://localhost:8767](http://localhost:8767), allow the microphone when the browser asks (the bot needs no camera), and click **Connect**. Use headphones, so the bot doesn't hear itself. The terminal fills with Pipecat's own log; that's normal. Press **Ctrl + C** in the terminal to stop. This uses the real services.
 
 > **What was tested:** a whole call over this connection, with the real services and the sample recordings as the caller. **Not tested:** a real person with a microphone.
 
@@ -513,7 +511,7 @@ These two numbers decide the plan. Farhan's two hours need 2 × 0.66 + 0.3 = 1.6
 
 **Keep the punctuation exactly like the example:** a comma after every plan except the last. **A missing comma is the most common mistake.**
 
-#### Check your plans for free
+#### Check your plans first
 
 **Windows:**
 
@@ -527,7 +525,7 @@ python advise_plan.py pick --plans my_plans.json --data 1.5 --days 28
 python3 advise_plan.py pick --plans my_plans.json --data 1.5 --days 28
 ```
 
-Then run a call with them, adding `--plans my_plans.json --out out/my_call` to the command in [Step 4b](#step-4-test-it-for-free) (free) or [Step 5](#step-5-run-it-for-real) (paid). [talk_in_browser.py](talk_in_browser.py) always reads `plans.json`, so copy your plans into that file before you use it.
+Then run a call with them, adding `--plans my_plans.json --out out/my_call` to the command in [Step 4b](#step-4-do-a-test-run) or [Step 5](#step-5-run-it-for-real). [talk_in_browser.py](talk_in_browser.py) always reads `plans.json`, so copy your plans into that file before you use it.
 
 ### Use your own recordings
 
@@ -593,7 +591,7 @@ The price sentence has one tag, `<pauses>`, so there is a short silence before t
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Make it answer faster
 
@@ -620,7 +618,7 @@ Before real callers use it:
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -654,7 +652,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: No .wav files in ...` | The `--caller` folder is empty or misspelled. | Check the folder name. |
 | `Error: t1.wav must be a 16-bit mono WAV at 16000 Hz. ...` or `t1.wav is 34.0 s. ...` | The recording has another format, or is too long or too short. | Convert or shorten it, as in [Use your own recordings](#use-your-own-recordings). |
 | `Error: could not read a WAV file (...)` | The recording isn't a real WAV, for example an MP3 renamed to `.wav`. | Convert it with ffmpeg, as in [Use your own recordings](#use-your-own-recordings). |
-| `Error: sample_caller is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/sample_caller` ([Step 7](#step-7-optional-make-the-sample-caller-again)). |
+| `Error: sample_caller is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. | Add `--out out/sample_caller` ([Step 7](#step-7-optional-make-the-sample-caller-again)). |
 | `Error: The browser page needs one more add-on. ...` | Pipecat's browser parts aren't installed. | Run the install command in [Step 8](#step-8-optional-talk-to-it-yourself). |
 | `Retrying (1 of 3): ...` during `make-sample` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -724,7 +722,7 @@ The official package is [`pipecat-gnani`](https://pypi.org/project/pipecat-gnani
 
 ### Hear with Prisma
 
-`GnaniHttpSTTService` sends each piece of speech when Pipecat's detector (Silero) reports `PAUSE` seconds of quiet, and Pipecat's smart-turn model then decides whether the turn is over. Silence and the bot's own turns aren't sent, so they aren't billed. `format="transcribe"` writes numbers as digits.
+`GnaniHttpSTTService` sends each piece of speech when Pipecat's detector (Silero) reports `PAUSE` seconds of quiet, and Pipecat's smart-turn model then decides whether the turn is over. Silence and the bot's own turns aren't sent. `format="transcribe"` writes numbers as digits.
 
 `GnaniSTTService` streams all audio, including silence, and can return text sooner. Swap the class and pass the same `model`, `language` and `format`. **Not tested here.**
 
@@ -805,26 +803,6 @@ Defaults are found next to the script, so it runs from any folder. With the samp
 
 Tell callers at the start that they are talking to an AI and, if you record, that the call is recorded. `out/` holds the caller's voice and words, and Pipecat's log (`--debug`, or the browser version) prints what they say. Keep both on your own systems and delete them when you no longer need them. The bot asks for no name, number or payment. Farhan, Lehar Mobile and the plans are made up.
 
-## Cost
-
-You pay for three things in each call:
-
-- **Timbre 3: what the bot says.** 752 billable characters in the sample call, tags included.
-- **Prisma: what the caller says.** About 15 seconds. The plugin adds half a second of silence to each piece of speech, so the billed time is slightly longer.
-- **Evon: one request per caller turn.** 4 requests and 3,778 tokens (tokens are the small pieces of text an AI model is billed by): 3,523 in and 255 out.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Speaks the bot's lines | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Prisma (`prisma-v3.0`, REST) | Hears the caller | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | Notes the caller's numbers | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates, the sample call is about ₹1.50: ₹1.35 Timbre, ₹0.09 Prisma and ₹0.06 Evon. A phone line is charged separately by its provider. [Step 4](#step-4-test-it-for-free) tells you the characters before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
-
 > **Last tested:** 22 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Pipecat 1.19.0, `pipecat-gnani` 0.6.1, Python 3.14 on Windows. The caller is a Timbre 3 voice, not a real person, and no phone line was used.
 
 ## Next steps
@@ -841,7 +819,7 @@ Other Gnani cookbooks that build on this one:
 ```python advise_plan.py
 """Pipecat Hindi voice bot for a mobile operator: hears a caller's usage, picks a recharge plan, says the price.
 
-Try the plan rules only (free, no key):
+Try the plan rules only (no key):
     python3 advise_plan.py pick --hours 2 --days 28 --budget 350
 Make the sample caller's recordings once (Timbre 3 voices a made-up caller):
     python3 advise_plan.py make-sample
@@ -991,7 +969,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1277,7 +1255,7 @@ def load_json(path: Path) -> dict:
 
 
 def load_shop(path: Path) -> dict:
-    """Read plans.json and check all of it before anything is paid for."""
+    """Read plans.json and check all of it before anything is sent."""
     shop = load_json(path)
     check_voice(shop["voice"], path.name)
     for field in ("greeting", "goodbye"):
@@ -1518,7 +1496,7 @@ def build_call(transport, shop: dict, session, on_turn=None, extra: tuple = ()):
         if advisor.accepted:
             await params.llm.push_frame(EndFrame())  # hangs up after the goodbye has played
 
-    # Segmented: only the caller's speech is sent to Prisma, so silence and the bot's own turns aren't billed.
+    # Segmented: only the caller's speech is sent to Prisma, so silence and the bot's own turns aren't sent.
     stt = GnaniHttpSTTService(
         api_key=key, aiohttp_session=session,
         settings=GnaniHttpSTTService.Settings(model=STT_MODEL, language=Language.HI_IN, format="transcribe"))
@@ -1720,7 +1698,7 @@ async def run_call(clips: list[bytes], shop: dict, out: Path) -> dict:
     for turn, delay in zip(turns, delays):
         turn["answered_after_s"] = round(delay, 1)
     return {"accepted": advisor.accepted, "plan": advisor.plan, "fit": advisor.fit, "usage": advisor.usage,
-            "turns": turns, "billed": totals}
+            "turns": turns, "usage": totals}
 
 
 # ---------------------------------------------------------------------------
@@ -1747,15 +1725,15 @@ def cmd_make_sample(args) -> None:
     check_voice(script["voice"], args.sample.name)
     for turn in script["turns"]:
         check_tags(turn["text"])
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for turn in script["turns"]:
         path = args.out / f"{turn['id']}.wav"
         client.synthesize(turn["text"], voice=script["voice"], language=script["language"],
                           audio_config=AudioConfig(sample_rate=RATE_IN), output_file=path)
-        billable += len(turn["text"])
+        char_count += len(turn["text"])
         with wave.open(str(path), "rb") as w:
             print(f"  {path.name:<10} {w.getnframes() / w.getframerate():>5.1f}s")
-    print(f"Saved {len(script['turns'])} caller turns to {args.out}. Billable characters: {billable}.")
+    print(f"Saved {len(script['turns'])} caller turns to {args.out}. Characters: {char_count}.")
 
 
 def cmd_call(args) -> None:
@@ -1781,9 +1759,9 @@ def cmd_call(args) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     print(f"Calling {shop['operator']} with {len(clips)} caller turns. This runs in real time.")
     result = asyncio.run(run_call(clips, shop, args.out))
-    result["billed"]["prisma_seconds"] = round(sum(len(c) for c in clips) / 2 / RATE_IN, 1)
+    result["usage"]["prisma_seconds"] = round(sum(len(c) for c in clips) / 2 / RATE_IN, 1)
     (args.out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    billed, plan = result["billed"], result["plan"]
+    usage, plan = result["usage"], result["plan"]
     if plan:
         state = "accepted" if result["accepted"] else "offered, not accepted"
         print(f"Plan: {plan['id']}, ₹{plan['price_rupees']} ({state}).")
@@ -1792,9 +1770,9 @@ def cmd_call(args) -> None:
     waits = [t["answered_after_s"] for t in result["turns"] if "answered_after_s" in t]
     if waits:
         print(f"Bot answered {min(waits):.1f} to {max(waits):.1f} s after the caller stopped.")
-    print(f"Saved the call to {args.out}. Billable characters: {billed['timbre_characters']}. "
-          f"Prisma audio: about {billed['prisma_seconds']} s. Evon: {billed['evon_calls']} call(s), "
-          f"{billed['evon_input_tokens'] + billed['evon_output_tokens']} tokens.")
+    print(f"Saved the call to {args.out}. Characters: {usage['timbre_characters']}. "
+          f"Prisma audio: about {usage['prisma_seconds']} s. Evon: {usage['evon_calls']} call(s), "
+          f"{usage['evon_input_tokens'] + usage['evon_output_tokens']} tokens.")
     expect = load_json(HERE / "sample_caller.json").get("expect")
     if expect and args.caller.resolve() == (HERE / "sample_caller").resolve() and args.plans == HERE / "plans.json":
         ok = result["accepted"] and [plan["id"], plan["price_rupees"]] == [expect["plan"], expect["price_rupees"]]
@@ -1810,7 +1788,7 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("pick", help="try the plan rules without a call (free)")
+    p = sub.add_parser("pick", help="try the plan rules without a call")
     p.add_argument("--data", type=float, help="GB of data a day")
     p.add_argument("--hours", type=float, help="hours of video a day, used when --data is not given")
     p.add_argument("--days", type=int, required=True, help="how many days the recharge should last")

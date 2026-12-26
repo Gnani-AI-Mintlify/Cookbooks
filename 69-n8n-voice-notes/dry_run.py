@@ -1,4 +1,4 @@
-"""Test the n8n workflow for free: a private, temporary n8n talks to a pretend Gnani service on this computer.
+"""Test the n8n workflow: a private, temporary n8n talks to a pretend Gnani service on this computer.
 
     python dry_run.py                # check the file, then run the real workflow in n8n (needs Node.js 24)
     python dry_run.py --check-only   # only check the files (no n8n, about a second)
@@ -7,7 +7,7 @@
 
 The pretend speech-to-text service (Prisma) does not listen. It knows the four sample notes and answers with
 their words from sample_notes.json. The pretend writing model (Evon) answers every note with the same summary.
-Nothing is sent to Gnani and nothing is charged. n8n itself is real: it is downloaded with npx the first time,
+Nothing is sent to Gnani. n8n itself is real: it is downloaded with npx the first time,
 runs in a temporary folder on a free port, and is stopped and deleted at the end. Your own n8n is not touched.
 
 This file needs Python only, with no add-ons.
@@ -474,7 +474,7 @@ def main() -> None:
     if any(abs(india - datetime.fromisoformat(r["received_at"])) > timedelta(minutes=15) for r in rows):
         raise ValueError(f"received_at should be Indian time, but it says {rows[0]['received_at']}.")
     if repeats or len(again) != len(rows):
-        raise ValueError("a repeated note was paid for or saved twice.")
+        raise ValueError("a repeated note was sent or saved twice.")
     print("Sent all four again: no new rows, no new requests.")
     order, saved, zero, hello = first["order.ogg"], second["order.ogg"], first["zero.ogg"], first["greeting.ogg"]
     if hello["status"] != "Done" or not hello["summary"].startswith("Only a greeting") or hello["next_step"] or asked.count("Evon") != 3:
@@ -497,7 +497,7 @@ def main() -> None:
     print("A corrected order, an order to the program and a money claim: marked, with no next step.")
     print("A bare greeting: saved without asking Evon. An empty file: says it is empty.")
     print("Evon down, then sent again: the words were kept, and only Evon was asked again.")
-    print(f"[dry run] {len(log)} request(s) went to the pretend Gnani on this computer. Nothing was charged.")
+    print(f"[dry run] {len(log)} request(s) went to the pretend Gnani on this computer.")
 
 
 if __name__ == "__main__":

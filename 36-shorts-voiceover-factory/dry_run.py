@@ -1,4 +1,4 @@
-"""Test make_shorts.py for free, against a pretend Timbre service. No credits, no network.
+"""Test make_shorts.py against a pretend Timbre service. No network.
 
     python dry_run.py make_shorts.py --out out/test_shorts
 
@@ -9,7 +9,7 @@ That is enough to check the scripts, the tags, the fitting to 30 or 60 seconds, 
 and the video. ffmpeg runs for real, so the test makes real videos (with beeps).
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r["body"].get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Test triage_complaints.py for free, with the network switched off. No credits, no key needed.
+"""Test triage_complaints.py with the network switched off. No key needed.
 
     python dry_run.py triage_complaints.py --no-llm --out out/test_triage
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 
 def no_network(*_args, **_kwargs):
-    raise SystemExit("Error: this free test has no network, and Evon is not pretended. Add --no-llm to the command.")
+    raise SystemExit("Error: this test run has no network, and Evon is not pretended. Add --no-llm to the command.")
 
 
 def main() -> None:
@@ -35,7 +35,7 @@ def main() -> None:
     sys.argv = [str(script), *sys.argv[2:]]
     sys.path.insert(0, str(script.parent))
     runpy.run_path(str(script), run_name="__main__")
-    print("[dry run] Nothing was sent and nothing was charged.")
+    print("[dry run] Nothing was sent.")
 
 
 if __name__ == "__main__":

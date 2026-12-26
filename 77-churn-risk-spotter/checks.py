@@ -1,4 +1,4 @@
-"""Free checks of the parts that protect customers and your money. No credits, no network. Run them with the free tester:
+"""Checks of the parts that protect customers and avoid repeat requests. No network. Run them with the tester:
 
     python dry_run.py checks.py
 

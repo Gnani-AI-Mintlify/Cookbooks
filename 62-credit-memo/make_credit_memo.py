@@ -4,7 +4,7 @@ Run the sample notes:
     python3 make_credit_memo.py
 Run your own notes (one .txt file, or a folder of them):
     python3 make_credit_memo.py --notes my_notes --out out/my_notes
-Replay the saved Evon answers, free:
+Replay the saved Evon answers:
     python3 make_credit_memo.py --no-llm
 
 Evon only points at words in the notes. Plain Python checks that those words are really there,
@@ -815,7 +815,7 @@ def main() -> None:
     parser.add_argument("--fields", type=Path, default=HERE / "memo_fields.json")
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm replays --replay instead of asking Evon (free)")
+                        help="--no-llm replays --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
     sys.stdout.reconfigure(errors="replace")  # an older Windows terminal can't print every Hindi letter

@@ -158,7 +158,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -258,7 +258,7 @@ class Cache:
         self.folder = folder
         self.client = client  # None means cache-only: nothing new is ever sent to the API
         self.lock = threading.Lock()
-        self.billable = 0
+        self.char_count = 0
 
     def path(self, key: str) -> Path:
         return self.folder / "clips" / f"{key}.wav"
@@ -280,14 +280,14 @@ class Cache:
             tmp.parent.mkdir(parents=True, exist_ok=True)
             tmp.write_bytes(audio)
             tmp.replace(path)  # a half-written file never looks like a cached clip
-            self.billable += len(text)
+            self.char_count += len(text)
             return path, False
 
 
 def load_announcements(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     for language, voice in config["voices"].items():
-        if voice not in VOICES:  # otherwise a typo only shows up after earlier announcements are paid for
+        if voice not in VOICES:  # otherwise a typo only shows up after earlier announcements are made
             raise ValueError(f"'{voice}' ({language} in {path.name}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for name, by_language in config["announcements"].items():
         if not re.fullmatch(r"[a-z0-9_]+", name):
@@ -363,7 +363,7 @@ def prerender(args) -> None:
     yaml_path = args.cache / "home_assistant_scripts.yaml"
     yaml_path.write_text(ha_scripts(index, args.base_url.rstrip("/"), args.media_player, password), encoding="utf-8")
     print(f"Rendered {rendered} new clip(s), {len(index['announcements']) - rendered} already cached.")
-    print(f"Saved {args.cache}/index.json and {yaml_path.name}. Billable characters: {cache.billable}")
+    print(f"Saved {args.cache}/index.json and {yaml_path.name}. Characters: {cache.char_count}")
 
 
 class Proxy(ThreadingHTTPServer):
@@ -532,7 +532,7 @@ def serve(args) -> None:
     try:
         proxy.serve_forever()
     finally:
-        print(f"Stopped. Billable characters this session: {proxy.cache.billable}")
+        print(f"Stopped. Characters this session: {proxy.cache.char_count}")
 
 
 def selftest(args) -> None:
@@ -564,7 +564,7 @@ def selftest(args) -> None:
         print(f"  {'internet down':<22} {status:<8} {length:4.1f} s")
     finally:
         proxy.shutdown()
-    print(f"Self-test passed against {args.cache}. Billable characters: {proxy.cache.billable}")
+    print(f"Self-test passed against {args.cache}. Characters: {proxy.cache.char_count}")
 
 
 def main() -> None:
@@ -582,7 +582,7 @@ def main() -> None:
         s = sub.add_parser(name)
         s.add_argument("--cache", type=Path, default=HERE / "cache")
         s.add_argument("--max-chars", type=int, default=200, help="longest text /say.wav accepts")
-        s.add_argument("--max-new-per-hour", type=int, default=30, help="cap on new (billed) phrases per hour")
+        s.add_argument("--max-new-per-hour", type=int, default=30, help="cap on new phrases per hour")
         if name == "serve":
             s.add_argument("--host", default="127.0.0.1", help="this computer only; 0.0.0.0 lets speakers on your "
                            "Wi-Fi fetch clips, with the password")

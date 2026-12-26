@@ -152,7 +152,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -305,11 +305,11 @@ def seconds_of(path: Path) -> float:
 # ---------------------------------------------------------------------------
 
 def build_clips(book: dict, out: Path, client: TimbreClient) -> int:
-    """Render new or changed replies only, so editing one phrase costs one phrase."""
+    """Render new or changed replies only, so editing one phrase makes only that one again."""
     clips = out / "clips"
     manifest_path = clips / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    billable, rendered = 0, 0
+    char_count, rendered = 0, 0
     for phrase_id, code, text in replies(book):
         name = clip_name(phrase_id, code)
         entry = {"text": text, "voice": book["languages"][code]["voice"]}  # a new voice needs a new clip too
@@ -318,14 +318,14 @@ def build_clips(book: dict, out: Path, client: TimbreClient) -> int:
         client.synthesize(text, voice=entry["voice"], model=MODEL, language=code,
                           audio_config=AUDIO, output_file=clips / name)
         manifest[name] = entry
-        billable += len(text)
+        char_count += len(text)
         rendered += 1
         print(f"  {phrase_id:<10} {code:<6} {seconds_of(clips / name):4.1f}s  {text}")
     clips.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     total = sum(1 for _ in replies(book))
     print(f"Reply clips: {rendered} rendered, {total - rendered} already up to date, in {clips}")
-    return billable
+    return char_count
 
 
 def write_desk_page(book: dict, out: Path, visits: list[dict]) -> Path:
@@ -361,13 +361,13 @@ def make_sample(book: dict, out: Path) -> None:
         check_tags(v["text"])
         if v["voice"] not in VOICES:
             raise ValueError(f"'{v['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for v in visitors:
         client.synthesize(v["text"], voice=v["voice"], model=MODEL, language=v["language"],
                           audio_config=AUDIO, output_file=out / v["file"])
-        billable += len(v["text"])
+        char_count += len(v["text"])
         print(f"  {v['file']:<16} {seconds_of(out / v['file']):4.1f}s  {v['text']}")
-    print(f"Saved {len(visitors)} visitor clips to {out}. Billable characters: {billable}")
+    print(f"Saved {len(visitors)} visitor clips to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -596,7 +596,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     files = sorted(audio.glob("*.wav")) if audio.is_dir() else [audio]
     if not files:
         raise ValueError(f"No WAV files in {audio}. Run make-sample first, or record a visitor.")
-    for path in files:  # every file is opened before the first paid request
+    for path in files:  # every file is opened before the first request
         check_recording(path)
     llm, usage = None, {"calls": 0, "tokens": 0}
     if use_llm:
@@ -611,7 +611,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
         llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
     client = TimbreClient()
-    billable = build_clips(book, out, client)  # replies are pre-rendered: a visitor never waits on Timbre
+    char_count = build_clips(book, out, client)  # replies are pre-rendered: a visitor never waits on Timbre
     replies_by_id = {p["id"]: p for p in book["phrases"]} | {NO_MATCH: book["no_match"]}
     visits, seconds, conversation, failed = [], 0.0, b"", 0
     if not (log_path := out / "desk_log.csv").exists():
@@ -673,7 +673,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     saved = "desk_log.csv, visits.json and conversation.wav" if conversation else "desk_log.csv and visits.json"
     print(f"Saved {page.name}, {saved} to {out}. "
           f"{answered}/{len(visits)} answered from the phrasebook, the rest handed to staff. "
-          f"Billable characters: {billable}. Audio sent to Prisma: {seconds:.1f} s. "
+          f"Characters: {char_count}. Audio sent to Prisma: {seconds:.1f} s. "
           f"Evon: {usage['calls']} calls, {usage['tokens']} tokens")
     if failed:
         raise ValueError(f"{failed} of {len(visits)} visitors could not be answered and were handed to staff. "
@@ -696,15 +696,15 @@ def main() -> None:
                     help="a visitor's WAV, or a folder of them (16-bit mono, up to 30 s each)")
     li.add_argument("--out", type=Path, default=HERE / "out")
     li.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                    help="--no-llm matches by keyterms instead of Evon (free, cruder, no English gloss)")
+                    help="--no-llm matches by keyterms instead of Evon (cruder, no English gloss)")
     li.add_argument("--play", action="store_true", help="play each reply on this computer's speaker")
     args = parser.parse_args()
 
     if args.mode == "build":
         book = load_phrasebook(args.phrasebook)
-        billable = build_clips(book, args.out, TimbreClient())
+        char_count = build_clips(book, args.out, TimbreClient())
         page = write_desk_page(book, args.out, [])
-        print(f"Saved {page}. Billable characters: {billable}")
+        print(f"Saved {page}. Characters: {char_count}")
     elif args.mode == "make-sample":
         keep_sample(args.out, HERE / "sample_visitors", args.force)
         make_sample(load_phrasebook(args.phrasebook), args.out)

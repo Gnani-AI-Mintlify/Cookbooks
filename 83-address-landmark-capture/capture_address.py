@@ -1,6 +1,6 @@
 """Address verification call: phones after a failed delivery, takes the address and landmark by voice, checks every word.
 
-Check a spoken PIN code (free, no key):
+Check a spoken PIN code (no key):
     python3 capture_address.py pin "पाँच छह डबल ज़ीरो तीन चार" --place कर्नाटक
 Make the sample customers' recordings once (Timbre 3 voices made-up customers):
     python3 capture_address.py make-sample
@@ -153,7 +153,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -2332,14 +2332,14 @@ def shown(text: str) -> str:
 
 
 def make_sample(path: Path, out: Path) -> None:
-    client, billable, count = TimbreClient(), 0, 0
+    client, char_count, count = TimbreClient(), 0, 0
     for name, customer in load_customers(path).items():
         for n, text in enumerate(customer["turns"], start=1):
             wav = out / name / f"turn_{n}.wav"
             client.synthesize(text, voice=customer["voice"], language="hi-IN", audio_config=AUDIO, output_file=wav)
-            billable, count = billable + len(text), count + 1
+            char_count, count = char_count + len(text), count + 1
             print(f"  {name:<4} turn {n}  {seconds_of(read_wav(wav)):4.1f}s  {shown(text)}")
-    print(f"Saved {count} recordings to {out}. Billable characters: {billable}")
+    print(f"Saved {count} recordings to {out}. Characters: {char_count}")
 
 
 def make_calls(args) -> None:
@@ -2367,7 +2367,7 @@ def make_calls(args) -> None:
     if args.fresh:
         results.paid = {}
     usage, spent = {"calls": 0, "input": 0, "output": 0}, {"characters": 0, "seconds": 0.0, "again": 0}
-    kind = "pretend" if os.getenv("TIMBRE_DRY_RUN") else "real"  # the free test's beeps never end up in a real call
+    kind = "pretend" if os.getenv("TIMBRE_DRY_RUN") else "real"  # the test run's beeps never end up in a real call
     done, failed = 0, []
 
     def speak(line: str) -> bytes:
@@ -2472,9 +2472,9 @@ def make_calls(args) -> None:
             if len(failed) > 1 and failed[-2] == deliveries[i - 1]["id"]:  # two in a row: the key or the network, not the customer
                 failed += [x["id"] for x in deliveries[i + 1:]]
                 break
-    print(f"Saved {done} call(s){f' to {args.out}' if done else ''}. Billable characters: {spent['characters']}. Prisma audio: {spent['seconds']:.1f} s. "
+    print(f"Saved {done} call(s){f' to {args.out}' if done else ''}. Characters: {spent['characters']}. Prisma audio: {spent['seconds']:.1f} s. "
           f"Evon: {usage['calls']} call(s), {usage['input'] + usage['output']} tokens ({usage['output']} of them output)."
-          + (f" Used again, not paid again: {spent['again']}." if spent["again"] else ""))
+          + (f" Used again: {spent['again']}." if spent["again"] else ""))
     if failed:
         raise ValueError(f"{len(failed)} call(s) not finished: {', '.join(failed)}. The reason is next to 'failed' above. "
                          f"Finished calls are saved. To make one again, add --only {failed[0]}")
@@ -2509,7 +2509,7 @@ def main() -> None:
     c.add_argument("--only", default="", help="make just this delivery's call")
     c.add_argument("--text", action="store_true", help="use the customers' words as text: no Prisma, no Timbre")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays --replay instead of asking Evon (free)")
+                   help="--no-llm replays --replay instead of asking Evon")
     c.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     c.add_argument("--fresh", action="store_true", help="pay again for answers that an earlier run already saved")
     c.add_argument("--out", type=Path, default=HERE / "out")

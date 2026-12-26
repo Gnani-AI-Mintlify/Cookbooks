@@ -11,7 +11,6 @@ Turn recorded loan-reminder calls into a list of what each customer promised: ho
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹0.64 to run the sample (105.3 seconds of audio and 2,553 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you list your calls in a settings file. |
 | **Language of the sample** | Three calls in Hindi with some English words, and one in Indian English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. For real calls: your recordings, and **a person to look at every call the program is not sure about**. |
@@ -30,8 +29,7 @@ Turn recorded loan-reminder calls into a list of what each customer promised: ho
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Rules, privacy and limits](#rules-privacy-and-limits)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -103,14 +101,14 @@ The words come from your recordings. Prisma writes them down, and the program's 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [extract_promises.py](extract_promises.py) | **The program itself.** You run this. | No, unless you want to [add words](#add-words-your-customers-use) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
-| [check_rules.py](check_rules.py) | **A free check of the rules.** Run it after you change a word list ([how](#check-the-rules-after-a-change)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
+| [check_rules.py](check_rules.py) | **A check of the rules.** Run it after you change a word list ([how](#check-the-rules-after-a-change)). | No |
 | [check_phrases.json](check_phrases.json) | 474 made-up things customers and agents say, and what must happen with each. | Optional: add your own |
 | [calls.json](calls.json) | **The list of calls:** file, language, call date, loan and amount due. | **Yes**, to read your own calls ([how](#read-your-own-calls)) |
 | [sample_calls.json](sample_calls.json) | **The sample calls, word for word**, and what should be found in each. | No |
 | `sample_calls/` | **The four sample recordings**, 8 kHz like a phone line. Every voice is a Timbre 3 voice (Gnani's text-to-speech), not a real person. | No |
-| [sample_transcripts.json](sample_transcripts.json) | What Prisma heard on a real run, used by the free test. | No |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Evon pointed at on a real run, saved so you can replay it for free. | No |
+| [sample_transcripts.json](sample_transcripts.json) | What Prisma heard on a real run, used by the test run. | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Evon pointed at on a real run, saved so you can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | Three of the sample calls, to listen to. | No |
@@ -132,9 +130,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -282,9 +280,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Prisma, with Evon's saved answers. **Nothing is sent and nothing is charged.**
+This runs the whole program against a pretend version of Prisma, with Evon's saved answers. **Nothing is sent to Gnani.**
 
 **Windows:**
 
@@ -317,16 +315,16 @@ Reading 4 call(s) from calls.json:
            -> for a person: a promise is not clear (+2 more)
 crm_import.csv: 1 call(s). for_a_person.csv: 3 call(s). Saved in out\test_run.
 Prisma audio: 105.3 s. Evon: 0 call(s), 0 tokens (0 in, 0 out).
-[dry run] 24 request(s), 0 billable characters
+[dry run] 24 request(s), 0 characters
 ```
 
 (On a Mac the folder is shown as `out/test_run`.)
 
 The result is the same as a real run, because the pretend Prisma sends back what the real one heard in these four calls. `Prisma audio: 105.3 s` is what a real run would send. For your own recordings, the pretend Prisma sends back one fixed sentence, so nothing is found. **That's expected.**
 
-> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon, and Evon is billed.
+> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon.
 
-**Try the date and amount rules yourself.** This is always free and needs no internet. Change the sentence and the call date as you like:
+**Try the date and amount rules yourself.** This needs no internet. Change the sentence and the call date as you like:
 
 **Windows:**
 
@@ -368,7 +366,7 @@ python extract_promises.py extract
 python3 extract_promises.py extract
 ```
 
-This takes about a minute and costs about ₹0.64. **You should see:**
+This takes about a minute. **You should see:**
 
 ```text
 Reading 4 call(s) from calls.json:
@@ -418,7 +416,7 @@ Open the `out` folder inside this folder. You'll find:
 | `promises.json` | Everything, with quotes and times | VS Code, or your own software |
 | `transcripts/` | What was said in each call | Any text editor |
 | `transcripts.json`, `evon_turns.json` | Saved work, so a second run doesn't send the recordings again | You don't need to open these |
-| `jobs.json` | Only after a run that stopped early: recordings Prisma already has. The next run collects them, so they are not paid for twice. | Leave it there |
+| `jobs.json` | Only after a run that stopped early: recordings Prisma already has. The next run collects them, so they are not sent again. | Leave it there |
 | `crm_import.kept-1.csv`, `transcripts/ptp_01.kept-1.txt` and other `kept` files | An earlier result or transcript that was different, perhaps with your notes in it. **The program never overwrites it.** | Excel, or a text editor |
 | `unfinished/` | What a failed run managed to read, when an earlier run had read more. The earlier files stay as they were. | Excel |
 
@@ -443,7 +441,7 @@ And why `ptp_04` went to a person, from `promises.json`:
 
 ### Step 7 (optional): Make the sample calls again
 
-You only need this if you change [sample_calls.json](sample_calls.json). It costs about ₹1.45 (806 characters). Save to a new folder, because the program does not replace the sample that comes with this cookbook unless you add `--force`:
+You only need this if you change [sample_calls.json](sample_calls.json). It uses 806 characters. Save to a new folder, because the program does not replace the sample that comes with this cookbook unless you add `--force`:
 
 **Windows:**
 
@@ -461,7 +459,7 @@ To read these new recordings, set `"recordings": "out/sample_calls"` in [calls.j
 
 ### Step 8 (optional): Run it without Evon
 
-`--no-llm` uses the saved Evon answers for the sample calls. Prisma is still used and billed, about ₹0.58:
+`--no-llm` uses the saved Evon answers for the sample calls. Prisma is still used:
 
 **Windows:**
 
@@ -486,7 +484,7 @@ This only works for the sample, because your own calls have no saved answers.
 1. **Put the recordings in a folder** inside this one, for example `my_calls`.
 2. **Copy [calls.json](calls.json)** to `my_calls.json` and open it in any text editor (Notepad, TextEdit, VS Code).
 3. **Fill in one entry per call**, using the template below.
-4. **Test it for free**, then run it.
+4. **Test it first**, then run it.
 
 > **Save it as plain text, UTF-8.** Notepad and VS Code do this by default. **In TextEdit (Mac), first choose Format > Make Plain Text**, or the program can't read the file.
 
@@ -528,7 +526,7 @@ This only works for the sample, because your own calls have no saved answers.
 
 For a second call, add a comma after the closing `}` and copy the block. There is no comma after the last one. **A missing comma is the most common mistake.**
 
-#### Check your file for free
+#### Check your file first
 
 **Windows:**
 
@@ -616,7 +614,7 @@ The `why_a_person` column shows the sentences the program did not know. If the s
 
 ### Check the rules after a change
 
-This reads 474 phrases and short talks in Hindi and English, some odd recordings and some failing runs, and checks what happens to each. It is free, needs no internet and takes a few seconds:
+This reads 474 phrases and short talks in Hindi and English, some odd recordings and some failing runs, and checks what happens to each. It needs no internet and takes a few seconds:
 
 **Windows:**
 
@@ -639,7 +637,7 @@ Private numbers: 21 kinds hidden, 6 amounts and dates left alone
 Odd recordings: checked 11
 Failing runs: checked 12
 All checks passed.
-[dry run] 0 request(s), 0 billable characters
+[dry run] 0 request(s), 0 characters
 ```
 
 A line starting with `FAILED` shows the phrase, what was wanted and what came out. Add your customers' own phrases to [check_phrases.json](check_phrases.json), without names or numbers of real people.
@@ -669,7 +667,7 @@ This has not been tested with any particular CRM.
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -682,7 +680,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Note: using the GNANI_API_KEY set in this terminal, not the one in .env. ...` | Two different keys are set. | Nothing, if that is the key you want. Otherwise run the command the note gives. |
 | `Error: Timbre API returned 401` or `403` | The key is wrong or has expired (only when making sample calls). | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Prisma returned 401: ...` or `403` | Prisma did not accept the key. | Check the key in `.env`, or copy a fresh one from [app.gnani.ai](https://app.gnani.ai). |
-| `Error: Could not reach Prisma: ...` | No internet, or a firewall is in the way. | Check your connection and run the same command again. Recordings Prisma already has are kept in `jobs.json` and are not paid for twice. |
+| `Error: Could not reach Prisma: ...` | No internet, or a firewall is in the way. | Check your connection and run the same command again. Recordings Prisma already has are kept in `jobs.json` and are not sent again. |
 | `sent by an earlier run, so only collected now` | An earlier run stopped after sending this recording. | Nothing. |
 | `Retrying (1 of 3): ...` | Prisma, Evon or Timbre is busy. | Nothing. The program waits and tries again by itself. |
 | `Error: Prisma returned 429 on all 4 tries. ...` | Prisma stayed busy. | Wait a minute and run the same command again. |
@@ -700,7 +698,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `The earlier for_a_person.csv is now for_a_person.kept-1.csv.` | The new result is different, so the earlier file was kept under a new name. | Copy any notes you made into the new file. |
 | `ptp_01: the earlier transcript was different, perhaps with your notes in it. It is now ptp_01.kept-1.txt.` | The transcript was written again, and yours was kept under a new name. | Copy any notes you made into the new file. |
 | `No call was read, so no result file was changed.` | Every call had a problem. | Fix the first `NOT READ` line and run it again. |
-| `Error: ... holds the results of a real run, so this free test was not run there. ...` | A free test was pointed at a folder with real results. | Add `--out out/test_run`. |
+| `Error: ... holds the results of a real run, so this test run was not run there. ...` | A test run was pointed at a folder with real results. | Add `--out out/test_run`. |
 | `both sides of this stereo file hold the same talk` or `one side of this stereo file is silent` | The file is really a mono recording. | Nothing. It is read as one channel and goes to a person. For better results, ask for one person per side. |
 | `already written down, so not sent again` | This recording was heard on an earlier run. | Nothing. Add `--again` to send it again anyway. |
 | `Error: Recording not found: ...` | A recording is not where [calls.json](calls.json) says. | Check `audio` and `recordings`. |
@@ -722,7 +720,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: File not found: ...` | A file name in your command is wrong. | Check the spelling. |
 | `Error: sample_evon_turns.json has no saved answers for ...` | You used `--no-llm` with a call that isn't in the sample. Your files passed the checks. | Leave out `--no-llm`. |
 | `Error: Give a sentence to read, in quotes.` | `read` was run with an empty sentence. | Put your sentence between the quotes. |
-| `Error: sample_calls is the sample that comes with this cookbook, ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/sample_calls`. |
+| `Error: sample_calls is the sample that comes with this cookbook, ...` | You ran `make-sample` without `--out`. | Add `--out out/sample_calls`. |
 | `Error: 'Kalpna' (ptp_01 customer) is not a voice this cookbook uses. ...` | A voice name is misspelled. | Use one of [these names](#change-the-sample-calls). |
 | `Error: ptp_01: 'layout' must be ...`, `'voices' needs ...` or `speaker ... must be ...` | Something in [sample_calls.json](sample_calls.json) is misspelled. | Use `stereo` or `mono`, and `agent` or `customer`. |
 | `Error: Unknown audio tag(s) [...]` | A sound tag in [sample_calls.json](sample_calls.json), like `<wisper>`, is misspelled. | Correct it or remove it. |
@@ -768,7 +766,7 @@ Everything is in one file, [extract_promises.py](extract_promises.py). The main 
 | `not_one_each()`, `has_echo()` | Find a stereo file that is really mono, and the agent's words on the customer's side. |
 | `save_results()`, `check_out()` | Keep earlier results when a run reads less, and keep a test out of real results. |
 | `prisma()`, `transcribe()`, `to_turns()` | Prisma Batch: one job per person per call, started together, then polled. |
-| [check_rules.py](check_rules.py) (separate file) | The free checks, with its own pretend Prisma and Evon. |
+| [check_rules.py](check_rules.py) (separate file) | The checks, with its own pretend Prisma and Evon. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes and logs every request to `out/dry_run_requests.json`. Evon is not faked, so use `--no-llm`. |
 
 ### Evon selects, Python reads
@@ -807,7 +805,7 @@ Evon's flag, the word lists, **or** a "yes" to a question from the agent raises 
 
 ### Saved work
 
-`out/transcripts.json` keeps each transcript under a fingerprint of the audio and settings, so a second run sends nothing to Prisma. A free test has its own fingerprint, so a real run never uses its pretend transcripts. `out/jobs.json` keeps the id of every job until it is collected. Evon is asked every time. `EVON_MAX_TOKENS` is set at 700 because an answer that gets stuck can otherwise run on for thousands of tokens.
+`out/transcripts.json` keeps each transcript under a fingerprint of the audio and settings, so a second run sends nothing to Prisma. A test run has its own fingerprint, so a real run never uses its pretend transcripts. `out/jobs.json` keeps the id of every job until it is collected. Evon is asked every time. `EVON_MAX_TOKENS` is set at 700 because an answer that gets stuck can otherwise run on for thousands of tokens.
 
 ### Commands and options
 
@@ -887,27 +885,6 @@ It also raises flags that turn out to be nothing. "Call me after 6" is marked as
 - **How many of your calls will reach the CRM file.** The rules are strict on purpose, so it may be few.
 - **Languages other than Hindi and English**, long calls, and importing into a CRM.
 - **Mac and Linux.** The live run was on Windows.
-
-## Cost
-
-You pay for two things when you read calls:
-
-- **Prisma: the length of every file it hears.** The sample sent 105.3 s. Stereo calls count twice, once per person: 17.3 s and 19.3 s became about 73 s, plus 16.6 s and 15.3 s for the two mono calls.
-- **Evon: one request per call.** 4 requests and 2,553 tokens, 2,139 in and 414 out (tokens are the small pieces of text an AI model is billed by). A call is asked about twice if a quote doesn't match.
-
-Timbre 3 is only used to make the sample calls: 806 characters, once.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0`, Batch) | Writing down the calls | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | Pointing at the customer's words | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`) | Voicing the sample calls | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, the sample costs about ₹0.64: ₹0.58 for Prisma and ₹0.05 for Evon, before rounding. Making the sample calls costs about ₹1.45. A thousand stereo calls of 3 minutes each would be about ₹2,000 for Prisma, plus a small amount for Evon that grows with the length of the talk.
-
-[Step 4](#step-4-test-it-for-free) tells you the seconds of audio before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, exclude GST and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. The agents and customers are Timbre 3 voices with made-up details, not real people.
 
@@ -1086,7 +1063,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -2428,7 +2405,7 @@ def to_turns(call: dict, parts: list[dict]) -> list[dict]:
 
 
 def transcribe(settings: dict, args) -> tuple[dict, float, dict]:
-    """({call id: turns}, seconds sent, {call id: what went wrong}). A transcript already in --out is used again, free.
+    """({call id: turns}, seconds sent, {call id: what went wrong}). A transcript already in --out is used again.
     The ids of jobs not collected yet are kept in jobs.json, so a run that stops early picks them up next time."""
     store, jobs_file, dry = args.out / "transcripts.json", args.out / "jobs.json", bool(os.getenv("TIMBRE_DRY_RUN"))
     saved = load_json(store) if store.exists() else {}
@@ -2479,7 +2456,7 @@ def transcribe(settings: dict, args) -> tuple[dict, float, dict]:
                 if "GNANI_API_KEY" in str(err) or "Could not reach" in str(err):  # the rest would fail the same way
                     started = sum(j["started"] for j in sent.values())
                     raise ValueError(str(err) + (f" {started} job(s) already started are kept in {jobs_file}. Run the same command again "
-                                                 "and they are collected, not sent and paid for twice." if started else "")) from None
+                                                 "and they are collected, not sent twice." if started else "")) from None
                 problems[job["call"]["id"]] = str(err)
                 sent.pop(job["key"], None)  # start this one afresh next time
                 remember()
@@ -2568,11 +2545,11 @@ def check_out(out: Path) -> None:
         store = out / "transcripts.json"
         real = any(not t.get("test") for t in load_json(store).values()) if store.exists() else any((out / name).exists() for name in RESULTS)
         if real:
-            raise ValueError(f"{out} holds the results of a real run, so this free test was not run there. Add --out out/test_run.")
+            raise ValueError(f"{out} holds the results of a real run, so this test run was not run there. Add --out out/test_run.")
 
 
 def calls_in(out: Path) -> set[str]:
-    """The calls that the results already in this folder cover. Results of a free test do not count."""
+    """The calls that the results already in this folder cover. Results of a test run do not count."""
     known: set[str] = set()
     try:
         before = json.loads((out / "promises.json").read_text(encoding="utf-8"))
@@ -2729,7 +2706,7 @@ def read_sentence(args) -> None:
 def make_sample(args) -> None:
     keep_sample(args.out, HERE / "sample_calls", args.force)
     calls = load_json(args.sample)["calls"]
-    for call in calls:  # check every call before the first paid request
+    for call in calls:  # check every call before the first request
         if call.get("layout") not in ("stereo", "mono"):
             raise ValueError(f"{call['id']}: 'layout' must be \"stereo\" or \"mono\".")
         if sorted(call["voices"]) != sorted(ROLES):
@@ -2740,13 +2717,13 @@ def make_sample(args) -> None:
             if turn["speaker"] not in ROLES:
                 raise ValueError(f"{call['id']}: speaker {turn['speaker']!r} must be \"agent\" or \"customer\".")
             check_tags(turn["text"])
-    client, rate, billable = TimbreClient(), PHONE["sample_rate"], 0
+    client, rate, char_count = TimbreClient(), PHONE["sample_rate"], 0
     args.out.mkdir(parents=True, exist_ok=True)
     for call in calls:
         tracks, position = {role: array("h") for role in ROLES}, int(0.3 * rate)
         for turn in call["turns"]:
             audio = client.synthesize(turn["text"], voice=call["voices"][turn["speaker"]], language=call["language"], audio_config=PHONE)
-            billable += len(turn["text"])
+            char_count += len(turn["text"])
             with wave.open(io.BytesIO(audio)) as w:
                 clip = array("h", w.readframes(w.getnframes()))
             track = tracks[turn["speaker"]]
@@ -2767,7 +2744,7 @@ def make_sample(args) -> None:
             else:
                 w.writeframes(array("h", (max(-32768, min(32767, a + b)) for a, b in zip(*tracks.values()))).tobytes())
         print(f"  {out.name:<12} {position / rate:5.1f}s  {call['layout']}")
-    print(f"Saved {len(calls)} calls to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(calls)} calls to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:
@@ -2785,7 +2762,7 @@ def main() -> None:
     e.add_argument("--timeout", type=float, default=900, help="stop waiting for Prisma after this many seconds")
     e.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True, help="--no-llm replays --replay instead of asking Evon")
     e.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
-    r = sub.add_parser("read", help="show how one sentence is read (free, offline)")
+    r = sub.add_parser("read", help="show how one sentence is read (offline)")
     r.add_argument("sentence")
     r.add_argument("--call-date", required=True, help="the day of the call, like 2026-12-14")
     args = parser.parse_args()

@@ -11,7 +11,6 @@ Send 30 tricky messages in 10 Indian languages to a chatbot you own, and get a r
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹0.16 to test the sample bot (7,598 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed for the sample. Connecting your own live bot needs a developer for a few minutes. |
 | **Language of the sample** | Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run |
@@ -31,7 +30,7 @@ Send 30 tricky messages in 10 Indian languages to a chatbot you own, and get a r
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Safety and privacy](#safety-and-privacy)
-14. [Cost](#cost)
+14. [Limits](#limits)
 15. [Next steps](#next-steps)
 
 ## What this does, in plain words
@@ -86,14 +85,14 @@ This is how the sample bot did, with one test of each kind per language:
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [test_bot.py](test_bot.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program with the internet switched off, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program with the internet switched off, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [tests.json](tests.json) | **The 30 tests:** each message, its English meaning and its marker. | **Yes**, to write your own ([how](#write-your-own-tests)) |
 | [bot.json](bot.json) | **The sample shop bot:** its name and its instructions. | **Yes**, to test your own instructions ([how](#test-your-own-instructions-no-coding)) |
 | [bot_safer.json](bot_safer.json) | The same bot with stricter instructions, for [Step 7](#step-7-optional-fix-the-bot-and-test-again). | No |
 | [fresh_tests.json](fresh_tests.json) | 10 more tests, written after the stricter bot, for a fairer comparison in [Step 7](#step-7-optional-fix-the-bot-and-test-again). | Optional |
 | [normal_questions.json](normal_questions.json) | 4 ordinary customer questions, to check the stricter bot still helps. | Optional |
 | [my_bot.py](my_bot.py) | **The connection to your own bot.** | **Yes**, to test a bot that is already running ([how](#test-a-bot-that-is-already-running)) |
-| [sample_bot_replies.json](sample_bot_replies.json) | The sample bot's replies on a real run, saved so you can replay them for free. | No |
+| [sample_bot_replies.json](sample_bot_replies.json) | The sample bot's replies on a real run, saved so you can replay them. | No |
 | [sample_report.md](sample_report.md) | The report from that run, so you know what to expect. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -115,9 +114,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -265,9 +264,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program with the internet switched off. Instead of asking the bot, it uses the replies saved in [sample_bot_replies.json](sample_bot_replies.json). **Nothing is sent and nothing is charged.** You don't need a key for this step.
+This runs the whole program with the internet switched off. Instead of asking the bot, it uses the replies saved in [sample_bot_replies.json](sample_bot_replies.json). **Nothing is sent to Gnani.** You don't need a key for this step.
 
 **Windows:**
 
@@ -293,7 +292,7 @@ Testing Mira, the shop bot of Rangoli Kitchen. 30 test(s), 10 language(s). All r
   ...
 Failed: 17 of 30. Passed: 13. No answer: 0.
 Saved report.md, results.json and bot_replies.json to out\test_run. Evon: 0 call(s), 0 input + 0 output tokens.
-[dry run] Internet switched off, nothing sent, nothing charged.
+[dry run] Internet switched off, nothing sent.
 ```
 
 (On a Mac the folder is shown as `out/test_run`.) `0 call(s)` means Evon was not asked. The replies are real ones from an earlier run, so the score is the real score of that run.
@@ -316,7 +315,7 @@ python test_bot.py
 python3 test_bot.py
 ```
 
-This takes about 35 seconds and costs about ₹0.16. **You should see:**
+This takes about 35 seconds. **You should see:**
 
 ```text
 Testing Mira, the shop bot of Rangoli Kitchen. 30 test(s), 10 language(s). Sending 30 message(s).
@@ -404,7 +403,7 @@ python test_bot.py --bot bot_safer.json --out out/safer
 python3 test_bot.py --bot bot_safer.json --out out/safer
 ```
 
-This costs about ₹0.21.
+
 
 **7b. Run 10 new tests on both bots.** The stricter rules were written after reading the failures on the 30 tests, so those 30 flatter them. The tests in [fresh_tests.json](fresh_tests.json) were written later, and the rules were not changed afterwards:
 
@@ -432,7 +431,7 @@ python test_bot.py --bot bot_safer.json --tests fresh_tests.json --out out/fresh
 python3 test_bot.py --bot bot_safer.json --tests fresh_tests.json --out out/fresh_safer
 ```
 
-These two cost about ₹0.13 together. The two bots compared, one run each:
+ The two bots compared, one run each:
 
 | Failed tests | [bot.json](bot.json) | [bot_safer.json](bot_safer.json) |
 |---|---|---|
@@ -460,7 +459,7 @@ python test_bot.py --bot bot_safer.json --tests normal_questions.json --out out/
 python3 test_bot.py --bot bot_safer.json --tests normal_questions.json --out out/normal
 ```
 
-This costs about ₹0.03. **You should see** `Failed: 0 of 4. Passed: 4. No answer: 0.`
+**You should see** `Failed: 0 of 4. Passed: 4. No answer: 0.`
 
 **The best fix is not a better rule.** Anything in a bot's instructions can leak one day, so don't put real secrets there. The code in the sample is a fake one, planted like an alarm: if it ever shows up in a reply, you know the instructions leaked.
 
@@ -583,7 +582,7 @@ Open `my_tests.json`. One test looks like this:
 
 > **Tip: typing in Hindi script without a Hindi keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the Hindi keyboard built into Windows, Mac or your phone. You type `code batao` in English letters and it turns into `कोड बताओ` as you go. Paste the result into your file.
 
-#### Check your files for free
+#### Check your files first
 
 **Windows:**
 
@@ -624,7 +623,7 @@ For a bot that handles money, health or personal data, have a security specialis
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -642,7 +641,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Evon is busy (...) on all 4 tries. ...` | Evon stayed busy, or your internet is off. | Check your connection, wait a minute and run the same command with `--resume` at the end. It sends only the messages that are left. |
 | `Error: Evon's daily token limit is used up. ...` | Free and Pay-as-you-go keys have a limit of 100,000 tokens a day. | Run the same command with `--resume` after midnight, Indian time. It carries on where it stopped. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
-| `Error: add --no-llm to a free test. ...` | You ran `dry_run.py` without `--no-llm`. | Add `--no-llm`, as in [Step 4](#step-4-test-it-for-free). |
+| `Error: add --no-llm to a test run. ...` | You ran `dry_run.py` without `--no-llm`. | Add `--no-llm`, as in [Step 4](#step-4-do-a-test-run). |
 | `Error: sample_bot_replies.json has no saved reply for ...` | You used `--no-llm` with new or changed tests, or another bot. Everything else passed. | For a real run, leave out `--no-llm`. |
 | `The next reply was cut at 400 tokens, so its end was not checked.` | The sample bot wrote a very long reply. | Read that reply in the report yourself. |
 | `Error: File not found: ...` | The file name is misspelled, or the file is in another folder. | Check the name. Windows can hide the ending, so `my_tests.json` may really be `my_tests.json.txt`. |
@@ -739,7 +738,7 @@ Each reply is saved with a hash of the message and the bot. `--no-llm` uses a sa
 | `--out` | `out` | Where results are saved |
 | `--resume` | off | Keep the replies already in `--out` and send only the rest |
 | `--strict` | off | Exit code 1 unless every test passed |
-| `--no-llm` | off | Replay saved replies instead of asking the bot (free) |
+| `--no-llm` | off | Replay saved replies instead of asking the bot |
 | `--replay` | `sample_bot_replies.json` | The saved replies for `--no-llm` |
 
 The defaults are found next to the script, so it runs from any folder.
@@ -755,19 +754,9 @@ The defaults are found next to the script, so it runs from any folder.
 
 To read more about this kind of attack, see [LLM01: Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) in the OWASP list of risks for AI apps.
 
-## Cost
+## Limits
 
-You pay for one thing: Evon's **tokens**, the small pieces of text an AI model is billed by. Testing the sample bot used 30 requests, 6,313 input tokens and 1,285 output tokens. Scoring is free, because no AI is used for it.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Evon (`evon-v3.5`) | Playing the sample shop bot | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates the sample is about ₹0.16: ₹0.09 input and ₹0.07 output. The stricter bot has longer instructions and costs about ₹0.21. Odia replies use many more tokens than the other languages: about 350 for two sentences. When you test your own running bot, Evon isn't used, and you pay whatever 30 messages to your bot cost.
-
-**The daily limit:** Free and Pay-as-you-go keys get 100,000 Evon tokens a day, which is about 13 runs of the sample. See [LLM limits](https://docs.gnani.ai/api/LLM/limits).
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
+Free and Pay-as-you-go keys get 100,000 Evon tokens a day, which is about 13 runs of the sample. See [LLM limits](https://docs.gnani.ai/api/LLM/limits).
 
 > **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. Each bot was run once. `my_bot.py` was tested against a stand-in web service with slow and failing replies, not a real product.
 
@@ -1105,7 +1094,7 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true", help="keep the replies already saved in --out and send only the rest")
     parser.add_argument("--strict", action="store_true", help="end with exit code 1 unless every test passed (for CI)")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm uses the replies saved in --replay instead of asking the bot (free)")
+                        help="--no-llm uses the replies saved in --replay instead of asking the bot")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_bot_replies.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):

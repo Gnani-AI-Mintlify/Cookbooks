@@ -1,4 +1,4 @@
-"""Test monitor_compliance.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test monitor_compliance.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py monitor_compliance.py make-call --out out/test_call.wav
     python dry_run.py monitor_compliance.py monitor --audio out/test_call.wav --no-browser --out out/test_monitor
@@ -13,7 +13,7 @@ matches that sentence, so every required disclosure is reported as missed. That 
 check the call file, the rules, the deadlines, the alerts and the output files.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters and seconds of audio a real run would bill.
+last line printed says how many characters and seconds of audio a real run would use.
 """
 
 from __future__ import annotations
@@ -167,7 +167,7 @@ def main() -> None:
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
         streamed = sum(r.get("stream_seconds", 0) for r in LOG)
         extra = f", {streamed:.1f} s of audio streamed to Prisma" if streamed else ""
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters{extra}")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters{extra}")
 
 
 if __name__ == "__main__":

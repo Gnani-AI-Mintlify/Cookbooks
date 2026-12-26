@@ -27,7 +27,7 @@ from pathlib import Path
 import test_fixes
 from test_fixes import load
 
-os.environ.pop("TIMBRE_DRY_RUN", None)  # test_fixes sets it, for its own free tests
+os.environ.pop("TIMBRE_DRY_RUN", None)  # test_fixes sets it, for its own test runs
 ROOT, DONE = test_fixes.ROOT, []
 
 

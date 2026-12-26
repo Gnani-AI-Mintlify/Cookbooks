@@ -145,7 +145,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -239,17 +239,17 @@ def render(phrases_path: Path, out: Path) -> None:
 
     client = TimbreClient()
     small = AudioConfig(sample_rate=22050)  # plenty for a small speaker, light on the Pi's SD card
-    index, billable = {"buttons": toy["buttons"], "clips": {}}, 0
+    index, char_count = {"buttons": toy["buttons"], "clips": {}}, 0
     for category, lines in toy["phrases"].items():
         for i, text in enumerate(lines):
             path = out / category / f"{i:02d}.wav"
             client.synthesize(text, voice=toy["voice"], model=MODEL, language=toy["language"],
                               audio_config=small, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             index["clips"].setdefault(category, []).append(f"{category}/{path.name}")
             print(f"  {category}/{path.name}  {text[:50]}")
     (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Rendered {sum(len(v) for v in index['clips'].values())} clips. Billable characters: {billable}")
+    print(f"Rendered {sum(len(v) for v in index['clips'].values())} clips. Characters: {char_count}")
     print(f"Copy the whole {out}/ folder to the Pi.")
 
 

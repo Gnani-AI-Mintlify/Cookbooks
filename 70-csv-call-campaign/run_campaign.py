@@ -78,7 +78,7 @@ def on_test_server() -> bool:
 
 
 def now() -> datetime:
-    pretend = os.getenv("CAMPAIGN_TEST_NOW", "")  # the free tester can move the clock, a real run can't
+    pretend = os.getenv("CAMPAIGN_TEST_NOW", "")  # the tester can move the clock, a real run can't
     return datetime.fromisoformat(pretend) if pretend and on_test_server() else datetime.now(IST)
 
 
@@ -322,7 +322,7 @@ def load_plan(contacts: Path, dnd_path: Path, settings_path: Path) -> dict:
 
 
 def refuse_sample_data(plan: dict) -> None:
-    """The sample files work with the free tester only."""
+    """The sample files work with the tester only."""
     if on_test_server():
         return
     if any(r["phone"].startswith("00000") for r in plan["call"]):

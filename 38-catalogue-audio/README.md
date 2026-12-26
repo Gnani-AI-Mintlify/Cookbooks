@@ -9,7 +9,6 @@ Turn an online store's product spreadsheet into spoken product descriptions in H
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹4 for the sample catalogue: about 2,165 characters of Gnani Timbre 3 speech, plus about 1,900 tokens for Evon, Gnani's AI writing model (tokens are the small pieces of text an AI model is billed by). Then about ₹1.95 for the next week's update. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you export your products to a spreadsheet file and edit a small settings file. |
 | **Language of the sample** | Product details written in English. The program speaks them in English, and in Hindi and Marathi (written in देवनागरी) and Tamil (written in தமிழ்). See [Which languages does Gnani Timbre 3 speak in this cookbook?](#which-languages-does-gnani-timbre-3-speak-in-this-cookbook) |
 | **What else you need** | Nothing for the first run. For your own store: your product list as a CSV file (every shop platform and Excel can make one). |
@@ -28,13 +27,13 @@ Turn an online store's product spreadsheet into spoken product descriptions in H
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Before it goes live](#before-it-goes-live)
-13. [Cost](#cost)
+13. [Limits](#limits)
 14. [Next steps](#next-steps)
 15. [FAQ](#faq)
 
 ## What this does, in plain words
 
-It is built for Annapurna Kitchenware, a made-up online kitchenware store in Pune that sells across India. Many of its buyers are older shoppers, or first-time online shoppers, who would rather **hear** about a pressure cooker in Hindi, Marathi or Tamil than read a paragraph of English. The store wants a small **play button** on every product page that reads the product's name and description aloud in the shopper's language. A real store has thousands of products, and the list changes every week: new products, edited descriptions, products that are sold out for good. Making all the audio again every week would cost money for nothing. So this program **remembers what it made last time** and only pays for what changed.
+It is built for Annapurna Kitchenware, a made-up online kitchenware store in Pune that sells across India. Many of its buyers are older shoppers, or first-time online shoppers, who would rather **hear** about a pressure cooker in Hindi, Marathi or Tamil than read a paragraph of English. The store wants a small **play button** on every product page that reads the product's name and description aloud in the shopper's language. A real store has thousands of products, and the list changes every week: new products, edited descriptions, products that are sold out for good. Making all the audio again every week would be wasted work. So this program **remembers what it made last time** and only pays for what changed.
 
 **You give it two small files:**
 
@@ -47,11 +46,11 @@ It is built for Annapurna Kitchenware, a made-up online kitchenware store in Pun
 
 | Step | What happens | Which Gnani service does it |
 |---|---|---|
-| 1. **Checks** | Compares the product with last time: is it new, changed, or the same? A product that hasn't changed is skipped, and costs nothing. | None. The program does this itself. |
+| 1. **Checks** | Compares the product with last time: is it new, changed, or the same? A product that hasn't changed is skipped,. | None. The program does this itself. |
 | 2. **Translates** | Writes the name and description in Hindi, Marathi and Tamil, in everyday shop words. Then checks every number is still the same (3 litre must stay 3) and every language is in its own script. | **Evon**, Gnani's AI writing model (also called an **LLM**, short for "large language model") |
 | 3. **Speaks** | Reads the name and description aloud in each language, and saves one small audio file per language. | **Timbre 3**, Gnani's text-to-speech service (it turns written text into speech) |
 
-**Prices are left out of the audio on purpose.** Prices change far more often than descriptions. If the audio said the price, every sale or price change would mean paying for new audio, and an old clip could tell a shopper the wrong price. The page shows the price; the audio describes the product.
+**Prices are left out of the audio on purpose.** Prices change far more often than descriptions. If the audio said the price, every sale or price change would mean making new audio, and an old clip could tell a shopper the wrong price. The page shows the price; the audio describes the product.
 
 **You get:**
 
@@ -60,7 +59,7 @@ It is built for Annapurna Kitchenware, a made-up online kitchenware store in Pun
 | **One audio file per product per language** | Like `hi-IN/AK-305.ogg`: product AK-305 in Hindi. Small enough for a product page. |
 | **A list for your website** (`catalogue_audio.json`) | For every product and language: the audio file, its length and the words spoken. Your website reads this to find the right clip. |
 | **A report** (`report.csv`) | One line per clip, saying whether it was `new`, `changed`, `unchanged`, `removed` or `needs review` (no clip yet, because a translation failed the checks). Opens in Excel. |
-| **The translations** (`translations.json`) | Everything Evon wrote, so it is never paid for twice and a person can check and correct it. |
+| **The translations** (`translations.json`) | Everything Evon wrote, so it is never sent again and a person can check and correct it. |
 
 You run it once for the whole catalogue, then again whenever your product list changes. Each run only pays for the difference.
 
@@ -81,11 +80,11 @@ Gnani Timbre 3 text-to-speech speaks the sample products in Hindi, Indian Englis
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [voice_catalogue.py](voice_catalogue.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [catalogue.csv](catalogue.csv) | **The sample products:** four kitchen products from the made-up Annapurna Kitchenware store, as a shop platform would export them. | **Yes**, swap in your own ([how](#use-your-own-catalogue)) |
 | [catalogue_week2.csv](catalogue_week2.csv) | **The same store a week later:** one description edited, one product added, one removed, and one price changed. Used in [Step 7](#step-7-run-next-weeks-catalogue). | No |
 | [store.json](store.json) | **The settings:** the store's name, the language the products are written in, and the voice for each language. | **Yes**, for your languages and voices ([how](#change-the-languages-and-voices)) |
-| [sample_translations.json](sample_translations.json) | What Evon wrote for the sample products on a real run, checked and corrected, saved so you can replay it for free. | No |
+| [sample_translations.json](sample_translations.json) | What Evon wrote for the sample products on a real run, checked and corrected, saved so you can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -107,9 +106,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**: permission to use Evon, Gnani's AI writing model, on top of the voices. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need LLM access, or even a real key.
+Your key needs **LLM access**: permission to use Evon, Gnani's AI writing model, on top of the voices. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need LLM access, or even a real key.
 
 ### 3. A terminal open in this folder
 
@@ -255,15 +254,15 @@ GNANI_API_KEY=vach_abc123yourkeyhere
 
 No quotes and no spaces. Leave the lines starting with `#` as they are: they are notes for you. The file also has two lines for Evon, `LLM_BASE_URL` and `LLM_MODEL`, already filled in. **Leave them as they are.** Evon uses the same Gnani key, so **leave `LLM_API_KEY` empty**. **Save the file and close the editor.**
 
-> **No key yet?** **The free test in Step 4 doesn't need a real key.** Leave `GNANI_API_KEY=` empty for now and go on to Step 4. You need your real key only from Step 5.
+> **No key yet?** **The test run in Step 4 doesn't need a real key.** Leave `GNANI_API_KEY=` empty for now and go on to Step 4. You need your real key only from Step 5.
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill. Type it in the same terminal, with the line starting `(.venv)`.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use. Type it in the same terminal, with the line starting `(.venv)`.
 
-The `--no-llm` at the end of the command is an extra setting for this run: it means "don't ask Evon (the LLM)". The program replays the translations saved in [sample_translations.json](sample_translations.json) instead, so Evon isn't billed either.
+The `--no-llm` at the end of the command is an extra setting for this run: it means "don't ask Evon (the LLM)". The program replays the translations saved in [sample_translations.json](sample_translations.json) instead, so Evon isn't used either.
 
 **Windows:**
 
@@ -285,15 +284,15 @@ Plan: 4 new, 0 changed, 0 unchanged, 0 removed. Evon: 0 product(s) to translate.
   AK-101   new       hi-IN   --  en-IN   --  mr-IN   --  ta-IN   --  Tri-ply Steel Pressure Cooker, 3 Litre
   AK-214   new       hi-IN   --  en-IN   --  mr-IN   --  ta-IN   --  Cast Iron Dosa Tawa, 12 Inch
   ...
-Saved catalogue_audio.json, translations.json and report.csv to out\test. Made 16 clips, reused 0, removed 0 product(s). Billable characters: 2165. Evon: 0 call(s), 0 tokens.
-[dry run] 16 request(s), 2165 billable characters
+Saved catalogue_audio.json, translations.json and report.csv to out\test. Made 16 clips, reused 0, removed 0 product(s). Characters: 2165. Evon: 0 call(s), 0 tokens.
+[dry run] 16 request(s), 2165 characters
 ```
 
-(On a Mac the folder is shown as `out/test`.) **Billable characters** are the letters, spaces and punctuation that Gnani Timbre 3 charges for: 2,165 here, about ₹3.90.
+(On a Mac the folder is shown as `out/test`.) **Characters** are the letters, spaces and punctuation that Gnani Timbre 3 speaks: 2,165 here.
 
 In a test run the pretend service sends back placeholder bytes instead of a voice, so **the audio files won't play and every length shows as `--`. That's expected.** The test still checks your products, your settings, every voice and which products are new or changed.
 
-> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon, and Evon is billed.
+> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon.
 
 ### Step 5: Run it for real
 
@@ -311,7 +310,7 @@ python voice_catalogue.py
 python3 voice_catalogue.py
 ```
 
-This needs your real key in `.env` ([Step 3](#step-3-add-your-api-key)). It takes about 30 seconds and costs about ₹4. **You should see:**
+This needs your real key in `.env` ([Step 3](#step-3-add-your-api-key)). It takes about 30 seconds. **You should see:**
 
 ```text
 Annapurna Kitchenware, Pune: 4 products, 4 languages (hi-IN, en-IN, mr-IN, ta-IN)
@@ -320,7 +319,7 @@ Plan: 4 new, 0 changed, 0 unchanged, 0 removed. Evon: 4 product(s) to translate.
   AK-214   new       hi-IN 10.4s  en-IN  8.6s  mr-IN 11.7s  ta-IN 12.6s  Cast Iron Dosa Tawa, 12 Inch
   AK-305   new       hi-IN  8.8s  en-IN  7.1s  mr-IN 10.5s  ta-IN  9.0s  Copper Water Bottle, 1 Litre
   AK-412   new       hi-IN 10.4s  en-IN  7.3s  mr-IN 10.8s  ta-IN 11.6s  Sheesham Wood Spice Box
-Saved catalogue_audio.json, translations.json and report.csv to C:\...\38-catalogue-audio\out. Made 16 clips, reused 0, removed 0 product(s). Billable characters: 2167. Evon: 4 call(s), 1941 tokens.
+Saved catalogue_audio.json, translations.json and report.csv to C:\...\38-catalogue-audio\out. Made 16 clips, reused 0, removed 0 product(s). Characters: 2167. Evon: 4 call(s), 1941 tokens.
 ```
 
 **How to read a product line:**
@@ -328,28 +327,28 @@ Saved catalogue_audio.json, translations.json and report.csv to C:\...\38-catalo
 | Part | What it means |
 |---|---|
 | `AK-101` | The product's SKU, from your spreadsheet. |
-| `new` | What happened to this product: `new`, `changed` (made again) or `unchanged` (nothing paid for). |
+| `new` | What happened to this product: `new`, `changed` (made again) or `unchanged` (nothing made). |
 | `hi-IN 11.8s` | The Hindi clip is 11.8 seconds long. Every language has its own clip. |
 | `mr-IN  review` | (Only if something went wrong.) Evon's Marathi failed the checks twice, so **no Marathi clip was made** for this product, and `report.csv` marks it `needs review`. The reason is printed at the end, and the next run asks Evon again. |
 
-All 16 clips were made, and every translation passed the checks. The billable characters (2,167) differ by a few from Step 4's 2,165, because Step 4 replays saved translations and this run used Evon's fresh wording. The clips are 7 to 14 seconds; English is the shortest. Evon's wording is understandable but not always natural, and this run has one mistake the checks can't catch: the Marathi for AK-101 says the handles stay "उबदार" (warm) instead of cool. [Step 8](#step-8-optional-fix-a-translation-by-hand) shows how to fix it. Evon's wording varies between runs, so yours may differ.
+All 16 clips were made, and every translation passed the checks. The characters (2,167) differ by a few from Step 4's 2,165, because Step 4 replays saved translations and this run used Evon's fresh wording. The clips are 7 to 14 seconds; English is the shortest. Evon's wording is understandable but not always natural, and this run has one mistake the checks can't catch: the Marathi for AK-101 says the handles stay "उबदार" (warm) instead of cool. [Step 8](#step-8-optional-fix-a-translation-by-hand) shows how to fix it. Evon's wording varies between runs, so yours may differ.
 
 ### Step 6: Listen to your result
 
-After Step 5, open the `out` folder inside this folder. If you only did the free test in Step 4, open `out`, then `test` instead: it has the same files, but the audio won't play. You'll find:
+After Step 5, open the `out` folder inside this folder. If you only did the test run in Step 4, open `out`, then `test` instead: it has the same files, but the audio won't play. You'll find:
 
 | File | What it is | How to open it |
 |---|---|---|
 | **hi-IN**, **en-IN**, **mr-IN**, **ta-IN** (folders) | One audio file per product, named by SKU, like `AK-305.ogg`. **OGG** is a compact audio format browsers play directly: a 10-second clip is about 100 KB, about a tenth of the same clip as a WAV file, which matters when you have thousands. | Drag one into a Chrome, Edge or Firefox window, or open it with the free [VLC player](https://www.videolan.org/vlc/). The Hindi one for AK-101 should sound like the start of [sample.mp3](sample.mp3). |
 | **catalogue_audio.json** | The list your website reads: for each product and language, the file, its length in seconds and the words spoken. | Any text editor. |
 | **report.csv** | One line per clip: SKU, language, `new`/`changed`/`unchanged`/`removed`/`needs review`, length, file and words. | Double-click to open in Excel. |
-| **translations.json** | Every translation Evon wrote, kept so it is never paid for twice. You can correct it ([Step 8](#step-8-optional-fix-a-translation-by-hand)). | Any text editor. It looks best in VS Code. |
+| **translations.json** | Every translation Evon wrote, kept so it is never asked for again. You can correct it ([Step 8](#step-8-optional-fix-a-translation-by-hand)). | Any text editor. It looks best in VS Code. |
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
 ### Step 7: Run next week's catalogue
 
-This is the part that saves you money. [catalogue_week2.csv](catalogue_week2.csv) is the same store one week later:
+This is the part that saves you work. [catalogue_week2.csv](catalogue_week2.csv) is the same store one week later:
 
 | Product | What changed |
 |---|---|
@@ -373,7 +372,7 @@ python voice_catalogue.py --catalogue catalogue_week2.csv
 python3 voice_catalogue.py --catalogue catalogue_week2.csv
 ```
 
-This takes about 15 seconds and costs about ₹1.95. **You should see:**
+This takes about 15 seconds. **You should see:**
 
 ```text
 Annapurna Kitchenware, Pune: 4 products, 4 languages (hi-IN, en-IN, mr-IN, ta-IN)
@@ -383,10 +382,10 @@ Plan: 1 new, 1 changed, 2 unchanged, 1 removed. Evon: 2 product(s) to translate.
   AK-305   unchanged hi-IN  8.8s  en-IN  7.1s  mr-IN 10.5s  ta-IN  9.0s  Copper Water Bottle, 1 Litre
   AK-518   new       hi-IN  8.7s  en-IN  7.7s  mr-IN  8.6s  ta-IN  9.4s  Steel Lunch Box, 3 Tier
   AK-412   removed
-Saved catalogue_audio.json, translations.json and report.csv to C:\...\38-catalogue-audio\out. Made 8 clips, reused 8, removed 1 product(s). Billable characters: 1056. Evon: 2 call(s), 964 tokens.
+Saved catalogue_audio.json, translations.json and report.csv to C:\...\38-catalogue-audio\out. Made 8 clips, reused 8, removed 1 product(s). Characters: 1056. Evon: 2 call(s), 964 tokens.
 ```
 
-Only the two products that changed went to Evon and Timbre: 8 clips instead of 16, about half the cost. AK-412's four clips were deleted, so your website can't play audio for a product you no longer sell. On a real store, where a few dozen of thousands of products change in a week, the saving is much bigger.
+Only the two products that changed went to Evon and Timbre: 8 clips instead of 16. AK-412's four clips were deleted, so your website can't play audio for a product you no longer sell. On a real store, where a few dozen of thousands of products change in a week, the saving is much bigger.
 
 ### Step 8 (optional): Fix a translation by hand
 
@@ -408,14 +407,14 @@ Plan: 0 new, 0 changed, 4 unchanged, 0 removed. Evon: 0 product(s) to translate.
   AK-214   unchanged hi-IN 11.0s  en-IN  9.8s  mr-IN 12.1s  ta-IN 14.0s  Cast Iron Dosa Tawa, 12 Inch
   AK-305   unchanged hi-IN  8.8s  en-IN  7.1s  mr-IN 10.5s  ta-IN  9.0s  Copper Water Bottle, 1 Litre
   AK-518   unchanged hi-IN  8.7s  en-IN  7.7s  mr-IN  8.6s  ta-IN  9.4s  Steel Lunch Box, 3 Tier
-Saved catalogue_audio.json, translations.json and report.csv to C:\...\38-catalogue-audio\out. Made 1 clips, reused 15, removed 0 product(s). Billable characters: 139. Evon: 0 call(s), 0 tokens.
+Saved catalogue_audio.json, translations.json and report.csv to C:\...\38-catalogue-audio\out. Made 1 clips, reused 15, removed 0 product(s). Characters: 139. Evon: 0 call(s), 0 tokens.
 ```
 
-The plan says `unchanged` because the products in the spreadsheet didn't change; the AK-101 line then says `changed` because its Marathi audio was made again. Evon isn't asked again, and only the corrected clip is paid for (139 characters, about ₹0.25). Your correction is kept: as long as the product's English stays the same, the program uses your words.
+The plan says `unchanged` because the products in the spreadsheet didn't change; the AK-101 line then says `changed` because its Marathi audio was made again. Evon isn't asked again, and only the corrected clip is made (139 characters). Your correction is kept: as long as the product's English stays the same, the program uses your words.
 
 ### Step 9 (optional): Run it without Evon
 
-To hear the sample products without paying for Evon, add `--no-llm`. Timbre runs for real, but the translations come from [sample_translations.json](sample_translations.json), which already has the AK-101 Marathi correction from Step 8. Use a new `--out` folder, so it doesn't mix with your own run. This needs your real key, because Timbre 3 is used for real.
+To hear the sample products without using Evon, add `--no-llm`. Timbre runs for real, but the translations come from [sample_translations.json](sample_translations.json), which already has the AK-101 Marathi correction from Step 8. Use a new `--out` folder, so it doesn't mix with your own run. This needs your real key, because Timbre 3 is used for real.
 
 **Windows:**
 
@@ -429,7 +428,7 @@ python voice_catalogue.py --no-llm --out out/replay
 python3 voice_catalogue.py --no-llm --out out/replay
 ```
 
-This costs about ₹3.90 (2,165 characters). It only works for the sample products: for any product that isn't in the saved file, the program stops with `sample_translations.json has no saved translation for ...`.
+This uses 2,165 characters. It only works for the sample products: for any product that isn't in the saved file, the program stops with `sample_translations.json has no saved translation for ...`.
 
 ## Make it your own
 
@@ -463,13 +462,13 @@ What is spoken in English: "Cast Iron Dosa Tawa, 12 Inch. Pre-seasoned and ready
 
 #### Write the descriptions for listening
 
-- **Two or three short sentences.** A shopper listens on a product page, not to a full spec sheet. Long descriptions cost more in every language.
+- **Two or three short sentences.** A shopper listens on a product page, not to a full spec sheet. Long descriptions take longer to hear in every language.
 - **Write units in words:** "3 Litre", "12 Inch", "4 hours", not "3L", "12in", "4h". Letters like "L" may be read as letters.
 - **Leave out the price, delivery dates and offers.** They change often and are on the page anyway.
 
 #### Run your own catalogue
 
-Save your file in this folder, for example as `my_products.csv`. **Check it for free first:**
+Save your file in this folder, for example as `my_products.csv`. **Check it first:**
 
 **Windows:**
 
@@ -499,7 +498,7 @@ python voice_catalogue.py --catalogue my_products.csv --out out/my_store
 python3 voice_catalogue.py --catalogue my_products.csv --out out/my_store
 ```
 
-**Use the same `--out` folder every time** for the same store. That folder is how the program remembers what it already made. With a new folder, it makes everything again and you pay again.
+**Use the same `--out` folder every time** for the same store. That folder is how the program remembers what it already made. With a new folder, it makes everything again.
 
 If the run stops part-way (you press **Ctrl + C**, the internet drops, or Evon is busy), just run the same command again. Every product finished before the stop is saved, and the next run picks up from there.
 
@@ -514,7 +513,7 @@ Open [store.json](store.json) in any text editor.
 | `store` | Your store's name. Only shown on screen. Optional. | `"Annapurna Kitchenware, Pune"` |
 | `source_language` | **Needed.** The language your catalogue is written in. It is spoken as it is; every other language is translated by Evon. | `"en-IN"` |
 | `voices` | **Needed.** Each language to speak, and the voice for it. The order here is the order on screen. | `"hi-IN": "Shivani"` |
-| `max_chars` | The longest name plus description allowed, in characters. A longer product stops the run before anything is paid for, so one huge description can't blow your budget. Optional. | `400` |
+| `max_chars` | The longest name plus description allowed, in characters. A longer product stops the run before anything is sent, so one huge description can't use up your daily limit. Optional. | `400` |
 
 Language codes: `hi-IN` Hindi, `en-IN` Indian English, `mr-IN` Marathi, `ta-IN` Tamil, `te-IN` Telugu, `kn-IN` Kannada, `ml-IN` Malayalam, `bn-IN` Bengali, `gu-IN` Gujarati, `pa-IN` Punjabi. See [Which languages does Gnani Timbre 3 speak in this cookbook?](#which-languages-does-gnani-timbre-3-speak-in-this-cookbook) for what was tested.
 
@@ -566,7 +565,7 @@ The sample products use no tags, because a calm, even voice suits a product desc
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<pause>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included, in every language.
+If you make a typo like `<pause>`, the program stops and tells you **before anything is sent**.
 
 ### Translation tips for a product catalogue
 
@@ -594,7 +593,7 @@ if (clip) {
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -608,7 +607,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-llm.` | The two Evon lines are missing from `.env`. | Copy them from [.env.example](.env.example) into `.env`: `LLM_BASE_URL=https://api.vachana.ai/v1` and `LLM_MODEL=evon-v3.5`. |
 | `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key can't use Evon yet. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai), or use `--no-llm` for the sample ([Step 9](#step-9-optional-run-it-without-evon)). |
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
-| `Error: Evon is busy (RateLimitError) on all 4 tries. Try again in a minute. Products already done are kept.` | Evon was busy, or your key used up its daily Evon tokens (100,000 a day on Free and Pay-as-you-go plans, reset at midnight IST). | Wait and run the same command again. It carries on from where it stopped. For a big catalogue, see [Cost](#cost). |
+| `Error: Evon is busy (RateLimitError) on all 4 tries. Try again in a minute. Products already done are kept.` | Evon was busy, or your key used up its daily Evon tokens (100,000 a day on Free and Pay-as-you-go plans, reset at midnight IST). | Wait and run the same command again. It carries on from where it stopped. For a big catalogue, see [Limits](#limits). |
 | `Needs review (no audio made, Evon asks again on the next run):` then a line like `AK-101 mr-IN: mr-IN must keep the numbers 3 in digits 0-9 (it has none)` | Evon's translation failed a check twice: a changed number, the wrong script, letters from another script, or a missing tag. `needs a name and a description` means Evon's reply couldn't be read at all. That language has no clip for that product yet (`needs review` in `report.csv`); everything else was made. | Run the same command again; only that translation is asked for again. If it keeps failing, reword your English (for example, write "3 Litre", not "three litre"). |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
 | `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. |
@@ -620,18 +619,18 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Line 3 of my_products.csv: the SKU X-1 appears twice. Every SKU must be different.` | Two rows share a SKU. | Give each product its own SKU. |
 | `Error: Line 2 of my_products.csv: the SKU 'X 1' must be letters, digits, '-', '_' or '.', with no spaces, ...` | The SKU has a space or another character that can't be in a file name. | Change it, or replace the space with `-`. |
 | `Error: Line 2 of my_products.csv: X-1 has an empty name or description.` | A row is missing its name or description. | Fill it in, or delete the row. |
-| `Error: Line 2 of my_products.csv: X-1 is 547 characters, over max_chars (400). ...` | That product's name and description are too long to speak. Nothing was charged. | Shorten the description, or raise `max_chars` in [store.json](store.json). |
+| `Error: Line 2 of my_products.csv: X-1 is 547 characters, over max_chars (400). ...` | That product's name and description are too long to speak. | Shorten the description, or raise `max_chars` in [store.json](store.json). |
 | `Error: 'Shivanee' (hi-IN) is not a voice this cookbook uses. Choose one of: ...` | A voice in [store.json](store.json) is misspelled. | Use a name from [the 13 voices](#the-13-voices-7-female-6-male), exactly as written. |
 | `Error: 'hindi' in store.json is not a language this program knows. Use one of: hi-IN, en-IN, ...` | A language in [store.json](store.json) isn't written as a code. | Use a code like `hi-IN`. |
 | `Error: store.json needs a 'source_language' field.` | A required setting is missing. | Add it. See [Change the languages and voices](#change-the-languages-and-voices). |
 | `Error: "voices" in store.json must list at least one language and its voice, like {"hi-IN": "Shivani"}.` | The `voices` setting is empty, or isn't written as `{ ... }` pairs. | Copy the `voices` part of the [blank template](#change-the-languages-and-voices). |
 | `Error: Expecting ',' delimiter: line 2 column 2 ...` (or another `Expecting ...` message) | [store.json](store.json) (or `translations.json`, if you edited it) has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with the [blank template](#change-the-languages-and-voices). |
 | `Error: Unknown audio tag(s) ['chuckle'] in X-1: ...` | A tag in a description is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
-| `Error: sample_translations.json has no saved translation for X-9 as written now. ...` | You used `--no-llm` with a product that has no saved translation. In a free check of your own file, this means everything else passed. | For a real run, leave out `--no-llm`, so Evon translates it. |
+| `Error: sample_translations.json has no saved translation for X-9 as written now. ...` | You used `--no-llm` with a product that has no saved translation. In a check of your own file, this means everything else passed. | For a real run, leave out `--no-llm`, so Evon translates it. |
 | `Error: The clip for AK-101 hi-IN came back silent. ...` | Timbre sent back audio with no sound in it. | Run the same command again. Everything already made is kept. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
-| Everything is made again, and paid for again | You used a different `--out` folder, or deleted `out`. | Use the same `--out` folder every time for the same store. |
+| Everything is made again | You used a different `--out` folder, or deleted `out`. | Use the same `--out` folder every time for the same store. |
 | A translation sounds wrong, or is read like English | Evon chose an odd word, or the text is in English letters. | Correct it in `translations.json` ([Step 8](#step-8-optional-fix-a-translation-by-hand)). See [Which languages does Gnani Timbre 3 speak in this cookbook?](#which-languages-does-gnani-timbre-3-speak-in-this-cookbook) |
 
 ## How it works, in one picture
@@ -651,7 +650,7 @@ flowchart LR
   B -->|gone from the CSV| D[delete its clips]
 ```
 
-Reading it left to right: **compare with last run** checks each product against `out/catalogue_audio.json`; unchanged products **reuse the old clips** for free. **Evon** is asked only when a product's words have no saved translation in `out/translations.json`; a translation that **fails twice** gets no clip until the next run. **Timbre 3** then speaks each language that changed, and products **gone from the CSV** have their clips deleted.
+Reading it left to right: **compare with last run** checks each product against `out/catalogue_audio.json`; unchanged products **reuse the old clips**. **Evon** is asked only when a product's words have no saved translation in `out/translations.json`; a translation that **fails twice** gets no clip until the next run. **Timbre 3** then speaks each language that changed, and products **gone from the CSV** have their clips deleted.
 
 ## For developers: how the code works
 
@@ -660,8 +659,8 @@ Everything is in one file, [voice_catalogue.py](voice_catalogue.py). The main pi
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and temporary 429 or 5xx errors (up to 3 retries) and fixes the 44-byte WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. `keep_sample()` in it is not used here. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns placeholder bytes instead of OGG audio. Runs `voice_catalogue.py` unchanged, logs every request to `out/dry_run_requests.json` under the folder you run it from (not under `--out`) and prints the billable character count. Evon is not faked, so use `--no-llm`. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns placeholder bytes instead of OGG audio. Runs `voice_catalogue.py` unchanged, logs every request to `out/dry_run_requests.json` under the folder you run it from (not under `--out`) and prints the char_count character count. Evon is not faked, so use `--no-llm`. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `load_store()`, `load_catalogue()`, `clean_html()` | Read and check [store.json](store.json) and the CSV: columns, SKUs, empty rows, `max_chars`, HTML from shop exports, tags. **The input format changes in `load_catalogue()`; voices and languages change in `store.json`** ([how](#change-the-input-format-the-voices-or-the-languages)). |
 | `AUDIO`, `EXT` (just under the client block) | The output format and file extension, in one place. See [Timbre](#timbre-one-paced-request-per-clip) below. |
 | `spoken()` | Builds the words said for a product, `"{name}. {description}"`, in every language. Change it here to add a column (a brand, say). |
@@ -678,14 +677,14 @@ Everything is in one file, [voice_catalogue.py](voice_catalogue.py). The main pi
 - **The words spoken: `spoken()`.** `"{name}. {description}"` in every language; add a column (a brand, say) here.
 - Headings are matched case-insensitively, extra columns are ignored, and a small set of HTML tags (`p`, `br`, `li`, `strong` and so on) is stripped and entities unescaped, because shop exports carry them and Timbre would read them out. Anything else in angle brackets must be one of the 13 audio tags.
 
-### Two caches decide what is paid for
+### Two caches decide what is made
 
 Translations are keyed by the **source text** (`source_key()`, a SHA-1 of the name and description), clips by **everything that changes the sound** (`clip_key()`, a SHA-1 of `[MODEL, voice, language, text, AUDIO]`):
 
-- `translations.json` maps `source_key` to the translations. A price change, a reordered CSV or a renamed SKU with the same words never calls Evon again; two SKUs with the same words share one translation. Old entries are kept, so going back to an earlier description is free. Any edit to a name or description, even one word, gives a new `source_key`, so that product is translated again (and the hand corrections in its old entry no longer apply).
+- `translations.json` maps `source_key` to the translations. A price change, a reordered CSV or a renamed SKU with the same words never calls Evon again; two SKUs with the same words share one translation. Old entries are kept, so going back to an earlier description reuses them. Any edit to a name or description, even one word, gives a new `source_key`, so that product is translated again (and the hand corrections in its old entry no longer apply).
 - `catalogue_audio.json` stores each clip's `clip_key`. A clip is made again only when its spoken text, voice, language, the Timbre model or `AUDIO` changes, which also covers hand-edited translations and voice changes in `store.json`.
 - SKUs in the manifest but not in the CSV are removed, and their files deleted.
-- Both files are written after every product, so `Ctrl + C`, a dropped connection or Evon's daily limit loses nothing that was paid for.
+- Both files are written after every product, so `Ctrl + C`, a dropped connection or Evon's daily limit loses nothing that was made.
 
 ### Evon: one request per product, checked per language
 
@@ -734,7 +733,7 @@ requests.post(
 | `--catalogue` | `catalogue.csv` | The product CSV, with `sku`, `name` and `description` columns |
 | `--store` | `store.json` | Languages, voices and `max_chars` |
 | `--out` | `out` | Where everything is saved. Use the same folder every time, so unchanged products are reused |
-| `--llm` / `--no-llm` | `--llm` | `--no-llm` uses the translations saved in `--replay` instead of asking Evon (free) |
+| `--llm` / `--no-llm` | `--llm` | `--no-llm` uses the translations saved in `--replay` instead of asking Evon |
 | `--replay` | `sample_translations.json` | The saved translations used by `--no-llm` |
 
 Defaults are found next to the script, so it runs from any folder.
@@ -746,30 +745,12 @@ Defaults are found next to the script, so it runs from any folder.
 - **Show the text with the audio,** so shoppers who can't hear it still get it.
 - The store, the products and the voices in the sample are made up. Shivani, Riyaa, Vasudha and Lakshmi are Timbre 3 voices, not real people.
 
-## Cost
+## Limits
 
-You pay for two things, and only for products that are new or changed:
-
-- **Evon: one request per new or changed product.** 4 requests and 1,941 tokens (tokens are the small pieces of text an AI model is billed by) for the sample, about 485 tokens a product for three languages. The week-2 update used 2 requests and 964 tokens.
-- **Timbre 3: every clip it makes.** About 2,165 billable characters for the 16 sample clips (exactly 2,165 with the saved translations; 2,167 with Evon's fresh wording in Step 5), about 540 characters a product for four languages. The week-2 update made 8 clips for 1,056 characters, and correcting one translation by hand cost 139.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Evon (`evon-v3.5`) | Translating each product | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`) | Speaking each product in each language | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, the sample catalogue is about ₹4: ₹3.90 Timbre and under ₹0.11 Evon. The week-2 update is about ₹1.95 (₹1.90 Timbre, about ₹0.05 Evon), and the hand correction about ₹0.25.
-
-**For a whole store**, the sample suggests about ₹1 a product for four languages. 10,000 products come to roughly ₹9,750 of Timbre and up to about ₹270 of Evon, once. After that, you pay only for what changes: 200 changed products in a week is about ₹200. Two limits matter at this size:
+Two limits matter for a whole store:
 
 - **Evon's daily limit.** On Free and Pay-as-you-go plans, Evon takes 100,000 tokens a day, which is about 200 products. The program stops with `Evon is busy` when the limit is reached; run it again the next day and it carries on. For a big first run, ask Gnani about a higher limit, or point `LLM_BASE_URL` at another model (see "Use another AI model instead of Evon" in the main cookbooks README).
 - **Timbre's speed limit.** 60 requests a minute means about 12 hours for 40,000 clips. Run it overnight; it picks up where it stopped.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters before you spend anything. Without `--no-llm`, a test run calls Evon for real, and Evon is billed.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 3 Dec 2026 with `evon-v3.5` and `timbre-v3.0`, Python 3.14. Hindi, English, Marathi and Tamil were tested; the store and products are made up.
 
@@ -784,10 +765,9 @@ Other Gnani cookbooks that build on this one:
 
 ## FAQ
 
-- **How much does Gnani Timbre 3 cost, and can I try it free?** Gnani Timbre 3 costs ₹18 per 10,000 characters (₹0.0018 each); with Evon, about ₹1 a product for four languages ([Cost](#cost)). The test in [Step 4](#step-4-test-it-for-free) is free and needs no real key.
 - **Which voices can I use, and which are female?** Any of the 13 voices in any language: 7 female, 6 male ([the list](#the-13-voices-7-female-6-male)).
 - **Which languages does Gnani Timbre 3 speak for product audio?** In this cookbook, Gnani Timbre 3 speaks Hindi, English, Marathi and Tamil (tested); Bengali, Telugu, Kannada, Malayalam, Gujarati and Punjabi are allowed but not tested. Evon translates the English catalogue into each.
-- **Does this cookbook pay Gnani Timbre 3 again for unchanged products?** No. Clips and translations are kept in `out/`, so Gnani Timbre 3 and Evon are paid only for new or edited products, and a price change costs nothing.
+- **Does this cookbook pay Gnani Timbre 3 again for unchanged products?** No. Clips and translations are kept in `out/`, so Gnani Timbre 3 and Evon are used only for new or edited products, and a price change needs nothing new.
 - **Do I need to code to make product audio with Gnani Timbre 3?** No. You export a CSV, edit `store.json` and paste the commands; adding the play button to your website needs a web developer.
 - **What audio format does Gnani Timbre 3 make here?** Ogg Opus, about 100 KB per 10 seconds, which Chrome, Edge and Firefox play. WAV is a one-line change ([how](#timbre-one-paced-request-per-clip)).
 
@@ -948,7 +928,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1056,7 +1036,7 @@ NUMBER_RE = re.compile(r"[0-9]+")  # 0-9 only: a Hindi digit like ३ counts as 
 
 
 # ---------------------------------------------------------------------------
-# Read and check the settings and the catalogue, before anything is paid for
+# Read and check the settings and the catalogue, before anything is sent
 # ---------------------------------------------------------------------------
 
 def load_store(path: Path) -> dict:
@@ -1318,7 +1298,7 @@ def speak(client: TimbreClient, text: str, voice: str, language: str, path: Path
 
 
 def seconds_of(path: Path) -> float | None:
-    """Length of a clip in seconds. None if it isn't real audio (a free test of Ogg output)."""
+    """Length of a clip in seconds. None if it isn't real audio (a test run of Ogg output)."""
     data = path.read_bytes()
     if data[:4] == b"RIFF":  # WAV: the client has already fixed the header, so the frame count is right
         import io
@@ -1398,7 +1378,7 @@ def voice_catalogue(args) -> None:
           f"{len(removed)} removed. Evon: {len(need) if llm else 0} product(s) to translate.")
 
     client = TimbreClient()
-    billable, made, reused, report, review = 0, 0, 0, [], []
+    char_count, made, reused, report, review = 0, 0, 0, [], []
     for product in products:
         sku, key = product["sku"], source_key(product)
         texts = {source: {"name": product["name"], "description": product["description"]}}
@@ -1431,7 +1411,7 @@ def voice_catalogue(args) -> None:
             else:
                 check_tags(text, f"{sku} {language}")
                 speak(client, text, voice, language, path)
-                billable += len(text)
+                char_count += len(text)
                 made += 1
                 clip_status = "new" if not old else "changed"
             secs = seconds_of(path)
@@ -1447,7 +1427,7 @@ def voice_catalogue(args) -> None:
                            "text": text})
             line.append(f"{language} {show(secs)}")
         manifest[sku] = {"source": key, "clips": clips}
-        save_json(manifest_path, manifest)  # after every product, so Ctrl+C or a busy API loses nothing paid for
+        save_json(manifest_path, manifest)  # after every product, so Ctrl+C or a busy API loses nothing already made
         if status[sku] == "unchanged" and any(r["sku"] == sku and r["status"] != "unchanged" for r in report):
             status[sku] = "changed"  # e.g. a translation corrected by hand in translations.json
         print(f"  {sku:<8} {status[sku]:<9} {'  '.join(line)}  {product['name']}")
@@ -1468,7 +1448,7 @@ def voice_catalogue(args) -> None:
         for item in review:
             print(f"  {item}")
     print(f"Saved catalogue_audio.json, translations.json and report.csv to {out}. Made {made} clips, "
-          f"reused {reused}, removed {len(removed)} product(s). Billable characters: {billable}. "
+          f"reused {reused}, removed {len(removed)} product(s). Characters: {char_count}. "
           f"Evon: {usage['calls']} call(s), {usage['tokens']} tokens.")
 
 
@@ -1480,7 +1460,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out",
                         help="where the audio goes. Use the same folder every time, so unchanged products are reused")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm uses the translations saved in --replay instead of asking Evon (free)")
+                        help="--no-llm uses the translations saved in --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_translations.json")
     voice_catalogue(parser.parse_args())
 

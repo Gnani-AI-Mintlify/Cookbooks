@@ -9,7 +9,6 @@ Turn a written two-host podcast script into a finished episode, ready to publish
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹1.52 to run the sample (828 characters plus about 490 Evon tokens) |
 | **Difficulty** | Beginner to make the episode, no coding needed. Putting it on a podcast feed needs a little web know-how. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Nothing extra to make the episode. To publish it, somewhere to put the MP3 online and a podcast feed (your own website, or a podcast host). |
@@ -28,8 +27,7 @@ Turn a written two-host podcast script into a finished episode, ready to publish
 10. [If something goes wrong](#if-something-goes-wrong)
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -57,7 +55,7 @@ Turn a written two-host podcast script into a finished episode, ready to publish
 | **Show notes** | A summary and a description, ready to paste on your episode page. |
 | **A chapters file and a feed entry** | The extra files a podcast feed needs ([how to use them](#add-the-episode-to-your-feed)). |
 
-The intro and outro are the same every week, so their audio is made once, saved, and **reused for free** in every later episode.
+The intro and outro are the same every week, so their audio is made once, saved, and **reused** in every later episode.
 
 **A few words you'll see in this guide:**
 
@@ -92,10 +90,10 @@ The intro and outro are the same every week, so their audio is made once, saved,
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [produce_episode.py](produce_episode.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [episode_07.txt](episode_07.txt) | **This week's script:** the title, episode number, chapters and the hosts' lines. A short Hindi episode about Darjeeling's toy train. | Yes, for each new episode ([how](#write-your-own-episode)) |
 | [show.json](show.json) | **The show file:** show name, host voices, intro, outro and web addresses. | Once, to set up your own show ([how](#set-up-your-own-show)) |
-| [sample_notes.json](sample_notes.json) | **Ready-made show notes** for episode 7. Used for the free test, or to run without Evon. | No ([how to use it](#skip-evon-and-write-the-notes-yourself)) |
+| [sample_notes.json](sample_notes.json) | **Ready-made show notes** for episode 7. Used for the test run, or to run without Evon. | No ([how to use it](#skip-evon-and-write-the-notes-yourself)) |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the finished episode sounds like, so you know what to expect. | No |
@@ -117,7 +115,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and Evon, and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key works for Evon**, as long as your account has Evon access.
+This is a password that lets the program use Gnani's voices and Evon, through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key works for Evon**, as long as your account has Evon access.
 
 ### 3. A terminal open in this folder
 
@@ -269,11 +267,11 @@ No quotes and no spaces. **Leave the `LLM_BASE_URL` and `LLM_MODEL` lines as the
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It uses the ready-made notes in [sample_notes.json](sample_notes.json), so Evon isn't asked either. It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It uses the ready-made notes in [sample_notes.json](sample_notes.json), so Evon isn't asked either. It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -299,11 +297,11 @@ python3 dry_run.py produce_episode.py --notes sample_notes.json --out out/test_e
     68.8s KABIR    5.8s  अगले हफ़्ते फिर मिलेंगे, एक नए स्टेशन पर  (73 characters)
   Measuring loudness of 77 s of audio...
   Loudness -33.9 -> -16.1 LUFS (target -16), 31720 samples softened at the -1 dBFS ceiling
-Saved episode_07.mp3 (01:17, 5 chapters), episode_07.chapters.json, show_notes.md and rss_item.xml to out\test_episode. Billable characters: 828
-[dry run] 12 request(s), 828 billable characters
+Saved episode_07.mp3 (01:17, 5 chapters), episode_07.chapters.json, show_notes.md and rss_item.xml to out\test_episode. Characters: 828
+[dry run] 12 request(s), 828 characters
 ```
 
-The files in `out/test_episode` are just beeps, because nothing was really sent. That's expected. The "Measuring loudness" step takes a few seconds, so **wait for the `Saved` line**. If you run the free test a second time, the intro and outro lines say `(reused, 0 characters)` and the count is lower: the test's beeps were saved and reused, just like a real intro would be.
+The files in `out/test_episode` are just beeps, because nothing was really sent. That's expected. The "Measuring loudness" step takes a few seconds, so **wait for the `Saved` line**. If you run the test run a second time, the intro and outro lines say `(reused, 0 characters)` and the count is lower: the test's beeps were saved and reused, just like a real intro would be.
 
 ### Step 5: Run it for real
 
@@ -321,7 +319,7 @@ python produce_episode.py
 python3 produce_episode.py
 ```
 
-This takes about a minute and costs about ₹1.52. First Evon writes the show notes (the `notes` line), then each line is spoken, then the loudness is measured. **You should see:**
+This takes about a minute. First Evon writes the show notes (the `notes` line), then each line is spoken, then the loudness is measured. **You should see:**
 
 ```text
   notes   दार्जिलिंग की टॉय ट्रेन 1881 से चल रही है, 2 फुट की पटरी पर पहाड़ों को
@@ -337,7 +335,7 @@ This takes about a minute and costs about ₹1.52. First Evon writes the show no
   Measuring loudness of 72 s of audio...
   Loudness -21.9 -> -16.0 LUFS (target -16), 12934 samples softened at the -1 dBFS ceiling
   Evon: 1 call(s), 487 tokens
-Saved episode_07.mp3 (01:12, 5 chapters), episode_07.chapters.json, show_notes.md and rss_item.xml to out/episode_07. Billable characters: 828
+Saved episode_07.mp3 (01:12, 5 chapters), episode_07.chapters.json, show_notes.md and rss_item.xml to out/episode_07. Characters: 828
 ```
 
 **How to read each line:**
@@ -348,7 +346,7 @@ Saved episode_07.mp3 (01:12, 5 chapters), episode_07.chapters.json, show_notes.m
 | Speaker | `KABIR` | Which host speaks |
 | Length | `4.8s` | How long the line lasts |
 | Text | `मैं हूँ कबीर...` | The start of what is said |
-| Cost | `(61 characters)` | How many characters were billed for this line |
+| Characters | `(61 characters)` | How many characters were used for this line |
 | `--` lines | `-- दो फ़ुट की पटरी` | Chapter titles. They are **never spoken**. |
 
 ### Step 6: Listen to your result
@@ -386,9 +384,9 @@ python3 produce_episode.py --script episode_08.txt --out out/episode_08
 
 > **Always give each episode its own `--out` folder.** The program reuses the `notes.json` it finds in that folder, so running a new script into an old episode's folder would reuse the old episode's show notes.
 
-This time the intro and outro lines say `(reused, 0 characters)`. Their audio was saved in `out/show_clips/` the first time, so **you only pay for the new episode**. The output files are named after the script file (`episode_08.mp3` and so on).
+This time the intro and outro lines say `(reused, 0 characters)`. Their audio was saved in `out/show_clips/` the first time, so **only the new episode is made**. The output files are named after the script file (`episode_08.mp3` and so on).
 
-To test the new script for free first, put `dry_run.py` before `produce_episode.py`, the same way as in [Step 4](#step-4-test-it-for-free). The free test can't ask Evon, so it borrows the sample notes (they'll be about episode 7, which is fine for a test):
+To test the new script first, put `dry_run.py` before `produce_episode.py`, the same way as in [Step 4](#step-4-do-a-test-run). The test run can't ask Evon, so it borrows the sample notes (they'll be about episode 7, which is fine for a test):
 
 **Windows:**
 
@@ -450,7 +448,7 @@ KABIR: <sigh> सोचो, करीब एक सौ पैंतालीस 
                                                    -> (outro chapter and outro from show.json, then the chime)
 ```
 
-The pauses (0.4 s between lines, 0.9 s before a chapter) and the chime are added on your computer, so they're free.
+The pauses (0.4 s between lines, 0.9 s before a chapter) and the chime are added on your computer.
 
 #### A blank template to start from
 
@@ -469,7 +467,7 @@ KABIR: <whispers> And in winter, the fog is so thick you can barely see the engi
 
 #### Try a short test first
 
-Before a full episode in a new language or with new voices, make a tiny script with one chapter and two lines, run it for real into its own `--out` folder (it costs a few paise plus the intro and outro the first time), and listen. If it sounds right, write the rest.
+Before a full episode in a new language or with new voices, make a tiny script with one chapter and two lines, run it for real into its own `--out` folder, and listen. If it sounds right, write the rest.
 
 ### Set up your own show
 
@@ -548,7 +546,7 @@ Put a tag in angle brackets where the voice should change: `KABIR: <laugh> औ�
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-Tags count as characters you pay for, angle brackets included. If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Audio tag tips for podcasts
 
@@ -658,7 +656,7 @@ This cookbook was tested by producing the files and reading the tags back with `
 
 ## If something goes wrong
 
-The program checks your files before it sends anything to Timbre 3, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything to Timbre 3, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -671,8 +669,8 @@ The program checks your files before it sends anything to Timbre 3, so most mist
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --notes to reuse saved show notes.` | The Evon lines are missing from `.env`. | Copy the `LLM_BASE_URL` and `LLM_MODEL` lines from [.env.example](.env.example) into your `.env`. Or [skip Evon](#skip-evon-and-write-the-notes-yourself). |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key after `LLM_API_KEY=` in `.env`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. See [Use another AI model instead of Evon](#use-another-ai-model-instead-of-evon). |
-| `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon (or your other model) refused the request, for example because the key has no Evon access. Nothing has been spent on voices yet. | Check your key at [app.gnani.ai](https://app.gnani.ai), or [skip Evon](#skip-evon-and-write-the-notes-yourself). |
-| `Error: Evon did not return show notes as JSON twice.` | Evon's answer came back in the wrong shape two times. Nothing has been spent on voices yet. | Run again, or [write the notes yourself](#skip-evon-and-write-the-notes-yourself). |
+| `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon (or your other model) refused the request, for example because the key has no Evon access. No voices have been made yet. | Check your key at [app.gnani.ai](https://app.gnani.ai), or [skip Evon](#skip-evon-and-write-the-notes-yourself). |
+| `Error: Evon did not return show notes as JSON twice.` | Evon's answer came back in the wrong shape two times. No voices have been made yet. | Run again, or [write the notes yourself](#skip-evon-and-write-the-notes-yourself). |
 | `Error: Unknown audio tag(s) ['wisper']` | A tag in your script or show file is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: RAHUL is not in show.json` | A host in the script is missing from `hosts` in the show file. | Add them to `hosts` in [show.json](show.json), with the same spelling in CAPITALS. |
 | `Error: Cannot read line (host names must be in CAPITALS, like MEERA:)` | A line in the script doesn't start with `NAME:`. Common causes: a lowercase name (`Meera:`), a space in the name (`MEERA DEVI:`), a space before the colon (`MEERA :`), a lowercase `chapter:`, or an empty `EPISODE:`. | See [the rules for every line](#the-rules-for-every-line). Put `#` in front if it's a note. |
@@ -704,10 +702,10 @@ flowchart LR
 Reading it left to right:
 
 1. **The script and the show file** are the two files you give it. Before anything is sent, the program checks that every host has a voice and every tag is on the allowed list.
-2. **Evon: show notes.** Evon reads the script (with the tags removed) and writes a one-line summary and a short description. This happens first, so if it fails, nothing has been spent on voices. The notes are saved as `notes.json`.
+2. **Evon: show notes.** Evon reads the script (with the tags removed) and writes a one-line summary and a short description. This happens first, so if it fails, no voices have been made yet. The notes are saved as `notes.json`.
 3. **Timbre 3: one clip per line.** Each line is sent on its own in that host's voice, so a `<whispers>` never carries into the other host's line.
-4. **show_clips.** The intro and outro clips are saved in `out/show_clips/` the first time, and reused in every later episode for free.
-5. **Chime, gaps, chapter times.** The clips are joined in order with short silences: 400 ms between lines and 900 ms before a new chapter. A short chime opens and closes the episode. The start time of each chapter is noted. All of this is done on your computer, so it's free.
+4. **show_clips.** The intro and outro clips are saved in `out/show_clips/` the first time, and reused in every later episode.
+5. **Chime, gaps, chapter times.** The clips are joined in order with short silences: 400 ms between lines and 900 ms before a new chapter. A short chime opens and closes the episode. The start time of each chapter is noted. All of this is done on your computer.
 6. **Loudness to -16 LUFS.** The whole episode is measured and turned up or down to the level podcast apps expect. Only the few loudest moments are gently softened so nothing distorts.
 7. **MP3 with chapters, WAV.** The episode is saved as an MP3 with the title, show name and chapters inside it, plus a full-quality WAV copy.
 8. **chapters.json, show_notes.md, rss_item.xml.** The extra files for your website and feed.
@@ -720,9 +718,9 @@ Everything is in one file, [produce_episode.py](produce_episode.py). The main pi
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `produce_episode.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so pass `--notes`. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `produce_episode.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. It doesn't fake Evon, so pass `--notes`. |
 | `RATE`, `TARGET_LUFS`, `PEAK_CEILING_DB`, `MP3_KBPS`, `GAP_MS` | Settings: 44.1 kHz, -16 LUFS, -1 dBFS peak ceiling, 96 kbps MP3, and the gap lengths. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `parse_script()` | Reads `TITLE:`, `EPISODE:`, `CHAPTER:` and `HOST:` lines from the episode script. |
 | `NOTES_PROMPT`, `thinking_off()`, `llm_api_key()`, `write_notes()` | Asks Evon (or any OpenAI-compatible model) for the summary and description, as JSON. Retries once if the reply isn't JSON. |
 | `to_floats()`, `to_pcm16()`, `make_chime()` | Convert between WAV bytes and samples, and make the three-note chime. |
@@ -765,7 +763,7 @@ NOTES_PROMPT = (
 )
 ```
 
-The notes are written first, so if Evon fails no Timbre characters have been spent. They're saved to `notes.json`. Edit that file and re-run, and the script uses your version instead of asking again. To skip the LLM entirely, pass `--notes your_notes.json`.
+The notes are written first, so if Evon fails no voices have been made. They're saved to `notes.json`. Edit that file and re-run, and the script uses your version instead of asking again. To skip the LLM entirely, pass `--notes your_notes.json`.
 
 ### Step 3: Voice each line and reuse the intro and outro
 
@@ -778,9 +776,9 @@ if cached and cached.exists():
     audio, note = cached.read_bytes(), "reused, 0 characters"
 ```
 
-On the live run, the intro and outro were 279 of the 828 characters. From episode 8 on you pay only for the episode itself. Change a word of the intro and only that clip is rendered again. The dry-run flag is part of the key, so beeps from a free test are never reused in a real episode.
+On the live run, the intro and outro were 279 of the 828 characters. Change a word of the intro and only that clip is rendered again. The dry-run flag is part of the key, so beeps from a test run are never reused in a real episode.
 
-Gaps between lines (400 ms) and before a chapter (900 ms) are added locally as silence, which costs nothing. A short three-note chime, made in code, opens and closes the episode. Replace `make_chime()` with your own jingle if you have one.
+Gaps between lines (400 ms) and before a chapter (900 ms) are added locally as silence. A short three-note chime, made in code, opens and closes the episode. Replace `make_chime()` with your own jingle if you have one.
 
 ### Step 4: Bring the episode to -16 LUFS
 
@@ -830,17 +828,6 @@ The script also writes a Podcasting 2.0 chapters file (for apps that read chapte
 | `--out` | `out/episode_07` | The folder for this episode's files. The intro and outro clips go in a `show_clips` folder next to it. |
 
 Defaults are found next to the script, so it runs from any folder.
-
-## Cost
-
-You pay for Timbre characters each time you make the audio, and for Evon tokens once per episode (the notes are saved in `notes.json` and reused). The sample used 828 characters (549 for the episode and 279 for the intro and outro) and 487 Evon tokens, about ₹1.52 in total. A 20-minute Hindi episode is roughly 13,000 to 15,000 characters (₹23.40 to ₹27) at about 0.08 s per character. After the first episode the intro and outro are free. Loudness, MP3 encoding, tags and the feed entry are all done on your computer, for free. [Step 4](#step-4-test-it-for-free) tells you the exact character count for your own script before you spend anything.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Speaks each line | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| Evon (`evon-v3.5`) | Writes the show notes | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input. A **token** is roughly a short word or part of a word. |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0` and `evon-v3.5`, Python 3.14.
 
@@ -1008,7 +995,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1067,7 +1054,7 @@ AUDIO = AudioConfig(sample_rate=RATE)
 TARGET_LUFS = -16.0  # what Apple Podcasts asks for; Spotify and YouTube turn louder files down anyway
 PEAK_CEILING_DB = -1.0  # keep peaks below -1 dBFS so the MP3 encoder doesn't clip them
 MP3_KBPS = 96  # plenty for mono speech
-# Gaps are added locally as silence, which costs nothing. A <pauses> tag would be billed.
+# Gaps are added locally as silence.
 GAP_MS = {"line": 400, "chapter": 900, "chime": 350}
 LANGUAGE_NAMES = {"hi-IN": "Hindi", "ta-IN": "Tamil", "te-IN": "Telugu", "kn-IN": "Kannada", "ml-IN": "Malayalam",
                   "bn-IN": "Bengali", "mr-IN": "Marathi", "gu-IN": "Gujarati", "pa-IN": "Punjabi", "en-IN": "English"}
@@ -1365,7 +1352,7 @@ def main() -> None:
     missing = [f for f in ("show", "slug", "author", "language", "hosts", "intro", "outro", "intro_chapter", "outro_chapter", "feed")
                if f not in show]
     missing += [f"feed > {f}" for f in ("audio_base_url", "chapters_base_url") if f not in show.get("feed", {})]
-    if missing:  # checked now: some are only used at the end, after every line is paid for
+    if missing:  # checked now: some are only used at the end, after every line is made
         raise ValueError(f"{args.show.name} is missing: {', '.join(missing)}.")
     for host, voice in show["hosts"].items():
         if voice not in VOICES:
@@ -1384,7 +1371,7 @@ def main() -> None:
                 raise ValueError(f"{item['speaker']} is not in {args.show.name}. Host names in the script and show file must match exactly, in CAPITALS.")
             check_tags(item["text"])
 
-    # 1. Show notes first: if the LLM fails, no Timbre characters have been spent yet.
+    # 1. Show notes first: if the LLM fails, no voices have been made yet.
     args.out.mkdir(parents=True, exist_ok=True)
     usage = {"calls": 0, "tokens": 0}
     notes_path = args.out / "notes.json"
@@ -1410,7 +1397,7 @@ def main() -> None:
     cache_dir = args.out.parent / "show_clips"  # intro and outro audio, shared by every episode
     samples: list[float] = []
     chapters: list[dict] = []
-    billable, previous, any_line = 0, None, False
+    char_count, previous, any_line = 0, None, False
 
     def gap(ms: int) -> None:
         samples.extend([0.0] * int(RATE * ms / 1000))
@@ -1444,7 +1431,7 @@ def main() -> None:
         else:
             audio = client.synthesize(text, voice=voice, model=MODEL, language=show["language"],
                                       audio_config=AUDIO, output_file=cached)
-            billable += len(text)
+            char_count += len(text)
             note = f"{len(text)} characters"
         clip = to_floats(audio)
         print(f"  {len(samples) / RATE:>6.1f}s {item['speaker']:<7} {len(clip) / RATE:>4.1f}s  {text[:40]}  ({note})")
@@ -1482,7 +1469,7 @@ def main() -> None:
     if usage["calls"]:
         print(f"  Evon: {usage['calls']} call(s), {usage['tokens']} tokens")
     print(f"Saved {mp3.name} ({clock(total)}, {len(chapters)} chapters), {chapters_file.name}, show_notes.md "
-          f"and rss_item.xml to {args.out}. Billable characters: {billable}")
+          f"and rss_item.xml to {args.out}. Characters: {char_count}")
 
 
 if __name__ == "__main__":

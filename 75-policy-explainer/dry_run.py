@@ -1,4 +1,4 @@
-"""Test explain_policy.py for free, against a pretend Timbre service. No credits, no network.
+"""Test explain_policy.py against a pretend Timbre service. No network.
 
     python dry_run.py explain_policy.py ask --no-llm --out out/test
 
@@ -10,7 +10,7 @@ Evon (the AI that explains the clauses) is not pretended. Add --no-llm, so the a
 saved in sample_evon_answers.json are replayed instead. Without it, this tester stops.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ def main() -> None:
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     if "ask" in sys.argv[2:] and "--no-llm" not in sys.argv:
-        raise SystemExit("Error: add --no-llm to a test run. Without it, Evon is asked for real, and billed.")
+        raise SystemExit("Error: add --no-llm to a test run. Without it, Evon is asked for real.")
     script = Path(sys.argv[1]).resolve()
     os.environ.setdefault("GNANI_API_KEY", "vach_dry_run_key")
     os.environ["TIMBRE_DRY_RUN"] = "1"
@@ -98,7 +98,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

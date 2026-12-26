@@ -1,4 +1,4 @@
-"""Test call_refills.py for free, against a pretend Timbre and Prisma service. No credits, no network, no phone call.
+"""Test call_refills.py against a pretend Timbre and Prisma service. No network, no phone call.
 
     python dry_run.py call_refills.py simulate --out out/test
     python dry_run.py call_refills.py make-sample --out out/test_patients
@@ -11,7 +11,7 @@ file, it answers with one fixed Hindi line, which the program can't use, so that
 "needs_person". The calls run eight times faster than real ones.
 
 Every request a real run would have sent to Gnani is saved to out/dry_run_requests.json, and the
-last line printed says how many characters and seconds of audio a real run would bill.
+last line printed says how many characters and seconds of audio a real run would use.
 """
 
 from __future__ import annotations
@@ -181,7 +181,7 @@ def main() -> None:
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
         streamed = sum(r.get("stream_seconds", 0) for r in LOG)
         extra = f", {streamed:.1f} s of audio streamed to Prisma" if streamed else ""
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters{extra}")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters{extra}")
 
 
 if __name__ == "__main__":

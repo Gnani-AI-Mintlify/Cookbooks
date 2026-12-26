@@ -9,7 +9,6 @@ Give Home Assistant a voice in Hindi, Tamil or any other Timbre 3 language, so y
 | | |
 |---|---|
 | **Time needed** | About 30 minutes the first time, plus the time to connect Home Assistant |
-| **Cost** | About ₹1.33 to make the sample announcements (739 characters). Playing them again is free. |
 | **Difficulty** | Intermediate. You run a small server on your home network and paste some settings into Home Assistant. |
 | **Language of the sample** | Hindi and Tamil, each written in its own script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | An always-on computer on your home network, Home Assistant, and a speaker it can play web addresses on. **Only for the last step**: you can try everything else without them ([details](#4-an-always-on-computer-on-your-home-network)). |
@@ -27,7 +26,7 @@ Give Home Assistant a voice in Hindi, Tamil or any other Timbre 3 language, so y
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Security and privacy](#security-and-privacy)
-12. [Cost](#cost)
+12. [Limits](#limits)
 13. [Next steps](#next-steps)
 
 ## What this does, in plain words
@@ -40,7 +39,7 @@ Give Home Assistant a voice in Hindi, Tamil or any other Timbre 3 language, so y
 |---|---|---|
 | **The announcements** ([announcements.json](announcements.json)) | A short list like "doorbell", "water tank full", "power cut" and "medicine time", each written in Hindi and Tamil, plus which voice speaks each language. | `"doorbell": "कोई दरवाज़े पर है। <pauses> कृपया देख लीजिए।"` |
 
-The program sends each sentence **once** to Gnani's text-to-speech service (called **Timbre 3**), which turns written text into spoken audio. It saves every audio clip on your computer. This saved collection is called a **cache**: a store of things already made, so they never have to be made (or paid for) again.
+The program sends each sentence **once** to Gnani's text-to-speech service (called **Timbre 3**), which turns written text into spoken audio. It saves every audio clip on your computer. This saved collection is called a **cache**: a store of things already made, so they never have to be made again.
 
 Then the program runs as a small **server**. A server is a program that waits for other devices to ask it for something and then answers. Here, your smart speaker asks "play the doorbell clip", and the server hands it over from the cache. **It works even when the internet is down.**
 
@@ -50,7 +49,7 @@ This kind of go-between is called a **proxy**. It sits between Home Assistant an
 
 | You get | What it is |
 |---|---|
-| **A clip for every announcement in every language** | Saved in `cache/clips/`, played from your own computer, free every time. |
+| **A clip for every announcement in every language** | Saved in `cache/clips/`, played from your own computer every time. |
 | **Ready-made Home Assistant scripts** (`home_assistant_scripts.yaml`) | One "play this announcement" script per announcement and language. You paste them into Home Assistant. |
 | **A small server** | Answers your speakers on your home Wi-Fi. It can also speak **new text on demand**, like a guest's name: made once, then kept. |
 | **A fallback line** | If the server can't make new text (no internet, or too many new phrases this hour), it plays a pre-made backup line, so the house still says something. |
@@ -83,13 +82,13 @@ You can put small **audio tags** in the text, like `<slow>` or `<whispers>`, for
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [announce_proxy.py](announce_proxy.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [announcements.json](announcements.json) | **The list of announcements**, in Hindi and Tamil, and which voice speaks each language. | Only to change what your house says ([how](#write-your-own-announcements)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the finished announcements sound like, so you know what to expect. | No |
 | `cache/` | Appears after [Step 5](#step-5-make-the-announcements-for-real). Holds every audio clip (`cache/clips/`), a list of them (`index.json`), the settings to paste into Home Assistant (`home_assistant_scripts.yaml`), and the server's password (`server_password.txt`). | No. [Forgetting a clip](#security-and-privacy) says what you can delete. |
-| `out/` | Appears after the free test in [Step 4](#step-4-test-it-for-free). Holds only test files. | No. You can delete it. |
+| `out/` | Appears after the test run in [Step 4](#step-4-do-a-test-run). Holds only test files. | No. You can delete it. |
 | `.venv/` | Appears after [Step 1](#step-1-make-a-private-python-space). Python's private copy of the add-ons. | No |
 
 **Everything you need is in this folder.** You don't need any other folder or download besides Python, the add-ons from [Step 2](#step-2-install-the-add-ons) and your API key (plus Home Assistant and a speaker for [Step 8](#step-8-connect-home-assistant)).
@@ -107,7 +106,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **You only put it on the computer that runs the proxy.**
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **You only put it on the computer that runs the proxy.**
 
 ### 3. A terminal open in this folder
 
@@ -279,11 +278,11 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** in the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill. The test saves into a separate test folder, `out/test_cache`, so it never mixes with your real clips.
+This runs the program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use. The test saves into a separate test folder, `out/test_cache`, so it never mixes with your real clips.
 
 **4a. Test the prerender stage:**
 
@@ -309,8 +308,8 @@ Made a password for the server and saved it in out\test_cache\server_password.tx
   ...
   rendered  ta-IN/fallback          5.3 s  வீட்டில் ஒரு புதிய அறிவிப்பு உள்ளது. தயவுசெய
 Rendered 14 new clip(s), 0 already cached.
-Saved out\test_cache/index.json and home_assistant_scripts.yaml. Billable characters: 739
-[dry run] 14 request(s), 739 billable characters
+Saved out\test_cache/index.json and home_assistant_scripts.yaml. Characters: 739
+[dry run] 14 request(s), 739 characters
 ```
 
 (On a Mac the path in the `Saved` line is `out/test_cache/index.json`.)
@@ -340,8 +339,8 @@ python3 dry_run.py announce_proxy.py selftest --cache out/test_cache
   same text again        hit       2.0 s
   fallback  hi-IN  (not cached, and the proxy is running cache-only)
   internet down          fallback  3.4 s
-Self-test passed against out\test_cache. Billable characters: 25
-[dry run] 1 request(s), 25 billable characters
+Self-test passed against out\test_cache. Characters: 25
+[dry run] 1 request(s), 25 characters
 ```
 
 The clips in `out/test_cache` are just beeps, because nothing was really sent. That's expected. **You can delete the `out` folder now.**
@@ -387,7 +386,7 @@ python announce_proxy.py prerender --base-url http://192.168.1.20:8765 --media-p
 python3 announce_proxy.py prerender --base-url http://192.168.1.20:8765 --media-player media_player.kitchen
 ```
 
-This takes about a minute and costs about ₹1.33. **You should see** one line per clip. Here is a real run. It was the second try: the first was stopped by the service's rate limit after four clips, so those four show as `cached` and were not billed again.
+This takes about a minute. **You should see** one line per clip. Here is a real run. It was the second try: the first was stopped by the service's rate limit after four clips, so those four show as `cached` and were not sent again.
 
 ```text
   cached    hi-IN/doorbell          3.2 s  कोई दरवाज़े पर है। <pauses> कृपया देख लीजिए।
@@ -401,7 +400,7 @@ This takes about a minute and costs about ₹1.33. **You should see** one line p
   rendered  hi-IN/fallback          3.5 s  घर में एक नई सूचना है। कृपया फ़ोन पर देखें।
   rendered  ta-IN/fallback          4.5 s  வீட்டில் ஒரு புதிய அறிவிப்பு உள்ளது. தயவுசெய
 Rendered 10 new clip(s), 4 already cached.
-Saved C:\Users\you\cookbooks\12-smart-home-announcements\cache/index.json and home_assistant_scripts.yaml. Billable characters: 536
+Saved C:\Users\you\cookbooks\12-smart-home-announcements\cache/index.json and home_assistant_scripts.yaml. Characters: 536
 ```
 
 (The `Saved` line shows the full path to this folder on your computer.)
@@ -426,7 +425,7 @@ python announce_proxy.py selftest
 python3 announce_proxy.py selftest
 ```
 
-This starts the server for a moment on your own computer and asks it for clips the way Home Assistant would: one saved announcement, one new phrase twice (paid for once, then served from the cache), and one new phrase with the internet "switched off", which plays the fallback line. **You should see** (real output):
+This starts the server for a moment on your own computer and asks it for clips the way Home Assistant would: one saved announcement, one new phrase twice (made once, then served from the cache), and one new phrase with the internet "switched off", which plays the fallback line. **You should see** (real output):
 
 ```text
   hit       hi-IN/doorbell
@@ -437,22 +436,22 @@ This starts the server for a moment on your own computer and asks it for clips t
   same text again        hit       2.1 s
   fallback  hi-IN  (not cached, and the proxy is running cache-only)
   internet down          fallback  3.5 s
-Self-test passed against C:\Users\you\cookbooks\12-smart-home-announcements\cache. Billable characters: 25
+Self-test passed against C:\Users\you\cookbooks\12-smart-home-announcements\cache. Characters: 25
 ```
 
 | Word | What it means |
 |---|---|
-| `hit` | The clip came from the cache. Free. |
-| `miss` | The clip was just made (and paid for). |
+| `hit` | The clip came from the cache. |
+| `miss` | The clip was just made. |
 | `fallback` | The backup line played. |
 
-The two prerender runs together billed 739 characters for the 14 clips (203 + 536), the same as the free test counted. The self-test adds 25 characters, and only the first time.
+The two prerender runs together used 739 characters for the 14 clips (203 + 536), the same as the test run counted. The self-test adds 25 characters, and only the first time.
 
 **The self-test stops by itself.** You don't need to press anything.
 
 ### Step 7: Start the server
 
-By default only this computer can reach the server. Your speakers are other devices, so the command below adds `--host 0.0.0.0`, which opens it to your Wi-Fi. **Every address then needs the password** from `cache/server_password.txt`. Without it, nobody can play your announcements or use your credits.
+By default only this computer can reach the server. Your speakers are other devices, so the command below adds `--host 0.0.0.0`, which opens it to your Wi-Fi. **Every address then needs the password** from `cache/server_password.txt`. Without it, nobody can play your announcements or use your Gnani account.
 
 **The password travels in plain text**, because home speakers can't use anything stronger. Only run the server on a home network you trust, not on office, café or hotel Wi-Fi, and never open port 8765 to the internet.
 
@@ -485,13 +484,13 @@ The server is now waiting. **Leave this window open.** If you close it, the anno
 |---|---|
 | `http://localhost:8765/health?password=YOURPASSWORD` | A short line showing how many announcements are ready, how many are missing, and how many clips it has. Without the password it only says `{"ok": true}`. |
 | `http://localhost:8765/a/hi-IN/doorbell.wav?password=YOURPASSWORD` | The doorbell announcement in Hindi. It plays in the browser. |
-| `http://localhost:8765/say.wav?password=YOURPASSWORD&lang=hi-IN&text=नमस्ते` | Any text you like, made once and then kept (paid for the first time) |
+| `http://localhost:8765/say.wav?password=YOURPASSWORD&lang=hi-IN&text=नमस्ते` | Any text you like, made once and then kept |
 
 From a phone or another computer on the same Wi-Fi, use this computer's address instead of `localhost`, for example `http://192.168.1.20:8765/health`.
 
 Each time a clip is played, the terminal prints one short line, like `  hit       hi-IN/doorbell`.
 
-**To stop the server**, click the terminal window and press **Ctrl + C** (hold the Ctrl key and press C, on Windows and Mac). You'll see a line starting `Stopped.` with how many characters were billed while it ran.
+**To stop the server**, click the terminal window and press **Ctrl + C** (hold the Ctrl key and press C, on Windows and Mac). You'll see a line starting `Stopped.` with how many characters were used while it ran.
 
 **To start it again later:** open a terminal in this folder ([how](#3-a-terminal-open-in-this-folder)), run [Step 1b](#step-1-make-a-private-python-space), then the `serve` command above.
 
@@ -618,7 +617,7 @@ This one is in English, spoken by the voice Shivani. English (`en-IN`) is **not 
 }
 ```
 
-**After you edit the file, run [Step 5](#step-5-make-the-announcements-for-real) again.** Only new or changed sentences are sent and paid for. Then restart the server ([Step 7](#step-7-start-the-server)) so it sees the new list.
+**After you edit the file, run [Step 5](#step-5-make-the-announcements-for-real) again.** Only new or changed sentences are sent. Then restart the server ([Step 7](#step-7-start-the-server)) so it sees the new list.
 
 #### Run your own file
 
@@ -636,7 +635,7 @@ python announce_proxy.py prerender --announcements my_announcements.json --base-
 python3 announce_proxy.py prerender --announcements my_announcements.json --base-url http://192.168.1.20:8765 --media-player media_player.kitchen
 ```
 
-To test your file for free first, put `dry_run.py` in front and use a test folder, the same way as in [Step 4](#step-4-test-it-for-free):
+To test your file first, put `dry_run.py` in front and use a test folder, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -689,7 +688,7 @@ Put a tag in angle brackets where the way of speaking should change: `<slow> द
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-The program checks every tag before anything is sent. If you make a typo like `<wisper>`, it stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+The program checks every tag before anything is sent. If you make a typo like `<wisper>`, it stops and tells you **before anything is sent**.
 
 - **Keep alerts plain.** The doorbell and water tank lines have no emotion tags. A single `<pauses>` before the instruction makes it easier to catch from another room.
 - **`<slow>` suits reminders for elders.** The medicine line is slower without sounding like an alarm.
@@ -699,7 +698,7 @@ The program checks every tag before anything is sent. If you make a typo like `<
 
 ### Change the server's limits
 
-The `/say.wav` address (any text) has two safety limits, so a looping automation can't use up your credits. The hourly one also holds when many requests arrive at the same moment:
+The `/say.wav` address (any text) has two safety limits, so a looping automation can't use your Gnani account without limit. The hourly one also holds when many requests arrive at the same moment:
 
 | Limit | Default | Change it with |
 |---|---|---|
@@ -734,7 +733,7 @@ Each answer carries a label called `X-Cache`: `hit`, `miss` (just made) or `fall
 
 ## If something goes wrong
 
-The program checks your announcements before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your announcements before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -746,7 +745,7 @@ The program checks your announcements before it sends anything, so most mistakes
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Retrying (1 of 3): the API returned 429` | You sent many requests quickly and the service asked you to slow down. | Nothing. The program waits and tries again by itself. |
-| `The API returned 429 on all 4 tries` | The service is still asking you to slow down. | Wait a minute and run the same command again. Clips already made are kept and not paid for again. |
+| `The API returned 429 on all 4 tries` | The service is still asking you to slow down. | Wait a minute and run the same command again. Clips already made are kept and not sent again. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | `Error: Unknown audio tag(s) ['wisper']` | A tag in your announcements is misspelled or not supported. | Fix it using the [list of 13 tags](#audio-tag-tips-for-home-announcements). |
 | `Announcement name 'Door Bell' should use only a-z, 0-9 and _` | An announcement name has capitals, spaces or other characters. | Rename it, for example to `door_bell`. |
@@ -786,7 +785,7 @@ Reading it left to right:
 
 1. **announcements.json** is the list of things your house can say.
 2. **prerender: Timbre 3.** The program checks every tag and name, then sends each sentence to Gnani's text-to-speech service once.
-3. **cache/clips + index.json.** Each clip is saved under a code made from its text, voice, language and model, so the same sentence is never paid for twice. `index.json` lists them all.
+3. **cache/clips + index.json.** Each clip is saved under a code made from its text, voice, language and model, so the same sentence is never sent again. `index.json` lists them all.
 4. **home_assistant_scripts.yaml** is the ready-made set of Home Assistant scripts that you paste in.
 5. **Home Assistant automation.** When something happens at home (the doorbell rings), Home Assistant tells the speaker which web address to play. It only knows the address, never your key.
 6. **speaker** asks the proxy for that address over your Wi-Fi.
@@ -800,8 +799,8 @@ Everything is in one file, [announce_proxy.py](announce_proxy.py). The main piec
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API (a plain web request per clip), shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `announce_proxy.py` unchanged (including its local server for `selftest`), logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `announce_proxy.py` unchanged (including its local server for `selftest`), logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `cache_key()`, `Cache` | Names each clip by a hash of model, voice, language and text, and renders only what is missing. |
 | `load_announcements()` | Reads and checks `announcements.json`. |
 | `server_password()` | Reads the server's password from the cache folder, or makes one the first time. |
@@ -868,13 +867,13 @@ The default `--host` is `127.0.0.1`, which only this computer can reach. On any 
 | `/say.wav?lang=hi-IN&text=...` | Any text; rendered once, then cached | First time only |
 | `/health` | Counts of announcements and cached clips; just `{"ok": true}` without the password | No |
 
-Each response has an `X-Cache` header: `hit`, `miss` (just rendered) or `fallback`. `/say.wav` refuses text over 200 characters and unknown tags, and allows at most 30 new phrases an hour (`--max-chars`, `--max-new-per-hour`), so a looping automation can't drain your credits. `--offline` never calls the API at all; the proxy also drops to cache-only on its own if no key is set.
+Each response has an `X-Cache` header: `hit`, `miss` (just rendered) or `fallback`. `/say.wav` refuses text over 200 characters and unknown tags, and allows at most 30 new phrases an hour (`--max-chars`, `--max-new-per-hour`), so a looping automation can't use your Gnani account without limit. `--offline` never calls the API at all; the proxy also drops to cache-only on its own if no key is set.
 
 ### Step 4: Call it from Home Assistant
 
 Paste the generated scripts into `scripts.yaml` and reload scripts. Each one is a plain `media_player.play_media` call, as shown in [Step 8](#step-8-connect-home-assistant) above. For text that changes, call `script.announce_text_hi` with a `message`; the generated script builds the URL with `{{ message | urlencode }}`.
 
-`selftest` starts the proxy on a spare local port and calls it the way Home Assistant would: a named clip, new text twice (billed once, then a cache hit), and new text with the API switched off, which plays the fallback.
+`selftest` starts the proxy on a spare local port and calls it the way Home Assistant would: a named clip, new text twice (made once, then a cache hit), and new text with the API switched off, which plays the fallback.
 
 ### Command-line options
 
@@ -888,7 +887,7 @@ The script has three subcommands: `prerender`, `serve` and `selftest`.
 | `prerender` | `--media-player` | `media_player.living_room_speaker` | The speaker entity in the generated scripts |
 | `serve`, `selftest` | `--cache` | `cache` | The cache folder made by `prerender` |
 | `serve`, `selftest` | `--max-chars` | `200` | Longest text `/say.wav` accepts |
-| `serve`, `selftest` | `--max-new-per-hour` | `30` | Cap on new (billed) phrases per hour |
+| `serve`, `selftest` | `--max-new-per-hour` | `30` | Cap on new phrases per hour |
 | `serve` | `--host` | `127.0.0.1` | This computer only. `0.0.0.0` lets speakers on your Wi-Fi fetch clips, with the password |
 | `serve` | `--port` | `8765` | The port to listen on |
 | `serve` | `--offline` | off | Never call the API; cached clips only |
@@ -902,19 +901,11 @@ Defaults are found next to the script, so it runs from any folder.
 - The key is read from `.env` on the proxy only. Home Assistant, the speakers and the generated YAML hold only local URLs with the server's own password, which can't be used with Gnani.
 - Other devices need the password in `cache/server_password.txt`. It is sent unencrypted, and Home Assistant may write the addresses in its own logs, so keep the proxy on your home network. Don't port-forward 8765 to the internet; use Home Assistant's own remote access instead.
 - **To change the password**, delete `server_password.txt`, run [Step 5](#step-5-make-the-announcements-for-real) again, paste the new scripts into Home Assistant and restart the server.
-- Announcement text (names, who is at the door) is sent to the Timbre API the first time it is rendered, and kept in `cache/` after. To forget something said through `/say.wav`, delete its clip from `cache/clips/`; asked for again, it is made (and billed) again. To forget an announcement, take it out of `announcements.json`, delete its clip and run prerender. If you only delete the clip, the server plays the fallback line instead.
+- Announcement text (names, who is at the door) is sent to the Timbre API the first time it is rendered, and kept in `cache/` after. To forget something said through `/say.wav`, delete its clip from `cache/clips/`; asked for again, it is made again. To forget an announcement, take it out of `announcements.json`, delete its clip and run prerender. If you only delete the clip, the server plays the fallback line instead.
 
-## Cost
+## Limits
 
-You pay once per unique sentence. Gnani charges ₹18 per 10,000 characters, and tags count as characters. The sample's 14 clips (7 announcements in 2 languages) cost 739 characters, about ₹1.33. Replaying them costs nothing, with or without internet. The self-test adds 25 characters for one new phrase, and only on its first run. A household that makes 50 new names or messages a month at about 30 characters each adds roughly 1,500 characters a month, about ₹2.70. [Step 4](#step-4-test-it-for-free) tells you the exact count for your own announcements before you spend anything.
-
-| Service | What it does | Price | Limit |
-|---|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000) | 60 requests a minute |
-
-The 60-a-minute limit is why a first prerender of many clips can stop partway with `429`: run the same command again a minute later.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
+Gnani allows 60 requests a minute. That is why a first prerender of many clips can stop partway with `429`: run the same command again a minute later.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14. Proxy, caching and fallback tested live on a laptop; not yet tested inside Home Assistant or on a real smart speaker.
 
@@ -1090,7 +1081,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1190,7 +1181,7 @@ class Cache:
         self.folder = folder
         self.client = client  # None means cache-only: nothing new is ever sent to the API
         self.lock = threading.Lock()
-        self.billable = 0
+        self.char_count = 0
 
     def path(self, key: str) -> Path:
         return self.folder / "clips" / f"{key}.wav"
@@ -1212,14 +1203,14 @@ class Cache:
             tmp.parent.mkdir(parents=True, exist_ok=True)
             tmp.write_bytes(audio)
             tmp.replace(path)  # a half-written file never looks like a cached clip
-            self.billable += len(text)
+            self.char_count += len(text)
             return path, False
 
 
 def load_announcements(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     for language, voice in config["voices"].items():
-        if voice not in VOICES:  # otherwise a typo only shows up after earlier announcements are paid for
+        if voice not in VOICES:  # otherwise a typo only shows up after earlier announcements are made
             raise ValueError(f"'{voice}' ({language} in {path.name}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for name, by_language in config["announcements"].items():
         if not re.fullmatch(r"[a-z0-9_]+", name):
@@ -1295,7 +1286,7 @@ def prerender(args) -> None:
     yaml_path = args.cache / "home_assistant_scripts.yaml"
     yaml_path.write_text(ha_scripts(index, args.base_url.rstrip("/"), args.media_player, password), encoding="utf-8")
     print(f"Rendered {rendered} new clip(s), {len(index['announcements']) - rendered} already cached.")
-    print(f"Saved {args.cache}/index.json and {yaml_path.name}. Billable characters: {cache.billable}")
+    print(f"Saved {args.cache}/index.json and {yaml_path.name}. Characters: {cache.char_count}")
 
 
 class Proxy(ThreadingHTTPServer):
@@ -1464,7 +1455,7 @@ def serve(args) -> None:
     try:
         proxy.serve_forever()
     finally:
-        print(f"Stopped. Billable characters this session: {proxy.cache.billable}")
+        print(f"Stopped. Characters this session: {proxy.cache.char_count}")
 
 
 def selftest(args) -> None:
@@ -1496,7 +1487,7 @@ def selftest(args) -> None:
         print(f"  {'internet down':<22} {status:<8} {length:4.1f} s")
     finally:
         proxy.shutdown()
-    print(f"Self-test passed against {args.cache}. Billable characters: {proxy.cache.billable}")
+    print(f"Self-test passed against {args.cache}. Characters: {proxy.cache.char_count}")
 
 
 def main() -> None:
@@ -1514,7 +1505,7 @@ def main() -> None:
         s = sub.add_parser(name)
         s.add_argument("--cache", type=Path, default=HERE / "cache")
         s.add_argument("--max-chars", type=int, default=200, help="longest text /say.wav accepts")
-        s.add_argument("--max-new-per-hour", type=int, default=30, help="cap on new (billed) phrases per hour")
+        s.add_argument("--max-new-per-hour", type=int, default=30, help="cap on new phrases per hour")
         if name == "serve":
             s.add_argument("--host", default="127.0.0.1", help="this computer only; 0.0.0.0 lets speakers on your "
                            "Wi-Fi fetch clips, with the password")

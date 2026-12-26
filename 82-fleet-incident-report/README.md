@@ -13,7 +13,6 @@ The core of a fleet incident reporting app for India: a driver reports a breakdo
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹0.73 to run the sample (five recordings, 124.8 seconds of audio and 2,040 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you must read [what it can get wrong](#what-it-can-get-wrong). |
 | **Language of the sample** | Hindi mixed with English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the sample. Later: a way to record, and ffmpeg (free) if your phone doesn't save WAV files |
@@ -34,8 +33,7 @@ The core of a fleet incident reporting app for India: a driver reports a breakdo
 12. [How it works, in one picture](#how-it-works-in-one-picture)
 13. [For developers: how the code works](#for-developers-how-the-code-works)
 14. [Privacy](#privacy)
-15. [Cost](#cost)
-16. [Next steps](#next-steps)
+15. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -92,12 +90,12 @@ The report keeps the driver's words as they were heard. **It doesn't translate t
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [write_incident_report.py](write_incident_report.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [fleet.json](fleet.json) | **Your vehicle numbers**, and whether to keep private details. | **Yes**, for your own trucks ([how](#add-your-vehicles)) |
 | [sample_reports/](sample_reports) | **The five sample recordings:** a breakdown, an injury, two incidents in one message, a silent file and a noisy one. | No. Use your own instead ([how](#use-your-own-recordings)) |
 | [sample_reports.json](sample_reports.json) | The script those voices read. | No |
-| [sample_answers.json](sample_answers.json) | What Prisma heard and how Evon sorted it on a real run, saved so you can replay it for free. | No |
-| [check_rules.py](check_rules.py), [check_phrases.json](check_phrases.json) | A free test of the rules, with 829 phrases. | Only if you add words |
+| [sample_answers.json](sample_answers.json) | What Prisma heard and how Evon sorted it on a real run, saved so you can replay it. | No |
+| [check_rules.py](check_rules.py), [check_phrases.json](check_phrases.json) | A test run of the rules, with 829 phrases. | Only if you add words |
 | [sample_report.md](sample_report.md), [sample.mp3](sample.mp3) | One finished report and three of the messages, so you know what to expect. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -119,9 +117,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -269,9 +267,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.**
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.**
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -296,7 +294,7 @@ Phrases: 829 of 829 right
 Severity: 4096 combinations checked
 Whole runs: done
 All checks passed.
-[dry run] 0 request(s), 0 billable characters, 0.0 s of audio for Prisma. Nothing was charged.
+[dry run] 0 request(s), 0 characters, 0.0 s of audio for Prisma.
 ```
 
 **4b. Test the reports.** The pretend Prisma answers with what the real Prisma heard on a real run. The `--no-llm` option means Evon isn't asked: its saved answers are replayed from [sample_answers.json](sample_answers.json).
@@ -342,7 +340,7 @@ python3 dry_run.py write_incident_report.py report --no-llm --out out/test
       check: Anyone hurt: not certain, so it is treated as serious
       ask the driver: injury, fire, leak, road, vehicle, time
 Saved in out\test: a page for each report, incidents.csv and incidents.json. A person must read every report. Prisma audio: 124.8 s. Evon: 0 call(s), 0 tokens (0 in, 0 out).
-[dry run] 8 request(s), 0 billable characters, 124.8 s of audio for Prisma. Nothing was charged.
+[dry run] 8 request(s), 0 characters, 124.8 s of audio for Prisma.
 ```
 
 (On a Mac the folder is shown as `out/test`.) The reports in `out/test` are real ones, because everything except Prisma and Evon really runs.
@@ -365,7 +363,7 @@ python write_incident_report.py report
 python3 write_incident_report.py report
 ```
 
-This usually takes 15 to 45 seconds and costs about ₹0.73. **You should see** the same kind of list as in Step 4, with Evon's calls and tokens at the end:
+This usually takes 15 to 45 seconds. **You should see** the same kind of list as in Step 4, with Evon's calls and tokens at the end:
 
 ```text
 5 recording(s). This is not an emergency service: if someone is hurt, or there is a fire or a leak, call 112 first.
@@ -387,7 +385,7 @@ Prisma and Evon can answer a little differently from run to run, so your list ma
 
 **Look at `report_3_two_incidents`.** The driver told two incidents in one message, and Evon made three reports of them: the closed lane became one of its own. The program keeps every incident Evon finds, and says that the third may be part of another. **A person decides.**
 
-> **Running it again is free if nothing changed.** What was heard and sorted is kept in `out/answers.json`, so the same recording isn't billed twice.
+> **Running it again is quick if nothing changed.** What was heard and sorted is kept in `out/answers.json`, so the same recording isn't sent again.
 
 ### Step 6: Read the reports
 
@@ -398,7 +396,7 @@ Open the `out` folder inside this folder. You'll find:
 | `reports` | One page for each incident | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac). |
 | `incidents.csv` | One row for each incident, worst first | Excel or Google Sheets |
 | `incidents.json` | The same as data | For a developer |
-| `answers.json` | What Prisma heard and how Evon sorted it, so that a second run is free | You can ignore it |
+| `answers.json` | What Prisma heard and how Evon sorted it, so that a second run is quick | You can ignore it |
 
 This is part of the report on the crash, `report_2_injury_1.md`:
 
@@ -429,7 +427,7 @@ The driver first thought nobody was hurt, then saw the helper bleeding. **The la
 
 ### Step 7 (optional): Try the rules on your own words
 
-Type what a driver might say, and see how it is read. It is free, and nothing is sent.
+Type what a driver might say, and see how it is read. Nothing is sent.
 
 **Windows:**
 
@@ -462,7 +460,7 @@ The driver said the truck overturned, "I'm not hurt", and diesel is flowing. **"
 
 ### Step 8 (optional): Make the sample recordings again
 
-You only need this if you change [sample_reports.json](sample_reports.json). **Timbre 3**, Gnani's text-to-speech service (it turns written text into speech), reads the script. It costs about ₹1.20 (664 characters).
+You only need this if you change [sample_reports.json](sample_reports.json). **Timbre 3**, Gnani's text-to-speech service (it turns written text into speech), reads the script. It uses 664 characters.
 
 **Windows:**
 
@@ -476,7 +474,7 @@ python write_incident_report.py make-sample --out out/sample_reports
 python3 write_incident_report.py make-sample --out out/sample_reports
 ```
 
-**You should see** a line for each recording and `Saved 5 recording(s) to out\sample_reports. Billable characters: 664`. To use them, add `--audio out/sample_reports` to the `report` command.
+**You should see** a line for each recording and `Saved 5 recording(s) to out\sample_reports. Characters: 664`. To use them, add `--audio out/sample_reports` to the `report` command.
 
 ## Make it your own
 
@@ -614,7 +612,7 @@ The report shows the 1033 line only when the driver named a National Highway ("N
 
 ## If something goes wrong
 
-The program checks your settings before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your settings before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -629,7 +627,7 @@ The program checks your settings before it sends anything, so most mistakes cost
 | `Error: Prisma returned 401. Check GNANI_API_KEY.` (or `403`) | Prisma didn't accept your key. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Evon returned 403.` (or `401`) | Your key can't use Evon, or is no longer active. The reports are still written, without a type. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai), then run the same command again. |
 | `Evon returned 400.` (or another number) | Evon, or the AI service in `LLM_BASE_URL`, refused the request. | Check `LLM_BASE_URL` and `LLM_MODEL` in `.env` against [.env.example](.env.example). |
-| `Evon is busy ... on all 4 tries.` | Evon was busy and the program gave up. The reports have their severity, but no type. | Wait a minute and run the same command again. What Prisma heard isn't paid for twice. |
+| `Evon is busy ... on all 4 tries.` | Evon was busy and the program gave up. The reports have their severity, but no type. | Wait a minute and run the same command again. What Prisma heard isn't sent again. |
 | `Retrying (1 of 3): Prisma returned 429. Waiting 3s.` or `Could not reach Prisma ...` | Prisma is busy, or the connection dropped. | Nothing. The program tries again by itself. |
 | `...: only heard once. ...` | The second hearing failed, so there is nothing to compare with. The report says so. | Run the same command again. |
 | `Error: 1 recording(s) could not be read: ...` | That recording has an UNKNOWN report, and its page says why. | **Call that driver.** Then fix the file and run again. |
@@ -644,10 +642,10 @@ The program checks your settings before it sends anything, so most mistakes cost
 | `Error: ... has a mistake near line 3: ...` | A `.json` file has a punctuation mistake near that line. | Compare that line with the ones around it. |
 | `Error: ... is not saved as UTF-8 text. ...` | A file isn't saved as plain text. | Save it again as plain text, UTF-8. |
 | `Error: File not found: ...` | The file after `--settings`, `--replay` or `--script` doesn't exist. | Check the spelling. |
-| `Error: ... holds the results of a free test. Choose another folder with --out, ...` | You used one folder for a test and a real run. | Use `--out out/test` for tests, and another folder for real runs. |
+| `Error: ... holds the results of a test run. Choose another folder with --out, ...` | You used one folder for a test and a real run. | Use `--out out/test` for tests, and another folder for real runs. |
 | `Error: ...incidents.json was changed or damaged. ...` | The program can't read the reports saved before, and won't write over them. | Rename that file, or choose another `--out`. |
 | `incidents_new1.csv is a new name, because the old file is open in another program.` | Excel has the old file open. | Use the new file. Close Excel before the next run. |
-| `Error: Add --no-llm to a free test. ...` | You used `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`, as in [Step 4](#step-4-test-it-for-free). |
+| `Error: Add --no-llm to a test run. ...` | You used `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`, as in [Step 4](#step-4-do-a-test-run). |
 | `Error: Type what the driver says, between quotes.` | The words after `try` are empty. | Put a sentence between quotes ([Step 7](#step-7-optional-try-the-rules-on-your-own-words)). |
 | `Error: sample_reports is the sample that comes with this cookbook, ...` | `make-sample` would have replaced the sample. | Add `--out out/sample_reports`. |
 | `Error: 'Prakesh' (report_1_breakdown) is not a voice this cookbook uses. ...` | The voice name is misspelled. | Use a name from the list in the message, with a capital first letter. |
@@ -742,7 +740,7 @@ Add the phrase to [check_phrases.json](check_phrases.json) first, run `python dr
 | `--settings` | `fleet.json` | Your vehicles and the privacy choice |
 | `--out` | `out` | Where the reports are saved. New recordings are added to the ones already there. |
 | `--language` | `hi-IN` | The main language sent to Prisma. Only `hi-IN` is tested. |
-| `--no-llm` | off | Replay saved answers instead of asking Evon. Prisma still listens, and is billed. |
+| `--no-llm` | off | Replay saved answers instead of asking Evon. Prisma still listens. |
 | `--replay` | `sample_answers.json` | The saved answers. One counts only if the words are exactly the same. |
 
 The other commands are `make-sample` (`--script`, `--out`, `--force`) and `try "<words>"`. Defaults are found next to the script, so it runs from any folder.
@@ -755,23 +753,6 @@ Everything in the sample is made up. With a real message, the recording goes to 
 - **With `"keep_private_details": true`,** the reports and `out/answers.json` hold those details too.
 - **Health details are private.** Ask your organisation, and a lawyer, what you may keep about an injured person and for how long.
 - The program doesn't encrypt files or limit who can open them.
-
-## Cost
-
-You pay for two things in each run:
-
-- **Prisma: every recording, twice.** The four recordings with a voice are 62.4 seconds long, so 124.8 seconds were billed: about ₹0.69. The silent file isn't sent.
-- **Evon: one request per recording.** Four requests and 2,040 tokens, 1,763 in and 277 out (tokens are the small pieces of text an AI model is billed by): about ₹0.04.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0` and `prisma-v2.5`, REST) | Hears each recording twice | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | Sorts the sentences | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`) | Speaks the sample messages, only in [Step 8](#step-8-optional-make-the-sample-recordings-again) | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, the sample is about ₹0.73, and a 30-second message costs about ₹0.34. [Step 4](#step-4-test-it-for-free) and Step 7 are free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, don't include GST and can change, so check there before you plan a budget.
 
 > **Last tested:** 25 Dec 2026 with `prisma-v3.0`, `prisma-v2.5`, `evon-v3.5` and `timbre-v3.0`, Python 3.14, on Windows. The drivers are Timbre 3 voices, not real people.
 
@@ -949,7 +930,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -2634,7 +2615,7 @@ def transcribe(audio: bytes, name: str, model: str, language: str, key: str) -> 
 
 
 def listen(path: Path, args, key: str, spent: dict, keep_private: bool, saved: dict) -> dict:
-    """What both models heard, with private details hidden unless the settings keep them. Work already paid for is reused."""
+    """What both models heard, with private details hidden unless the settings keep them. Work already made is reused."""
     rate, samples = read_wav(path)
     levels = loudness(samples, rate)
     ranked = sorted(levels)
@@ -2705,7 +2686,7 @@ def empty_report(why: str) -> dict:
 
 
 def reports_for(path: Path, args, tools: dict, saved: dict) -> tuple[list[dict], dict]:
-    """All the reports of one recording, and what to keep so that it is not paid for twice."""
+    """All the reports of one recording, and what to keep so that it is not sent again."""
     entry = listen(path, args, tools["key"], tools["spent"], tools["settings"]["keep_private_details"], saved)
     if entry["silent"]:
         return [empty_report("the recording is silent")], entry
@@ -2774,7 +2755,7 @@ def earlier_reports(out: Path) -> list[dict]:
     except (ValueError, KeyError, TypeError):
         raise ValueError(f"{path} was changed or damaged. Rename it, or choose another --out, so that nothing in it is lost.") from None
     if bool(data.get("test_run")) != bool(os.getenv("TIMBRE_DRY_RUN")):
-        raise ValueError(f"{out} holds the results of a {'free test' if data.get('test_run') else 'real run'}. Choose another folder with --out, so that the two are not mixed.")
+        raise ValueError(f"{out} holds the results of a {'test run' if data.get('test_run') else 'real run'}. Choose another folder with --out, so that the two are not mixed.")
     return data["incidents"]
 
 
@@ -2785,7 +2766,7 @@ def write_reports(args) -> None:
         tools["llm"] = connect_evon()
     else:
         tools["replay"] = load_json(args.replay)
-    tools["key"] = TimbreClient().api_key  # checked before the first paid request
+    tools["key"] = TimbreClient().api_key  # checked before the first request
     if not re.fullmatch(r"[!-~]+", tools["key"]):
         raise ValueError("GNANI_API_KEY has a space or a hidden character in it. Copy the key again, and paste it into .env with nothing around it.")
     done = earlier_reports(args.out)
@@ -2834,7 +2815,7 @@ def write_reports(args) -> None:
     if unread:
         raise ValueError(f"{len(unread)} recording(s) could not be read: {', '.join(unread)}. Each has an UNKNOWN report. Call those drivers.")
     if tools["evon_down"]:
-        raise ValueError(f"{tools['evon_down']} The reports have their severity, but no type. Run the same command again: what Prisma heard is not paid for twice.")
+        raise ValueError(f"{tools['evon_down']} The reports have their severity, but no type. Run the same command again: what Prisma heard is not sent again.")
 
 
 def try_words(args) -> None:
@@ -2896,7 +2877,7 @@ def make_sample(args) -> None:
             path.write_bytes(wav_bytes(array("h", bytes(2 * 16000 * 5)), 16000))
         with wave.open(str(path)) as w:
             print(f"  {item['id']:<26} {w.getnframes() / w.getframerate():>5.1f}s  {item['voice'] if text else 'silence'}{', with road noise' if item.get('noise') else ''}")
-    print(f"Saved {len(script['reports'])} recording(s) to {args.out}. Billable characters: {chars}")
+    print(f"Saved {len(script['reports'])} recording(s) to {args.out}. Characters: {chars}")
 
 
 def main() -> None:
@@ -2915,7 +2896,7 @@ def main() -> None:
     r.add_argument("--out", type=Path, default=HERE / "out")
     r.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True, help="--no-llm replays --replay instead of asking Evon (Prisma still listens)")
     r.add_argument("--replay", type=Path, default=HERE / "sample_answers.json")
-    t = sub.add_parser("try", help="try the fixed rules on typed words (free)")
+    t = sub.add_parser("try", help="try the fixed rules on typed words")
     t.add_argument("words", help="what the driver says, between quotes")
     args = parser.parse_args()
     {"make-sample": make_sample, "report": write_reports, "try": try_words}[args.command](args)

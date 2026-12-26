@@ -154,7 +154,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -465,7 +465,7 @@ def prisma(method: str, url: str, key: str | None, **kwargs) -> dict:
                 raise Rejected(f"{problem}: {response.text[:200]}")
         if attempt == TRIES:
             raise ValueError(f"{problem[0].upper()}{problem[1:]} on all {TRIES} tries. Wait a minute and run the same "
-                             "command again: calls already sent are collected, not paid for twice.")
+                             "command again: calls already sent are collected, not sent again.")
         print(f"  Retrying ({attempt} of {TRIES - 1}): {problem}. Waiting {5 * attempt}s.", file=sys.stderr)
         time.sleep(5 * attempt)
 
@@ -481,13 +481,13 @@ def job_config(settings: dict, file: dict) -> dict:
 
 
 def fingerprint(*parts) -> str:
-    """Changes when a recording or a setting changes. A free test never counts as a real run."""
+    """Changes when a recording or a setting changes. A test run never counts as a real run."""
     text = json.dumps([bool(os.getenv("TIMBRE_DRY_RUN")), *parts], ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
 class Progress:
-    """out/progress.json: which jobs were started and which calls are finished, so a rerun doesn't pay again.
+    """out/progress.json: which jobs were started and which calls are finished, so a rerun doesn't repeat work.
 
     It holds ids and fingerprints only. No words from a call are ever in it."""
 
@@ -520,7 +520,7 @@ def split_jobs(settings: dict, files: list[dict]) -> list[list[dict]]:
 
 
 def start(job: dict, batch: list[dict], key: str, progress: Progress) -> str:
-    """Start a job: a job does nothing, and costs nothing, until then. Returns why Prisma refused, or ""."""
+    """Start a job: a job does nothing,, until then. Returns why Prisma refused, or ""."""
     try:
         prisma("post", f"{BATCH_URL}/{job['id']}/start", key)
     except Rejected as err:
@@ -586,7 +586,7 @@ def transcribe(settings: dict, files: list[dict], key: str, poll: float, timeout
             if number not in done and all("segments" in f or "error" in f for f in mine):
                 done.add(number)
                 finish(mine[0]["call"], mine)
-        # A job is forgotten only when every call in it is saved, so nothing paid for can get lost.
+        # A job is forgotten only when every call in it is saved, so nothing finished can get lost.
         left = {f["mark"] for f in files if id(f["call"]) not in done}
         progress.data["jobs"] = [j for j in progress.data["jobs"] if left & set(j["files"])]
         progress.save()
@@ -629,7 +629,7 @@ def transcribe(settings: dict, files: list[dict], key: str, poll: float, timeout
             finish_ready()
         if waiting and time.monotonic() - began > timeout:
             raise ValueError(f"Prisma was still working after {timeout:.0f} s. Run the same command again later: "
-                             "calls already sent are collected, not paid for twice.")
+                             "calls already sent are collected, not sent again.")
 
 
 # ---------------------------------------------------------------------------
@@ -1076,7 +1076,7 @@ LAYOUTS = {"stereo": "stereo: each person on their own side", "mono": "mono: Pri
 
 
 def write_down(settings: dict, args, progress: Progress) -> tuple[dict, float]:
-    """Every call as text, and the seconds of audio paid for. Each call is saved as soon as it is complete."""
+    """Every call as text, and the seconds of audio sent. Each call is saved as soon as it is complete."""
     key, calls = TimbreClient().api_key, settings["calls"]  # checks the key
     transcripts = {}
     with tempfile.TemporaryDirectory() as folder:
@@ -1205,7 +1205,7 @@ TURN_GAP_S = 0.5
 def make_sample(args) -> None:
     keep_sample(args.out, HERE / "sample_calls", args.force)
     calls = read_json(args.sample)["calls"]
-    for call in calls:  # check every call before the first paid request
+    for call in calls:  # check every call before the first request
         check_id(call["id"])
         if call["layout"] not in ("stereo", "mono"):
             raise ValueError(f"{call['id']}: 'layout' must be \"stereo\" or \"mono\".")
@@ -1218,14 +1218,14 @@ def make_sample(args) -> None:
             if turn["speaker"] not in call["voices"]:
                 raise ValueError(f"{call['id']}: speaker '{turn['speaker']}' must be \"agent\" or \"customer\".")
             check_tags(turn["text"])
-    client, rate, billable = TimbreClient(), PHONE["sample_rate"], 0
+    client, rate, char_count = TimbreClient(), PHONE["sample_rate"], 0
     for call in calls:
         gap = array("h", bytes(2 * int(TURN_GAP_S * rate)))
         tracks = {"agent": array("h", gap), "customer": array("h", gap)}
         for turn in call["turns"]:
             audio = client.synthesize(turn["text"], voice=call["voices"][turn["speaker"]], language=call["language"],
                                       audio_config=PHONE)
-            billable += len(turn["text"])
+            char_count += len(turn["text"])
             with wave.open(io.BytesIO(audio)) as w:
                 clip = array("h", w.readframes(w.getnframes()))
             for role, track in tracks.items():  # both sides move on together; only the speaker's has sound
@@ -1245,7 +1245,7 @@ def make_sample(args) -> None:
             else:  # one of the two is always silent, so adding them can't get too loud
                 w.writeframes(array("h", (a + b for a, b in zip(left, right))).tobytes())
         print(f"  -> {call['id']}.wav  {len(left) / rate:.1f} s, {call['layout']}")
-    print(f"Saved {len(calls)} calls to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(calls)} calls to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:
@@ -1260,12 +1260,12 @@ def main() -> None:
     s.add_argument("--audio", type=Path, help="folder with the recordings (default: 'recordings' in the calls file)")
     s.add_argument("--out", type=Path, default=HERE / "out")
     s.add_argument("--transcripts", type=Path, help="use transcripts saved by an earlier run instead of asking Prisma")
-    s.add_argument("--again", action="store_true", help="start over: pay again for calls already finished in --out")
+    s.add_argument("--again", action="store_true", help="start over, including calls already finished in --out")
     s.add_argument("--threshold", type=int, default=300, help="how loud a moment must be to count as speech")
     s.add_argument("--poll", type=float, default=10, help="seconds between checks on Prisma")
     s.add_argument("--timeout", type=float, default=900, help="seconds to wait for Prisma")
     s.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm uses the answers saved in --replay instead of asking Evon (free)")
+                   help="--no-llm uses the answers saved in --replay instead of asking Evon")
     s.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):

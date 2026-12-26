@@ -145,7 +145,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -335,7 +335,7 @@ def main() -> None:
     if unknown:
         raise ValueError(f"--languages {' '.join(unknown)}: choose from {', '.join(VOICE_POOL)}.")
     voices_for = {language: assign_voices(characters, language) for language in args.languages}
-    for language, voices in voices_for.items():  # checked now, so a typo doesn't show up after other lines are billed
+    for language, voices in voices_for.items():  # checked now, so a typo doesn't show up after other lines are sent
         for name, (voice, _) in voices.items():
             if voice not in VOICES:
                 raise ValueError(f"'{voice}' ({name}, {language} in {args.characters.name}) is not a voice this cookbook uses. "
@@ -360,7 +360,7 @@ def main() -> None:
     source_path = args.out / "translated_from.json"
     made_from = json.loads(source_path.read_text(encoding="utf-8")) if llm and source_path.exists() else {}
     tts = TimbreClient()
-    report, billable = [], 0
+    report, char_count = [], 0
     for language in args.languages:
         voices = voices_for[language]
         for line in lines:
@@ -395,7 +395,7 @@ def main() -> None:
                 path = args.out / language / f"{key}.ogg"
                 tts.synthesize(text, voice=voice, model=MODEL, language=language,
                                audio_config=AUDIO, output_file=path)
-                billable += len(text)
+                char_count += len(text)
                 file = str(path.relative_to(args.out))
                 if fallback:
                     status = "ok, fallback voice (no voice of this gender for this language)"
@@ -414,7 +414,7 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(report)
     review = sum(not r["status"].startswith("ok") for r in report)
-    print(f"Voiced {len(report) - review} lines, {review} need review. Billable TTS characters: {billable}")
+    print(f"Voiced {len(report) - review} lines, {review} need review. TTS characters: {char_count}")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Test translate_live.py for free, against a pretend Timbre, voice cloning and Prisma service. No credits, no network.
+"""Test translate_live.py against a pretend Timbre, voice cloning and Prisma service. No network.
 
     python dry_run.py translate_live.py translate --no-llm --out out/test
     python dry_run.py translate_live.py clone --out out/test/my_voice.json
@@ -15,7 +15,7 @@ Evon (the AI that translates) is not pretended. Add --no-llm to translate and se
 translations saved in sample_translations.json are replayed instead.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters and seconds of audio a real run would bill.
+last line printed says how many characters and seconds of audio a real run would use.
 """
 
 from __future__ import annotations
@@ -229,7 +229,7 @@ def main() -> None:
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
         streamed = sum(r.get("stream_seconds", 0) for r in LOG)
         extra = f", {streamed:.1f} s of audio streamed to Prisma" if streamed else ""
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters{extra}")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters{extra}")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,6 @@ A small AI medical scribe for India: a doctor speaks the visit notes in mixed Hi
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹0.49 to run the sample (two dictations, 85.1 seconds of audio and 795 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you must read [what it can't catch](#what-it-checks-and-what-it-cant). |
 | **Language of the sample** | Hindi and English mixed. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the sample. Later: a way to record, and ffmpeg (free) if your phone doesn't save WAV files |
@@ -33,8 +32,7 @@ A small AI medical scribe for India: a doctor speaks the visit notes in mixed Hi
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -85,11 +83,11 @@ Prisma writes English words in English letters and Hindi words in Hindi script (
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [write_doctor_note.py](write_doctor_note.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [medicines.json](medicines.json) | **The medicine names the program knows**, so it can mark them. It has 14 common names. | **Yes**, for your own notes ([how](#add-the-medicines-you-use)) |
 | [sample_dictations/](sample_dictations) | **The two sample recordings.** They are Timbre 3 voices, not real doctors. | No. Use your own recordings instead ([how](#use-your-own-recordings)) |
 | [sample_dictations.json](sample_dictations.json) | The script those voices read, with the right section for each part. | No |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and how Evon sorted it on a real run, saved so you can replay it for free. | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and how Evon sorted it on a real run, saved so you can replay it. | No |
 | [planted_mistakes.json](planted_mistakes.json) | 65 made-up mistakes, to test the safety rules. | No |
 | [sample_note.md](sample_note.md), [sample.mp3](sample.mp3) | One finished draft and the sample dictations, so you know what to expect. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -112,9 +110,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -262,9 +260,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.**
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.**
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -319,7 +317,7 @@ python3 dry_run.py write_doctor_note.py note --no-llm --out out/test
       History and current medicines: not mentioned
       Allergies: not mentioned
 Saved 2 draft note(s) to out\test. The doctor must check and sign each one. Prisma audio: 85.1 s. Evon: 0 call(s), 0 tokens (0 in, 0 out).
-[dry run] 4 request(s), 0 billable characters, 85.1 s of audio for Prisma. Nothing was charged.
+[dry run] 4 request(s), 0 characters, 85.1 s of audio for Prisma.
 ```
 
 (On a Mac the folder is shown as `out/test`.) The notes in `out/test` are real ones, because everything except Prisma and Evon really runs.
@@ -342,7 +340,7 @@ python write_doctor_note.py note
 python3 write_doctor_note.py note
 ```
 
-This takes about 10 seconds and costs about ₹0.49. **You should see** the same kind of list as in Step 4, with Evon's calls and tokens at the end. This line is from the live run of both dictations:
+This takes about 10 seconds. **You should see** the same kind of list as in Step 4, with Evon's calls and tokens at the end. This line is from the live run of both dictations:
 
 ```text
 2 recording(s), each heard by prisma-v3.0 and prisma-v2.5:
@@ -389,7 +387,7 @@ This is the plan from the first note:
 
 ### Step 7 (optional): Compare the notes with the script
 
-This works only for the sample, because the program needs to know what was really said. It is free.
+This works only for the sample, because the program needs to know what was really said.
 
 **Windows:**
 
@@ -419,7 +417,7 @@ visit_2_acidity: 41 words spoken
 
 ### Step 8 (optional): Make the sample dictations again
 
-You only need this if you change [sample_dictations.json](sample_dictations.json). **Timbre 3**, Gnani's text-to-speech service (it turns written text into speech), reads the script. It costs about ₹0.82 (456 characters).
+You only need this if you change [sample_dictations.json](sample_dictations.json). **Timbre 3**, Gnani's text-to-speech service (it turns written text into speech), reads the script. It uses 456 characters.
 
 **Windows:**
 
@@ -438,7 +436,7 @@ python3 write_doctor_note.py make-sample --out out/sample_dictations
 ```text
   visit_1_sore_throat     23.3s  Vasudha
   visit_2_acidity         19.3s  Harshad
-Saved 2 dictation(s) to out\sample_dictations. Billable characters: 456
+Saved 2 dictation(s) to out\sample_dictations. Characters: 456
 ```
 
 To use them, add `--audio out/sample_dictations` to the `note` command. If you leave out `--out`, the program stops and says `sample_dictations is the sample that comes with this cookbook, so it was not replaced`.
@@ -492,7 +490,7 @@ The program marks a medicine only if it knows the name. Open [medicines.json](me
 
 > **Save it as plain text, UTF-8.** Notepad and VS Code do this by default. **In TextEdit (Mac), first choose Format > Make Plain Text**, or the program can't read the file.
 
-After any change, run `check-rules` again ([Step 4a](#step-4-test-it-for-free)).
+After any change, run `check-rules` again ([Step 4a](#step-4-do-a-test-run)).
 
 ### Tips for a clear dictation
 
@@ -598,7 +596,7 @@ All tests used clean Timbre 3 voices. The final notes were compared with the scr
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -629,7 +627,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: visit.wav is 42 s. One recording can be up to 30 s: ...` | The recording is too long for one request. | Record the notes in shorter parts, cut between sentences. |
 | `Error: visit.wav is empty or too short. Record it again.` | There is less than half a second of sound. | Record it again. |
 | `Error: evon_turns.json has no saved answers for ...` (or `sample_evon_turns.json`) | You used `--no-llm` with a recording Evon hasn't sorted yet. | Leave out `--no-llm`. |
-| `Error: Add --no-llm to a free test. ...` | You used `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`, as in [Step 4](#step-4-test-it-for-free). |
+| `Error: Add --no-llm to a test run. ...` | You used `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`, as in [Step 4](#step-4-do-a-test-run). |
 | `NO NOTE: The note for ... was not saved` (with a reason) | The last check found a word missing, added or changed. | Don't use the note. This shouldn't happen, so tell whoever looks after the program. |
 | `Error: A safety rule did not work. ...` | `check-rules` missed a planted mistake, often after a change to [medicines.json](medicines.json). | Undo the change. Don't use the program until every line says `caught`. |
 | `Error: No note for visit_1_sore_throat in ...` | `compare` ran before `note`. | Run [Step 5](#step-5-run-it-for-real) first, or add `--notes out/test` after Step 4. |
@@ -706,7 +704,7 @@ Everything is in one file, [write_doctor_note.py](write_doctor_note.py). The mai
 | `maybe_reaction()` | Finds a medicine together with a reaction. |
 | `signs_of()` | Says which sections a line has words for, from `SURE_SIGNS` and `MAYBE_SIGNS`. |
 | `build_note()`, `verify()`, `note_page()` | The lines, the reasons, the last gate, and the page. |
-| `compare()`, `check_rules()` | The free checks against the script and the planted mistakes. |
+| `compare()`, `check_rules()` | The checks against the script and the planted mistakes. |
 | [dry_run.py](dry_run.py) (separate file) | Fakes Timbre and Prisma. Prisma's answers come from `sample_evon_turns.json`. Evon is not faked, so use `--no-llm`. |
 
 ### Evon returns labels, never text
@@ -757,7 +755,7 @@ No `keyterms` or `topic` are sent. A list of expected medicines could pull a mis
 | `--out` | `out` | Where the notes are saved |
 | `--language` | `hi-IN` | The main language sent to Prisma. Only `hi-IN` is tested. |
 | `--medicines` | `medicines.json` | The names to mark |
-| `--no-llm` | off | Replay saved sections instead of asking Evon. Prisma still listens, and is billed. |
+| `--no-llm` | off | Replay saved sections instead of asking Evon. Prisma still listens. |
 | `--replay` | `sample_evon_turns.json` | The saved answers. One counts only if the piece has exactly the same words. |
 
 The other commands:
@@ -773,23 +771,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 Everything in the sample is made up. With a real dictation, the recording goes to Prisma and the text goes to Evon, and copies of both the words and the note stay in `out`. Health details are private: get your organisation's approval and the patient's consent first, leave out names and numbers, and delete recordings and notes when your record-keeping rules allow it. The program doesn't encrypt files or limit who can open them. See [the rules](#rules-for-health-data-in-india).
-
-## Cost
-
-You pay for two things in each run:
-
-- **Prisma: every recording, twice.** The two dictations are 42.6 seconds long, so 85.1 seconds were billed: about ₹0.47.
-- **Evon: one request per recording.** Two requests and 795 tokens (tokens are the small pieces of text an AI model is billed by), 646 in and 149 out: under ₹0.02.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0` and `prisma-v2.5`, REST) | Hears each recording twice | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | Sorts the pieces into sections | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`) | Speaks the sample dictations, only in [Step 8](#step-8-optional-make-the-sample-dictations-again) | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, the sample is about ₹0.49. A 30-second dictation costs about ₹0.34, so 40 visits a day is about ₹14. [Step 4](#step-4-test-it-for-free) and Step 7 are free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, don't include GST and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `prisma-v2.5`, `evon-v3.5` and `timbre-v3.0`, Python 3.14, on Windows. The finished program ran live on both dictations ([what was tested](#what-was-tested)). The doctors are Timbre 3 voices, not real people.
 
@@ -811,7 +792,7 @@ Make the two sample dictations (Timbre 3 voices, not real people):
     python3 write_doctor_note.py make-sample
 Write the draft notes:
     python3 write_doctor_note.py note
-Check them against the sample script, and test the safety rules on planted mistakes (both free):
+Check them against the sample script, and test the safety rules on planted mistakes:
     python3 write_doctor_note.py compare
     python3 write_doctor_note.py check-rules
 
@@ -962,7 +943,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1874,7 +1855,7 @@ def make_sample(args) -> None:
         client.synthesize(text, voice=d["voice"], language=script["language"], audio_config=REC_AUDIO, output_file=path)
         chars += len(text)
         print(f"  {d['id']:<22} {seconds_of(path):>5.1f}s  {d['voice']}")
-    print(f"Saved {len(script['dictations'])} dictation(s) to {args.out}. Billable characters: {chars}")
+    print(f"Saved {len(script['dictations'])} dictation(s) to {args.out}. Characters: {chars}")
 
 
 def write_notes(args) -> None:
@@ -1886,7 +1867,7 @@ def write_notes(args) -> None:
         saved = json.loads(args.replay.read_text(encoding="utf-8"))
         if lacking := [f.stem for f in files if f.stem not in saved]:
             raise ValueError(f"{args.replay.name} has no saved answers for {', '.join(lacking)}. Leave out --no-llm to ask Evon.")
-    key = TimbreClient().api_key  # checked before the first paid request
+    key = TimbreClient().api_key  # checked before the first request
     args.out.mkdir(parents=True, exist_ok=True)
     turns_file = args.out / "evon_turns.json"
     turns = read_turns(turns_file)
@@ -1942,7 +1923,7 @@ def read_turns(path: Path) -> dict:
 
 
 def compare(args) -> None:
-    """Mark the sample notes against the script that was spoken. Free: it only reads files."""
+    """Mark the sample notes against the script that was spoken. It only reads files."""
     names = load_medicines(args.medicines)
     for d in load_script(args.script)["dictations"]:
         path = args.notes / f"{d['id']}_note.json"
@@ -1989,7 +1970,7 @@ def compare(args) -> None:
 
 
 def check_rules(args) -> None:
-    """Run the safety rules on planted mistakes. Free: nothing is sent."""
+    """Run the safety rules on planted mistakes. Nothing is sent."""
     names, missed = load_medicines(args.medicines), 0
     cases = json.loads(args.mistakes.read_text(encoding="utf-8"))["cases"]
     for case in cases:
@@ -2024,10 +2005,10 @@ def main() -> None:
     n.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
                    help="--no-llm replays --replay instead of asking Evon (Prisma still listens)")
     n.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
-    c = sub.add_parser("compare", help="compare the sample notes with the script that was spoken (free)")
+    c = sub.add_parser("compare", help="compare the sample notes with the script that was spoken")
     c.add_argument("--script", type=Path, default=HERE / "sample_dictations.json")
     c.add_argument("--notes", type=Path, default=HERE / "out")
-    r = sub.add_parser("check-rules", help="test the safety rules on planted mistakes (free)")
+    r = sub.add_parser("check-rules", help="test the safety rules on planted mistakes")
     r.add_argument("--mistakes", type=Path, default=HERE / "planted_mistakes.json")
     for p in (n, c, r):
         p.add_argument("--medicines", type=Path, default=HERE / "medicines.json")

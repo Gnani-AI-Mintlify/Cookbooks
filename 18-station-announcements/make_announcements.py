@@ -4,7 +4,7 @@ Usage:
     python3 make_announcements.py --feed train_status.json --station station.json --out out/announcements
 
 Add --translations translations.json to reuse saved translations and skip the LLM.
-Re-run it on every new feed: phrases already rendered come from the cache and cost nothing.
+Re-run it on every new feed: phrases already rendered come from the cache.
 """
 
 from __future__ import annotations
@@ -151,7 +151,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -439,13 +439,13 @@ def translate(llm, text: str, language: str, note: str = "") -> tuple[str, int]:
 
 
 class PhraseCache:
-    """Render each (voice, language, speed, text) once and keep the WAV. Repeats and re-runs are free."""
+    """Render each (voice, language, speed, text) once and keep the WAV. Repeats and re-runs use the cache."""
 
     def __init__(self, folder: Path, tts: TimbreClient):
         self.folder, self.tts = folder, tts
         self.index_path = folder / "index.json"
         self.index = json.loads(self.index_path.read_text(encoding="utf-8")) if self.index_path.exists() else {}
-        self.billable = self.rendered = self.reused = 0
+        self.char_count = self.rendered = self.reused = 0
 
     def get(self, text: str, voice: str, language: str, speed: float | None = None) -> Path:
         key = hashlib.sha1(json.dumps([MODEL, voice, language, speed, text], ensure_ascii=False).encode()).hexdigest()[:16]
@@ -455,7 +455,7 @@ class PhraseCache:
             return path
         self.tts.synthesize(text, voice=voice, model=MODEL, language=language, speed=speed,
                             audio_config=AUDIO, output_file=path)
-        self.billable += len(text)
+        self.char_count += len(text)
         self.rendered += 1
         self.index[key] = {"voice": voice, "language": language, "speed": speed, "text": text}
         self.index_path.write_text(json.dumps(self.index, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -538,7 +538,7 @@ def main() -> None:
     as_of = datetime.fromisoformat(feed["as_of"])
     horizon = as_of + timedelta(minutes=station.get("horizon_minutes", 60))
 
-    # 1. Build the English body for each train and check every line before any paid request.
+    # 1. Build the English body for each train and check every line before anything is sent.
     jobs = []
     for train in feed["trains"]:
         event = train["event"]
@@ -551,7 +551,7 @@ def main() -> None:
         if language not in LANGUAGE_NAMES:
             raise ValueError(f"'{language}' in station.json is not a language this cookbook uses. "
                              f"Choose from: {', '.join(LANGUAGE_NAMES)}.")
-        if voices[language] not in VOICES:  # every voice now, so a typing mistake never stops a half-paid run
+        if voices[language] not in VOICES:  # every voice now, so a typing mistake never stops a half-finished run
             raise ValueError(f"'{voices[language]}' ({language}) is not a voice this cookbook uses. "
                              f"Choose one of: {', '.join(VOICES)}.")
         check_tags(station["intro"][language])
@@ -656,7 +656,7 @@ def main() -> None:
 
     print(f"Saved {len(rendered)} announcements and a {len(schedule)}-play schedule to {args.out}. "
           f"Phrases: {cache.rendered} rendered, {cache.reused} from cache. "
-          f"Evon: {evon_calls} calls, {evon_tokens} tokens. Billable characters: {cache.billable}")
+          f"Evon: {evon_calls} calls, {evon_tokens} tokens. Characters: {cache.char_count}")
 
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
 """Bus and metro route finder by voice: a rider asks in Hindi, Kannada, Tamil or English, the timetable answers.
 
-Find a route with typed stop names (free, no key):
+Find a route with typed stop names (no key):
     python3 find_route.py route "Hauz Khas" "Terminal 3" --at "2026-12-28 08:02"
-Check your timetable files (free, no key):
+Check your timetable files (no key):
     python3 find_route.py check
 Make the sample riders once (Timbre 3 voices made-up riders):
     python3 find_route.py make-sample
 Answer the riders: Prisma hears, Evon notes the stops, fixed code finds the route, Timbre 3 speaks:
     python3 find_route.py ask
-Make a small city folder from a GTFS zip you downloaded (free, no key):
+Make a small city folder from a GTFS zip you downloaded (no key):
     python3 find_route.py extract my_feed.zip --routes RED,BLUE --out my_city
 """
 
@@ -159,7 +159,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1286,7 +1286,7 @@ def load_json(path: Path) -> dict:
 
 
 def load_lines(path: Path) -> dict:
-    """The sentences, checked before anything is paid for: none missing, and no fact left out of one."""
+    """The sentences, checked before anything is sent: none missing, and no fact left out of one."""
     lines = load_json(path)
     for code in LANGUAGES:
         lang = lines["languages"].get(code)
@@ -2169,14 +2169,14 @@ def cmd_make_sample(args) -> None:
         check_voice(rider["voice"], rider["id"])
         for text in rider["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for rider in riders:
         for n, text in enumerate(rider["turns"], start=1):
             path = turn_file(args.out, rider, n)
             client.synthesize(text, voice=rider["voice"], language=rider["language"], audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             print(f"  {rider['id']:<14} turn {n}  {seconds(read_wav(path)):4.1f}s  {text}")
-    print(f"Saved {sum(len(r['turns']) for r in riders)} rider turns to {args.out}. Billable characters: {billable}")
+    print(f"Saved {sum(len(r['turns']) for r in riders)} rider turns to {args.out}. Characters: {char_count}")
 
 
 def save_json(path: Path, value) -> None:
@@ -2196,7 +2196,7 @@ def cmd_ask(args) -> None:
             path = turn_file(args.audio, rider, n)
             if not path.exists():
                 raise ValueError(f"{path} is missing. Run make-sample first.")
-            audio[rider["id"], n] = read_wav(path)  # every file is opened before the first paid request
+            audio[rider["id"], n] = read_wav(path)  # every file is opened before the first request
             if not 0.3 <= seconds(audio[rider["id"], n]) <= 30:
                 raise ValueError(f"{path} is {seconds(audio[rider['id'], n]):.1f} s. Each turn must be 0.3 to 30 seconds.")
     replay = {} if args.llm else load_json(args.replay)
@@ -2205,20 +2205,20 @@ def cmd_ask(args) -> None:
     client = TimbreClient()
     llm = make_llm() if args.llm else None
 
-    paid = args.out / "clips" / "clips.json"  # the text of every clip, so a second run doesn't pay for it again
+    paid = args.out / "clips" / "clips.json"  # the text of every clip, so a second run doesn't repeat work
     clips: dict[str, str] = load_json(paid) if paid.is_file() and not os.getenv("TIMBRE_DRY_RUN") else {}
     log, turns = [], {}
-    usage, heard_seconds, billable = {"calls": 0, "input": 0, "output": 0}, 0.0, 0
+    usage, heard_seconds, char_count = {"calls": 0, "input": 0, "output": 0}, 0.0, 0
     gap = bytes(int(0.5 * RATE) * 2)
 
     def say(text: str, code: str) -> bytes:
-        nonlocal billable
+        nonlocal char_count
         voice = lines["languages"][code]["voice"]
         key = f"{voice}|{code}|{text}"
         path = args.out / "clips" / clips.get(key, f"{len(clips) + 1:03d}.wav")
         if key not in clips or not path.is_file():
             client.synthesize(text, voice=voice, language=code, audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             clips[key] = path.name
             save_json(paid, clips)
         return read_wav(path)
@@ -2264,7 +2264,7 @@ def cmd_ask(args) -> None:
                 break
         write_wav(args.out / f"{rider['id']}.wav", sound)
         print(f"  -> {entry['outcome']}, {seconds(sound):.0f} s")
-    print(f"Saved {len(riders)} conversations to {args.out}. Billable characters: {billable}. "
+    print(f"Saved {len(riders)} conversations to {args.out}. Characters: {char_count}. "
           f"Prisma audio: {heard_seconds:.1f} s. "
           f"Evon: {usage['calls']} calls, {usage['input']} input and {usage['output']} output tokens.")
     print(f"Timetable: {city.credit}")
@@ -2280,14 +2280,14 @@ def main() -> None:
     files.add_argument("--timetable", type=Path, default=HERE / "delhi_metro", help="a folder of GTFS files, or a GTFS zip")
     files.add_argument("--names", type=Path, help="names of the stops (default: city_names.json in the timetable's folder)")
     files.add_argument("--lines", type=Path, default=HERE / "spoken_lines.json")
-    r = sub.add_parser("route", parents=[files], help="find a route with typed stop names (free)")
+    r = sub.add_parser("route", parents=[files], help="find a route with typed stop names")
     r.add_argument("start", help="where the trip starts, in quotes")
     r.add_argument("goal", help="where it ends, in quotes")
     r.add_argument("--at", help='India time, such as "2026-12-28 08:02" (default: now)')
     r.add_argument("--trip", choices=("next", "first", "last"), default="next")
     r.add_argument("--language", action="append", choices=LANGUAGES, help="show the answer in this language only")
-    sub.add_parser("check", parents=[files], help="check the timetable, the names and the sentences (free)")
-    x = sub.add_parser("extract", help="copy chosen lines from a downloaded GTFS zip into a small folder (free)")
+    sub.add_parser("check", parents=[files], help="check the timetable, the names and the sentences")
+    x = sub.add_parser("extract", help="copy chosen lines from a downloaded GTFS zip into a small folder")
     x.add_argument("feed", type=Path, help="the GTFS zip or folder you downloaded")
     x.add_argument("--routes", default="", help="route ids from routes.txt, with commas between them")
     x.add_argument("--out", type=Path, default=Path("my_city"))
@@ -2300,7 +2300,7 @@ def main() -> None:
     a.add_argument("--audio", type=Path, default=HERE / "sample_riders", help="folder with RIDER_ID/turn_N.wav for every turn")
     a.add_argument("--out", type=Path, default=HERE / "out")
     a.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the notes saved in --replay instead of asking Evon (free)")
+                   help="--no-llm replays the notes saved in --replay instead of asking Evon")
     a.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
     {"route": cmd_route, "check": cmd_check, "extract": cmd_extract, "make-sample": cmd_make_sample, "ask": cmd_ask}[args.command](args)

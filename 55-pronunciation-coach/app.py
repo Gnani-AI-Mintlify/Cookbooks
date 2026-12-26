@@ -12,7 +12,7 @@ You get a report page (report.html) with the words coloured and all three audio 
 What this measures: whether a listener (here, a speech recogniser) understood each word.
 It is a good practice signal; it is not a phonetic score from a speech therapist.
 
-    python app.py --dry-run                     # free preview with phrase hi-01 and public/sample.wav
+    python app.py --dry-run                     # preview with phrase hi-01 and public/sample.wav
     python app.py                               # real run
     python app.py --phrase ta-02 --mic          # practise a Tamil phrase out loud
     python app.py --list                        # see all phrases
@@ -93,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--voice", default="Lakshmi", choices=gnani.ALL_VOICES, help="native-speaker voice (default Lakshmi)")
     p.add_argument("--slow", action="store_true", help="play the reference at the slower speed (0.8)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Timbre, Prisma and Evon; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Timbre, Prisma and Evon")
     return p
 
 

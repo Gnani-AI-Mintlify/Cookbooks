@@ -145,7 +145,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -254,7 +254,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     chat = [f"{ios_stamp(datetime.fromisoformat(messages[0]['at']))} {data['chat']}: "
             "‎Messages and calls are end-to-end encrypted."]
-    billable = 0
+    char_count = 0
     for number, m in enumerate(messages, 1):
         at = datetime.fromisoformat(m["at"])
         if "voice" not in m:  # a plain text message, kept so the export looks real
@@ -263,12 +263,12 @@ def main() -> None:
         name = f"{number:08d}-AUDIO-{at:%Y-%m-%d-%H-%M-%S}.opus"  # the iPhone export's file name
         audio = client.synthesize(m["text"], voice=m["voice"], model=MODEL, language=m["language"],
                                   audio_config=AUDIO, output_file=args.out / name)
-        billable += len(m["text"])
+        char_count += len(m["text"])
         chat.append(f"{ios_stamp(at)} {m['sender']}: ‎<attached: {name}>")
         print(f"  {name}  {m['sender']:<16} {m['language']}  {len(audio) / 1024:5.1f} KB")
 
     (args.out / "_chat.txt").write_text("\n".join(chat) + "\n", encoding="utf-8")
-    print(f"Saved a {len(messages)}-message export to {args.out}. Billable characters: {billable}")
+    print(f"Saved a {len(messages)}-message export to {args.out}. Characters: {char_count}")
 
 
 if __name__ == "__main__":

@@ -161,7 +161,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1503,7 +1503,7 @@ def to_turns(call: dict, parts: list[dict]) -> list[dict]:
 
 
 def transcribe(settings: dict, args) -> tuple[dict, float, dict]:
-    """({call id: turns}, seconds sent, {call id: what went wrong}). A transcript already in --out is used again, free.
+    """({call id: turns}, seconds sent, {call id: what went wrong}). A transcript already in --out is used again.
     The ids of jobs not collected yet are kept in jobs.json, so a run that stops early picks them up next time."""
     store, jobs_file, dry = args.out / "transcripts.json", args.out / "jobs.json", bool(os.getenv("TIMBRE_DRY_RUN"))
     saved = load_json(store) if store.exists() else {}
@@ -1554,7 +1554,7 @@ def transcribe(settings: dict, args) -> tuple[dict, float, dict]:
                 if "GNANI_API_KEY" in str(err) or "Could not reach" in str(err):  # the rest would fail the same way
                     started = sum(j["started"] for j in sent.values())
                     raise ValueError(str(err) + (f" {started} job(s) already started are kept in {jobs_file}. Run the same command again "
-                                                 "and they are collected, not sent and paid for twice." if started else "")) from None
+                                                 "and they are collected, not sent twice." if started else "")) from None
                 problems[job["call"]["id"]] = str(err)
                 sent.pop(job["key"], None)  # start this one afresh next time
                 remember()
@@ -1643,11 +1643,11 @@ def check_out(out: Path) -> None:
         store = out / "transcripts.json"
         real = any(not t.get("test") for t in load_json(store).values()) if store.exists() else any((out / name).exists() for name in RESULTS)
         if real:
-            raise ValueError(f"{out} holds the results of a real run, so this free test was not run there. Add --out out/test_run.")
+            raise ValueError(f"{out} holds the results of a real run, so this test run was not run there. Add --out out/test_run.")
 
 
 def calls_in(out: Path) -> set[str]:
-    """The calls that the results already in this folder cover. Results of a free test do not count."""
+    """The calls that the results already in this folder cover. Results of a test run do not count."""
     known: set[str] = set()
     try:
         before = json.loads((out / "promises.json").read_text(encoding="utf-8"))
@@ -1804,7 +1804,7 @@ def read_sentence(args) -> None:
 def make_sample(args) -> None:
     keep_sample(args.out, HERE / "sample_calls", args.force)
     calls = load_json(args.sample)["calls"]
-    for call in calls:  # check every call before the first paid request
+    for call in calls:  # check every call before the first request
         if call.get("layout") not in ("stereo", "mono"):
             raise ValueError(f"{call['id']}: 'layout' must be \"stereo\" or \"mono\".")
         if sorted(call["voices"]) != sorted(ROLES):
@@ -1815,13 +1815,13 @@ def make_sample(args) -> None:
             if turn["speaker"] not in ROLES:
                 raise ValueError(f"{call['id']}: speaker {turn['speaker']!r} must be \"agent\" or \"customer\".")
             check_tags(turn["text"])
-    client, rate, billable = TimbreClient(), PHONE["sample_rate"], 0
+    client, rate, char_count = TimbreClient(), PHONE["sample_rate"], 0
     args.out.mkdir(parents=True, exist_ok=True)
     for call in calls:
         tracks, position = {role: array("h") for role in ROLES}, int(0.3 * rate)
         for turn in call["turns"]:
             audio = client.synthesize(turn["text"], voice=call["voices"][turn["speaker"]], language=call["language"], audio_config=PHONE)
-            billable += len(turn["text"])
+            char_count += len(turn["text"])
             with wave.open(io.BytesIO(audio)) as w:
                 clip = array("h", w.readframes(w.getnframes()))
             track = tracks[turn["speaker"]]
@@ -1842,7 +1842,7 @@ def make_sample(args) -> None:
             else:
                 w.writeframes(array("h", (max(-32768, min(32767, a + b)) for a, b in zip(*tracks.values()))).tobytes())
         print(f"  {out.name:<12} {position / rate:5.1f}s  {call['layout']}")
-    print(f"Saved {len(calls)} calls to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(calls)} calls to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:
@@ -1860,7 +1860,7 @@ def main() -> None:
     e.add_argument("--timeout", type=float, default=900, help="stop waiting for Prisma after this many seconds")
     e.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True, help="--no-llm replays --replay instead of asking Evon")
     e.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
-    r = sub.add_parser("read", help="show how one sentence is read (free, offline)")
+    r = sub.add_parser("read", help="show how one sentence is read (offline)")
     r.add_argument("sentence")
     r.add_argument("--call-date", required=True, help="the day of the call, like 2026-12-14")
     args = parser.parse_args()

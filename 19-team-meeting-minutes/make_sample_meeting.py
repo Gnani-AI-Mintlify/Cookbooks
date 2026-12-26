@@ -146,7 +146,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -261,20 +261,20 @@ def main() -> None:
     team = json.loads(args.team.read_text(encoding="utf-8"))
     voices = {m["name"].upper(): m["voice"] for m in team["members"]}
     lines = read_script(args.script, voices)  # every tag is checked before the first request
-    for name, _ in lines:  # and every voice, so a typing mistake never stops a half-paid run
+    for name, _ in lines:  # and every voice, so a typing mistake never stops a half-finished run
         if voices[name] not in VOICES:
             raise ValueError(f"'{voices[name]}' ({name}) is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     language = team["language_code"].split(",")[0]
-    pcm, billable, rate = bytearray(), 0, AUDIO["sample_rate"]
+    pcm, char_count, rate = bytearray(), 0, AUDIO["sample_rate"]
     silence = b"\x00\x00" * int(rate * GAP_SECONDS)
     for name, text in lines:
         audio = client.synthesize(text, voice=voices[name], model=MODEL, language=language, audio_config=AUDIO)
         with wave.open(io.BytesIO(audio)) as clip:
             frames = clip.readframes(clip.getnframes())
         seconds = len(frames) / 2 / rate
-        billable += len(text)
+        char_count += len(text)
         pcm += frames + silence
         print(f"  {name:<7} {voices[name]:<8} {seconds:5.1f} s  {text[:50]}")
 
@@ -284,7 +284,7 @@ def main() -> None:
         out.setsampwidth(2)
         out.setframerate(rate)
         out.writeframes(bytes(pcm))
-    print(f"Saved {len(pcm) / 2 / rate:.1f} s meeting to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(pcm) / 2 / rate:.1f} s meeting to {args.out}. Characters: {char_count}")
 
 
 if __name__ == "__main__":

@@ -145,7 +145,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -668,7 +668,7 @@ def main() -> None:
     parser.add_argument("--audio", type=Path, default=HERE / "review.wav")
     parser.add_argument("--team", type=Path, default=HERE / "team.json")
     parser.add_argument("--out", type=Path, default=HERE / "out/review")
-    parser.add_argument("--names", type=Path, help="an edited speakers.json from an earlier run: fixes names for free")
+    parser.add_argument("--names", type=Path, help="an edited speakers.json from an earlier run: fixes names")
     parser.add_argument("--format", default="codemix", choices=["codemix", "transcribe", "verbatim"],
                         help="codemix keeps English words in Latin script, as the team said them")
     parser.add_argument("--chapter-language", default="English")
@@ -679,7 +679,7 @@ def main() -> None:
     parser.add_argument("--timeout", type=float, default=3600, help="give up waiting after this many seconds")
     args = parser.parse_args()
 
-    # 1. Check everything before uploading, so a mistake costs nothing.
+    # 1. Check everything before uploading, so mistakes are caught early.
     team = json.loads(args.team.read_text(encoding="utf-8"))
     members = team["members"]
     if not 1 <= len(members) <= 8:
@@ -781,7 +781,7 @@ def main() -> None:
     prisma_seconds = 0 if (args.prisma_json or args.job_id) else duration
     print(f"Saved transcript.md, captions.vtt ({cues} cues), talk_time.csv, speakers.json, transcript.json to {args.out}. "
           f"Prisma audio: {prisma_seconds:.1f} s. Evon: {usage['calls']} call(s), {usage['tokens']} tokens. "
-          "Billable characters: 0")
+          "Characters: 0")
 
 
 if __name__ == "__main__":

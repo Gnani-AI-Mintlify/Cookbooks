@@ -9,7 +9,6 @@ Let a field agent fill in a form by speaking: the phone asks each question aloud
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1 to run the sample (26.7 seconds of audio listened to, 391 characters spoken, about 1,500 Evon tokens) |
 | **Difficulty** | Intermediate. The sample runs with one command, but making your own form means editing a longer settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Nothing for the sample: it uses ready-made recordings, **no microphone**. For your own recordings: the free tool ffmpeg to convert them ([how](#use-your-own-recordings)). |
@@ -29,8 +28,7 @@ Let a field agent fill in a form by speaking: the phone asks each question aloud
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -86,7 +84,7 @@ This program uses **recordings, not a live microphone**. It plays them at normal
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [voice_form_filler.py](voice_form_filler.py) | **The program itself.** You run this. It has two commands: `fill` (fill the form) and `make-sample` (make test answers). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [form.json](form.json) | **The form:** a crop-loss survey for a made-up insurer, Kisan Suraksha Bima, in Punjab. Eight questions, with their types, options and keyterms, plus the words for the sample answers. | Yes, to make your own form ([how](#make-your-own-form)) |
 | `sample_answers/` | **The agent's eight sample answers**, one WAV recording per question, named by question (`village.wav`, `mobile.wav` and so on). Made up and spoken by Timbre 3, with light outdoor noise added. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -110,7 +108,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 Your key also needs **Evon access** (LLM access) to turn answers into values. Without it, the program still writes down what was said, but marks every answer for a person to type in.
 
@@ -262,11 +260,11 @@ No quotes and no spaces. **Leave the other lines** (the ones starting with `LLM_
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.**
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.**
 
 **Windows:**
 
@@ -282,21 +280,21 @@ python3 dry_run.py voice_form_filler.py fill --no-llm --out out/test_fill
 
 | Part of the command | Why it's there |
 |---|---|
-| `--no-llm` | Skips Evon. The free test can only pretend to be Timbre 3 and Prisma, not Evon, so without this the Evon part would be real and would cost a little. |
+| `--no-llm` | Skips Evon. The test run can only pretend to be Timbre 3 and Prisma, not Evon, so without this the Evon part would be real. |
 | `--out out/test_fill` | Keeps the test files apart from your real ones. |
 
 It takes about 40 seconds, because it plays the answers at normal speaking speed. **You should see:**
 
 ```text
-Questions: out\test_fill\prompts (192 new billable characters)
+Questions: out\test_fill\prompts (192 new characters)
 Listening to 8 answers in one prisma-v3.0 session, keyterms swapped per field:
   village         यह ड्राई रन का नमूना ट्रांसक्रिप्ट ह ->                      check: not converted (--no-llm)
   farmer_name     यह ड्राई रन का नमूना ट्रांसक्रिप्ट ह ->                      check: not converted (--no-llm)
   mobile          यह ड्राई रन का नमूना ट्रांसक्रिप्ट ह ->                      check: not converted (--no-llm)
   ...
   loss_date       यह ड्राई रन का नमूना ट्रांसक्रिप्ट ह ->                      check: not converted (--no-llm)
-Saved out\test_fill\record.json, a row in crop_loss_survey.csv, readback.wav and session.wav to out\test_fill. 0/8 fields filled. Billable characters: 312. Audio streamed to Prisma: 26.7 s. Evon: 0 calls, 0 tokens
-[dry run] 10 request(s), 312 billable characters, 26.7 s of audio streamed to Prisma
+Saved out\test_fill\record.json, a row in crop_loss_survey.csv, readback.wav and session.wav to out\test_fill. 0/8 fields filled. Characters: 312. Audio streamed to Prisma: 26.7 s. Evon: 0 calls, 0 tokens
+[dry run] 10 request(s), 312 characters, 26.7 s of audio streamed to Prisma
 ```
 
 (On a Mac the paths show with `/` instead of `\`.)
@@ -319,10 +317,10 @@ python voice_form_filler.py fill
 python3 voice_form_filler.py fill
 ```
 
-This takes about a minute and costs about ₹1. First the questions are made, then each answer is played to Prisma. **You should see** one line per question: the question's name, what Prisma heard, the value it became, and `ok` or `check: ...`. From a real run:
+This takes about a minute. First the questions are made, then each answer is played to Prisma. **You should see** one line per question: the question's name, what Prisma heard, the value it became, and `ok` or `check: ...`. From a real run:
 
 ```text
-Questions: out/prompts (192 new billable characters)
+Questions: out/prompts (192 new characters)
 Listening to 8 answers in one prisma-v3.0 session, keyterms swapped per field:
   village         खेड़ी कलां                           -> kheri_kalan          ok
   farmer_name     हरप्रीत सिंह ढिल्लों                 -> हरप्रीत सिंह ढिल्लों ok
@@ -332,12 +330,12 @@ Listening to 8 answers in one prisma-v3.0 session, keyterms swapped per field:
   damage_cause    भूरा फुदका लगा है। आधे से ज्यादा खेत -> pest                 ok
   damage_percent  लगभग साठ प्रतिशत                     -> 60                   ok
   loss_date       12 November को पहली बार दिखा।        -> 2026-11-12           ok
-Saved out/record.json, a row in crop_loss_survey.csv, readback.wav and session.wav to out. 8/8 fields filled. Billable characters: 391. Audio streamed to Prisma: 26.7 s. Evon: 8 calls, 1461 tokens
+Saved out/record.json, a row in crop_loss_survey.csv, readback.wav and session.wav to out. 8/8 fields filled. Characters: 391. Audio streamed to Prisma: 26.7 s. Evon: 8 calls, 1461 tokens
 ```
 
 **All eight answers were filled.** Prisma writes numbers and dates as digits, as words or as a mix (`साढ़े 3`, `साठ प्रतिशत`, `12 November`), and Evon turns each one into the value the form needs. The agent paused in the middle of the mobile number and Prisma wrote it one digit at a time; the program joined the digits into one number.
 
-The questions are only made the first time. Run `fill` again and the first line says `0 new billable characters`.
+The questions are only made the first time. Run `fill` again and the first line says `0 new characters`.
 
 > **No Evon access on your key?** Add `--no-llm` to the end of the command. Every field is then saved as the words that were heard and marked `check: not converted (--no-llm)`, for a person to type in later.
 
@@ -374,7 +372,7 @@ The mobile number is read **digit by digit in two groups of five**, so a zero at
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line.
 
-If you change a field's options or rules in [form.json](form.json), you can redo the conversion from what Prisma already heard, without playing the answers to Prisma again (so **without paying for Prisma again**):
+If you change a field's options or rules in [form.json](form.json), you can redo the conversion from what Prisma already heard, without playing the answers to Prisma again (so **without sending it again**):
 
 **Windows:**
 
@@ -388,7 +386,7 @@ python voice_form_filler.py fill --reuse-heard
 python3 voice_form_filler.py fill --reuse-heard
 ```
 
-**You should see** `Reusing what Prisma heard from heard.json (no audio streamed).` and then the same kind of lines as Step 5. This costs only Evon tokens and the read-back.
+**You should see** `Reusing what Prisma heard from heard.json (no audio streamed).` and then the same kind of lines as Step 5. This uses only Evon and the read-back.
 
 ### Step 8 (optional): Make new sample answers
 
@@ -396,7 +394,7 @@ The folder already has the sample answers, so you only need this if you change t
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line.
 
-**8a. Test it for free first.** This writes beep files to `out/test_answers`, so your real `sample_answers` folder is not touched:
+**8a. Test it first.** This writes beep files to `out/test_answers`, so your real `sample_answers` folder is not touched:
 
 **Windows:**
 
@@ -418,11 +416,11 @@ python3 dry_run.py voice_form_filler.py make-sample --out out/test_answers
   mobile           4.5s  नौ आठ सात छह पाँच, <pauses> चार तीन दो एक शून्य।
   ...
   loss_date        2.9s  बारह नवंबर को पहली बार दिखा।
-Saved 8 answers to out\test_answers. Billable characters: 232
-[dry run] 8 request(s), 232 billable characters
+Saved 8 answers to out\test_answers. Characters: 232
+[dry run] 8 request(s), 232 characters
 ```
 
-**8b. Make them for real.** This costs 232 characters, under ₹0.50. Save them to a new folder, so the sample answers that come with this cookbook stay as they are:
+**8b. Make them for real.** This uses 232 characters. Save them to a new folder, so the sample answers that come with this cookbook stay as they are:
 
 **Windows:**
 
@@ -444,7 +442,7 @@ From the real run that made the sample (yours names the folder you gave `--out`)
   mobile           6.2s  नौ आठ सात छह पाँच, <pauses> चार तीन दो एक शून्य।
   ...
   loss_date        3.0s  बारह नवंबर को पहली बार दिखा।
-Saved 8 answers to sample_answers. Billable characters: 232
+Saved 8 answers to sample_answers. Characters: 232
 ```
 
 > **The program keeps `sample_answers` safe.** If you leave out `--out`, it stops before it sends anything and says `sample_answers is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
@@ -527,7 +525,7 @@ Here is the crop field from the sample. The left side is exactly what's in [form
 
 #### A blank template to start from
 
-Copy this into a new file called `my_form.json` in this folder, then replace each part with your own form. It is a short ration-shop inspection with one field of each kind. It was tested with the free dry run.
+Copy this into a new file called `my_form.json` in this folder, then replace each part with your own form. It is a short ration-shop inspection with one field of each kind. It was tested with the dry run.
 
 ```json
 {
@@ -605,7 +603,7 @@ Copy this into a new file called `my_form.json` in this folder, then replace eac
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line. Pass `--form my_form.json` to both commands.
 
-**Test it for free first.** This makes test answers from your `sample_answers` words, then fills the form from them:
+**Test it first.** This makes test answers from your `sample_answers` words, then fills the form from them:
 
 **Windows:**
 
@@ -677,7 +675,7 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 #### Audio tags
 
-Put a tag in angle brackets in a `prompt` or a sample answer where the way of speaking should change, like the `<pauses>` in the sample mobile number. The effect lasts until the next tag or the end of the text. Tags count as characters you pay for, angle brackets included.
+Put a tag in angle brackets in a `prompt` or a sample answer where the way of speaking should change, like the `<pauses>` in the sample mobile number. The effect lasts until the next tag or the end of the text.
 
 **Only these 13 tags work:**
 
@@ -689,7 +687,7 @@ Put a tag in angle brackets in a `prompt` or a sample answer where the way of sp
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<pause>`, the program stops and tells you **before anything is charged**.
+If you make a typo like `<pause>`, the program stops and tells you **before anything is sent**.
 
 ### Use your own recordings
 
@@ -722,7 +720,7 @@ python voice_form_filler.py fill --answers my_answers --out out/my_form
 python3 voice_form_filler.py fill --answers my_answers --out out/my_form
 ```
 
-To test the recordings for free first, put `dry_run.py` in front and add `--no-llm`, the same way as in [Step 4](#step-4-test-it-for-free):
+To test the recordings first, put `dry_run.py` in front and add `--no-llm`, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -775,7 +773,7 @@ This program shows the idea at a desk. A real phone app works like this:
 - The app plays `out/prompts/<field id>.wav`, opens the microphone at 16 kHz mono, and sends the sound to **your own server**, which holds the Prisma connection and the key. A browser or phone app can't send the key the way Prisma needs, and the key must never be stored on the phone.
 - Send the next field's keyterms (`update_settings`) as soon as the question starts playing. Prisma applies them from the next thing the agent says, so they are in place before the agent speaks.
 - Send `commit` (meaning "this answer is finished") when the agent taps "next" or says nothing for a second, so the answer is written down at once.
-- Play a short confirmation per field if your agents prefer it ("खेड़ी कलां, ठीक है?"), or the one read-back at the end as here. Both cost Timbre characters every time, so save and reuse the parts that never change.
+- Play a short confirmation per field if your agents prefer it ("खेड़ी कलां, ठीक है?"), or the one read-back at the end as here. Both are made with Timbre every time, so save and reuse the parts that never change.
 - One Prisma session lasts up to 15 minutes. For a longer form, open a new session per section.
 
 This was tested on recorded answers played at real-time speed, **not on a live phone microphone**.
@@ -790,7 +788,7 @@ This was tested on recorded answers played at real-time speed, **not on a live p
 
 ## If something goes wrong
 
-The program checks your form and recordings before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your form and recordings before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -806,7 +804,7 @@ The program checks your form and recordings before it sends anything, so most mi
 | `Error: No answer WAVs in my_answers. Run make-sample first, or record one WAV per field, named by its id.` | No recording in the folder is named after a field `id`. | Name each file exactly like its field `id`, ending in `.wav` ([how](#use-your-own-recordings)). |
 | `Error: village.wav must be 16-bit mono WAV at 16000 Hz.` | A recording is in the wrong format. | Convert it with ffmpeg ([how](#use-your-own-recordings)). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#use-your-own-recordings)). |
-| `Error: sample_answers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample answers are already there. Nothing was sent or charged. | Add `--out out/my_answers` ([how](#step-8-optional-make-new-sample-answers)). To replace the sample on purpose, add `--force`. |
+| `Error: sample_answers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample answers are already there. Nothing was sent. | Add `--out out/my_answers` ([how](#step-8-optional-make-new-sample-answers)). To replace the sample on purpose, add `--force`. |
 | `Error: Missing field 'X' in an input file. Check that file for a missing or misspelled name.` | A name the program needs is missing from [form.json](form.json) or your own form file, or is misspelled. | Compare that part of your file with [Make your own form](#make-your-own-form). |
 | `Error: Field id 'crop' is used twice.` | Two fields have the same `id`. | Give each field a different `id`. |
 | `Error: Field 'crop' has type 'option'; use one of text, phone, number, choice, date.` | A field's `type` is misspelled. | Use one of [the five types](#the-five-kinds-of-answer). |
@@ -824,7 +822,7 @@ The program checks your form and recordings before it sends anything, so most mi
 | `Error: Could not open the Prisma stream: ...` or `Error: Prisma closed the stream: ...` | The live connection to Prisma failed or dropped. | Check your internet connection and run the same command again. |
 | `Error: Prisma did not accept the stream: ...` or `Error: Prisma: ...` | Prisma refused the settings. The rest of the line says why. | Read the message; it usually names the setting to fix in [form.json](form.json). |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
-| `Error: Evon is busy ... on all 4 tries. Try again in a minute.` | Evon stayed busy. | Wait a minute, then run `fill --reuse-heard` so Prisma isn't paid for twice. |
+| `Error: Evon is busy ... on all 4 tries. Try again in a minute.` | Evon stayed busy. | Wait a minute, then run `fill --reuse-heard` so Prisma isn't sent again. |
 | `Error: Evon did not reply with JSON` | Evon sent back an answer the program couldn't read. | Run `fill --reuse-heard`. |
 | `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Then run `fill --reuse-heard`, or add `--no-llm`. |
 | `check: nothing heard` | Prisma heard no words in that answer. | Listen to that recording; it may be silent or too quiet. |
@@ -869,7 +867,7 @@ Everything is in one file, [voice_form_filler.py](voice_form_filler.py). The mai
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the text, and `websockets.connect` for a fake Prisma realtime stream with a simple loudness-based VAD that answers each segment with a fixed Hindi transcript. Runs `voice_form_filler.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable characters and streamed seconds. Evon is not faked, so use `--no-llm`. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the text, and `websockets.connect` for a fake Prisma realtime stream with a simple loudness-based VAD that answers each segment with a fixed Hindi transcript. Runs `voice_form_filler.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the characters and streamed seconds. Evon is not faked, so use `--no-llm`. |
 | `check_tags()`, `load_form()` | Check every field, tag and voice before anything is sent. |
 | `read_pcm()`, `write_wav()`, `wav_pcm()` | Read and write 16 kHz mono WAV audio. |
 | `make_sample()` | The `make-sample` command: voices the sample answers and adds noise. |
@@ -979,26 +977,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 Forms like this hold farmers' names and phone numbers. Keep `out/` off shared drives, delete the answer recordings once the record is checked, and tell the person being surveyed that the agent's answers are recorded and written down by a computer. The sample answers here are made up and voiced by Timbre 3.
-
-## Cost
-
-You pay for three things:
-
-- **Prisma: the audio listened to, per form.** The sample form sent 26.7 seconds for eight answers. A 20-field form with longer answers is about a minute. At ₹20 per hour of audio, the sample form cost about ₹0.15.
-- **Timbre 3: the questions once, the read-back every form.** The eight questions cost 192 characters once, and are reused for every form. The read-back was 199 characters for the sample form, and depends on the answers. `make-sample` used 232 characters, and you don't need it for real forms.
-- **Evon: one short request per field.** The sample form used 8 requests and 1,456 tokens (small pieces of words), about 180 per field. A 20-field form is about 3,600 tokens. `--reuse-heard` converts again without listening again, so changing a rule costs only Evon tokens and the read-back.
-
-[Step 4](#step-4-test-it-for-free) is free, and tells you how many characters and seconds a real run would use.
-
-| Service | What it's used for here | Price |
-|---|---|---|
-| **Prisma realtime** (`prisma-v3.0`) | Listening to the answers | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Timbre 3** (`timbre-v3.0`) | The questions (once) and the read-back (every form) | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| **Evon** (`evon-v3.5`) | Turning each answer into a value | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-For the sample form that is about ₹0.15 for Prisma, about ₹0.70 for Timbre 3 (391 characters) and well under ₹0.10 for Evon (1,461 tokens), so about ₹1 in all.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `prisma-v3.0` (realtime), `evon-v3.5` and `timbre-v3.0`, Python 3.14. Tested on recorded answers streamed in real time, not on a phone microphone.
 
@@ -1168,7 +1146,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1313,7 +1291,7 @@ def make_sample(form_path: Path, out: Path, noise_db: float) -> None:
     for text in sample["answers"].values():
         check_tags(text)
 
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     rng, sigma = random.Random(42), 32768 * 10 ** (noise_db / 20)
     for field in form["fields"]:
         text = sample["answers"].get(field["id"])
@@ -1321,12 +1299,12 @@ def make_sample(form_path: Path, out: Path, noise_db: float) -> None:
             continue
         clip = array("h", wav_pcm(client.synthesize(text, voice=sample["voice"], model=MODEL,
                                                     language=form["language"], audio_config=AUDIO)))
-        billable += len(text)
+        char_count += len(text)
         clip = array("h", bytes(int(0.3 * RATE) * 2)) + clip + array("h", bytes(int(0.4 * RATE) * 2))
         noisy = array("h", (max(-32768, min(32767, s + int(rng.gauss(0, sigma)))) for s in clip))  # wind, traffic
         write_wav(out / f"{field['id']}.wav", noisy.tobytes())
         print(f"  {field['id']:<15} {len(noisy) / RATE:4.1f}s  {text}")
-    print(f"Saved {len(sample['answers'])} answers to {out}. Billable characters: {billable}")
+    print(f"Saved {len(sample['answers'])} answers to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1337,7 +1315,7 @@ def render_prompts(form: dict, out: Path, client: TimbreClient) -> int:
     """One clip per question. Only sent again if its words, voice or language changed, so the app pays once."""
     manifest_path = out / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    billable = 0
+    char_count = 0
     out.mkdir(parents=True, exist_ok=True)
     try:
         for field in form["fields"]:
@@ -1348,10 +1326,10 @@ def render_prompts(form: dict, out: Path, client: TimbreClient) -> int:
             client.synthesize(field["prompt"], voice=form["prompt_voice"], model=MODEL, language=form["language"],
                               audio_config=AUDIO, output_file=path)
             manifest[field["id"]] = wanted
-            billable += len(field["prompt"])
-    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+            char_count += len(field["prompt"])
+    finally:  # keep what was voiced, so a re-run after an error doesn't repeat work
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return billable
+    return char_count
 
 
 # ---------------------------------------------------------------------------
@@ -1690,7 +1668,7 @@ def write_record(form: dict, rows: list[dict], out: Path) -> tuple[Path, Path]:
 
 
 def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_heard: bool) -> None:
-    import websockets  # noqa: F401  (fail here, before anything is spent, if it is not installed)
+    import websockets  # noqa: F401  (fail here, before anything is sent, if it is not installed)
 
     form = load_form(form_path)
     answers = {f["id"]: read_pcm(answers_dir / f"{f['id']}.wav")
@@ -1712,8 +1690,8 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
         llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
     client = TimbreClient()
-    billable = render_prompts(form, out / "prompts", client)
-    print(f"Questions: {out / 'prompts'} ({billable} new billable characters)")
+    char_count = render_prompts(form, out / "prompts", client)
+    print(f"Questions: {out / 'prompts'} ({char_count} new characters)")
 
     heard_path = out / "heard.json"
     if reuse_heard and heard_path.exists():  # change the form's rules or prompts and re-convert, without re-streaming
@@ -1747,7 +1725,7 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
     readback = out / "readback.wav"
     client.synthesize(text, voice=form["prompt_voice"], model=MODEL, language=form["language"],
                       audio_config=AUDIO, output_file=readback)
-    billable += len(text)
+    char_count += len(text)
 
     # What the agent heard, end to end: question, answer, question, answer, ... read-back. For demos and QA.
     gap = bytes(int(0.4 * RATE) * 2)
@@ -1758,7 +1736,7 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
     record_path, csv_path = write_record(form, rows, out)
     done = sum(r["status"] == "ok" for r in rows)
     print(f"Saved {record_path}, a row in {csv_path.name}, readback.wav and session.wav to {out}. "
-          f"{done}/{len(rows)} fields filled. Billable characters: {billable}. "
+          f"{done}/{len(rows)} fields filled. Characters: {char_count}. "
           f"Audio streamed to Prisma: {seconds:.1f} s. Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 

@@ -152,7 +152,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -520,7 +520,7 @@ def practice_text(name: str, missed: list[str], language: str, custom: dict | No
 
 def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str, path: Path,
                       voice: str, language: str) -> int:
-    """Render only new or changed text, so re-running a report doesn't pay twice."""
+    """Render only new or changed text, so re-running a report doesn't repeat work."""
     entry = {"text": text, "voice": voice, "language": language}  # a new voice needs a new clip too
     if manifest.get(key) == entry and path.exists():
         return 0
@@ -575,14 +575,14 @@ def make_sample(cls_path: Path, script_path: Path, noise_db: float, only: list[s
             raise ValueError(f"'{item['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
         if item["speed"] not in SPEEDS:
             raise ValueError(f"Speed {item['speed']} is not supported. Use {', '.join(map(str, SPEEDS))}.")
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     rng, sigma = random.Random(50), 32768 * 10 ** (noise_db / 20)
     students = [s for s in cls["students"] if not only or s["id"] in only]
     for student in students:
         item = readings[student["id"]]
         audio = client.synthesize(item["text"], voice=item["voice"], model=MODEL, language=cls["language"],
                                   speed=item["speed"], audio_config=REC_AUDIO)
-        billable += len(item["text"])
+        char_count += len(item["text"])
         with wave.open(io.BytesIO(audio)) as w:
             clip = array("h", w.readframes(w.getnframes()))
         # A second of classroom quiet before the child starts and after they stop, plus light background noise.
@@ -593,7 +593,7 @@ def make_sample(cls_path: Path, script_path: Path, noise_db: float, only: list[s
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(wav_bytes(noisy))
         print(f"  {student['id']}  {student['name']:<8} {len(noisy) / REC_RATE:5.1f}s  {item['planted']}")
-    print(f"Saved {len(students)} sample readings. Billable characters: {billable}")
+    print(f"Saved {len(students)} sample readings. Characters: {char_count}")
 
 
 def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
@@ -605,10 +605,10 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
     language, target = cls["language"], cls["target_wcpm"]
     model_text = model_reading_text(cls["passage"])
     practice = {}  # filled after scoring; tags checked before any Timbre request
-    if speak:  # check the practice sentences exist now, before any paid Prisma request
+    if speak:  # check the practice sentences exist now, before any Prisma request
         practice_text("", [], language, cls.get("practice_lines"))
     recordings = {}
-    for student in cls["students"]:  # every file is opened before the first paid request
+    for student in cls["students"]:  # every file is opened before the first request
         rec_path = Path(student["recording"])
         rec_path = rec_path if rec_path.is_absolute() else cls_path.parent / rec_path
         read_recording(rec_path)
@@ -653,23 +653,23 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
             print(f"      listen again, nearly the same word: {near_misses(result)}")
     cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    billable = 0
+    char_count = 0
     if speak:
         for text in [model_text, *practice.values()]:
             check_tags(text)
         client = TimbreClient(timeout=(5, 60))
         manifest_path = out / "audio_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-        billable += render_if_changed(client, manifest, "model_reading", model_text, out / "model_reading.wav",
+        char_count += render_if_changed(client, manifest, "model_reading", model_text, out / "model_reading.wav",
                                       cls["teacher_voice"], language)
         for sid, text in practice.items():
-            billable += render_if_changed(client, manifest, sid, text, out / "practice" / f"{sid}.wav",
+            char_count += render_if_changed(client, manifest, sid, text, out / "practice" / f"{sid}.wav",
                                           cls["teacher_voice"], language)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Model reading and {len(practice)} practice clips in {out} ({cls['teacher_voice']}).")
     write_report(cls, rows, out)
     print(f"Saved report.html, report.csv and results.json to {out}. "
-          f"Prisma audio: {prisma_seconds:.1f} s. Billable characters: {billable}")
+          f"Prisma audio: {prisma_seconds:.1f} s. Characters: {char_count}")
 
 
 def main() -> None:

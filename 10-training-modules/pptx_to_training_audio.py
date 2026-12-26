@@ -150,7 +150,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -305,14 +305,14 @@ def main() -> None:
             check_tags(to_speech(line))
 
     client = TimbreClient()
-    params, module_frames, manifest, billable = None, [], [], 0
+    params, module_frames, manifest, char_count = None, [], [], 0
     for slide in slides:
         slide_frames = []
         for line in slide["lines"]:
             text = to_speech(line)  # each line is its own request, so <slow> ends with the line
             audio = client.synthesize(text, voice=args.voice, model=MODEL,
                                       language=args.language, audio_config=AUDIO)
-            billable += len(text)
+            char_count += len(text)
             p, f = read_wav(audio)
             params = params or p
             if slide_frames:
@@ -336,7 +336,7 @@ def main() -> None:
                    ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"Saved {len(manifest)} slide tracks, module.wav and manifest.json. Billable characters: {billable}")
+    print(f"Saved {len(manifest)} slide tracks, module.wav and manifest.json. Characters: {char_count}")
 
 
 if __name__ == "__main__":

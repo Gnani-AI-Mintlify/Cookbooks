@@ -1,6 +1,6 @@
 """EV charging helpline voice bot: hears where you are, finds a free charger that fits, and says the address and wait.
 
-Try the charger search (free, no key):
+Try the charger search (no key):
     python3 answer_ev_calls.py find --place "city hospital" --plug ccs2
 Make the sample callers once (Timbre 3 voices three made-up callers):
     python3 answer_ev_calls.py make-sample
@@ -153,7 +153,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1130,7 +1130,7 @@ def find_chargers(stations: list[dict], place: dict, plugs: list[str], now: dt.d
 
 
 # ---------------------------------------------------------------------------
-# The sentences and lists: read and checked before anything is paid for
+# The sentences and lists: read and checked before anything is sent
 # ---------------------------------------------------------------------------
 FILL_IN = {  # sentence: the words in brackets it must have
     "greeting": ["emergency"], "ask_place": [], "which_place": ["options"], "confirm_place": ["place"], "unknown_place": [],
@@ -1759,7 +1759,7 @@ def ask_evon(llm, usage: dict, call: Call, text: str) -> dict | None:
 # Commands
 # ---------------------------------------------------------------------------
 class Paid:
-    """Everything already paid for in this --out folder, so a rerun or a dropped connection never bills it twice."""
+    """Everything already made in this --out folder, so a rerun or a dropped connection never bills it twice."""
 
     def __init__(self, out: Path, fresh: bool):
         self.on = not os.getenv("TIMBRE_DRY_RUN")  # a test's beeps must never be replayed as real sound
@@ -1851,14 +1851,14 @@ def cmd_make_sample(args) -> None:
         check_voice(call["voice"], call["id"])
         for text in call["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         for n, text in enumerate(call["turns"], start=1):
             client.synthesize(text, voice=call["voice"], language=call["language"], audio_config=AUDIO,
                               output_file=turn_file(args.out, call, n))
-            billable += len(text)
+            char_count += len(text)
             print(f"  {call['id']:<14} turn {n}  {seconds(read_wav(turn_file(args.out, call, n))):4.1f}s  {text}")
-    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {shown_path(args.out)}. Billable characters: {billable}")
+    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {shown_path(args.out)}. Characters: {char_count}")
 
 
 def cmd_answer(args) -> None:
@@ -1879,7 +1879,7 @@ def cmd_answer(args) -> None:
             path = turn_file(args.audio, call, n)
             if not path.exists():
                 raise ValueError(f"{shown_path(path)} is missing. Run make-sample first.")
-            audio[call["id"], n] = read_wav(path)  # every file is opened before the first paid request
+            audio[call["id"], n] = read_wav(path)  # every file is opened before the first request
             if not 0.3 <= seconds(audio[call["id"], n]) <= 30:
                 raise ValueError(f"{shown_path(path)} is {seconds(audio[call['id'], n]):.1f} s. Each turn must be 0.3 to 30 seconds.")
     replay = {} if args.llm else load_json(args.replay)
@@ -1892,11 +1892,11 @@ def cmd_answer(args) -> None:
     llm = make_llm() if args.llm else None
 
     args.out.mkdir(parents=True, exist_ok=True)
-    usage, heard_seconds, billable, reused = {"calls": 0, "input": 0, "output": 0}, 0.0, 0, 0
+    usage, heard_seconds, char_count, reused = {"calls": 0, "input": 0, "output": 0}, 0.0, 0, 0
     gap = bytes(int(0.5 * RATE) * 2)
 
     def say(text: str, code: str) -> bytes:
-        nonlocal billable, reused
+        nonlocal char_count, reused
         check_tags(text)
         voice = lines["languages"][code]["voice"]
         key = paid.key(MODEL, voice, code, text)
@@ -1906,7 +1906,7 @@ def cmd_answer(args) -> None:
         path = paid.clips / f"{key}.wav"
         client.synthesize(text, voice=voice, language=code, audio_config=AUDIO, output_file=path)
         paid.made.add(key)
-        billable += len(text)
+        char_count += len(text)
         return read_wav(path)
 
     def hear(sample: dict, n: int) -> tuple[str, str]:
@@ -1968,10 +1968,10 @@ def cmd_answer(args) -> None:
             if call.outcome:
                 break
         print(f"  -> {entry['outcome']}, {seconds(sound):.0f} s")
-    print(f"Saved {len(calls)} calls to {shown_path(args.out)}. Billable characters: {billable}. "
+    print(f"Saved {len(calls)} calls to {shown_path(args.out)}. Characters: {char_count}. "
           f"Prisma audio: {heard_seconds:.1f} s. "
           f"Evon: {usage['calls']} calls, {usage['input']} input and {usage['output']} output tokens."
-          + (f" Reused from an earlier run, not billed again: {reused} results." if reused else ""))
+          + (f" Reused from an earlier run, not sent again: {reused} results." if reused else ""))
 
 
 def a_time(value: str) -> dt.datetime:
@@ -1992,7 +1992,7 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    f = sub.add_parser("find", help="show the chargers the program picks for a place (free)")
+    f = sub.add_parser("find", help="show the chargers the program picks for a place")
     f.add_argument("--place", required=True, help="an area or landmark, such as \"city hospital\"")
     one = f.add_mutually_exclusive_group(required=True)
     one.add_argument("--plug", choices=PLUGS)
@@ -2008,9 +2008,9 @@ def main() -> None:
                    help="folder with CALL_ID/turn_N.wav for every turn")
     a.add_argument("--out", type=Path, default=HERE / "out")
     a.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the notes saved in --replay instead of asking Evon (free)")
+                   help="--no-llm replays the notes saved in --replay instead of asking Evon")
     a.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
-    a.add_argument("--fresh", action="store_true", help="pay again for everything, even what is already in --out")
+    a.add_argument("--fresh", action="store_true", help="ask again for everything, even what is already in --out")
     for p in (f, a):
         p.add_argument("--chargers", type=Path, default=HERE / "chargers.json")
         p.add_argument("--places", type=Path, default=HERE / "places.json")

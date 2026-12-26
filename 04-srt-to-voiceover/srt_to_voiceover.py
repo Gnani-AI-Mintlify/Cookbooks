@@ -143,7 +143,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -300,19 +300,19 @@ def main() -> None:
         )
         return read_wav(audio)
 
-    params, placed, report, billable = None, [], [], 0
+    params, placed, report, char_count = None, [], [], 0
     cursor = 0.0  # where the previous clip ended
     for n, cue in enumerate(cues, start=1):
         slot = cue["end"] - cue["start"]
         speed = 1.0
         p, frames = render(cue["text"], speed)
-        billable += len(cue["text"])
+        char_count += len(cue["text"])
         length = seconds(p, frames)
 
         if length > slot and slot > 0:  # too long for its slot: speak it again at the fastest speed
             speed = SPEEDS[-1]
             p, frames = render(cue["text"], speed)
-            billable += len(cue["text"])  # the retry is billed too
+            char_count += len(cue["text"])  # the retry is a second request
             length = seconds(p, frames)
 
         params = params or p
@@ -344,7 +344,7 @@ def main() -> None:
         writer.writerows(report)
     over = sum(r["overruns_slot"] for r in report)
     print(f"Saved {args.out} and {report_path.name}. {over} cue(s) still over their slot. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 if __name__ == "__main__":

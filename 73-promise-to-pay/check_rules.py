@@ -5,7 +5,7 @@
 1. Reads every line in check_phrases.json and checks that only the clear promises reach crm_import.csv.
 2. Checks that private numbers are hidden, also when one is split over two turns.
 3. Checks odd recordings: the same talk on both sides, one silent side, empty files.
-4. Pretends that the connection or Evon fails, and checks that no earlier result and no paid job is lost.
+4. Pretends that the connection or Evon fails, and checks that no earlier result and no started job is lost.
 
 Nothing is sent anywhere: Prisma and Evon are replaced by small pretend versions below.
 """
@@ -216,7 +216,7 @@ def failing_runs(tmp: Path) -> None:
         check("the connection drops while sending", "jobs.json" in run(tmp, out, ["one", "two"]))
         fake.offline_after = 10_000
         check("the next run works", run(tmp, out, ["one", "two"]) == "" and rows(out / "crm_import.csv") == ["one", "two"])
-        check("no job is started and paid for twice", len(fake.started) == len(set(fake.started)) == 4, fake.started)
+        check("no job is started twice", len(fake.started) == len(set(fake.started)) == 4, fake.started)
         check("jobs.json is gone when all is collected", not (out / "jobs.json").exists())
 
         for name in ("crm_import.csv", "for_a_person.csv", "transcripts/one.txt"):
@@ -236,7 +236,7 @@ def failing_runs(tmp: Path) -> None:
         check("a transcript with notes is kept too", (out / "transcripts" / "one.kept-1.txt").read_bytes() == noted and not (out / "transcripts" / "two.kept-1.txt").exists())
 
         os.environ["TIMBRE_DRY_RUN"] = "1"
-        check("a free test does not run into real results", "real run" in run(tmp, out, ["one", "two"]))
+        check("a test run does not run into real results", "real run" in run(tmp, out, ["one", "two"]))
         test = tmp / "test"
         run(tmp, test, ["one"])
         os.environ.pop("TIMBRE_DRY_RUN")

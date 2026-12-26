@@ -56,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mic", action="store_true", help="answer out loud through your microphone")
     p.add_argument("--max-answer", type=float, default=120, help="longest answer in seconds with --mic (default 120)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre")
     return p
 
 

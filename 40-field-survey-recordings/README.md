@@ -9,7 +9,6 @@ Let survey enumerators record each household interview on a phone, even with no 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1.06 to fill in the three sample questionnaires (192.2 seconds of audio). The test in [Step 4](#step-4-test-it-for-free) and the answer check in [Step 7](#step-7-optional-check-the-answers-against-the-right-ones) are free. |
 | **Difficulty** | Intermediate. No coding, but you write your questionnaire in a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), with a few English words. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. For your own interviews: the recordings, and the free tool ffmpeg if they are too big to upload ([how](#prepare-your-recordings)). |
@@ -28,8 +27,7 @@ Let survey enumerators record each household interview on a phone, even with no 
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -56,7 +54,7 @@ Gnani's text-to-speech service, **Timbre 3**, is only used to make the sample in
 
 **It never guesses quietly.** If Sunita says "चार... नहीं नहीं, पाँच" ("four... no, no, five"), the program keeps the number after the correction. If she says "एक है, तीन साल की बेटी" ("one, a three-year-old daughter"), it saves the first number but lists the answer for checking, because a rule can't be sure which number answers the question. An age, a weekly amount where the question is monthly, or "it used to be ours" is listed for checking too. A supervisor listens to just those few seconds of the recording, not the whole interview.
 
-**It only sends each recording once.** It remembers which recordings it has filled in, so you can copy new interviews into the same folder every evening and run it again. Only the new ones are sent and paid for.
+**It only sends each recording once.** It remembers which recordings it has filled in, so you can copy new interviews into the same folder every evening and run it again. Only the new ones are sent.
 
 **You get:**
 
@@ -89,9 +87,9 @@ The words come from your recordings. Prisma writes them down in the languages yo
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [fill_survey_forms.py](fill_survey_forms.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [survey.json](survey.json) | **The questionnaire:** nine questions of a household nutrition survey, and where the recordings are. | **Yes**, for your own survey ([how](#write-your-own-questionnaire)) |
-| [sample_interviews.json](sample_interviews.json) | **The sample interviews, word for word**, and the answers each one should give. Used to make the sample recordings and by the free check in [Step 7](#step-7-optional-check-the-answers-against-the-right-ones). | No |
+| [sample_interviews.json](sample_interviews.json) | **The sample interviews, word for word**, and the answers each one should give. Used to make the sample recordings and by the check in [Step 7](#step-7-optional-check-the-answers-against-the-right-ones). | No |
 | `sample_recordings/` | **The three sample recordings**, 16 kHz mono like a phone's voice recorder, with wind, voices or microphone hiss added. Every voice is a Timbre 3 voice, not a real person, and every name, village and phone number is made up. | No. Use your own recordings instead ([how](#prepare-your-recordings)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -114,7 +112,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -266,9 +264,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It tells you how many seconds of audio a real run would send.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It tells you how many seconds of audio a real run would use.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -299,8 +297,8 @@ python3 dry_run.py fill_survey_forms.py fill --poll 0 --out out/test_survey
   HH-0141  village          -                         not asked
   HH-0141  members          -                         not asked
   ...
-Saved 3 questionnaire(s) to answers.csv, and 27 answer(s) to check to review.md, in out\test_survey. Prisma audio: 192.2 s. Billable characters: 0
-[dry run] 12 request(s), 0 billable characters
+Saved 3 questionnaire(s) to answers.csv, and 27 answer(s) to check to review.md, in out\test_survey. Prisma audio: 192.2 s. Characters: 0
+[dry run] 12 request(s), 0 characters
 ```
 
 (On a Mac the folder is shown as `out/test_survey`.)
@@ -327,7 +325,7 @@ python fill_survey_forms.py fill
 python3 fill_survey_forms.py fill
 ```
 
-This takes under a minute and costs about ₹1.06. **You should see** every answer of every interview, with `ok` or the reason to check it:
+This takes under a minute. **You should see** every answer of every interview, with `ok` or the reason to check it:
 
 ```text
 पोषण सर्वे 2026, धार ब्लॉक (Narmada Gram Vikas Samiti): 3 recording(s) in sample_recordings, 3 not sent before.
@@ -352,7 +350,7 @@ This takes under a minute and costs about ₹1.06. **You should see** every answ
   HH-0143  water_source     -                         not asked
   HH-0143  monthly_income   10000                     ok
   HH-0143  mobile           -                         check: no phone number heard
-Saved 3 questionnaire(s) to answers.csv, and 4 answer(s) to check to review.md, in C:\...\40-field-survey-recordings\out\survey. Prisma audio: 192.2 s. Billable characters: 0
+Saved 3 questionnaire(s) to answers.csv, and 4 answer(s) to check to review.md, in C:\...\40-field-survey-recordings\out\survey. Prisma audio: 192.2 s. Characters: 0
 ```
 
 **How to read an answer line:**
@@ -415,7 +413,7 @@ To check an answer, play the recording from `00:34` and listen for a few seconds
 
 ### Step 7 (optional): Check the answers against the right ones
 
-[sample_interviews.json](sample_interviews.json) has the right answer for every question of the three sample interviews. `check` compares them with what the program saved. It reads only files on your computer, so it is free and works without the internet.
+[sample_interviews.json](sample_interviews.json) has the right answer for every question of the three sample interviews. `check` compares them with what the program saved. It reads only files on your computer, so it works without the internet.
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -445,7 +443,7 @@ The one "wrong" answer that wasn't flagged is a spacing difference: Prisma wrote
 
 ### Step 8 (optional): Make the sample interviews again
 
-You only need this if you change [sample_interviews.json](sample_interviews.json). Timbre 3 speaks every line, the program places them one after another like a single phone recording, makes the household's voice a little quieter (they stand further from the phone), and adds the background noise. It costs about ₹3.27 (1,818 characters) and takes under a minute. Save them to a new folder, so the recordings that come with this cookbook in `sample_recordings/` stay as they are.
+You only need this if you change [sample_interviews.json](sample_interviews.json). Timbre 3 speaks every line, the program places them one after another like a single phone recording, makes the household's voice a little quieter (they stand further from the phone), and adds the background noise. It uses 1,818 characters and takes under a minute. Save them to a new folder, so the recordings that come with this cookbook in `sample_recordings/` stay as they are.
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -472,7 +470,7 @@ python3 fill_survey_forms.py make-sample --out out/sample_recordings
   -> HH-0141.wav  61.2 s, 16 kHz mono, wind noise at 10 dB
   ...
   -> HH-0143.wav  60.8 s, 16 kHz mono, hiss noise at 14 dB
-Saved 3 interview(s) to out\sample_recordings. Billable characters: 1814
+Saved 3 interview(s) to out\sample_recordings. Characters: 1814
 ```
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_recordings is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
@@ -600,7 +598,7 @@ Copy this into [survey.json](survey.json) (replacing everything), then replace e
 
 **Keep the punctuation exactly like the example:** quotes around every piece of text, a comma between items, and no comma after the last item in a list. If you break this, the program stops with a message like `Expecting ',' delimiter: line 12 column 5`, which tells you the line to look at.
 
-#### Check your questionnaire for free
+#### Check your questionnaire first
 
 Put the recordings in a folder called `my_recordings` in this folder, then run:
 
@@ -616,7 +614,7 @@ python dry_run.py fill_survey_forms.py fill --poll 0 --out out/test_mine
 python3 dry_run.py fill_survey_forms.py fill --poll 0 --out out/test_mine
 ```
 
-This checks every question in [survey.json](survey.json) and every recording, without sending anything, and the `Prisma audio:` line tells you what a real run would cost. Then fill them in for real with `python fill_survey_forms.py fill --out out/my_survey` (Mac: `python3`).
+This checks every question in [survey.json](survey.json) and every recording, without sending anything, and the `Prisma audio:` line tells you how much audio a real run would send. Then fill them in for real with `python fill_survey_forms.py fill --out out/my_survey` (Mac: `python3`).
 
 #### Measure it on your own interviews
 
@@ -708,14 +706,14 @@ Tags only matter in [sample_interviews.json](sample_interviews.json), where they
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Prisma tips for survey recordings
 
 - **Short and local words are the hardest.** Every number, name and option word the questionnaire needed came through in the run above, but a single-word answer is the easiest to mishear: in an earlier run "जामली" came back as "जाम लें", even though it was a keyterm. The other slips were local words the answers didn't depend on: "फलिया" (a hamlet) as "थलिया", and the greeting "राम राम" as "रामदा". When you find a mishearing like this in `review.md`, add Prisma's spelling to that option's `say` list (`"say": ["जामली", "जाम लें"]`), so it is matched next time. Asking enumerators to let people answer in a sentence ("हमारा गाँव जामली है") helps too.
 - **Expect English words in English letters.** In `codemix`, Prisma wrote "survey", "record", "center" and "BPL" in English letters, but "मोबाइल" and "राशन कार्ड" in Hindi script. List both spellings in `listen_for` and `say` for any word that could go either way.
 - **Let Prisma tell the voices apart, then find the enumerator by the questions.** Prisma numbers the voices but doesn't know who is who, so the program picks the voice that asks the most questions. It labelled every turn of all three interviews correctly, including the two women in HH-0142.
-- **Leave noise clean-up on.** It is always on in this program (`with_denoise`), and it adds processing time on Gnani's side, not cost. Through wind, background voices and hiss, every numeric answer and both mobile numbers came back right.
+- **Leave noise clean-up on.** It is always on in this program (`with_denoise`), and it adds processing time on Gnani's side. Through wind, background voices and hiss, every numeric answer and both mobile numbers came back right.
 - **Hindi numbers come back as words.** Prisma wrote "साढ़े सात हज़ार" and every mobile number as Hindi words, which the program turns into digits on your computer.
 - **Names can lose or gain a space.** "कमला बाई" came back as "कमलाबाई". It is saved as `ok`, because it is the same name, so match names loosely when you join `answers.csv` with another list.
 
@@ -737,7 +735,7 @@ print(f"{len(no_anganwadi)} of {len(rows)} households have young children who do
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -751,7 +749,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Prisma returned 401: ...` or `403` | Prisma did not accept the key. | Check the key in `.env`, or copy a fresh one from [app.gnani.ai](https://app.gnani.ai). |
 | `Retrying (1 of 3): Prisma returned 429. Waiting 10s.` | Your key is sending requests faster than Prisma allows, often because another program is using the same key. | Nothing. The program waits and tries again by itself. |
 | `NOT FILLED  HH-0141.m4a: Prisma could not transcribe it (FAILED): ...` | Prisma could not read one recording. The rest of the line says why. The other interviews are saved. | Play the file to check it isn't empty or damaged, then convert it ([how](#prepare-your-recordings)) and run the same command again. Only the missing ones are sent. |
-| `NOT FILLED  HH-0141.m4a: still running after 900s` | Gnani was slow to finish. | Run it again later, or add `--timeout 1800` to wait longer. The next run collects the finished transcript, so you don't pay for it twice. |
+| `NOT FILLED  HH-0141.m4a: still running after 900s` | Gnani was slow to finish. | Run it again later, or add `--timeout 1800` to wait longer. The next run collects the finished transcript, so nothing is sent twice. |
 | `Error: Missing field 'listen_for' in an input file. Check that file for a missing or misspelled name.` | A field the program needs is missing from [survey.json](survey.json) or [sample_interviews.json](sample_interviews.json), or is misspelled. | Compare your file with [Each question](#each-question) or [Change the sample interviews](#change-the-sample-interviews). |
 | `Error: survey.json needs a 'questions' list.` | The `questions` list is missing. | Use the [blank template](#a-blank-template-to-start-from). |
 | `Error: survey.json has no questions. Add at least one under "questions".` | The `questions` list is empty. | Add a question, using the [blank template](#a-blank-template-to-start-from). |
@@ -773,10 +771,10 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: HH-0141.wav must be a 16-bit mono or stereo WAV.` | The WAV is 8-bit, 24-bit or has more than two channels. | Convert it with the ffmpeg line in [Prepare your recordings](#prepare-your-recordings). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A file named `.wav` isn't really a WAV, for example a renamed M4A. | Name it with its real extension (`.m4a`), or convert it ([how](#prepare-your-recordings)). |
 | `Error: HH-0141.wav is over 10 MB. Convert it to MP3 or split it first.` | The recording is too big to upload. | Shrink it with the ffmpeg line in [Prepare your recordings](#prepare-your-recordings). |
-| `Nothing new to send. Add --again to send every recording again.` | Every recording in the folder has been filled in already. Nothing was sent or charged. | Copy new recordings in, or add `--again` to redo them all. |
+| `Nothing new to send. Add --again to send every recording again.` | Every recording in the folder has been filled in already. Nothing was sent. | Copy new recordings in, or add `--again` to redo them all. |
 | `Error: ...out\survey\interviews is missing. Run fill first.` | `check` has no answers to compare yet. | Run [Step 5](#step-5-fill-in-the-sample-questionnaires-for-real) first, or give the right folder with `--answers`. |
 | `Error: None of the interviews in ... are in sample_interviews.json. Run fill on the sample first.` | The filled interviews and the right answers have different `id`s. | Check that each `id` in your answers file is the recording's name without the extension. |
-| `Error: sample_recordings is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent or charged. | Add `--out out/sample_recordings` ([Step 8](#step-8-optional-make-the-sample-interviews-again)). To replace the sample on purpose, add `--force`. |
+| `Error: sample_recordings is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent. | Add `--out out/sample_recordings` ([Step 8](#step-8-optional-make-the-sample-interviews-again)). To replace the sample on purpose, add `--force`. |
 | `Error: 'Shivanee' (HH-0141 enumerator) is not a voice this cookbook uses. Choose one of: ...` | A voice in [sample_interviews.json](sample_interviews.json) is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: HH-0141: 'voices' needs exactly an enumerator and a respondent.` | A sample interview's `voices` doesn't list exactly those two. | Use `"voices": {"enumerator": "Shivani", "respondent": "Harshad"}`. |
 | `Error: HH-0141: speaker 'Enumerator' must be enumerator or respondent.` | A turn's `speaker` is misspelled (capitals matter). | Use `enumerator` or `respondent`. |
@@ -795,7 +793,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 ```mermaid
 flowchart LR
   R[recordings folder<br/>+ survey.json] --> N{sent<br/>before?}
-  N -- yes --> K[skip, free]
+  N -- yes --> K[skip]
   N -- no --> P[Prisma Batch<br/>denoise, diarization,<br/>keyterms]
   P --> E[find the enumerator:<br/>the voice that<br/>asks the questions]
   E --> Q[find each question<br/>by its listen_for words]
@@ -809,7 +807,7 @@ Reading it left to right:
 
 1. **Recordings folder + survey.json.** The interviews copied from the phones, and the questionnaire.
 2. **Sent before?** The program remembers each recording it has filled in.
-3. **Skip, free.** Recordings already done aren't sent again.
+3. **Skip.** Recordings already done aren't sent again.
 4. **Prisma Batch: denoise, diarization, keyterms.** Each new recording goes to Prisma as its own job, all at once, with noise clean-up, voice separation and the questionnaire's words.
 5. **Find the enumerator.** Of the voices Prisma found, the one that says the most question words is the enumerator.
 6. **Find each question** in the enumerator's speech, by its `listen_for` words.
@@ -825,8 +823,8 @@ Everything is in one file, [fill_survey_forms.py](fill_survey_forms.py). The mai
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. Here it voices the sample interviews, and its `run()` and key checks are reused for Prisma. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes: Timbre requests get a beep as long as the text, and Prisma Batch jobs finish at once with a fixed three-speaker transcript. Runs `fill_survey_forms.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes: Timbre requests get a beep as long as the text, and Prisma Batch jobs finish at once with a fixed three-speaker transcript. Runs `fill_survey_forms.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `fold()`, `HINDI_0_99`, `word_kind()`, `piece_value()`, `ends_run()`, `numbers_in()` | Number words (Hindi and English) to digits. The same rules as the call-archive cookbook. |
 | `load_survey()`, `find_recordings()` | Read and check `survey.json` and every recording; build the keyterm list; hash each file. |
 | `prisma()`, `prisma_config()`, `run_jobs()` | Prisma Batch: upload and start every job, then poll until all finish. |
@@ -860,7 +858,7 @@ synced = load_json(synced_file) if synced_file.exists() else {}
 new = [r for r in recordings if args.again or synced.get(r["id"]) != r["sha1"]]
 ```
 
-Each interview and `synced.json` are saved as soon as that recording's job finishes. If one recording fails or times out, the others are kept, the program ends with an error that lists what is missing, and the next run deals only with those. The ids of started jobs are kept in `jobs.json`, so a recording that Prisma was still working on is collected, not sent and paid for again. `answers.csv` and `review.md` are rebuilt from every `interviews/*.json` on each run, plus any cell you changed by hand (found by comparing with `answers_saved.json`, kept in `corrections.json`), so they always cover the whole folder.
+Each interview and `synced.json` are saved as soon as that recording's job finishes. If one recording fails or times out, the others are kept, the program ends with an error that lists what is missing, and the next run deals only with those. The ids of started jobs are kept in `jobs.json`, so a recording that Prisma was still working on is collected, not sent again. `answers.csv` and `review.md` are rebuilt from every `interviews/*.json` on each run, plus any cell you changed by hand (found by comparing with `answers_saved.json`, kept in `corrections.json`), so they always cover the whole folder.
 
 ### The Prisma config
 
@@ -928,7 +926,7 @@ The program has three commands. Type the command name right after `fill_survey_f
 | `--poll` | `10` | Seconds between status checks (the docs ask for 10 or more) |
 | `--timeout` | `900` | Give up waiting after this many seconds |
 
-`check`: compare the filled answers with the right ones (free, no network).
+`check`: compare the filled answers with the right ones (no network).
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -948,28 +946,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 Survey recordings and answers are personal data about households, often including children, income and phone numbers. Ask for consent at the start of every recording, and tell people what the survey is for. Keep the recordings, `out/` and `answers.csv` on your organisation's own systems, delete recordings once the answers have been checked, and follow your organisation's data-protection policy and India's Digital Personal Data Protection Act. Recordings go to Gnani's Prisma service to be transcribed; check that your data agreement with Gnani covers that. Don't use the `not asked` count to rank enumerators without talking to them first: a skipped question can also be a sensible choice on a doorstep. The sample enumerators and households are Timbre 3 voices, and every name, village and phone number in them is made up.
-
-## Cost
-
-You pay for one thing when you fill in questionnaires, and Timbre 3 only for the sample:
-
-- **Prisma: the length of every new recording.** The three sample interviews are 192.2 s in all. Recordings already filled in aren't sent again, so a second run costs nothing.
-- **Timbre 3: only to make the sample interviews.** 1,818 billable characters, once. You don't need it to run the included samples, or for your own interviews.
-
-Finding questions, reading answers and the free `check` happen on your computer and cost nothing.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0`, Batch) | Hearing the interviews | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Timbre 3 (`timbre-v3.0`) | Voicing the sample interviews | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, filling in the sample questionnaires is about ₹1.06, and `make-sample` about ₹3.27. A survey of 1,000 households with 12-minute interviews is 200 hours of audio, about ₹4,000, or ₹4 a household.
-
-[Step 4](#step-4-test-it-for-free) tells you the seconds of audio before you spend anything, if your recordings are WAV files. It can't measure MP3, M4A and the others, so it shows `?` for those, leaves them out of the total and tells you how many there were.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 3 Dec 2026 with `prisma-v3.0` and `timbre-v3.0`, Python 3.14. The enumerators and households are Timbre 3 voices with made-up details, not real people.
 
@@ -992,7 +968,7 @@ Make the sample interviews once (Timbre 3 voices the enumerators and the househo
 Fill the questionnaire from every recording not sent before (Prisma Batch with noise clean-up,
 then answers matched to questions on your computer):
     python3 fill_survey_forms.py fill
-Compare the filled answers with the right answers for the sample (free, no network):
+Compare the filled answers with the right answers for the sample (no network):
     python3 fill_survey_forms.py check
 """
 
@@ -1143,7 +1119,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1689,7 +1665,7 @@ def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float, finished, 
     """Upload and start every recording, then poll until each job finishes.
 
     finished(job) runs as each transcript arrives (in job['doc']), so one bad recording never throws away the others.
-    remember(job) keeps the job's id, so a run that stops early collects it next time instead of paying again.
+    remember(job) keeps the job's id, so a run that stops early collects it next time instead of sending it again.
     A job that already has a 'job_id' was started by an earlier run. Returns what went wrong, one line per problem."""
     problems, waiting = [], []
     for job in jobs:
@@ -2040,9 +2016,9 @@ def fill(args) -> None:
     recordings = find_recordings(folder, args.survey.name)
     synced_file = args.out / "synced.json"
     synced = load_json(synced_file) if synced_file.exists() else {}
-    test = "test:" if os.getenv("TIMBRE_DRY_RUN") else ""  # a free test must not make a real run skip the recording
+    test = "test:" if os.getenv("TIMBRE_DRY_RUN") else ""  # a test run must not make a real run skip the recording
     if test and any(not str(saved).startswith("test:") for saved in synced.values()):
-        raise ValueError(f"{args.out} holds real results. Give the free test its own folder, for example --out out/test.")
+        raise ValueError(f"{args.out} holds real results. Give the test run its own folder, for example --out out/test.")
     new = [r for r in recordings if args.again or synced.get(r["id"]) != test + r["sha1"]]
     print(f"{survey.get('survey', args.survey.stem)}: {len(recordings)} recording(s) in {folder.name}, "
           f"{len(new)} not sent before.")
@@ -2063,7 +2039,7 @@ def fill(args) -> None:
             saved = started.get(job["rec"]["id"], {})
             if saved.get("sha1") == job["rec"]["sha1"] and saved.get("settings") == settings:
                 job["job_id"] = saved["job_id"]
-                print(f"  {job['path'].name:<14} already sent: collecting it, not paying again")
+                print(f"  {job['path'].name:<14} already sent: collecting it, not sending it again")
 
         def remember(job: dict) -> None:
             r = job["rec"]
@@ -2072,10 +2048,10 @@ def fill(args) -> None:
                 del started[r["id"]]
             jobs_file.write_text(json.dumps(started, indent=2), encoding="utf-8")
 
-        def finished(job: dict) -> None:  # saved one by one, so a later problem never costs a finished interview
+        def finished(job: dict) -> None:  # saved one by one, so a later problem never loses a finished interview
             nonlocal seconds
             r = job["rec"]
-            if not r["seconds"] and os.getenv("TIMBRE_DRY_RUN"):  # a free test: nothing was heard, so nothing to measure
+            if not r["seconds"] and os.getenv("TIMBRE_DRY_RUN"):  # a test run: nothing was heard, so nothing to measure
                 unmeasured.append(r["id"])
             else:
                 r["seconds"] = r["seconds"] or float(job["doc"].get("duration_seconds") or 0)  # non-WAV: Prisma's measure
@@ -2098,11 +2074,11 @@ def fill(args) -> None:
         args.out.mkdir(parents=True, exist_ok=True)
         print("  Nothing new to send. Add --again to send every recording again.")
     if unmeasured:
-        print(f"  The length of {len(unmeasured)} recording(s) can't be measured in a free test, because only WAV files can be. "
-              "They are not in the total below: a real run costs more than it says.")
+        print(f"  The length of {len(unmeasured)} recording(s) can't be measured in a test run, because only WAV files can be. "
+              "They are not in the total below: a real run uses more than it says.")
     count, to_check = write_tables(survey, args.out) if (args.out / "interviews").exists() else (0, 0)
     print(f"Saved {count} questionnaire(s) to answers.csv, and {to_check} answer(s) to check to review.md, "
-          f"in {args.out}. Prisma audio: {seconds:.1f} s. Billable characters: 0")
+          f"in {args.out}. Prisma audio: {seconds:.1f} s. Characters: 0")
     if problems:
         for problem in problems:
             print(f"  NOT FILLED  {problem}")
@@ -2111,7 +2087,7 @@ def fill(args) -> None:
 
 
 # ---------------------------------------------------------------------------
-# check: the filled answers against the right ones (free)
+# check: the filled answers against the right ones
 # ---------------------------------------------------------------------------
 
 def same(expected, got) -> bool:
@@ -2189,7 +2165,7 @@ def add_noise(track: array, spec: dict | None, rng: random.Random, rate: int) ->
 def make_sample(args) -> None:
     keep_sample(args.out, HERE / "sample_recordings", args.force)
     interviews = load_json(args.sample)["interviews"]
-    for item in interviews:  # check every interview before the first paid request
+    for item in interviews:  # check every interview before the first request
         if set(item["voices"]) != {"enumerator", "respondent"}:
             raise ValueError(f"{item['id']}: 'voices' needs exactly an enumerator and a respondent.")
         for role, voice in item["voices"].items():
@@ -2202,14 +2178,14 @@ def make_sample(args) -> None:
                 raise ValueError(f"{item['id']}: speaker {turn['speaker']!r} must be enumerator or respondent.")
             check_tags(turn["text"])
 
-    client, rate, billable = TimbreClient(), AUDIO["sample_rate"], 0
+    client, rate, char_count = TimbreClient(), AUDIO["sample_rate"], 0
     args.out.mkdir(parents=True, exist_ok=True)
     for item in interviews:
         track = array("h", bytes(int(0.6 * rate) * 2))
         for turn in item["turns"]:
             audio = client.synthesize(turn["text"], voice=item["voices"][turn["speaker"]], model=MODEL,
                                       language=item["language"], audio_config=AUDIO)
-            billable += len(turn["text"])
+            char_count += len(turn["text"])
             with wave.open(io.BytesIO(audio)) as w:
                 if w.getframerate() != rate or w.getsampwidth() != 2:
                     raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -2229,7 +2205,7 @@ def make_sample(args) -> None:
             w.writeframes(track.tobytes())
         where = f", {spec['kind']} noise at {spec['snr_db']} dB" if spec else ""
         print(f"  -> {out.name}  {len(track) / rate:.1f} s, {rate // 1000} kHz mono{where}")
-    print(f"Saved {len(interviews)} interview(s) to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(interviews)} interview(s) to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:
@@ -2249,7 +2225,7 @@ def main() -> None:
     f.add_argument("--poll", type=float, default=10, help="seconds between status checks")
     f.add_argument("--timeout", type=float, default=900, help="give up waiting after this many seconds")
 
-    c = sub.add_parser("check", help="compare the filled answers with the right ones (free)")
+    c = sub.add_parser("check", help="compare the filled answers with the right ones")
     c.add_argument("--answers", type=Path, default=HERE / "out" / "survey" / "interviews")
     c.add_argument("--expected", type=Path, default=HERE / "sample_interviews.json")
 

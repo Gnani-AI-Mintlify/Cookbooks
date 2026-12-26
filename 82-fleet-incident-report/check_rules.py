@@ -5,7 +5,7 @@
 1. Reads every line in check_phrases.json: injury, fire, leak, road, vehicle number, highway, time and hidden details.
 2. Checks the severity table, and that "not said" never lowers it.
 3. Pretends that Evon misbehaves: invents a place, blames someone, forgets a sentence, or is down.
-4. Checks odd recordings, lost connections, a file open in Excel, and that nothing is paid for twice.
+4. Checks odd recordings, lost connections, a file open in Excel, and that nothing is sent again.
 
 Nothing is sent anywhere: Prisma and Evon are replaced by small pretend versions below.
 """
@@ -265,7 +265,7 @@ def runs(tmp: Path) -> None:
     CALLS.clear()
     EVON[:] = [[{"lines": [1], "type": "fire", "place": "", "hurt": []}]]
     go(folder, out)
-    check("Evon back: Prisma is not paid again", not CALLS and reports(out)["down_1"]["type"] == "Fire", CALLS)
+    check("Evon back: Prisma is not asked again", not CALLS and reports(out)["down_1"]["type"] == "Fire", CALLS)
 
     # A CSV that is open in Excel
     real = os.replace

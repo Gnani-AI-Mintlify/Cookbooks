@@ -1,4 +1,4 @@
-"""Test search_by_voice.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test search_by_voice.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py search_by_voice.py search --out out/test_search
     python dry_run.py search_by_voice.py make-sample --out out/test_recordings
@@ -10,7 +10,7 @@ every search comes back as the same fixed Hindi sentence, which matches no produ
 enough to check the catalogue, the recordings, the live stream, the replies and results.json.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters and seconds of audio a real run would bill.
+last line printed says how many characters and seconds of audio a real run would use.
 """
 
 from __future__ import annotations
@@ -176,7 +176,7 @@ def main() -> None:
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
         streamed = sum(r.get("stream_seconds", 0) for r in LOG)
         extra = f", {streamed:.1f} s of audio streamed to Prisma" if streamed else ""
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters{extra}")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters{extra}")
 
 
 if __name__ == "__main__":

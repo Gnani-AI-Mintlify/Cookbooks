@@ -9,7 +9,6 @@ Make the voice clips for a toy once on your laptop, then play them on a Raspberr
 | | |
 |---|---|
 | **Time needed** | About 15 minutes for the laptop part, plus the time to wire up and set up the Pi |
-| **Cost** | About ₹0.81 to make the sample's clips (451 characters), once. Playing them is free forever. |
 | **Difficulty** | Intermediate. The laptop part needs no coding. The Pi part needs simple wiring and a few typed commands. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | For the toy itself: a Raspberry Pi, a small speaker, three push buttons and some jumper wires ([details](#4-a-raspberry-pi-running-raspberry-pi-os)). You can do the laptop part first and get these later. |
@@ -27,8 +26,7 @@ Make the voice clips for a toy once on your laptop, then play them on a Raspberr
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Safety and privacy](#safety-and-privacy)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -92,13 +90,13 @@ The toy uses **one voice and one language** for all its phrases. The program doe
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [talking_toy.py](talking_toy.py) | **The program itself.** On your laptop it makes the clips (`render`). On the Pi it plays them (`play`). You copy it to the Pi too. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the laptop part against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). Laptop only. | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the laptop part against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). Laptop only. | No |
 | [phrases.json](phrases.json) | **The phrases file:** the toy's phrases, its voice and language, and which button plays which group of phrases. | Only to change what the toy says ([how](#change-what-the-toy-says)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. Laptop only. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons the laptop part needs. The Pi needs none of them. | No |
 | [sample.mp3](sample.mp3) | What the finished clips sound like, so you know what to expect. | No |
 | `toy_audio/` | Appears after [Step 5](#step-5-make-the-clips-for-real). The finished clips, one folder per button, plus an `index.json` list. You copy this whole folder to the Pi. | No |
-| `out/` | Appears after the free test in [Step 4](#step-4-test-it-for-free). Holds test files only. You can delete it. | No |
+| `out/` | Appears after the test run in [Step 4](#step-4-do-a-test-run). Holds test files only. You can delete it. | No |
 | `.venv/` | Appears after [Step 1](#step-1-make-a-private-python-space). Python's private copy of the add-ons. | No |
 
 **Everything you need is in this folder.** You don't need any other folder or download besides Python, the add-ons from [Step 2](#step-2-install-the-add-ons), your API key and, for the toy itself, the Raspberry Pi parts below.
@@ -116,7 +114,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. Only your laptop needs it, never the Pi.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. Only your laptop needs it, never the Pi.
 
 ### 3. A terminal open in this folder
 
@@ -288,11 +286,11 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** in the same terminal window, with the line starting with `(.venv)`. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-**4a. Make test clips.** This runs the laptop part against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+**4a. Make test clips.** This runs the laptop part against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -313,9 +311,9 @@ python3 dry_run.py talking_toy.py render --out out/test_toy_audio
   hello/01.wav  <laugh> अरे, तुम आ गए! मैं तुम्हारा ही इंतज़ार कर
   ...
   goodnight/01.wav  <slow> आँखें बंद करो, और तारे गिनो। <whispers> एक,
-Rendered 7 clips. Billable characters: 451
+Rendered 7 clips. Characters: 451
 Copy the whole out\test_toy_audio/ folder to the Pi.
-[dry run] 7 request(s), 451 billable characters
+[dry run] 7 request(s), 451 characters
 ```
 
 (On a Mac the folder is written `out/test_toy_audio/`.) The test clips in `out/test_toy_audio` are just beeps, because nothing was really sent. That's expected. **Don't copy them to the Pi.**
@@ -361,10 +359,10 @@ python talking_toy.py render --out toy_audio
 python3 talking_toy.py render --out toy_audio
 ```
 
-This takes about a minute and costs about ₹0.81. **You should see** the same seven lines as in the test, one per clip, ending with:
+This takes about a minute. **You should see** the same seven lines as in the test, one per clip, ending with:
 
 ```text
-Rendered 7 clips. Billable characters: 451
+Rendered 7 clips. Characters: 451
 Copy the whole toy_audio/ folder to the Pi.
 ```
 
@@ -554,7 +552,7 @@ Keep the commas, quotes and brackets exactly as in the example. The last phrase 
 
 #### Run your own phrases file
 
-To keep the sample and use a new file instead, save yours as, say, `my_phrases.json` in this folder. Test it for free first, the same way as in [Step 4](#step-4-test-it-for-free):
+To keep the sample and use a new file instead, save yours as, say, `my_phrases.json` in this folder. Test it first, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -582,11 +580,11 @@ python talking_toy.py render --phrases my_phrases.json --out toy_audio
 python3 talking_toy.py render --phrases my_phrases.json --out toy_audio
 ```
 
-After any change, copy the new `toy_audio` folder to the Pi again ([Step 7](#step-7-copy-the-files-to-the-pi)). Every phrase is made again, so a re-run costs the same as the first one.
+After any change, copy the new `toy_audio` folder to the Pi again ([Step 7](#step-7-copy-the-files-to-the-pi)). Every phrase is made again.
 
 #### Try a one-phrase test first
 
-Before a full set in a new language or with a new voice, make a phrases file with just one group and one phrase, make the clip for real (it costs a few paise), and listen. If it sounds right, write the rest.
+Before a full set in a new language or with a new voice, make a phrases file with just one group and one phrase, make the clip for real, and listen. If it sounds right, write the rest.
 
 #### The 13 voices
 
@@ -625,7 +623,7 @@ Put a tag in angle brackets where the voice should change: `<yawns> मुझे
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 **Tips for a toy:**
 
@@ -635,7 +633,7 @@ If you make a typo like `<wisper>`, the program stops and tells you **before any
 
 ## If something goes wrong
 
-The program checks your phrases before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your phrases before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -651,7 +649,7 @@ The program checks your phrases before it sends anything, so most mistakes cost 
 | `Error: Expecting ',' delimiter` (or another message starting `Expecting`) | [phrases.json](phrases.json) has a typing slip, often a missing comma or quote mark. | Compare your line with the ones around it. Every phrase needs double quotes, and phrases are separated by commas. See [the example](#example-the-sample-file-explained). |
 | `Error: Missing field 'voice' in an input file.` (or `'language'`, `'buttons'`, `'phrases'`) | One of the four settings is missing from your phrases file, or misspelled. | Add it back, spelled exactly as in [the settings table](#the-settings-in-phrasesjson). |
 | `Error: File not found: ...my_phrases.json` | There's no phrases file with that name in this folder. | Check the spelling after `--phrases`, and that the file is saved in this folder. |
-| `Error: The "hello" phrases must be a list in square brackets` | A group's phrases are written without square brackets, like `"hello": "..."`. The program stops before anything is charged. | Put the phrases in square brackets: `"hello": ["..."]`. |
+| `Error: The "hello" phrases must be a list in square brackets` | A group's phrases are written without square brackets, like `"hello": "..."`. The program stops before anything is sent. | Put the phrases in square brackets: `"hello": ["..."]`. |
 | `Error: File not found: ...index.json` | `play` can't find the clips. | Make the clips first ([Step 5](#step-5-make-the-clips-for-real)), and check the folder name after `--audio`. On the Pi, run `cd ~/toy` first. |
 | `Error: Missing field 'hello' in an input file.` | A group named in `buttons` has no phrases with the same name. | Make `buttons` and `phrases` use the same group names, then make the clips again. |
 | `No module named 'gpiozero'` | You ran `play` without `--keyboard` on a computer that isn't a Raspberry Pi, or the Pi doesn't run Raspberry Pi OS. | On your laptop, add `--keyboard`. On a Pi, run `sudo apt install python3-gpiozero`. |
@@ -697,8 +695,8 @@ Everything is in one file, [talking_toy.py](talking_toy.py). The main pieces:
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. It imports `requests` only when called, so the Pi doesn't need it. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the phrase, runs `talking_toy.py render` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Laptop only. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the phrase, runs `talking_toy.py render` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Laptop only. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `render()` | Laptop side: checks tags, synthesises every phrase at 22.05 kHz, writes `toy_audio/<group>/NN.wav` and `index.json`. |
 | `play_clip()` | Plays a random clip with `aplay`, or prints it when `aplay` isn't there or `--dry-run` is set. |
 | `play()` | Pi side: reads `index.json`, then either a keyboard loop or `gpiozero` buttons. |
@@ -775,16 +773,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Safety and privacy
 
 This toy has no microphone and sends nothing anywhere. If you add a microphone or a live API call later, you'll be handling children's data, so check the privacy rules where you sell it before you ship.
-
-## Cost
-
-You pay once, when you make the clips on your laptop. Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). The sample's seven phrases are 451 characters, about ₹0.81. Playing the clips on the Pi is free, however many times the buttons are pressed. Adding a phrase means making the clips again ([Step 4](#step-4-test-it-for-free) tells you the exact count first).
-
-| Service | What it does | Price |
-|---|---|---|
-| Timbre (`timbre-v3.0`) | Text to speech, used once on your laptop to make the clips | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14. Making the clips was tested on a laptop. Playback on a Raspberry Pi has not been tested yet.
 
@@ -947,7 +935,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1041,17 +1029,17 @@ def render(phrases_path: Path, out: Path) -> None:
 
     client = TimbreClient()
     small = AudioConfig(sample_rate=22050)  # plenty for a small speaker, light on the Pi's SD card
-    index, billable = {"buttons": toy["buttons"], "clips": {}}, 0
+    index, char_count = {"buttons": toy["buttons"], "clips": {}}, 0
     for category, lines in toy["phrases"].items():
         for i, text in enumerate(lines):
             path = out / category / f"{i:02d}.wav"
             client.synthesize(text, voice=toy["voice"], model=MODEL, language=toy["language"],
                               audio_config=small, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             index["clips"].setdefault(category, []).append(f"{category}/{path.name}")
             print(f"  {category}/{path.name}  {text[:50]}")
     (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Rendered {sum(len(v) for v in index['clips'].values())} clips. Billable characters: {billable}")
+    print(f"Rendered {sum(len(v) for v in index['clips'].values())} clips. Characters: {char_count}")
     print(f"Copy the whole {out}/ folder to the Pi.")
 
 

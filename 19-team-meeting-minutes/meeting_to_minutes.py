@@ -144,7 +144,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -519,7 +519,7 @@ def main() -> None:
     parser.add_argument("--timeout", type=float, default=900, help="give up waiting after this many seconds")
     args = parser.parse_args()
 
-    # 1. Check everything before uploading, so a mistake costs nothing.
+    # 1. Check everything before uploading, so mistakes are caught early.
     team = json.loads(args.team.read_text(encoding="utf-8"))
     members = team["members"]
     speaker_names = [m["name"] for m in members]
@@ -561,7 +561,7 @@ def main() -> None:
         print(f"  Reusing {args.prisma_json.name}, no Prisma request")
     else:
         doc = transcribe_meeting(args.audio, config, key, args.poll, args.timeout)
-    # Saved at once: if a later step fails, --prisma-json uses this file and Prisma isn't paid for twice.
+    # Saved at once: if a later step fails, --prisma-json uses this file and Prisma isn't sent again.
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "prisma_transcript.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     turns = to_turns(doc.get("segments", []))
@@ -613,7 +613,7 @@ def main() -> None:
 
     prisma_seconds = 0 if args.prisma_json else duration
     print(f"Saved {', '.join(made)} to {args.out}. Prisma audio: {prisma_seconds:.1f} s. "
-          f"Evon: {usage['calls']} call(s), {usage['tokens']} tokens. Billable characters: 0")
+          f"Evon: {usage['calls']} call(s), {usage['tokens']} tokens. Characters: 0")
 
 
 if __name__ == "__main__":

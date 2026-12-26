@@ -9,7 +9,6 @@ Keep one list of how your brand names should be said in each language, approve e
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time, plus the time to listen and decide |
-| **Cost** | About ₹1.28 for the sample (₹1.26 for the voice, about 700 characters, and ₹0.02 for the spelling suggestions) |
 | **Difficulty** | Intermediate. There are three separate commands, and you make decisions on a web page between them. No coding needed. |
 | **Language of the sample** | Hindi and Tamil, each in its own script (देवनागरी and தமிழ்), with brand names in English letters. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A web browser (Chrome, Edge, Firefox or Safari), for the audition page |
@@ -26,8 +25,7 @@ Keep one list of how your brand names should be said in each language, approve e
 8. [If something goes wrong](#if-something-goes-wrong)
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
-11. [Cost](#cost)
-12. [Next steps](#next-steps)
+11. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -99,7 +97,7 @@ English (`en-IN`) is not on the list: the audition step refuses it.
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [brand_lexicon.py](brand_lexicon.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | `lexicon/` | **The lexicons**, one file per language: [lexicon/hi-IN.json](lexicon/hi-IN.json) (Hindi) and [lexicon/ta-IN.json](lexicon/ta-IN.json) (Tamil). The `apply` step updates them. | Yes, to add your own brand names ([how](#add-your-own-brand-names)) |
 | [script.json](script.json) | **The lines to voice:** six short ad lines in Hindi and Tamil for a made-up brand, Kredilo. | Yes, for your own lines ([how](#voice-your-own-lines)) |
 | [audition_template.html](audition_template.html) | **The design of the audition page.** | No |
@@ -124,7 +122,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. Evon access on that key is needed only for spelling suggestions. Without it, add `--no-suggest` to the audition command and write each spelling yourself.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. Evon access on that key is needed only for spelling suggestions. Without it, add `--no-suggest` to the audition command and write each spelling yourself.
 
 ### 3. A terminal open in this folder
 
@@ -276,9 +274,9 @@ No quotes and no spaces. **Leave the Evon lines** (`LLM_BASE_URL` and `LLM_MODEL
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the audition and render steps against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** The test doesn't change your lexicon files.
+This runs the audition and render steps against a pretend version of Gnani's service. **Nothing is sent to Gnani.** The test doesn't change your lexicon files.
 
 **4a. Test the audition.** `--no-suggest` skips Evon, because the pretend service can't write spellings. **Keep it in the command.**
 
@@ -302,8 +300,8 @@ python3 dry_run.py brand_lexicon.py audition --no-suggest --out out/test_auditio
   hi-IN Flexipay       skipped: no spelling yet (add 'say' or let Evon suggest)
   ta-IN KYC            கே வை சி           from lexicon
   ta-IN Flexipay       skipped: no spelling yet (add 'say' or let Evon suggest)
-Saved audition pages to out\test_audition/LANG/index.html. Billable characters: 174.
-[dry run] 6 request(s), 174 billable characters
+Saved audition pages to out\test_audition/LANG/index.html. Characters: 174.
+[dry run] 6 request(s), 174 characters
 ```
 
 `Flexipay` is skipped here because it has no spelling yet and Evon was turned off. In the real run, Evon suggests one.
@@ -331,8 +329,8 @@ python3 dry_run.py brand_lexicon.py render --out out/test_render
   hi-IN hi_nbfc      v3  1 applied  check: NBFC pending, RBI not in lexicon
   ta-IN ta_kyc       v2  1 applied  check: KYC pending
   ta-IN ta_flexipay  v2  1 applied  check: Flexipay pending
-Saved 6 lines and manifest.json to out\test_render, 5 to check. Billable characters: 368
-[dry run] 6 request(s), 368 billable characters
+Saved 6 lines and manifest.json to out\test_render, 5 to check. Characters: 368
+[dry run] 6 request(s), 368 characters
 ```
 
 Most lines say `check`, because nothing has been approved yet. That changes after [Step 7](#step-7-apply-your-decisions). The audio files are just beeps, because nothing was really sent. That's expected. You can open `out/test_audition/hi-IN/index.html` in your browser to see what the audition page looks like.
@@ -353,7 +351,7 @@ python brand_lexicon.py audition
 python3 brand_lexicon.py audition
 ```
 
-This auditions every pending entry in Hindi and Tamil. Evon suggests a spelling for any entry that has none. To skip Evon, add `--no-suggest` to the end of the command. It costs well under ₹1. **You should see** something like this real output:
+This auditions every pending entry in Hindi and Tamil. Evon suggests a spelling for any entry that has none. To skip Evon, add `--no-suggest` to the end of the command. **You should see** something like this real output:
 
 ```text
   hi-IN EMI            ई एम आई            from lexicon
@@ -361,12 +359,12 @@ This auditions every pending entry in Hindi and Tamil. Evon suggests a spelling 
   hi-IN Flexipay       फ्लेक्सी-पे        Evon suggestion
   ta-IN KYC            கே வை சி           from lexicon
   ta-IN Flexipay       ஃப்ளெக்ஸி-பே       Evon suggestion
-Saved audition pages to out/audition/LANG/index.html. Billable characters: 309. Evon: 2 calls, 311 tokens.
+Saved audition pages to out/audition/LANG/index.html. Characters: 309. Evon: 2 calls, 311 tokens.
 ```
 
 `LANG` stands for each language, so you get one page per language: `out/audition/hi-IN/index.html` and `out/audition/ta-IN/index.html`.
 
-If it stops partway, run the same command again. Clips already made are remembered and not paid for again.
+If it stops partway, run the same command again. Clips already made are remembered and not sent again.
 
 ### Step 6: Listen and decide on the audition page
 
@@ -442,7 +440,7 @@ python brand_lexicon.py apply --decisions decisions_ta-IN.json
 python3 brand_lexicon.py apply --decisions decisions_ta-IN.json
 ```
 
-This step is free: nothing is sent to Gnani. Each decision is written into the lexicon file with your name and the date. The version number goes up by one, and a line is added to the file's change history. **You should see** something like this real output (the program prints the full path to the file):
+In this step nothing is sent to Gnani. Each decision is written into the lexicon file with your name and the date. The version number goes up by one, and a line is added to the file's change history. **You should see** something like this real output (the program prints the full path to the file):
 
 ```text
   hi-IN approved EMI as ई एम आई
@@ -471,7 +469,7 @@ python brand_lexicon.py render
 python3 brand_lexicon.py render
 ```
 
-This voices every line of [script.json](script.json) through the approved lexicon. It costs under ₹1. **You should see** something like this real output:
+This voices every line of [script.json](script.json) through the approved lexicon. **You should see** something like this real output:
 
 ```text
   hi-IN hi_kyc       v4  2 applied  ok
@@ -480,7 +478,7 @@ This voices every line of [script.json](script.json) through the approved lexico
   hi-IN hi_nbfc      v4  2 applied  check: RBI not in lexicon
   ta-IN ta_kyc       v3  2 applied  ok
   ta-IN ta_flexipay  v3  2 applied  ok
-Saved 6 lines and manifest.json to out/render, 1 to check. Billable characters: 391
+Saved 6 lines and manifest.json to out/render, 1 to check. Characters: 391
 ```
 
 **How to read each line:**
@@ -627,7 +625,7 @@ Copy this into `script.json`, or into a new file such as `my_script.json`. Keep 
 
 #### Run your own script
 
-If you saved your lines in a new file, say `my_script.json`, add `--script`. **To test it for free first:**
+If you saved your lines in a new file, say `my_script.json`, add `--script`. **To test it first:**
 
 **Windows:**
 
@@ -655,7 +653,7 @@ python brand_lexicon.py render --script my_script.json --out out/my_script
 python3 brand_lexicon.py render --script my_script.json --out out/my_script
 ```
 
-The free test shows every `check:` line, so you can add missing names to the lexicon before you pay for anything.
+The test run shows every `check:` line, so you can add missing names to the lexicon before anything is sent.
 
 ### Re-check approved names
 
@@ -703,7 +701,7 @@ Put a tag in angle brackets in a script line where the voice should change: `<ex
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included. Don't put tags in a lexicon's `say` spellings.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**. Don't put tags in a lexicon's `say` spellings.
 
 ### Pronunciation tips for brand names
 
@@ -715,7 +713,7 @@ If you make a typo like `<wisper>`, the program stops and tells you **before any
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -730,7 +728,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-suggest and write the spellings yourself.` | The Evon lines are missing from `.env`. | Copy them from [.env.example](.env.example), or add `--no-suggest`. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another company's AI, and your Gnani key is never sent there. | Put that company's key after `LLM_API_KEY=`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
-| `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` or `Error: Set LLM_BASE_URL, ...` during the free test | You left out `--no-suggest`, so the test tried to reach Evon. | Use the exact command in [Step 4](#step-4-test-it-for-free), with `--no-suggest`. |
+| `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` or `Error: Set LLM_BASE_URL, ...` during the test run | You left out `--no-suggest`, so the test tried to reach Evon. | Use the exact command in [Step 4](#step-4-do-a-test-run), with `--no-suggest`. |
 | `Flexipay       skipped: no spelling yet (add 'say' or let Evon suggest)` | The entry has no spelling, and Evon was off or couldn't suggest one. | Write the spelling in `say` yourself, or run without `--no-suggest`. |
 | `Error: Unknown language 'kn'. Use one of: hi-IN, mr-IN, ...` | The language after `--languages` isn't supported, or is written wrongly. | Use the full code, like `kn-IN`. |
 | `Error: No lexicon for language 'kn-IN': ...lexicon\kn-IN.json is missing. Lexicons in lexicon: hi-IN, ta-IN.` | A line in your script file, or `--languages`, uses a language that has no lexicon file. The message lists the lexicons you do have. | Check the `language` codes in [script.json](script.json) for a typo. If the language is right, make a lexicon file for it ([how](#add-another-language)). |
@@ -789,8 +787,8 @@ Everything is in one file, [brand_lexicon.py](brand_lexicon.py), plus the page t
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API (a plain web request per clip), shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `brand_lexicon.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It does not fake Evon, so pass `--no-suggest` to `audition`. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `brand_lexicon.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. It does not fake Evon, so pass `--no-suggest` to `audition`. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `LANGUAGE_NAMES`, `LATIN`, `BRANDLIKE` | Supported languages and scripts, and the patterns that spot English letters and brand-like words. |
 | `load_lexicon()`, `save_lexicon()` | Read and check a lexicon file, and write it back. |
 | `term_pattern()`, `apply_lexicon()` | Whole-word matching, and the swap of approved terms, longest first. |
@@ -905,23 +903,6 @@ When a pronunciation changes, search the manifests for clips made with an older 
 | `render` | `--out` | `out/render` | Where the audio and `manifest.json` go |
 
 Defaults are found next to the script, so it runs from any folder.
-
-## Cost
-
-The audition costs Timbre characters for two short clips per pending entry (about 30 to 40 characters each), and one small Evon call per entry without a spelling (about 150 tokens). Approved entries are not auditioned again unless you ask, so the lexicon costs almost nothing to keep once it settles. `render` costs the same as rendering the script without a lexicon, give or take a few characters, because respellings are about as long as the words they replace.
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters. In the live run for this README, the audition used 309 Timbre characters and 2 Evon calls (311 tokens), and the render used 391 Timbre characters: 700 in total, about ₹1.28 (₹1.26 Timbre, ₹0.02 Evon). A lexicon of 50 terms in 4 languages costs roughly 50 × 4 × 2 clips × 35 characters, about 14,000 characters (₹25.20), to audition once, and then only new or changed entries after that. Re-running an audition after an error does not pay again for clips already made: `out/audition/LANG/rendered.json` remembers them, along with Evon's suggestions.
-
-[Step 4](#step-4-test-it-for-free) gives you a free Timbre count before a live run.
-
-| Service | What it does | Price | Limit |
-|---|---|---|---|
-| Timbre (`timbre-v3.0`) | Text to speech (the auditions and the render) | ₹18 per 10,000 characters (₹1.80 per 1,000) | 60 requests a minute |
-| Evon (`evon-v3.5`) | AI writing (the spelling suggestions) | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input | 1 request a second, 60 a minute |
-
-A **token** is roughly a short word or part of a word.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0` and `evon-v3.5`, Python 3.14.
 
@@ -1088,7 +1069,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1335,10 +1316,10 @@ def clip_names(entries: list[dict]) -> dict[str, str]:
 def audition(args) -> None:
     llm, usage = None, {"calls": 0, "tokens": 0}
     tts = TimbreClient()
-    billable = 0
+    char_count = 0
     template = (HERE / "audition_template.html").read_text(encoding="utf-8")
     lexicons = {language: load_lexicon(args.lexicon, language) for language in args.languages}
-    for language, lexicon in lexicons.items():  # check every language before the first paid request
+    for language, lexicon in lexicons.items():  # check every language before the first request
         check_voice(args.voice or lexicon["audition_voice"], f"audition voice for {language}")
         if "{term}" not in lexicon["carrier"]:
             raise ValueError(f"The carrier sentence in {language}.json needs a {{term}} placeholder.")
@@ -1378,7 +1359,7 @@ def audition(args) -> None:
                 if cache["clips"].get(path.name) != f"{voice}|{text}" or not path.exists():
                     tts.synthesize(text, voice=voice, model=MODEL, language=language,
                                    audio_config=AUDITION_AUDIO, output_file=path)
-                    billable += len(text)
+                    char_count += len(text)
                     cache["clips"][path.name] = f"{voice}|{text}"
                     cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
                 clips[kind] = path.name
@@ -1393,7 +1374,7 @@ def audition(args) -> None:
         data = json.dumps(page, ensure_ascii=False).replace("</", "<\\/")
         (out / "index.html").write_text(template.replace("__AUDITION_DATA__", data), encoding="utf-8")
     evon = f" Evon: {usage['calls']} calls, {usage['tokens']} tokens." if usage["calls"] else ""
-    print(f"Saved audition pages to {args.out}/LANG/index.html. Billable characters: {billable}.{evon}")
+    print(f"Saved audition pages to {args.out}/LANG/index.html. Characters: {char_count}.{evon}")
 
 
 # --- apply: write the reviewer's decisions into the lexicon as a new version ---
@@ -1449,7 +1430,7 @@ def render(args) -> None:
     lines = json.loads(args.script.read_text(encoding="utf-8"))["lines"]
     lexicons = {lang: load_lexicon(args.lexicon, lang) for lang in sorted({line["language"] for line in lines})}
     plans, seen = [], set()
-    for line in lines:  # check everything before the first paid request
+    for line in lines:  # check everything before the first request
         check_tags(line["text"])
         check_voice(line["voice"], line["key"])
         name = (line["language"], line["key"].lower())  # the file name; Windows and Mac ignore capitals
@@ -1467,12 +1448,12 @@ def render(args) -> None:
                          "Audition and approve them, or run without --strict.")
 
     tts = TimbreClient()
-    manifest, billable = [], 0
+    manifest, char_count = [], 0
     for line, spoken, used, pending, unreviewed in plans:
         path = args.out / line["language"] / f"{line['key']}.wav"
         tts.synthesize(spoken, voice=line["voice"], model=MODEL, language=line["language"],
                        audio_config=RENDER_AUDIO, output_file=path)
-        billable += len(spoken)
+        char_count += len(spoken)
         status = "ok" if not (pending or unreviewed) else "check: " + ", ".join(
             pending + [f"{t} not in lexicon" for t in unreviewed])
         manifest.append({"key": line["key"], "language": line["language"], "voice": line["voice"],
@@ -1487,7 +1468,7 @@ def render(args) -> None:
     manifest = {"model": MODEL, "lexicon_versions": versions, "lines": manifest}
     (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved {len(plans)} lines and manifest.json to {args.out}, {len(flagged)} to check. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 def main() -> None:

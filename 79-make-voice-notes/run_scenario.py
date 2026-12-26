@@ -364,7 +364,7 @@ class Sheet:
             self.rows = [(line + [""] * 9)[:9] for line in lines[1:]]
         if path:
             path.parent.mkdir(parents=True, exist_ok=True)
-            self.save()  # a file that is open in Excel is found out here, before anything is charged
+            self.save()  # a file that is open in Excel is found out here, before anything is sent
 
     def save(self) -> None:
         if self.path:

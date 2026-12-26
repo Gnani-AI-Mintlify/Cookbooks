@@ -9,7 +9,6 @@ Make a Telegram bot that answers with a voice note from a character speaking Hin
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | At most about ₹0.56 for each voice note the bot sends. Listing characters and tags is free. |
 | **Difficulty** | Intermediate. No coding, but you set up a Telegram bot and keep a program running. |
 | **Language of the sample** | Hindi and Tamil, each written in its own script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | The free **Telegram** app on your phone or computer, and a **bot token** from Telegram ([Step 4](#step-4-get-a-telegram-bot-token)) |
@@ -27,8 +26,7 @@ Make a Telegram bot that answers with a voice note from a character speaking Hin
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Privacy](#privacy)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -39,8 +37,8 @@ This cookbook is that program. While it runs on your computer, anyone who chats 
 | They type in Telegram | What it means | What they get back |
 |---|---|---|
 | `/say dadi एक बार की बात है, एक छोटे से गाँव में...` | `/say`, then a character's name, then the text | A **voice note** of that text, spoken in the grandmother's voice, a few seconds later |
-| `/characters` | Show the characters | A list of the six characters (free) |
-| `/tags` | Show the audio tags | A list of the 13 tags people can use (free) |
+| `/characters` | Show the characters | A list of the six characters |
+| `/tags` | Show the audio tags | A list of the 13 tags people can use |
 
 **The bot has six characters.** Each one has its own voice and language:
 
@@ -105,7 +103,7 @@ People can also put small **audio tags** in their message, like `<whispers>` or 
 
 The bot doesn't save any files. Voice notes go straight to Telegram.
 
-**There is no free tester file in this cookbook**, because a bot needs a live connection to Telegram. Instead, the bot has free commands you can try first ([Step 6](#step-6-try-the-free-commands-first)), and it checks every character's voice and tag when it starts, before anyone can use it.
+**There is no tester file in this cookbook**, because a bot needs a live connection to Telegram. Instead, the bot has simple commands you can try first ([Step 6](#step-6-try-the-simple-commands-first)), and it checks every character's voice and tag when it starts, before anyone can use it.
 
 **Everything you need is in this folder.** You don't need any other folder or download besides Python, the add-ons from [Step 2](#step-2-install-the-add-ons), your API key and Telegram.
 
@@ -122,7 +120,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -321,9 +319,9 @@ INFO:indic-voice-bot:Bot running. Press Ctrl+C to stop.
 
 You may see a few more lines starting with `INFO`. That's normal. The program now waits for messages. It looks like nothing is happening, and that's correct: **leave this window open** for as long as you want the bot to answer.
 
-Before it says "Bot running", the program checks every character's voice and tag. If one is wrong, it stops and tells you which character to fix ([see the error table](#if-something-goes-wrong)). Nothing is charged for this check.
+Before it says "Bot running", the program checks every character's voice and tag. If one is wrong, it stops and tells you which character to fix ([see the error table](#if-something-goes-wrong)).
 
-### Step 6: Try the free commands first
+### Step 6: Try the simple commands first
 
 **This step happens in the Telegram app.** Open the link BotFather gave you (or search for your bot's username in Telegram), and tap **Start**. Then **send this message to your bot:**
 
@@ -346,7 +344,7 @@ Then **send:**
 /tags
 ```
 
-It replies with the 13 audio tags people can use. **Neither command uses your Gnani credits.**
+It replies with the 13 audio tags people can use. **Neither command uses your Gnani account.**
 
 ### Step 7: Get a voice note
 
@@ -362,7 +360,7 @@ Or for the Marathi buddy, with a laugh at the start:
 /say mitra <laugh> अरे वा! आज तर मजाच आली!
 ```
 
-**A voice note comes back** in a few seconds. Tap it to play. Each one costs a little, see [Cost](#cost).
+**A voice note comes back** in a few seconds. Tap it to play.
 
 **In the terminal window,** you'll see one line for each voice note sent. It shows the sender's Telegram user number and the length of the message, never the message itself. For the `dadi` example above it looks like this (with your own user number):
 
@@ -380,7 +378,7 @@ That's 51 characters, not 40, because the bot added dadi's `<whispers>` tag at t
 
 **To start it again later,** open a terminal in this folder ([how](#3-a-terminal-open-in-this-folder)), run [Step 1b](#step-1-make-a-private-python-space) to switch on `(.venv)`, then run [Step 5](#step-5-start-the-bot) again.
 
-> Messages people sent while the bot was stopped may be answered (and billed) when you start it again.
+> Messages people sent while the bot was stopped may be answered when you start it again.
 
 ## Make it your own
 
@@ -453,17 +451,17 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 ### Change the limits
 
-Two lines near the top of [indic_voice_bot.py](indic_voice_bot.py) keep the bill predictable:
+Two lines near the top of [indic_voice_bot.py](indic_voice_bot.py) limit how much the bot is used:
 
 ```python
-MAX_CHARS = 300  # keeps each reply short and the bill predictable
+MAX_CHARS = 300  # keeps each reply short
 COOLDOWN_S = 10  # per user
 ```
 
 | Setting | What it means | How to change it |
 |---|---|---|
-| `MAX_CHARS` | The longest message the bot will speak. Longer messages get a polite "please keep it under 300 characters". | Change the number. A bigger number means each voice note can cost more. |
-| `COOLDOWN_S` | How many seconds each person must wait between voice notes. | Change the number. A smaller number lets people send more, and spend more. |
+| `MAX_CHARS` | The longest message the bot will speak. Longer messages get a polite "please keep it under 300 characters". | Change the number. A bigger number allows longer voice notes. |
+| `COOLDOWN_S` | How many seconds each person must wait between voice notes. | Change the number. A smaller number lets people send more. |
 
 Change the number only (leave the `#` and the words after it), save, and restart the bot.
 
@@ -481,7 +479,7 @@ Put a tag in angle brackets where the voice should change: `/say akka <giggle> �
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If someone types a tag that doesn't exist, like `<dance>`, the bot replies that it doesn't know it and **charges nothing**. Tags count as characters you pay for, angle brackets included.
+If someone types a tag that doesn't exist, like `<dance>`, the bot replies that it doesn't know it and **charges nothing**.
 
 ### Tips for a chat bot
 
@@ -508,12 +506,12 @@ Find the message you see, in the terminal or in Telegram:
 | `Error: Missing field 'style' in an input file.` (or `'voice'`) | A character line is missing that part, or it is misspelled. | Every character needs `voice`, `language`, `style` and `about`. See [The parts of each character line](#the-parts-of-each-character-line). |
 | `SyntaxError` and a line number in `indic_voice_bot.py` | A quote, comma, colon or bracket is missing or extra in a line you changed. | Compare that line with the lines above it, character by character. See [A line to copy](#a-line-to-copy-for-a-new-character). |
 | The bot doesn't answer at all | The program isn't running, or you're chatting with a different bot. | Check the terminal still shows the program running ([Step 5](#step-5-start-the-bot)). Open the exact link BotFather gave you. |
-| You edited a `/say` message and nothing happened | The bot answers new messages only, so an edit is never billed. | Send it again as a new message. |
+| You edited a `/say` message and nothing happened | The bot answers new messages only, so an edit gets no reply. | Send it again as a new message. |
 | Terminal: `voice note failed ... Timbre: returned 503` | Gnani's service was busy on all 4 tries. The log shows the sender's number, the length and the reason, never the text. | Try again in a minute. |
 | Telegram: `Try: /say dadi <whispers> एक बार की बात है...  (see /characters)` | The character name is wrong, or there was no text after it. | Send `/characters` to see the names, then `/say name your text`. |
 | Telegram: `One moment, try again in 7s.` | Each person must wait 10 seconds between voice notes. | Wait, then send it again. To change the wait, see [Change the limits](#change-the-limits). |
 | Telegram: `Please keep it under 300 characters.` | The message is longer than the limit. | Send a shorter message, or [change the limit](#change-the-limits). |
-| Telegram: `I don't know dance. Send /tags for the list.` | The message has a tag that doesn't exist. | Use one of the [13 tags](#add-feelings-with-audio-tags). Nothing was charged. |
+| Telegram: `I don't know dance. Send /tags for the list.` | The message has a tag that doesn't exist. | Use one of the [13 tags](#add-feelings-with-audio-tags). |
 | Telegram: `Sorry, I couldn't make that voice note.` and a reason such as `Timbre API returned 401` | Gnani's service refused or failed. A `401` or `403` means the key is wrong or has expired. | For `401` or `403`, copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env` and restart the bot. Otherwise try again in a minute. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -548,12 +546,12 @@ Everything is in one file, [indic_voice_bot.py](indic_voice_bot.py). The main pi
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| `VOICE_NOTE`, `MAX_CHARS`, `COOLDOWN_S` | The output format (OGG Opus) and the two cost guards. |
+| `VOICE_NOTE`, `MAX_CHARS`, `COOLDOWN_S` | The output format (OGG Opus) and the two usage limits. |
 | `ALLOWED_TAGS` | The 13 supported tags. |
 | `CHARACTERS` | The cast: voice, language, default style tag and description for each character. |
 | `prepare()` | Adds the character's style tag when the message has none, and lists unknown tags. |
 | `reason()` | Why a voice note failed, in a few words for the log. The full error can quote the message, so only the sender sees it. |
-| `characters()`, `tags()` | Reply to `/start`, `/characters` and `/tags`. Free. |
+| `characters()`, `tags()` | Reply to `/start`, `/characters` and `/tags`. |
 | `say()` | Handles `/say`: checks, synthesis in a thread, and the voice note reply. |
 | `main()` | Reads the token, checks every character at start-up, registers the commands and starts polling Telegram. |
 
@@ -574,12 +572,12 @@ CHARACTERS = {
 
 Users type in the character's language. The bot speaks the text as written and does not translate it.
 
-### Step 2: Guard the bill
+### Step 2: Limit the use
 
-Public bots get spammed. Three small checks keep costs predictable:
+Public bots get spammed. Three small checks keep usage under control:
 
 ```python
-MAX_CHARS = 300  # keeps each reply short and the bill predictable
+MAX_CHARS = 300  # keeps each reply short
 COOLDOWN_S = 10  # per user
 ```
 
@@ -610,29 +608,17 @@ The bot takes no command-line options. Run it with `python indic_voice_bot.py`. 
 
 ### Bot commands
 
-| Command | What it does | Cost |
-|---|---|---|
-| `/start`, `/characters` | Lists the characters | Free |
-| `/tags` | Lists the audio tags | Free |
-| `/say name text` | Sends a voice note of `text` in that character's voice | Billed by characters |
+| Command | What it does |
+|---|---|
+| `/start`, `/characters` | Lists the characters |
+| `/tags` | Lists the audio tags |
+| `/say name text` | Sends a voice note of `text` in that character's voice |
 
 To port it to Discord, swap `python-telegram-bot` for `discord.py` and send the audio as a file attachment.
 
 ## Privacy
 
 The bot logs the sender's Telegram number, the message length and, if a voice note fails, the reason. It never logs the message text. Keep it that way if you deploy it for a community, and tell users their messages are sent to Gnani's API to make the voice note.
-
-## Cost
-
-Every `/say` is billed on the final text, including the character's style tag (angle brackets count as characters). With the 300-character limit, the most one message can cost is about 310 characters, about ₹0.56 at ₹18 per 10,000 characters. `/characters` and `/tags` are free.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Speaks each `/say` message | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-The `dadi` example in [Step 7](#step-7-get-a-voice-note) is 51 characters, so it costs under ₹0.10. Telegram itself is free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
@@ -793,7 +779,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -851,7 +837,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines includ
 log = logging.getLogger("indic-voice-bot")
 
 VOICE_NOTE = AudioConfig(sample_rate=48000, encoding="oggopus", container="ogg")  # Telegram voice notes are OGG/Opus
-MAX_CHARS = 300  # keeps each reply short and the bill predictable
+MAX_CHARS = 300  # keeps each reply short
 COOLDOWN_S = 10  # per user
 
 # --- timbre-tags:start ---
@@ -957,7 +943,7 @@ def main() -> None:
         if check_unknown:
             raise ValueError(f"Character '{name}' has unknown tag(s) {check_unknown} in its style.")
     app = Application.builder().token(token).build()
-    new = filters.UpdateType.MESSAGE  # new messages only: an edited /say would be billed again
+    new = filters.UpdateType.MESSAGE  # new messages only: an edited /say would be spoken again
     app.add_handler(CommandHandler(["start", "characters"], characters, filters=new))
     app.add_handler(CommandHandler("tags", tags, filters=new))
     app.add_handler(CommandHandler("say", say, filters=new))

@@ -154,7 +154,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -500,7 +500,7 @@ def main() -> None:
     ref_vector = vector(embedding)
     embedding_sha = sha256(embedding["embedding"].encode())
 
-    # Clips already rendered and passed with this exact text and voice: not paid for twice.
+    # Clips already rendered and passed with this exact text and voice: not sent again.
     log_path = args.out / "usage_log.jsonl"
     done, logged = {}, []
     if log_path.exists():
@@ -546,7 +546,7 @@ def main() -> None:
             llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
     # 4. Render every line in the cloned voice, then check it: words with Prisma, voice with a fresh embedding.
-    report, billable = [], 0
+    report, char_count = [], 0
     prisma_seconds = 0.0 if os.getenv("TIMBRE_DRY_RUN") else length  # the statement check sent the reference
     topic = f"{campaign['brand']} radio ad"
     with open(log_path, "a", encoding="utf-8") as log:
@@ -593,7 +593,7 @@ def main() -> None:
                     print(f"  {lang} {line['key']:<8} unchanged, reusing {file}")
                 elif status == "ok":
                     synthesize_cloned(key, text, embedding, path)
-                    billable += len(text)
+                    char_count += len(text)
                     clip = seconds(path)
                     heard = transcribe(key, path, lang, topic)
                     prisma_seconds += clip
@@ -626,7 +626,7 @@ def main() -> None:
         writer.writerows(report)
     ready = sum(r["status"].startswith("ok") for r in report)
     print(f"Saved {ready} clips, {len(report) - ready} skipped or flagged, log in {log_path}")
-    print(f"Billable characters: {billable}. Prisma audio: {prisma_seconds:.1f} s. Evon tokens: {tokens}")
+    print(f"Characters: {char_count}. Prisma audio: {prisma_seconds:.1f} s. Evon tokens: {tokens}")
 
 
 if __name__ == "__main__":

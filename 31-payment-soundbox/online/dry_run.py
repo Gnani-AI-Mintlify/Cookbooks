@@ -1,4 +1,4 @@
-"""Test announce_payment.py for free, against a pretend Timbre service. No credits, no network.
+"""Test announce_payment.py against a pretend Timbre service. No network.
 
     python dry_run.py announce_payment.py --out out/test_online
 
@@ -8,7 +8,7 @@ to check the shop file, the sentences, the cache and every announcement. Real le
 differ a little, and the "wait" times are near zero because nothing goes over the internet.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r["body"].get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

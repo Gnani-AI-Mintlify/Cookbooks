@@ -3,13 +3,13 @@
 Practice calls, with a pretend phone line and pretend patients (no phone rings):
     python3 call_refills.py simulate
 
-See who could be called now, and why the others can't (free, nothing is dialled):
+See who could be called now, and why the others can't (nothing is dialled):
     python3 call_refills.py call --contacts my_contacts.json --script my_call_script.json
 
 Really phone them, one at a time. Read "Before you call a real person" in the README first:
     python3 call_refills.py call --contacts my_contacts.json --script my_call_script.json --dial
 
-Check the rules that turn an answer into yes, no or later (free), and remake the pretend patients:
+Check the rules that turn an answer into yes, no or later, and remake the pretend patients:
     python3 call_refills.py check-answers
     python3 call_refills.py make-sample
 """
@@ -165,7 +165,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -709,22 +709,22 @@ def read_phone_wav(path: Path) -> bytes:
 
 
 def prompts_folder(out: Path) -> Path:
-    """Paid recordings are shared by every run, whatever its --out. A free test's beeps must never end up among them."""
+    """Paid recordings are shared by every run, whatever its --out. A test run's beeps must never end up among them."""
     return out / "beeps" if os.getenv("TIMBRE_DRY_RUN") else HERE / "out" / "prompts"
 
 
 def record_lines(texts: list[str], script: dict, folder: Path) -> tuple[dict[str, bytes], int]:
     """Every line as phone sound, recorded with Timbre before any phone rings. A line already recorded is reused."""
-    client, sounds, billable = None, {}, 0
+    client, sounds, char_count = None, {}, 0
     for text in dict.fromkeys(texts):
         key = hashlib.sha256(f"{MODEL}|{script['voice']}|{script['language']}|{text}".encode()).hexdigest()[:16]
         path = folder / f"{key}.wav"
         if not path.exists():
             client = client or TimbreClient()
             client.synthesize(text, voice=script["voice"], language=script["language"], audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
         sounds[text] = read_phone_wav(path)
-    return sounds, billable
+    return sounds, char_count
 
 
 # ---------------------------------------------------------------------------
@@ -1238,7 +1238,7 @@ def make_sample(path: Path, out: Path) -> None:
         client.synthesize(text, voice=voice, language=sample["language"], audio_config=AUDIO, output_file=out / name)
         with wave.open(str(out / name)) as w:
             print(f"  {name:<18} {w.getnframes() / RATE:4.1f}s  {voice:<8} {text}")
-    print(f"Saved {len(clips)} recordings to {out}. Billable characters: {sum(len(text) for _, text, _, _ in clips)}")
+    print(f"Saved {len(clips)} recordings to {out}. Characters: {sum(len(text) for _, text, _, _ in clips)}")
 
 
 def show(call: Call) -> list[str]:
@@ -1252,8 +1252,8 @@ async def simulate(args, script: dict, contact: dict, patients: list[dict]) -> N
 
     key = TimbreClient().api_key
     args.out.mkdir(parents=True, exist_ok=True)
-    sounds, billable = record_lines(list(spoken(script, contact).values()), script, prompts_folder(args.out))
-    # In a free test nothing has to travel, so the calls can run faster than real ones.
+    sounds, char_count = record_lines(list(spoken(script, contact).values()), script, prompts_folder(args.out))
+    # In a test run nothing has to travel, so the calls can run faster than real ones.
     twilio = PretendTwilio(PRETEND_TOKEN, speed=8 if os.getenv("TIMBRE_DRY_RUN") else 1)
     line = Line(Client(PRETEND_SID, PRETEND_TOKEN, http_client=twilio), PRETEND_TOKEN, PRETEND_NUMBER,
                 f"http://127.0.0.1:{args.port}", key)
@@ -1290,7 +1290,7 @@ async def simulate(args, script: dict, contact: dict, patients: list[dict]) -> N
     good = sum(c.outcome == p["expect"] for p, c in zip(patients, calls))
     print(f"{good} of {len(calls)} calls ended as expected."
           + (f" The patient waited {statistics.median(gaps):.1f} s for a reply (median), {max(gaps):.1f} s at most." if gaps else ""))
-    print(f"Saved the calls, report.md and {staff.name} to {args.out}. Billable characters: {billable}. "
+    print(f"Saved the calls, report.md and {staff.name} to {args.out}. Characters: {char_count}. "
           f"Prisma audio: {sum(c.prisma_s for c in calls):.1f} s")
 
 
@@ -1330,12 +1330,12 @@ async def dial(args, script: dict, ready: list[dict], records: Records, settings
     client = Client(settings["TWILIO_ACCOUNT_SID"], settings["TWILIO_AUTH_TOKEN"], http_client=TwilioHttpClient(timeout=20))
     line = Line(client, settings["TWILIO_AUTH_TOKEN"], settings["TWILIO_FROM_NUMBER"], settings["PUBLIC_URL"], key)
     calls: list[Call] = []
-    billable = 0
+    char_count = 0
     await line.open(args.port)
     try:
         await line.check_reachable()
         texts = [text for contact in ready for text in spoken(script, contact).values()]
-        sounds, billable = record_lines(texts, script, prompts_folder(args.out))
+        sounds, char_count = record_lines(texts, script, prompts_folder(args.out))
         for contact in ready:
             # Checked again just before each call: the clock moves on, and an earlier call may have blocked this number.
             if reasons := why_not(contact, script, records, dt.datetime.now(IST)):
@@ -1354,7 +1354,7 @@ async def dial(args, script: dict, ready: list[dict], records: Records, settings
         if calls:
             staff = args.records / f"staff_list_{dt.datetime.now(IST):%Y-%m-%d_%H%M%S}.csv"
             write_staff_list(staff, calls)
-            print(f"Saved {staff}. Billable characters: {billable}. Prisma audio: {sum(c.prisma_s for c in calls):.1f} s")
+            print(f"Saved {staff}. Characters: {char_count}. Prisma audio: {sum(c.prisma_s for c in calls):.1f} s")
 
 
 def main() -> None:
@@ -1364,7 +1364,7 @@ def main() -> None:
     m.add_argument("--patients", type=Path, default=HERE / "sample_patients.json")
     m.add_argument("--out", type=Path, default=HERE / "sample_patients")
     m.add_argument("--force", action="store_true", help="replace the sample that comes with this cookbook")
-    a = sub.add_parser("check-answers", help="check how answers are understood (free)")
+    a = sub.add_parser("check-answers", help="check how answers are understood")
     a.add_argument("--answers", type=Path, default=HERE / "sample_answers.json")
     s = sub.add_parser("simulate", help="practice calls on a pretend phone line")
     s.add_argument("--patients", type=Path, default=HERE / "sample_patients.json")
@@ -1403,7 +1403,7 @@ def main() -> None:
     elif not ready:
         print("Nobody was called.")
     elif os.getenv("TIMBRE_DRY_RUN"):
-        raise ValueError("--dial makes real calls, so it can't be used in a free test. Use simulate.")
+        raise ValueError("--dial makes real calls, so it can't be used in a test run. Use simulate.")
     else:
         asyncio.run(dial(args, script, ready, records, twilio_settings()))
 

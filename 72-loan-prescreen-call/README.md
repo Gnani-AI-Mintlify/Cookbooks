@@ -9,10 +9,9 @@ Build a loan eligibility voice bot that asks a caller about work, income and loa
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹3 to take the two sample calls (1,408 characters, 37 seconds of audio and about 7,800 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. The sample needs no coding. A real phone line does. |
 | **Language of the sample** | Hindi, in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
-| **What else you need** | A Gnani key with **LLM access**, so it can use Evon ([why](#2-a-gnani-api-key)). The free test works without it. |
+| **What else you need** | A Gnani key with **LLM access**, so it can use Evon ([why](#2-a-gnani-api-key)). The test run works without it. |
 
 > **Based on RBI's and the government's own pages, as of 24 Dec 2026.** This is general information, not legal or financial advice. Rules change, so check the latest official guidelines before you use this with real people. The loan rules in this cookbook are a **made-up example**, not any lender's policy. See [Rules for lenders to check](#rules-for-lenders-to-check).
 
@@ -31,8 +30,7 @@ Build a loan eligibility voice bot that asks a caller about work, income and loa
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -93,12 +91,12 @@ It never says a loan is approved or refused. **The caller can ask for a person a
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [prescreen_loan.py](prescreen_loan.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [loan_rules.json](loan_rules.json) | **The rules.** A made-up example. | **Yes**, before any real use ([how](#change-the-rules)) |
 | [call_script.json](call_script.json) | **What the bot says**, and its voice. | **Yes**, to use your own words ([how](#change-what-the-bot-says)) |
 | [sample_callers.json](sample_callers.json) | **The two sample callers** and what they say. | Only to change the test calls ([how](#add-your-own-test-callers)) |
 | `sample_callers/` | **Their recordings**, one file per turn. They are Timbre 3 voices, not real people. | No |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and what Evon noted on a real run, saved so the free test can replay it. | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and what Evon noted on a real run, saved so the test run can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like. | No |
@@ -120,9 +118,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) works without it.
+**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) works without it.
 
 ### 3. A terminal open in this folder
 
@@ -270,9 +268,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs both sample calls against a pretend version of Gnani's services on your own computer. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs both sample calls against a pretend version of Gnani's services on your own computer. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -314,13 +312,13 @@ Caller tailor:
   bot     धन्यवाद। आपकी जानकारी हमारे लोन सलाहकार देखेंगे और आपसे बात करेंगे। अभी लोन पर कोई फ़ैसला नहीं हुआ है।
   result  a person will look at this
           - 18 months in this work, the example rule asks for 24
-Saved 2 call(s) to out\test. Billable characters: 1408. Prisma audio: 36.8 s. Evon: 0 call(s), 0 tokens (0 of them output).
-[dry run] 23 request(s), 1408 billable characters
+Saved 2 call(s) to out\test. Characters: 1408. Prisma audio: 36.8 s. Evon: 0 call(s), 0 tokens (0 of them output).
+[dry run] 23 request(s), 1408 characters
 ```
 
 (On a Mac the folder is shown as `out/test`.)
 
-**Then test what callers may say, and what can go wrong.** This is free too, and takes about 20 seconds:
+**Then test what callers may say, and what can go wrong.** This takes about 20 seconds:
 
 **Windows:**
 
@@ -357,7 +355,7 @@ Run it again after you change [call_script.json](call_script.json) or the progra
 
 `--no-llm` replays what Evon noted on a real run, saved in [sample_evon_turns.json](sample_evon_turns.json). The bot's voice in `out/test` is a quiet beep. **That's expected.** The number checks, the read-back, the yes or no and the sums are the real ones.
 
-**Try the rules on their own, also free.** This needs no key and no recording:
+**Try the rules on their own.** This needs no key and no recording:
 
 **Windows:**
 
@@ -395,7 +393,7 @@ python prescreen_loan.py call
 python3 prescreen_loan.py call
 ```
 
-This takes about a minute and costs about ₹3. **You should see** something like this. Small details, such as `45,000` or `पैंतालीस हज़ार`, can differ between runs.
+This takes about a minute. **You should see** something like this. Small details, such as `45,000` or `पैंतालीस हज़ार`, can differ between runs.
 
 ```text
 Note: loan_rules.json holds made-up example rules, not any lender's policy.
@@ -423,7 +421,7 @@ Caller tailor:
   bot     धन्यवाद। आपकी जानकारी हमारे लोन सलाहकार देखेंगे और आपसे बात करेंगे। अभी लोन पर कोई फ़ैसला नहीं हुआ है।
   result  a person will look at this
           - 18 months in this work, the example rule asks for 24
-Saved 2 call(s) to ...\72-loan-prescreen-call\out. Billable characters: 1408. Prisma audio: 36.8 s. Evon: 9 call(s), 7814 tokens (524 of them output).
+Saved 2 call(s) to ...\72-loan-prescreen-call\out. Characters: 1408. Prisma audio: 36.8 s. Evon: 9 call(s), 7814 tokens (524 of them output).
 ```
 
 **How to read it:**
@@ -471,7 +469,7 @@ This is `prescreens.csv` from the sample run:
 
 ### Step 7 (optional): Test the conversation by text
 
-This sends the callers' words to Evon as text, with no hearing and no voice. It is the cheapest way to check a change. Only Evon is billed: about 7,800 tokens, about ₹0.13.
+This sends the callers' words to Evon as text, with no hearing and no voice. It is the quickest way to check a change. Only Evon is used: about 7,800 tokens.
 
 **Windows:**
 
@@ -489,7 +487,7 @@ python3 prescreen_loan.py call --text --out out/text
 
 ### Step 8 (optional): Make the sample callers again
 
-You only need this if you change what the callers say. It uses 414 Timbre characters, about ₹0.75.
+You only need this if you change what the callers say. It uses 414 Timbre characters.
 
 **Windows:**
 
@@ -562,7 +560,7 @@ Loan Rs 2,50,000 for 36 months at 14% a year         -> a new EMI of Rs 8,544
 Plus the bike loan he already pays, Rs 3,500         -> Rs 12,044 in all, under the limit
 ```
 
-Test a change for free with `check` ([Step 4](#step-4-test-it-for-free)).
+Test a change with `check` ([Step 4](#step-4-do-a-test-run)).
 
 ### Change what the bot says
 
@@ -584,7 +582,7 @@ The sentences are in [call_script.json](call_script.json). Python fills in the w
 | `no_ids` | The caller read out an ID number, a PIN, an OTP or a password | None |
 | `declined` | The caller said no at the start, or gave two unclear answers there | None |
 
-**The program refuses a script that breaks these rules,** before anything is charged:
+**The program refuses a script that breaks these rules,** before anything is sent:
 
 - The greeting must say the caller is talking to an AI (एआई). "मैं एआई नहीं हूँ" doesn't count.
 - The greeting must say they can ask for a person.
@@ -629,7 +627,7 @@ Put a tag in angle brackets where the voice should change, for example `<pauses>
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Add your own test callers
 
@@ -780,7 +778,7 @@ RBI writes separate directions for each kind of lender. **Banks** below means co
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -819,7 +817,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: turn_1.wav must be a 16-bit mono WAV at 24000 Hz. ...` | The recording is in another format. | Convert it with the command in the message. |
 | `Error: turn_1.wav is 42.0 s. Each caller turn must be 0.3 to 30 seconds.` | The recording is too long, or empty. | Cut it, or record it again. |
 | `Error: sample_evon_turns.json has no saved turns for '...'. Run without --no-llm.` | `--no-llm` only knows the two sample callers. | Leave out `--no-llm`. |
-| `Error: sample_callers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/sample_callers`. |
+| `Error: sample_callers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. | Add `--out out/sample_callers`. |
 | `Error: --income must be 1 or more.` (also `--loan`, `--loan-months` and others) | A number typed after `check` is too small or too big. | Type a sensible number. |
 | `Error: File not found: ...` | A file name is misspelled, or you are in another folder. | Check the name, and that the terminal is in this folder. |
 | `Error: ... is not saved as UTF-8. ...` | The file was saved in another format. | In your editor choose **Save As**, then the encoding **UTF-8**. |
@@ -866,7 +864,7 @@ Everything is in one file, [prescreen_loan.py](prescreen_loan.py). The main piec
 | `number_at()`, `Heard` | Parse amounts and durations from Hindi, digits and common English. |
 | `may_start()`, `yes_or_no()`, `wants_person()` | Decisions made from word lists, without a model. |
 | `IdGuard` | Hides ID numbers, before Evon, the screen or a file. It remembers one turn back. |
-| `load_rules()`, `load_script()`, `says_ai()` | Validate both files before any paid request. |
+| `load_rules()`, `load_script()`, `says_ai()` | Validate both files before anything is sent. |
 | `eligibility_calculator()` | A pure function: rules and facts in, `may_qualify` or `person` out. |
 | `Prescreen` | The state of one call. `hear(text, take_notes)` returns the next line, and `safe` holds the caller's words with ID numbers hidden. No network, so it is easy to test or to put behind a live line. |
 | `ask_evon()` | One forced tool call per turn. |
@@ -986,26 +984,6 @@ A call like this holds a person's income and debts.
 
 The lender and the callers are made up. The callers are Timbre 3 voices, not real people.
 
-## Cost
-
-You pay for three things:
-
-- **Timbre 3: each sentence the bot says.** The two sample calls came to 1,408 characters. A sentence that comes up twice in one run, such as the greeting, is made and paid for once.
-- **Prisma: the caller's answers.** The 13 sample answers were 36.8 seconds.
-- **Evon: one request for each answer with details in it.** The sample used 9 requests and 7,814 tokens (small pieces of text an AI model is billed by). A plain yes needs none.
-
-At the rates below, the two sample calls come to about ₹2.87: ₹2.53 Timbre, ₹0.20 Prisma and ₹0.13 Evon. That is about ₹1.40 a call. `make-sample` used 414 Timbre characters (₹0.75), once, and you don't need it to run the included samples.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters before you spend anything.
-
-| Service | What it does here | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Speaks the bot's lines | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma REST** (`prisma-v3.0`) | Hears the caller | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | Fills in the calculator's fields | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
-
 > **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14 on Windows. Tested on two recorded callers with Timbre 3 voices, plus single recordings of an OTP, an Aadhaar number, a PAN, a weekly EMI and "हाँ हाँ, क्यों नहीं". The other phrases were tested as text, with `dry_run.py selftest`. **Not tested:** real callers, a microphone, a phone line, background noise, or a transfer to a person.
 
 ## Next steps
@@ -1022,7 +1000,7 @@ Other Gnani cookbooks that build on this one:
 ```python prescreen_loan.py
 """Loan eligibility voice bot: asks about work, income and loans in Hindi, checks example rules, says the result.
 
-Check the rules only (free, no key):
+Check the rules only (no key):
     python3 prescreen_loan.py check --work salaried --work-months 36 --income 55000 --emi 3500 --loan 250000 --loan-months 36
 Make the sample callers' recordings once (Timbre 3 voices two made-up callers):
     python3 prescreen_loan.py make-sample
@@ -1175,7 +1153,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1976,7 +1954,7 @@ def eligibility_calculator(rules: dict, facts: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# The script: every sentence the caller can hear, checked before anything is paid for
+# The script: every sentence the caller can hear, checked before anything is sent
 # ---------------------------------------------------------------------------
 QUESTIONS = ("work", "work_months", "work_and_months", "income", "income_period", "emi", "loan", "loan_months", "loan_and_months")
 SENTENCES = {"read_back": ("work", "work_time", "income", "emi", "loan", "loan_time"), "income_month": ("month",),
@@ -2441,14 +2419,14 @@ def shown(text: str) -> str:
 
 
 def make_sample(path: Path, out: Path) -> None:
-    client, billable, count = TimbreClient(), 0, 0
+    client, char_count, count = TimbreClient(), 0, 0
     for caller in load_callers(path):
         for n, text in enumerate(caller["turns"], start=1):
             wav = out / caller["id"] / f"turn_{n}.wav"
             client.synthesize(text, voice=caller["voice"], language="hi-IN", audio_config=AUDIO, output_file=wav)
-            billable, count = billable + len(text), count + 1
+            char_count, count = char_count + len(text), count + 1
             print(f"  {caller['id']:<10} turn {n}  {seconds_of(read_wav(wav)):4.1f}s  {shown(text)}")
-    print(f"Saved {count} recordings to {out}. Billable characters: {billable}")
+    print(f"Saved {count} recordings to {out}. Characters: {char_count}")
 
 
 RESULTS = {"may_qualify": "may qualify for a full application", "person": "a person will look at this",
@@ -2583,7 +2561,7 @@ def take_calls(args) -> None:
     usage, spent = {"calls": 0, "input": 0, "output": 0}, {"characters": 0, "seconds": 0.0}
     if rules["example_only"]:
         print(f"Note: {args.rules.name} holds made-up example rules, not any lender's policy.")
-    made: dict[str, bytes] = {}  # sentences already spoken in this run are used again, not paid for again
+    made: dict[str, bytes] = {}  # sentences already spoken in this run are used again, not sent again
     done, failed = 0, []
 
     def speak(line: str) -> bytes:
@@ -2653,7 +2631,7 @@ def take_calls(args) -> None:
                 failed += [c["id"] for c in callers[i + 1:]]
                 break
     where = f" to {args.out}"
-    print(f"Saved {done} call(s){where if done else ''}. Billable characters: {spent['characters']}. Prisma audio: {spent['seconds']:.1f} s. "
+    print(f"Saved {done} call(s){where if done else ''}. Characters: {spent['characters']}. Prisma audio: {spent['seconds']:.1f} s. "
           f"Evon: {usage['calls']} call(s), {usage['input'] + usage['output']} tokens ({usage['output']} of them output).")
     if failed:
         raise ValueError(f"{len(failed)} call(s) not finished: {', '.join(failed)}. The reason is next to 'failed' above. "
@@ -2679,7 +2657,7 @@ def check(args) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    k = sub.add_parser("check", help="try the rules on typed numbers (free, no key)")
+    k = sub.add_parser("check", help="try the rules on typed numbers (no key)")
     k.add_argument("--work", choices=WORK, required=True)
     k.add_argument("--work-months", type=int, required=True, help="months in this work")
     k.add_argument("--income", type=int, required=True, help="rupees a month")
@@ -2699,7 +2677,7 @@ def main() -> None:
     c.add_argument("--only", default="", help="take just this caller's call")
     c.add_argument("--text", action="store_true", help="use the callers' words as text: no Prisma, no Timbre")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays --replay instead of asking Evon (free)")
+                   help="--no-llm replays --replay instead of asking Evon")
     c.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     c.add_argument("--out", type=Path, default=HERE / "out")
     args = parser.parse_args()

@@ -143,7 +143,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -199,7 +199,7 @@ class TimbreClient:
 
 MAX_CHARS = 800
 AUDIO = AudioConfig(sample_rate=24000)  # speech-only audio for a web player
-# Gaps are added locally as silence, which costs nothing. A <pauses> tag would be billed.
+# Gaps are added locally as silence.
 GAP_MS = {"after_title": 1200, "before_heading": 1000, "after_heading": 500, "paragraph": 600}
 
 # --- timbre-tags:start ---
@@ -362,7 +362,7 @@ def main() -> None:
         check_tags(block["text"])
 
     client = TimbreClient()
-    params, frames, chapters, billable, cursor = None, [], [], 0, 0.0
+    params, frames, chapters, char_count, cursor = None, [], [], 0, 0.0
 
     previous = None
     for block in blocks:
@@ -385,7 +385,7 @@ def main() -> None:
         for chunk in split_long(text):
             audio = client.synthesize(chunk, voice=args.voice, model=MODEL,
                                       language=args.language, audio_config=AUDIO)
-            billable += len(chunk)
+            char_count += len(chunk)
             p, f = read_wav(audio)
             params = params or p
             frames.append(f)
@@ -399,7 +399,7 @@ def main() -> None:
     meta = {"source": args.article.name, "voice": args.voice, "language": args.language,
             "seconds": round(cursor, 1), "chapters": chapters}
     (args.out / "chapters.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Saved article.wav ({cursor / 60:.1f} min) and chapters.json. Billable characters: {billable}")
+    print(f"Saved article.wav ({cursor / 60:.1f} min) and chapters.json. Characters: {char_count}")
 
 
 if __name__ == "__main__":

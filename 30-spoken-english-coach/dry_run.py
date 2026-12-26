@@ -1,4 +1,4 @@
-"""Test coach_english.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test coach_english.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py coach_english.py make-sample --out out/test_learner
     python dry_run.py coach_english.py coach --audio out/test_learner --no-llm --out out/test
@@ -12,7 +12,7 @@ Evon (the AI that corrects the learner) is not pretended. Add --no-llm to coach,
 corrections saved in sample_evon_turns.json are replayed instead.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -104,7 +104,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

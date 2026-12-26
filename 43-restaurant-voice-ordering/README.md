@@ -9,10 +9,9 @@ Let a restaurant take phone orders in Hindi when nobody is free to pick up: a vo
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹2.70 to answer the three sample calls. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Advanced. No coding, but there is a menu file to fill in and three Gnani services working together. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
-| **What else you need** | A Gnani key with **LLM access**, so it can use Evon ([why](#2-a-gnani-api-key-with-llm-access)). The free test and `--no-llm` work without it. |
+| **What else you need** | A Gnani key with **LLM access**, so it can use Evon ([why](#2-a-gnani-api-key-with-llm-access)). The test run and `--no-llm` work without it. |
 
 ## Contents
 
@@ -28,8 +27,7 @@ Let a restaurant take phone orders in Hindi when nobody is free to pick up: a vo
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -85,11 +83,11 @@ The sample restaurant is in Lucknow, where most phone orders are in Hindi. Every
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [take_orders.py](take_orders.py) | **The program itself.** You run this. It has two commands: `answer` (answer the calls) and `make-sample` (make pretend callers). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [restaurant.json](restaurant.json) | **The restaurant:** its menu and prices, tonight's sold-out dishes, delivery areas and charges, the voice, and the sentences it says at the important moments. | **Yes**, for your own restaurant ([how](#describe-your-restaurant)) |
 | [sample_calls.json](sample_calls.json) | The three made-up callers: their phone number, voice and what they say. | Only to add your own test calls ([how](#add-your-own-test-calls)) |
 | `sample_calls/` | **The recordings of those callers**, one folder per call with `turn_1.wav`, `turn_2.wav` and so on. Suresh, Nazia and the third caller are Timbre 3 voices, not real people. | No |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Evon decided on a real run of the sample calls, saved so you can replay it for free. | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Evon decided on a real run of the sample calls, saved so you can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -111,9 +109,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it, and neither does replaying the sample calls with `--no-llm` ([Step 8](#step-8-optional-run-it-without-evon)).
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it, and neither does replaying the sample calls with `--no-llm` ([Step 8](#step-8-optional-run-it-without-evon)).
 
 ### 3. A terminal open in this folder
 
@@ -261,9 +259,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** The `--no-llm` option means Evon isn't asked either: the program replays what Evon decided on a real run, saved in [sample_evon_turns.json](sample_evon_turns.json). Everything else runs for real: the menu, the cart rules, the approved sentences and the saved files. It tells you how many characters a real run would bill.
+This runs the program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** The `--no-llm` option means Evon isn't asked either: the program replays what Evon decided on a real run, saved in [sample_evon_turns.json](sample_evon_turns.json). Everything else runs for real: the menu, the cart rules, the approved sentences and the saved files. It tells you how many characters a real run would use.
 
 **4a. Test making the sample callers.** The test recordings go into `out/test_calls`, so the real ones in `sample_calls/` are not touched:
 
@@ -286,8 +284,8 @@ python3 dry_run.py take_orders.py make-sample --out out/test_calls
   delivery_order         turn 2   7.8s  हाँ, दो रायता भी डाल दीजिए। डिलीवरी करनी है, बी-बारह, सेक्टर सी, अलीगंज। मेरा नाम सुरेश वर्मा है।
   ...
   late_order_complaint   turn 1   6.2s  सुनिए, मेरा ऑर्डर एक घंटे से नहीं आया। ऑर्डर नंबर दो सौ दस है, क्या हो रहा है?
-Saved 7 caller turns to out\test_calls. Billable characters: 370
-[dry run] 7 request(s), 370 billable characters
+Saved 7 caller turns to out\test_calls. Characters: 370
+[dry run] 7 request(s), 370 characters
 ```
 
 **4b. Test answering those calls:**
@@ -307,7 +305,7 @@ python3 dry_run.py take_orders.py answer --audio out/test_calls --no-llm --out o
 | Part of the command | Why it's there |
 |---|---|
 | `--audio out/test_calls` | Answers the test callers you made in 4a. |
-| `--no-llm` | Replays the saved Evon decisions. The free test can only pretend to be Timbre 3 and Prisma, not Evon, so without this the Evon part would be real and would cost a little. |
+| `--no-llm` | Replays the saved Evon decisions. The test run can only pretend to be Timbre 3 and Prisma, not Evon, so without this the Evon part would be real. |
 | `--out out/test` | Keeps the test files apart from your real ones. |
 
 **You should see** each call, ending:
@@ -321,13 +319,13 @@ Call delivery_order from +91 00000 00001:
   restaurant   4.2s  क्या आप रायता या गुलाब जामुन में से कोई लेना चाहेंगे?
   ...
   -> handed to staff
-Saved orders.csv, tickets, calls.json and conversation.wav to out\test. 2 order(s) placed. Billable characters: 812. Audio sent to Prisma: 29.6 s. Evon: 0 calls, 0 tokens
-[dry run] 14 request(s), 812 billable characters
+Saved orders.csv, tickets, calls.json and conversation.wav to out\test. 2 order(s) placed. Characters: 812. Audio sent to Prisma: 29.6 s. Evon: 0 calls, 0 tokens
+[dry run] 14 request(s), 812 characters
 ```
 
 **The pretend Prisma hears the same placeholder sentence for every caller** (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"). That's expected. The orders are still placed correctly, because the saved Evon decisions are replayed against the real cart rules. The audio files in `out/test` are just beeps. On a Mac, the folder names show `/` instead of `\`.
 
-> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon, and Evon is billed.
+> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon.
 
 ### Step 5: Answer the sample calls for real
 
@@ -347,7 +345,7 @@ python take_orders.py answer
 python3 take_orders.py answer
 ```
 
-This takes about 45 seconds and costs about ₹2.70.
+This takes about 45 seconds.
 
 **You should see**, for each caller turn:
 
@@ -396,7 +394,7 @@ Call late_order_complaint from +91 00000 00003:
     tool  hand_to_staff(Late order complaint) -> ok
   restaurant   4.0s  मैं आपको हमारे मैनेजर से जोड़ रही हूँ, एक मिनट रुकिए।
   -> handed to staff
-Saved orders.csv, tickets, calls.json and conversation.wav to out. 2 order(s) placed. Billable characters: 812. Audio sent to Prisma: 29.4 s. Evon: 30 calls, 72739 tokens
+Saved orders.csv, tickets, calls.json and conversation.wav to out. 2 order(s) placed. Characters: 812. Audio sent to Prisma: 29.4 s. Evon: 30 calls, 72739 tokens
 ```
 
 **Both orders went through with the right dishes, address and total, and the complaint went straight to the manager.**
@@ -445,7 +443,7 @@ TOTAL  Rs 1100  (cash on delivery)
 
 ### Step 7 (optional): Make the sample callers again
 
-You only need this if you change [sample_calls.json](sample_calls.json). It has Timbre 3 speak every caller's lines (370 characters, about ₹0.67). Test it for free first with [Step 4a](#step-4-test-it-for-free).
+You only need this if you change [sample_calls.json](sample_calls.json). It has Timbre 3 speak every caller's lines (370 characters). Test it first with [Step 4a](#step-4-do-a-test-run).
 
 **7a. Make the recordings.** Save them to a new folder, so the recordings that come with this cookbook in `sample_calls/` stay as they are:
 
@@ -461,7 +459,7 @@ python take_orders.py make-sample --out out/sample_calls
 python3 take_orders.py make-sample --out out/sample_calls
 ```
 
-**You should see** one line per caller turn, like the test in [Step 4a](#step-4-test-it-for-free), ending `Saved 7 caller turns to ... Billable characters: 370`.
+**You should see** one line per caller turn, like the test in [Step 4a](#step-4-do-a-test-run), ending `Saved 7 caller turns to ... Characters: 370`.
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_calls is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
 
@@ -481,7 +479,7 @@ python3 take_orders.py answer --audio out/sample_calls
 
 ### Step 8 (optional): Run it without Evon
 
-To hear real replies without paying for Evon, add `--no-llm`. Prisma and Timbre run for real, but Evon's decisions are replayed from [sample_evon_turns.json](sample_evon_turns.json). It costs about ₹1.60 (812 Timbre characters and 29 seconds of Prisma):
+To hear real replies without using Evon, add `--no-llm`. Prisma and Timbre run for real, but Evon's decisions are replayed from [sample_evon_turns.json](sample_evon_turns.json). It uses 812 Timbre characters:
 
 **Windows:**
 
@@ -617,7 +615,7 @@ Copy this into a new file, for example `my_restaurant.json`, then replace the de
 
 **A missing comma is the most common mistake.** A comma goes between two items, but not after the last one in a list or a `{ }` block. The voice in the template speaks as a woman (`रही हूँ`); if you pick a male voice, change the sentences to match.
 
-#### Check your restaurant for free
+#### Check your restaurant first
 
 **Windows:**
 
@@ -665,7 +663,7 @@ The easiest way is a separate calls file, so the sample stays as it is. Copy thi
 | `voice` | The Timbre 3 voice that plays the caller. | One of [the 13 voices](#the-13-voices). Pick a different voice from the restaurant's. |
 | `turns` | The things they say, in order. | One sentence or two per turn. A caller must **say their name** before it can go on an order. |
 
-**Record the calls.** Either let Timbre 3 speak them (test it for free first):
+**Record the calls.** Either let Timbre 3 speak them (test it first):
 
 **Windows:**
 
@@ -761,7 +759,7 @@ Put a tag in angle brackets in a `say` sentence where the voice should change. T
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<pause>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included. Evon's own replies are never tagged: any tag Evon writes is removed before it is spoken.
+If you make a typo like `<pause>`, the program stops and tells you **before anything is sent**. Evon's own replies are never tagged: any tag Evon writes is removed before it is spoken.
 
 ### Tips for an ordering line with function calling
 
@@ -783,7 +781,7 @@ This was tested on recorded caller turns, **not** on a live phone line.
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -802,11 +800,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Evon is busy (RateLimitError) on all 4 tries. Try again in a minute.` | Evon was busy and the program gave up after four tries. | Wait a minute and run it again. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
 | `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Or use `--no-llm` for the sample calls ([Step 8](#step-8-optional-run-it-without-evon)). |
-| `Error: Could not reach the Timbre API: ...` | The connection to Gnani dropped. Nothing after that reply was charged. | Check your internet and run it again. |
+| `Error: Could not reach the Timbre API: ...` | The connection to Gnani dropped. | Check your internet and run it again. |
 | `Expecting ',' delimiter`, `Expecting property name enclosed in double quotes` or another `Expecting ...` message | One of your JSON files has a missing or extra comma, quote or bracket. The line and column are in the message. | Compare it with the [blank template](#a-blank-template-to-start-from). A comma goes between items, but not after the last one. |
 | `Error: ...turn_1.wav is missing. Run make-sample first.` | A call in the calls file has no recording in the `--audio` folder. | Run [Step 7](#step-7-optional-make-the-sample-callers-again) and pass `--audio out/sample_calls` to `answer`, or add the recording yourself ([how](#add-your-own-test-calls)). |
-| `Error: sample_calls is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent or charged. | Add `--out out/sample_calls` ([Step 7](#step-7-optional-make-the-sample-callers-again)). To replace the sample on purpose, add `--force`. |
-| `Error: sample_evon_turns.json has no saved LLM turns for my_call. Run without --no-llm for your own calls.` | You added a call, but there are no saved Evon decisions for it. Nothing was charged. | Run without `--no-llm`, so Evon answers it. |
+| `Error: sample_calls is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent. | Add `--out out/sample_calls` ([Step 7](#step-7-optional-make-the-sample-callers-again)). To replace the sample on purpose, add `--force`. |
+| `Error: sample_evon_turns.json has no saved LLM turns for my_call. Run without --no-llm for your own calls.` | You added a call, but there are no saved Evon decisions for it. | Run without `--no-llm`, so Evon answers it. |
 | `Error: Two calls share an id in my_calls.json. ...` | Two calls have the same `id`. | Give every call its own `id`. |
 | `Error: Call id 'my call' must be letters, numbers and _ only.` | A call `id` has a space or another sign. | Use a name like `my_call`. |
 | `Error: turn_1.wav must be 16-bit mono WAV.` | A recording is stereo or in another WAV format. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
@@ -873,8 +871,8 @@ Everything is in one file, [take_orders.py](take_orders.py). The main pieces:
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi transcript. Runs `take_orders.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm` with it (the saved Evon decisions are replayed). |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi transcript. Runs `take_orders.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Evon is not faked, so use `--no-llm` with it (the saved Evon decisions are replayed). |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `load_restaurant()`, `load_calls()` | Read the restaurant and calls files and check every dish, price, rule, voice, tag and sentence before anything is sent. |
 | `Cart` class | Every ordering rule. Its public methods (`add_item`, `remove_item`, `suggest_addons`, `set_order_type`, `review_order`, `place_order`, `hand_to_staff`) are the tools Evon can call. |
 | `tool_specs()`, `call_tool()` | Describe the seven tools to Evon in the OpenAI `tools` format, and run one tool call safely. |
@@ -891,7 +889,7 @@ Everything is in one file, [take_orders.py](take_orders.py). The main pieces:
 
 ### Make test callers with Timbre 3
 
-`make-sample` voices three made-up callers from `sample_calls.json` into `<out>/<call>/turn_N.wav` (370 billable characters) at 24 kHz, the same rate as the replies, so each call joins into one WAV. The shipped `sample_calls/` is only replaced with `--force`.
+`make-sample` voices three made-up callers from `sample_calls.json` into `<out>/<call>/turn_N.wav` (370 characters) at 24 kHz, the same rate as the replies, so each call joins into one WAV. The shipped `sample_calls/` is only replaced with `--force`.
 
 ### Hear each turn
 
@@ -983,7 +981,7 @@ You get:
 - `out/orders.csv`: one row per order, added to across runs. If its columns were changed, it is kept under a dated name and a new one is started. It starts with a UTF-8 byte-order mark, so Excel opens it directly.
 - `out/calls.json`: every turn, with the transcript, each tool call and its result, Evon's reply, what was spoken and the cart after the turn.
 - `out/calls/<call>/reply_N.wav` and `conversation.wav`, plus `out/conversation.wav` with all the calls.
-- `out/evon_turns.json`: Evon's tool calls and replies, which `--no-llm` replays for free.
+- `out/evon_turns.json`: Evon's tool calls and replies, which `--no-llm` replays.
 
 ### Commands and options
 
@@ -1005,7 +1003,7 @@ The program has two commands. Type the command name right after `take_orders.py`
 | `--audio` | `sample_calls` | Folder with `CALL_ID/turn_N.wav` for every call (16-bit mono, up to 30 s each) |
 | `--restaurant` | `restaurant.json` | The restaurant file |
 | `--out` | `out` | Where to save everything |
-| `--llm` / `--no-llm` | `--llm` | `--no-llm` replays the tool calls saved in `--replay` instead of asking Evon (free) |
+| `--llm` / `--no-llm` | `--llm` | `--no-llm` replays the tool calls saved in `--replay` instead of asking Evon |
 | `--replay` | `sample_evon_turns.json` | The saved Evon decisions used by `--no-llm` |
 
 Defaults are found next to the script, so it runs from any folder.
@@ -1013,28 +1011,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 Orders carry callers' names, phone numbers and home addresses. Tell callers the line is automated, keep `out/`, the recordings and `orders.csv` on the restaurant's own systems, and delete recordings once the night's orders are settled. The caller's words and the dishes, name and address go to Prisma and Evon, so the voice can take the order. The phone number is not sent to them unless the caller says it aloud: the program adds it to the ticket itself. Allergy questions go to `hand_to_staff`, because the voice must never promise a dish is safe. The sample callers, phone numbers and addresses are made up.
-
-## Cost
-
-You pay for three things on every call:
-
-- **Prisma: the audio it listens to, per caller turn.** The seven sample turns were 29.4 s in all, about 4 s each.
-- **Evon: several requests per turn.** The three sample calls used 30 Evon requests and 72,739 tokens (tokens are the small pieces of text an AI model is billed by). Most of it is the menu and tool descriptions, which are sent each time.
-- **Timbre 3: each reply.** The sample replies were 812 billable characters. The read-backs are the longest replies.
-
-At the rates below, the three sample calls come to about ₹2.70: ₹1.46 Timbre, ₹0.16 Prisma and about ₹1.10 Evon (most tokens are input, at ₹14 per million). That's about ₹1.30 per order taken. `make-sample` used 370 Timbre characters (₹0.67), once, and you don't need it to run the included samples.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything. Without `--no-llm`, a test run calls Evon for real, and Evon is billed.
-
-The rates this cookbook uses:
-
-| Service | What it does here | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Speaks every reply | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma REST** (`prisma-v3.0`) | Hears every caller turn | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | Talks to the caller and builds the order | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 20 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. Tested on recorded caller turns, not on a live phone line. The callers are Timbre 3 voices, not real customers.
 
@@ -1200,7 +1176,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1936,7 +1912,7 @@ def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], cart: C
 
 
 def replay_turn(record: dict, cart: Cart) -> tuple[list[dict], str]:
-    """--no-llm: run the tool calls a live run made (sample_evon_turns.json) against the cart, for free."""
+    """--no-llm: run the tool calls a live run made (sample_evon_turns.json) against the cart."""
     made = [dict(c, result=call_tool(cart, c["name"], c["arguments"])) for c in record["tool_calls"]]
     return made, record["reply"]
 
@@ -1968,15 +1944,15 @@ def make_sample(calls_path: Path, out: Path) -> None:
         check_voice(call["voice"], call["id"])
         for text in call["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         for n, text in enumerate(call["turns"], start=1):
             path = turn_file(out, call, n)
             client.synthesize(text, voice=call["voice"], model=MODEL, language=call["language"],
                               audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             print(f"  {call['id']:<22} turn {n}  {seconds_of(path):4.1f}s  {text}")
-    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {out}. Billable characters: {billable}")
+    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -2000,7 +1976,7 @@ def kitchen_ticket(cart: Cart) -> str:
 
 
 def open_list(path: Path, columns: list[str]) -> None:
-    """Get a list such as orders.csv ready before the first paid request. Rows from earlier runs stay in it.
+    """Get a list such as orders.csv ready before the first request. Rows from earlier runs stay in it.
     If someone changed its columns, that file is kept under a new name and a new list is started."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -2011,7 +1987,7 @@ def open_list(path: Path, columns: list[str]) -> None:
             same = False
         if same:
             ends_well = path.read_bytes().endswith(b"\n")
-            with open(path, "ab") as f:  # also fails here, before anything is paid for, if the file is locked
+            with open(path, "ab") as f:  # also fails here, before anything is sent, if the file is locked
                 f.write(b"" if ends_well else b"\r\n")
             return
         kept, n = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}{path.suffix}"), 1
@@ -2073,14 +2049,14 @@ def answer(args) -> None:
     else:
         replay = json.loads(args.replay.read_text(encoding="utf-8"))
         gaps = [c["id"] for c in calls if len(replay.get(c["id"], [])) < len(c["turns"])]
-        if gaps:  # checked up front, so a replay never stops halfway through a paid run
+        if gaps:  # checked up front, so a replay never stops halfway through a real run
             raise ValueError(f"{args.replay.name} has no saved LLM turns for {', '.join(gaps)}. "
                              "Run without --no-llm for your own calls.")
 
     client = TimbreClient()
     tools = tool_specs(shop)
     log, orders, evon_turns = [], [], {}
-    billable, prisma_seconds, everything = 0, 0.0, b""
+    char_count, prisma_seconds, everything = 0, 0.0, b""
     gap = bytes(int(0.5 * RATE) * 2)
     tickets, order_list = args.out / "tickets", args.out / "orders.csv"
     carry_on_numbers(shop, args.out)
@@ -2119,7 +2095,7 @@ def answer(args) -> None:
             reply_path = args.out / "calls" / call["id"] / f"reply_{n}.wav"
             client.synthesize(spoken, voice=shop["voice"], model=MODEL, language=shop["language"],
                               audio_config=AUDIO, output_file=reply_path)
-            billable += len(spoken)
+            char_count += len(spoken)
 
             print(f"  caller           {transcript}")
             for c in made:
@@ -2156,7 +2132,7 @@ def answer(args) -> None:
     (args.out / "evon_turns.json").write_text(json.dumps(evon_turns, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_wav(args.out / "conversation.wav", everything)
     print(f"Saved orders.csv, tickets, calls.json and conversation.wav to {args.out}. "
-          f"{len(orders)} order(s) placed. Billable characters: {billable}. "
+          f"{len(orders)} order(s) placed. Characters: {char_count}. "
           f"Audio sent to Prisma: {prisma_seconds:.1f} s. Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 
@@ -2174,7 +2150,7 @@ def main() -> None:
     a.add_argument("--restaurant", type=Path, default=HERE / "restaurant.json")
     a.add_argument("--out", type=Path, default=HERE / "out")
     a.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the tool calls saved in --replay instead of asking the LLM (free)")
+                   help="--no-llm replays the tool calls saved in --replay instead of asking the LLM")
     a.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
 

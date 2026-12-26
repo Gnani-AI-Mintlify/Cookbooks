@@ -221,7 +221,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--simulate", action="store_true", help="run a self-test without a browser or microphone, then stop")
     p.add_argument("--no-browser", action="store_true", help="don't open the demo page automatically")
     p.add_argument("--out", default="out", help="folder for the audio cache (default out)")
-    p.add_argument("--dry-run", action="store_true", help="silent audio and simulated answers; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="silent audio and simulated answers")
     return p
 
 

@@ -7,20 +7,19 @@ Add one script tag to any website and visitors get a Listen button that reads th
 | Models | Gnani Timbre v3.0, Gnani Prisma v3.0 and Gnani Evon v3.5 (translation) |
 | You need | No coding to run the demo. Basic HTML to add it to your site. |
 | Time | 10 minutes |
-| Cost | The preview is free. Reading a typical page section costs under Rs 0.10; each section is cached after the first time. |
 
-> **You'll need a free Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=57-accessibility-widget). New accounts get free credits, and Step 1 shows you how.
+> **You'll need a Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=57-accessibility-widget). New accounts get free credits, and Step 1 shows you how.
 
 ## Contents
 
 - [What you get](#what-you-get)
 - [How it fits together](#how-it-fits-together)
 - [Before you start](#before-you-start)
-- [Step 1: Get your free Gnani API key](#step-1-get-your-free-gnani-api-key)
+- [Step 1: Get your Gnani API key](#step-1-get-your-gnani-api-key)
 - [Try Gnani in 30 seconds](#try-gnani-in-30-seconds)
 - [Step 2: Install Python](#step-2-install-python)
 - [Step 3: Open this folder in a terminal](#step-3-open-this-folder-in-a-terminal)
-- [Step 4: Install and preview for free](#step-4-install-and-preview-for-free)
+- [Step 4: Install and preview](#step-4-install-and-preview)
 - [Step 5: Run it with your key](#step-5-run-it-with-your-key)
 - [Step 6: Add it to your website](#step-6-add-it-to-your-website)
 - [Troubleshooting](#troubleshooting)
@@ -37,7 +36,7 @@ Many people would rather listen than read, or read better in another language. T
 - **Translation when needed**: an English page can be read in Hindi or Tamil; Evon translates each section once and it is cached.
 - **Spoken commands**: press the mic and say "next", "अगला", "நிறுத்து", "go to contact" or "Tamil mein padho".
 
-It is one file (`public/widget.js`, no dependencies) plus this small proxy server (`app.py`) that holds your API key, caches audio, limits requests per visitor, and refuses other websites that try to use your widget. Your key is never in the browser. (Browsers always say which website is asking, and requests that don't say are refused. A program that isn't a browser can make it up, so the request limit is what protects your credits from those.)
+It is one file (`public/widget.js`, no dependencies) plus this small proxy server (`app.py`) that holds your API key, caches audio, limits requests per visitor, and refuses other websites that try to use your widget. Your key is never in the browser. (Browsers always say which website is asking, and requests that don't say are refused. A program that isn't a browser can make it up, so the request limit is what protects your Gnani account from those.)
 
 ## How it fits together
 
@@ -76,9 +75,9 @@ sequenceDiagram
 ## Before you start
 
 - A computer with Windows 10 or later, or macOS 12 or later.
-- Your own Gnani API key (free to get, see Step 1).
+- Your own Gnani API key (see Step 1).
 
-## Step 1: Get your free Gnani API key
+## Step 1: Get your Gnani API key
 
 Everything this cookbook makes comes from Gnani's models, so you need your own key. It takes about two minutes, and new accounts get free credits.
 
@@ -185,7 +184,7 @@ ls
 
 You should see `README.md` and `app.py` in the list. If not, go back to 3.3.
 
-## Step 4: Install and preview for free
+## Step 4: Install and preview
 
 **4.1 Make a private space for this cookbook** (a virtual environment). This takes a few seconds.
 
@@ -233,7 +232,7 @@ pip install -r requirements.txt
 
 It ends with `Successfully installed ...`. If you also see `[notice] A new release of pip is available`, ignore it.
 
-**4.4 Run the free preview.** It goes through every step with the sample files but sends nothing to Gnani, so it costs nothing and needs no key. It starts the proxy, calls it the way the widget does (with the sample spoken command), checks an unknown website is blocked, and stops.
+**4.4 Run the preview.** It goes through every step with the sample files but sends nothing to Gnani, so it needs no key. It starts the proxy, calls it the way the widget does (with the sample spoken command), checks an unknown website is blocked, and stops.
 
 **Windows**
 
@@ -260,9 +259,9 @@ Request from a website not on the list: 403 (blocked, as expected)
   command check: 'நிறுத்து'             -> {'action': 'stop', 'target': None}
   command check: 'go to contact'        -> {'action': 'goto', 'target': 'contact'}
   command check: 'tamil mein padho'     -> {'action': 'language', 'target': 'ta-IN'}
-[dry run] 2 request(s), 69 characters, 3.5 s of audio, 1 LLM call(s), about Rs 0.14 plus LLM tokens
+[dry run] 2 request(s), 69 characters, 3.5 s of audio, 1 LLM call(s)
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
-Get your free Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=57-accessibility-widget , then run the same command without --dry-run.
+Get your Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=57-accessibility-widget , then run the same command without --dry-run.
 ```
 
 ## Step 5: Run it with your key
@@ -398,7 +397,7 @@ Run `python app.py --help` for the same list.
 | `--simulate` | off | run a self-test without a browser or microphone, then stop |
 | `--no-browser` | off | don't open the demo page automatically |
 | `--out` | `out` | folder for the audio cache |
-| `--dry-run` | off | silent audio and simulated answers; spend nothing |
+| `--dry-run` | off | silent audio and simulated answers |
 
 ### How Gnani Evon v3.5 is used here
 
@@ -421,7 +420,7 @@ Run `python app.py --help` for the same list.
 - **Key safety.** The key stays in `.env` on the proxy. The widget only knows the proxy's address.
 - **Visitor addresses.** With `--behind-proxy`, the rate limit uses the last address in `X-Forwarded-For`, the one your web server added. Without it the header is ignored, because a visitor could write anything there. If you have two servers in front (a CDN and Caddy, say), the last address is the CDN's: set Caddy's `trusted_proxies` so it passes on the visitor's.
 - **Not only browsers.** Requests without an `Origin` are refused, but a script can send any `Origin` it likes. The rate limit still applies to it.
-- **Abuse limits.** `--allowed-origins`, `--rate-limit`, a 1,500-character limit per section and a 2 MB limit per command protect your credits.
+- **Abuse limits.** `--allowed-origins`, `--rate-limit`, a 1,500-character limit per section and a 2 MB limit per command protect your Gnani account.
 - **Accessibility.** Buttons are real buttons with labels, focus is visible, status changes are announced (`aria-live`), and the highlight scrolls the section into view.
 
 The shared client `gnani.py` paces requests to the plan limit, retries 429 and 5xx responses with backoff, and turns API errors into one-line messages. The same file is copied into cookbooks 46 to 57: if you fix it in one, copy the fix to the others.
@@ -442,7 +441,7 @@ python tests/test_smoke.py
 python3 tests/test_smoke.py
 ```
 
-It runs the sample in preview mode for free. Add `--live` to run it for real with your key (costs a few paise).
+It runs the sample in preview mode. Add `--live` to run it for real with your key.
 
 ## FAQ
 

@@ -9,7 +9,6 @@ Turn the sound of a Hindi video into subtitle files for YouTube or Instagram, pl
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹0.34 to run the sample (51.5 seconds of audio) |
 | **Difficulty** | Intermediate. The sample is easy to run, but using your own videos means editing a settings file and, for big videos, installing one extra free tool. |
 | **Language of the sample** | Hindi with English words mixed in. The subtitles come out in Hindi script (देवनागरी) and, as a second set, in English letters. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Only for your own big videos: the free tool **ffmpeg**. The sample doesn't need it. |
@@ -29,8 +28,7 @@ Turn the sound of a Hindi video into subtitle files for YouTube or Instagram, pl
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Accessibility](#accessibility)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -84,7 +82,7 @@ Many viewers read Hindi faster in Latin letters, the way they type on WhatsApp (
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_subtitles.py](make_subtitles.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [video.json](video.json) | **The description of the video:** title, languages, topic, special words, number of speakers and your own spelling fixes. | **Yes, for each new video** ([how](#describe-your-video)) |
 | [vlog.wav](vlog.wav) | **The sample recording** the program makes subtitles for. A made-up food vlog with two voices, so no real person is in it. | No |
 | [vlog_script.txt](vlog_script.txt) | The words of the sample vlog, one line per speaker. Only used by `make_sample_vlog.py`. | Only to make a different sample ([how](#change-the-sample-vlog)) |
@@ -110,7 +108,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **For the Hinglish subtitles, your key also needs access to Evon (LLM access).** If it doesn't have it, you can still make the Hindi subtitles.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **For the Hinglish subtitles, your key also needs access to Evon (LLM access).** If it doesn't have it, you can still make the Hindi subtitles.
 
 ### 3. A terminal open in this folder
 
@@ -284,9 +282,9 @@ No quotes and no spaces. **Leave the other lines (the ones starting with `LLM_`)
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.**
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.**
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -304,7 +302,7 @@ python3 dry_run.py make_subtitles.py --no-hinglish --poll 0 --out out/test_vlog
 
 | Part of the command | Why it's there |
 |---|---|
-| `--no-hinglish` | Skips Evon. The free test can only pretend to be Prisma, not Evon, so without this the Evon part would be real and would cost a little. |
+| `--no-hinglish` | Skips Evon. The test run can only pretend to be Prisma, not Evon, so without this the Evon part would be real. |
 | `--poll 0` | Stops it from waiting 10 seconds between checks, since the pretend service finishes at once. |
 | `--out out/test_vlog` | Keeps the test files apart from your real ones. |
 
@@ -316,8 +314,8 @@ python3 dry_run.py make_subtitles.py --no-hinglish --poll 0 --out out/test_vlog
   001  00:00:00,000   4.2 s  11.4 cps  Good morning. Rohit, / payment API का status बताओ।
   002  00:00:04,600   4.5 s   9.8 cps  PR raise हो गया है। / Farhan, आज review कर दोगे?
   003  00:00:09,500   3.3 s   9.1 cps  हाँ, lunch के बाद review कर लूँगा।
-Saved subtitles.hi.srt, subtitles.hi.vtt, cues.json, report.md to out\test_vlog. 3 cues, 0 to check. Prisma audio: 12.8 s. Evon: 0 call(s), 0 tokens. Billable characters: 0
-[dry run] 4 request(s), 0 billable characters
+Saved subtitles.hi.srt, subtitles.hi.vtt, cues.json, report.md to out\test_vlog. 3 cues, 0 to check. Prisma audio: 12.8 s. Evon: 0 call(s), 0 tokens. Characters: 0
+[dry run] 4 request(s), 0 characters
 ```
 
 The subtitles are about a work meeting, not the food vlog. That's expected: the pretend service always sends back the same short made-up transcript. The test only checks that everything on your computer is set up right. On a Mac the folder prints as `out/test_vlog`.
@@ -338,7 +336,7 @@ python make_subtitles.py
 python3 make_subtitles.py
 ```
 
-This takes about 20 seconds and costs about ₹0.34. **You should see** each subtitle with its number, start time, how long it stays on screen, its reading speed (`cps`, characters per second) and its Hindi lines. The Hinglish lines are printed underneath. From a real run:
+This takes about 20 seconds. **You should see** each subtitle with its number, start time, how long it stays on screen, its reading speed (`cps`, characters per second) and its Hindi lines. The Hinglish lines are printed underneath. From a real run:
 
 ```text
   Prisma job 01a20821-8b42-7efa-951f-d54d2f8f7cf8 started
@@ -351,7 +349,7 @@ This takes about 20 seconds and costs about ₹0.34. **You should see** each sub
   ...
   013  00:00:49,563   2.0 s   9.7 cps  मिलते हैं अगले stop पर।
                                      Milte hain agle stop par.
-Saved subtitles.hi.srt, subtitles.hi.vtt, subtitles.hi-Latn.srt, subtitles.hi-Latn.vtt, cues.json, report.md to out/vlog. 13 cues, 0 to check. Prisma audio: 51.5 s. Evon: 1 call(s), 800 tokens. Billable characters: 0
+Saved subtitles.hi.srt, subtitles.hi.vtt, subtitles.hi-Latn.srt, subtitles.hi-Latn.vtt, cues.json, report.md to out/vlog. 13 cues, 0 to check. Prisma audio: 51.5 s. Evon: 1 call(s), 800 tokens. Characters: 0
 ```
 
 | Part of a line | Example | What it means |
@@ -362,7 +360,7 @@ Saved subtitles.hi.srt, subtitles.hi.vtt, subtitles.hi-Latn.srt, subtitles.hi-La
 | Reading speed | `11.5 cps` | Characters per second. Up to 17 is comfortable. |
 | Text | `... / ...` | The two lines of the subtitle, split at `/` |
 
-`Billable characters: 0` means no text-to-speech was used. Prisma and Evon are billed in other ways (see [Cost](#cost)).
+`Characters: 0` means no text-to-speech was used.
 
 **If your key has no Evon access**, make only the Hindi subtitles:
 
@@ -389,8 +387,8 @@ Open the `out` folder, then the `vlog` folder inside it. You'll find:
 | **subtitles.hi-Latn.srt** and **.vtt** | The Hinglish subtitles in Latin letters, with the same timings. Only there if Evon ran. | Same as above. |
 | **report.md** | A short check of every subtitle. It lists any that break a rule. | Any text editor. |
 | **cues.json** | Every subtitle with its times and checks, for other programs. | Any text editor. You don't need it. |
-| **prisma_transcript.json** | What Prisma sent back. Lets you re-cut the subtitles later without paying for Prisma again ([how](#re-cut-without-paying-again)). | You don't need to open it. |
-| **hinglish.json** | The Hinglish lines Evon wrote, saved so a re-run doesn't pay for them twice. | You don't need to open it. |
+| **prisma_transcript.json** | What Prisma sent back. Lets you re-cut the subtitles later without sending it again ([how](#re-cut-without-sending-it-again)). | You don't need to open it. |
+| **hinglish.json** | The Hinglish lines Evon wrote, saved so a re-run doesn't repeat work. | You don't need to open it. |
 
 An SRT file is plain text. Each subtitle looks like this:
 
@@ -425,7 +423,7 @@ To see the subtitles with the sound, play [sample.mp3](sample.mp3) and read `sub
 
 You only need this if you change [vlog_script.txt](vlog_script.txt) and want a new sample recording. It reads the script aloud with two of Gnani's text-to-speech voices (the service is called **Timbre 3**) and saves a new recording.
 
-**7a. Test it for free first.** This writes a beep file to `out/test_vlog.wav`, so your real `vlog.wav` is not touched:
+**7a. Test it first.** This writes a beep file to `out/test_vlog.wav`, so your real `vlog.wav` is not touched:
 
 **Windows:**
 
@@ -446,11 +444,11 @@ python3 dry_run.py make_sample_vlog.py --out out/test_vlog.wav
   CREATOR  Riyaa      4.3 s  पहला stop है भुट्टे का कीस। भैया, ये कब से बना रहे
   VENDOR   Prakash   10.6 s  अरे, हमारी दुकान 1985 से है। तीन पीढ़ी से यही काम 
   ...
-Saved 51.8 s vlog audio to out\test_vlog.wav. Billable characters: 603
-[dry run] 6 request(s), 603 billable characters
+Saved 51.8 s vlog audio to out\test_vlog.wav. Characters: 603
+[dry run] 6 request(s), 603 characters
 ```
 
-**7b. Make it for real**, under a new name. This costs 603 characters, about ₹1.09:
+**7b. Make it for real**, under a new name. This uses 603 characters:
 
 **Windows:**
 
@@ -584,11 +582,11 @@ The Hinglish lines are saved in `out/vlog/hinglish.json`, so a re-run only pays 
 
 Add `--no-hinglish` to skip Evon completely, as shown at the end of [Step 5](#step-5-make-the-subtitles-for-real).
 
-### Re-cut without paying again
+### Re-cut without sending it again
 
 If you changed a subtitle file by hand after the last run, your version isn't overwritten: it is kept beside the new one with the date and time in its name, such as `subtitles.hi_20260905-101500.srt`. (`.written.json` in the same folder is how the program can tell. Leave it there.)
 
-Every real run saves Prisma's answer as `out/vlog/prisma_transcript.json`. To try different rules on the same video without sending the audio again (so without paying for Prisma again):
+Every real run saves Prisma's answer as `out/vlog/prisma_transcript.json`. To try different rules on the same video without sending the audio again (so without sending it again):
 
 **Windows:**
 
@@ -644,7 +642,7 @@ Put a tag in angle brackets where the voice should change: `CREATOR: <laugh> भ
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<laughs>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<laughs>`, the program stops and tells you **before anything is sent**.
 
 ## Use it on your own videos
 
@@ -658,7 +656,7 @@ If your video is already under 10 MB, you can skip this and use the video file i
 
 **2. Describe the video.** Copy [video.json](video.json) to `my_video.json` (or start from [the blank template](#a-blank-template-to-start-from)), write your own `topic` and `keyterms`, and set `speakers`. **Empty the sample's `fixes` and `spellings`** (`"fixes": {}, "spellings": {}`). They belong to the sample: its fix would turn the word "keys" into "कीस" in your subtitles. Add your own later if Prisma or Evon needs them.
 
-**3. Test it for free** (same terminal, line starts with `(.venv)`). The subtitles will be the pretend work meeting, but your files get checked:
+**3. Test it first** (same terminal, line starts with `(.venv)`). The subtitles will be the pretend work meeting, but your files get checked:
 
 **Windows:**
 
@@ -702,7 +700,7 @@ The `.vtt` files are for your own website's video player (`<track kind="subtitle
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -726,12 +724,12 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Evon returned 403. Your key needs LLM access.` | Your key can't use Evon. | Ask Gnani to turn on LLM access, or add `--no-hinglish`. |
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Retrying (1 of 3): Prisma returned 429. Waiting 10s.` | Prisma is busy for a moment. | Nothing. The program tries again by itself. |
-| `Error: Prisma returned 429 on all 4 tries.` or `Error: Evon is busy ... on all 4 tries.` | The service stayed busy. | Wait a minute and run the same command again. If it was Evon, add `--prisma-json out/vlog/prisma_transcript.json`, so you don't pay for Prisma twice. |
+| `Error: Prisma returned 429 on all 4 tries.` or `Error: Evon is busy ... on all 4 tries.` | The service stayed busy. | Wait a minute and run the same command again. If it was Evon, add `--prisma-json out/vlog/prisma_transcript.json`, so nothing is sent twice. |
 | `Error: Could not reach Prisma: ...` | Your computer can't reach Gnani. | Check your internet connection and try again. |
 | `Error: Prisma job ... is still ... after 900s. Check it later.` | A long video is taking more than 15 minutes. | Run again with `--timeout 3600` to wait up to an hour. |
 | `Error: Prisma could not transcribe ...` | Prisma couldn't read the file. | Make a fresh MP3 with ffmpeg and try again. |
 | `Error: Prisma found no speech in the recording.` | The file is silent, or only music. | Check you picked the right file, and that the voice track is in it. |
-| `Error: Evon did not reply with JSON` | Evon sent back an answer the program couldn't read. The lines already done, and Prisma's answer, are saved. | Run it again with `--prisma-json out/vlog/prisma_transcript.json`, so you don't pay for Prisma twice. |
+| `Error: Evon did not reply with JSON` | Evon sent back an answer the program couldn't read. The lines already done, and Prisma's answer, are saved. | Run it again with `--prisma-json out/vlog/prisma_transcript.json`, so nothing is sent twice. |
 | `2 Hinglish line(s) did not check out; asking Evon once more` | Some Hinglish lines still had Hindi letters or missing words. | Nothing. If they still fail, `report.md` lists them for you to fix by hand. |
 | `CHECK:` at the end of a line, or cues listed in `report.md` | That subtitle breaks a rule, for example fast speech straight into the next line. | Fix it by hand in your editor, or shorten the words. |
 | `Error: vlog_script.txt line 3: expected 'NAME: text'` (Step 7) | A line in the sample script doesn't start with `NAME:`. Common causes: a lowercase name, a space in the name, or a space before the colon. | Add the speaker's name in CAPITALS and a colon ([rules](#change-the-sample-vlog)). Put `#` in front if it's a note. |
@@ -739,7 +737,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Missing field 'voices' in an input file.` (Step 7) | The video file has no `voices`, which only the sample maker needs. | Add `voices` as in [the example](#example-the-sample-videojson-explained). |
 | `Error: Unknown audio tag(s) ['laughs']` (Step 7) | A tag in the sample script is misspelled. | Use one of the [13 tags](#audio-tags-for-the-sample-vlog). |
 | `'Riya' is not a voice this cookbook uses` (Step 7) | A voice name in `voices` is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: vlog.wav is the sample that comes with this cookbook, so it was not replaced.` (Step 7) | You ran `make_sample_vlog.py` without `--out`. The program stopped before sending anything, so nothing was charged. | Add `--out out/my_vlog.wav`, as in [Step 7](#step-7-optional-rebuild-the-sample-recording). Add `--force` only if you really want to replace the sample. |
+| `Error: vlog.wav is the sample that comes with this cookbook, so it was not replaced.` (Step 7) | You ran `make_sample_vlog.py` without `--out`. The program stopped before sending anything. | Add `--out out/my_vlog.wav`, as in [Step 7](#step-7-optional-rebuild-the-sample-recording). Add `--force` only if you really want to replace the sample. |
 
 ## How it works, in one picture
 
@@ -772,7 +770,7 @@ The main program is one file, [make_subtitles.py](make_subtitles.py). The main p
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | The shared Timbre 3 client and `run()`, which turns errors into one clear line. This script only uses it to check `GNANI_API_KEY`. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for a fake Prisma Batch (a finished job with three speakers) and a fake Timbre that returns a beep as long as the line. Runs `make_subtitles.py` or `make_sample_vlog.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so use `--no-hinglish` with it. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for a fake Prisma Batch (a finished job with three speakers) and a fake Timbre that returns a beep as long as the line. Runs `make_subtitles.py` or `make_sample_vlog.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. It doesn't fake Evon, so use `--no-hinglish` with it. |
 | `pace()`, `prisma()` | Keep Prisma and Evon calls about 1 second apart, and retry on 429 and 5xx. |
 | `transcribe()` | Creates a Prisma Batch job, starts it, polls until it's done, and downloads the transcript. |
 | `width()`, `split_to_fit()`, `halve()`, `break_lines()` | Count visible characters, cut text to fit, and break a cue into two balanced lines. |
@@ -793,7 +791,7 @@ The main program is one file, [make_subtitles.py](make_subtitles.py). The main p
 - `fixes` and `spellings` are explained in Steps 3 and 5.
 - `voices` is only used to make the sample recording.
 
-The sample recording, `vlog.wav`, is a made-up vlog voiced by Timbre 3 from [vlog_script.txt](vlog_script.txt) with `make_sample_vlog.py`, so no real person's voice is in this folder. Rebuilding it costs 603 billable characters.
+The sample recording, `vlog.wav`, is a made-up vlog voiced by Timbre 3 from [vlog_script.txt](vlog_script.txt) with `make_sample_vlog.py`, so no real person's voice is in this folder. Rebuilding it uses 603 characters.
 
 ### Step 2: Get timed segments from Prisma Batch
 
@@ -856,7 +854,7 @@ Many viewers read Hindi faster in Latin letters, the way they type on WhatsApp. 
 - Evon gets up to 30 cues per call as JSON (`{"1": "...", "2": "..."}`) in JSON mode, so each reply maps back to its cue.
 - Each line is checked: no Devanagari left, and about the same number of words as the Hindi. A line that fails is sent once more; if it still fails, the report flags it.
 - `spellings` in `video.json` fixes how your names, dishes and places are written. Keep this list per channel, so your spellings stay the same across videos.
-- Lines are saved in `out/vlog/hinglish.json`, so re-runs only pay for new or changed cues. Changing `spellings` starts fresh.
+- Lines are saved in `out/vlog/hinglish.json`, so re-runs only ask for new or changed cues. Changing `spellings` starts fresh.
 
 Pass `--no-hinglish` for Hindi subtitles only, with no Evon call.
 
@@ -892,26 +890,6 @@ Defaults are found next to the scripts, so they run from any folder.
 ## Accessibility
 
 Subtitles for viewers who are deaf or hard of hearing should also describe sounds that matter, like `[हँसी]` or `[music]`. Prisma writes words, not sound descriptions, so add those by hand in your editor where they help the story.
-
-## Cost
-
-Three Gnani services can be used here, each billed in its own way:
-
-- **Prisma** is billed by the length of the audio, once per video: 51.5 seconds for the sample. A 10-minute vlog is 10 minutes of audio. Re-cutting with `--prisma-json` sends no audio, so it's free.
-- **Evon** is billed by tokens (small pieces of words), once per new subtitle: about 800 tokens for the sample's 13 subtitles, so roughly 60 tokens a subtitle. Saved lines are free on re-runs.
-- **Timbre 3** is used only to make the sample recording (603 characters, once). Subtitling your own video uses no Timbre characters.
-
-In rupees, the sample costs about ₹0.34 (₹0.29 for Prisma, under ₹0.05 for Evon). A 10-minute vlog is about ₹3.33 of Prisma. The sample recording cost ₹1.09. [Step 4](#step-4-test-it-for-free) is free.
-
-The rates this cookbook uses:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma Batch (`prisma-v3.0`) | The Hindi subtitles | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | The Hinglish subtitles (optional) | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`) | Rebuilding the sample recording (optional) | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0` (for the sample recording), Python 3.14.
 
@@ -1071,7 +1049,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1522,7 +1500,7 @@ def main() -> None:
     rules = {"max_line": args.max_line, "max_cps": args.max_cps, "min_duration": args.min_duration,
              "max_duration": args.max_duration, "min_gap": 0.083}  # 2 frames at 24 fps between cues
 
-    # 1. Check everything before uploading, so a mistake costs nothing.
+    # 1. Check everything before uploading, so mistakes are caught early.
     video = json.loads(args.video.read_text(encoding="utf-8"))
     if not args.prisma_json:
         if args.audio.suffix.lower() not in AUDIO_TYPES:
@@ -1585,7 +1563,7 @@ def main() -> None:
 
     # 4. Evon: a Latin-script Hinglish track with the same cue times.
     if llm:
-        cache_path = args.out / "hinglish.json"  # re-runs only pay for new or changed lines
+        cache_path = args.out / "hinglish.json"  # re-runs only ask for new or changed lines
         spellings = video.get("spellings", {})
         saved = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
         cache = saved.get("lines", {}) if saved.get("spellings") == spellings else {}  # new spellings: start fresh
@@ -1645,7 +1623,7 @@ def main() -> None:
     prisma_seconds = 0 if args.prisma_json else duration
     print(f"Saved {', '.join(made)} to {args.out}. {len(cues)} cues, {len(flagged)} to check. "
           f"Prisma audio: {prisma_seconds:.1f} s. Evon: {usage['calls']} call(s), {usage['tokens']} tokens. "
-          "Billable characters: 0")
+          "Characters: 0")
 
 
 if __name__ == "__main__":

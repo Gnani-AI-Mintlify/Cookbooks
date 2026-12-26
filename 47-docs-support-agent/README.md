@@ -7,20 +7,19 @@ A voice support agent that answers spoken questions from your own help articles,
 | Models | Gnani Prisma v3.0 (speech-to-text), Gnani Evon v3.5 (LLM), Gnani Timbre v3.0 (text-to-speech) |
 | You need | No coding. You copy and paste commands. |
 | Time | 10 minutes |
-| Cost | The preview is free. The 3 sample questions cost about Rs 1 for speech, plus Evon tokens. |
 
-> **You'll need a free Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=47-docs-support-agent). New accounts get free credits, and Step 1 shows you how.
+> **You'll need a Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=47-docs-support-agent). New accounts get free credits, and Step 1 shows you how.
 
 ## Contents
 
 - [What you get](#what-you-get)
 - [How it fits together](#how-it-fits-together)
 - [Before you start](#before-you-start)
-- [Step 1: Get your free Gnani API key](#step-1-get-your-free-gnani-api-key)
+- [Step 1: Get your Gnani API key](#step-1-get-your-gnani-api-key)
 - [Try Gnani in 30 seconds](#try-gnani-in-30-seconds)
 - [Step 2: Install Python](#step-2-install-python)
 - [Step 3: Open this folder in a terminal](#step-3-open-this-folder-in-a-terminal)
-- [Step 4: Install and preview for free](#step-4-install-and-preview-for-free)
+- [Step 4: Install and preview](#step-4-install-and-preview)
 - [Step 5: Run it with your key](#step-5-run-it-with-your-key)
 - [Step 6: Use your own documentation](#step-6-use-your-own-documentation)
 - [Troubleshooting](#troubleshooting)
@@ -60,10 +59,10 @@ flowchart LR
 ## Before you start
 
 - A computer with Windows 10 or later, or macOS 12 or later.
-- Your own Gnani API key (free to get, see Step 1).
+- Your own Gnani API key (see Step 1).
 - A microphone, to ask questions with `--mic`.
 
-## Step 1: Get your free Gnani API key
+## Step 1: Get your Gnani API key
 
 Everything this cookbook makes comes from Gnani's models, so you need your own key. It takes about two minutes, and new accounts get free credits.
 
@@ -170,7 +169,7 @@ ls
 
 You should see `README.md` and `support_agent.py` in the list. If not, go back to 3.3.
 
-## Step 4: Install and preview for free
+## Step 4: Install and preview
 
 **4.1 Make a private space for this cookbook** (a virtual environment). This takes a few seconds.
 
@@ -218,7 +217,7 @@ pip install -r requirements.txt
 
 It ends with `Successfully installed ...`. If you also see `[notice] A new release of pip is available`, ignore it.
 
-**4.4 Run the free preview.** It goes through every step with the sample files but sends nothing to Gnani, so it costs nothing and needs no key. It simulates Prisma, Evon and Timbre. The search over the sample docs is real, so you see which article each question finds.
+**4.4 Run the preview.** It goes through every step with the sample files but sends nothing to Gnani, so it needs no key. It simulates Prisma, Evon and Timbre. The search over the sample docs is real, so you see which article each question finds.
 
 **Windows**
 
@@ -248,9 +247,9 @@ You should see something like this (numbers can differ slightly):
   A: माफ़ कीजिए, इसकी जानकारी मेरे पास नहीं है। क्या मैं आपको किसी सहायक से जोड़ दूँ?
      source: none (said it does not know)
 Answered 2 of 3 from the docs. Audio in out/dry-run/support
-[dry run] 6 request(s), 421 characters, 16.6 s of audio, 5 LLM call(s), about Rs 0.85 plus LLM tokens
+[dry run] 6 request(s), 421 characters, 16.6 s of audio, 5 LLM call(s)
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
-Get your free Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=47-docs-support-agent , then run the same command without --dry-run.
+Get your Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=47-docs-support-agent , then run the same command without --dry-run.
 ```
 
 ## Step 5: Run it with your key
@@ -382,7 +381,7 @@ Run `python support_agent.py --help` for the same list.
 | `--voice` | `Kalpana` | Timbre voice |
 | `--min-score` | `1.5` | search score below which it says it doesn't know |
 | `--out` | `out` | output folder |
-| `--dry-run` | off | simulate Prisma, Evon and Timbre; spend nothing |
+| `--dry-run` | off | simulate Prisma, Evon and Timbre |
 
 ### How Gnani Evon v3.5 is used here
 
@@ -424,7 +423,7 @@ python tests/test_smoke.py
 python3 tests/test_smoke.py
 ```
 
-It runs the sample in preview mode for free. Add `--live` to run it for real with your key (costs a few paise).
+It runs the sample in preview mode. Add `--live` to run it for real with your key.
 
 ## FAQ
 

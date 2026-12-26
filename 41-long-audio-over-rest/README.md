@@ -9,7 +9,6 @@ Get the full text of a two- or three-minute recording, like a reporter's phoned-
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹0.65 to transcribe the sample report (116.3 seconds of audio). The test in [Step 4](#step-4-test-it-for-free) is free. The optional side-by-side test with Prisma Batch in [Step 7](#step-7-optional-compare-with-prisma-batch) is about ₹2.58. |
 | **Difficulty** | Intermediate. No coding, but you work with audio files and read timings. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. For your own recordings: the free tool ffmpeg, to turn phone recordings into WAV ([how](#use-your-own-recordings)). |
@@ -28,8 +27,7 @@ Get the full text of a two- or three-minute recording, like a reporter's phoned-
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -94,7 +92,7 @@ The words come from your recording. Prisma writes them down in the language you 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [transcribe_in_pieces.py](transcribe_in_pieces.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | `sample_report.wav` | **The sample voice report:** 1 minute 56 seconds, 16 kHz mono like a phone call recording, with a little street noise. The reporter is a Timbre 3 voice, not a real person, and every name in it is made up. | No. Use your own recordings instead ([how](#use-your-own-recordings)) |
 | [sample_report.json](sample_report.json) | **The sample report, word for word.** Used to make `sample_report.wav`, and by `compare` as the right answer. | No ([how](#change-the-sample-report)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -118,7 +116,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -270,9 +268,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It really cuts the sample recording, so you see the pieces a real run would send, and how many seconds of audio that is.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It really cuts the sample recording, so you see the pieces a real run would send, and how many seconds of audio that is.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -298,12 +296,12 @@ sample_report.wav: 1:56.3 long, cut at pauses into 6 pieces (longest 24.1 s). Se
   piece 2  0:17.7-0:35.6  sent at  0.0s  back at  0.0s  with context  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
   ...
 Saved transcript.txt and pieces.json to out\test. Text ready 0.0 s after the first piece was sent, for 1:56.3 of audio. Prisma audio: 116.3 s.
-[dry run] 6 request(s), 0 billable characters
+[dry run] 6 request(s), 0 characters
 ```
 
 (On a Mac the folder is shown as `out/test`.)
 
-In a test run, the pretend Prisma hears the same Hindi placeholder sentence in every piece (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"), and answers at once, so every time is `0.0s`. **That's expected.** What the test does check is your recording, where it is cut, and the output files. `Prisma audio: 116.3 s` is what a real run would send and pay for.
+In a test run, the pretend Prisma hears the same Hindi placeholder sentence in every piece (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"), and answers at once, so every time is `0.0s`. **That's expected.** What the test does check is your recording, where it is cut, and the output files. `Prisma audio: 116.3 s` is what a real run would send.
 
 ### Step 5: Transcribe the sample report for real
 
@@ -323,7 +321,7 @@ python transcribe_in_pieces.py transcribe
 python3 transcribe_in_pieces.py transcribe
 ```
 
-This takes about 10 seconds and costs about ₹0.65. **You should see** each piece as it comes back, then a summary:
+This takes about 10 seconds. **You should see** each piece as it comes back, then a summary:
 
 ```text
 sample_report.wav: 1:56.3 long, cut at pauses into 6 pieces (longest 24.1 s). Sending with carry 'pairs':
@@ -386,9 +384,9 @@ Compared with what the reporter really said ([sample_report.json](sample_report.
 
 This sends the same sample report four ways, one after the other, and tells you how fast each one is and how many words it gets wrong. It is how you decide which way suits your recordings (see [REST pieces or Batch: which to use](#rest-pieces-or-batch-which-to-use)).
 
-It sends the whole recording four times, so it costs four times as much as Step 5: about ₹2.58 for 465.1 seconds of audio. It takes about a minute, most of it waiting for the Batch job.
+It sends the whole recording four times, so it uses four times as much audio as Step 5: 465.1 seconds. It takes about a minute, most of it waiting for the Batch job.
 
-**Test it for free first** (the `--poll 0` option means the test doesn't wait between checks on the pretend Batch service):
+**Test it first** (the `--poll 0` option means the test doesn't wait between checks on the pretend Batch service):
 
 **Windows:**
 
@@ -453,11 +451,11 @@ Saved compare.md and compare.json to C:\...\41-long-audio-over-rest\out\compare.
 
 In `out/compare` you'll also find `compare.md` (the same table, plus each way's full transcript, to read side by side), `compare.json` (the same for a program) and one `pieces_<way>.json` per REST way.
 
-To compare fewer ways, list them, for example `--methods rest-pairs batch` (about ₹1.29).
+To compare fewer ways, list them, for example `--methods rest-pairs batch`.
 
 ### Step 8 (optional): Make the sample report again
 
-You only need this if you change [sample_report.json](sample_report.json). Timbre 3 speaks each paragraph, the program places them one after another with a pause between, and adds the street noise. It costs about ₹2.89 (1,608 characters) and takes about a minute. Save it under a new name, so the recording that comes with this cookbook stays as it is.
+You only need this if you change [sample_report.json](sample_report.json). Timbre 3 speaks each paragraph, the program places them one after another with a pause between, and adds the street noise. It uses 1,608 characters and takes about a minute. Save it under a new name, so the recording that comes with this cookbook stays as it is.
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -482,7 +480,7 @@ python3 transcribe_in_pieces.py make-sample --out out/my_report.wav
   paragraph 2   12.1s  सबसे ज़्यादा असर डालीगंज और हुसैनाबाद की निचली बस्तियों 
   ...
   paragraph 8    8.5s  मदद के लिए ज़िला प्रशासन का बाढ़ नियंत्रण कक्ष चौबीसों घ
-Saved my_report.wav: 1:56.3, 16 kHz mono, voices noise at 24 dB. Billable characters: 1608
+Saved my_report.wav: 1:56.3, 16 kHz mono, voices noise at 24 dB. Characters: 1608
 ```
 
 Timbre 3 reads a little differently each time, so the lengths change slightly from run to run, and so do the cuts.
@@ -536,7 +534,7 @@ python3 transcribe_in_pieces.py transcribe --audio report.wav --out out/report
 | **Up to 20 minutes.** Longer recordings belong in Batch ([why](#rest-pieces-or-batch-which-to-use)): `compare --methods batch` takes MP3 too, in files up to 10 MB. That is about 40 minutes of speech as a small MP3, so a longer recording goes in parts, and the error message gives the commands | A 3-minute report becomes about 9 pieces. |
 | **Pauses between sentences** help the cutting | A reporter reading a report has plenty. Someone talking without stopping for 25 seconds is cut at the quietest moment instead. |
 
-**Check it for free first**, the same way as [Step 4](#step-4-test-it-for-free): put `dry_run.py` in front, as in `python dry_run.py transcribe_in_pieces.py transcribe --audio report.wav --out out/test_report`. It shows how many pieces your recording becomes and how many seconds a real run sends.
+**Check it first**, the same way as [Step 4](#step-4-do-a-test-run): put `dry_run.py` in front, as in `python dry_run.py transcribe_in_pieces.py transcribe --audio report.wav --out out/test_report`. It shows how many pieces your recording becomes and how many seconds a real run sends.
 
 ### Choose how the pieces share context
 
@@ -620,7 +618,7 @@ Tags only matter in [sample_report.json](sample_report.json), where they change 
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Prisma tips for fast transcripts
 
@@ -632,7 +630,7 @@ If you make a typo like `<wisper>`, the program stops and tells you **before any
 
 ## REST pieces or Batch: which to use
 
-Both cost the same, ₹20 per hour of audio, so the choice is about time and features.
+The choice is about time and features.
 
 **How long each takes.** REST pieces take about 1.1 seconds per piece to send, because of Prisma's limit of about one request a second, plus about a second for the last piece to come back. A piece is up to 25 seconds of audio, so that is roughly **1 second of waiting for every 20 seconds of recording**. Batch took 28.6 seconds for the sample, most of it a fixed wait for the job to be picked up and checked.
 
@@ -670,7 +668,7 @@ To show words even sooner, display each piece as it comes back (`back_s` in each
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -707,7 +705,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: 'Shivanni' (sample_report.json) is not a voice this cookbook uses. Choose one of: ...` | The voice is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: Unknown audio tag(s) ['softly'] in ...` | A tag in [sample_report.json](sample_report.json) is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Error: Expecting ',' delimiter: line 2 column 19 (char 39)` (or another `Expecting ...` message) | A `.json` file has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with [sample_report.json](sample_report.json). |
-| `Error: sample_report.wav is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recording is already there. Nothing was sent or charged. | Add `--out out/my_report.wav` ([Step 8](#step-8-optional-make-the-sample-report-again)). To replace the sample on purpose, add `--force`. |
+| `Error: sample_report.wav is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recording is already there. Nothing was sent. | Add `--out out/my_report.wav` ([Step 8](#step-8-optional-make-the-sample-report-again)). To replace the sample on purpose, add `--force`. |
 | `words: not checked (no --reference)` | You ran `compare` on your own recording without the right words. | Nothing is wrong; only the times are measured. Add `--reference` to score the words ([how](#check-a-transcript-against-the-right-words)). |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end while making the sample report. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -745,8 +743,8 @@ Everything is in one file, [transcribe_in_pieces.py](transcribe_in_pieces.py). T
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. Here it voices the sample report, and its `run()` and key checks are reused for Prisma. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes: Timbre requests get a beep as long as the text, Prisma REST returns a fixed Hindi sentence, and Prisma Batch jobs finish at once with a fixed transcript. Runs `transcribe_in_pieces.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for fakes: Timbre requests get a beep as long as the text, Prisma REST returns a fixed Hindi sentence, and Prisma Batch jobs finish at once with a fixed transcript. Runs `transcribe_in_pieces.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `read_wav()`, `frame_levels()`, `find_pauses()`, `plan_pieces()`, `split_recording()` | Read the WAV, measure loudness, find pauses and choose the cuts. |
 | `take_turn()`, `rest_request()`, `transcribe_pieces()` | Prisma REST: the shared 1.1 s gate, one request with retries, and the three ways of carrying context. |
 | `prisma()`, `batch_transcribe()` | Prisma Batch, for `compare`: upload, start, poll, download. |
@@ -802,7 +800,7 @@ while running:
 
 - Each request took 0.7 to 2.4 s to come back on the sample, so with a 1.1 s gate there are rarely more than two in flight. More workers don't make it faster; the gate does.
 - Prisma returns 429 to some requests even at 1.1 s spacing, more often at the start of a run. `rest_request()` retries 429, 5xx and dropped connections after 2, 4 and 6 s. `sent_s` is the time of the attempt that worked, so the logged timings include retries.
-- `previous_text` made no measurable difference on the sample (the `none` and `pairs` transcripts are word for word the same). It costs nothing extra to send.
+- `previous_text` made no measurable difference on the sample (the `none` and `pairs` transcripts are word for word the same).
 - `format` is `transcribe` by default; `verbatim` and `codemix` are passed through and **not tested** here.
 
 ### Batch, for the comparison
@@ -862,28 +860,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 Voice reports can name people, and calls or voice messages from the public are personal data. Recordings go to Gnani's Prisma service to be transcribed; check that your data agreement with Gnani covers that, keep recordings and `out/` on your organisation's own systems, and delete recordings you no longer need. A transcript is a draft: have a person check names, numbers and quotes before anything is published. The sample reporter is a Timbre 3 voice, and every name in the sample report is made up.
-
-## Cost
-
-You pay for one thing when you transcribe, and Timbre 3 only for the sample:
-
-- **Prisma: the length of the recording.** The sample report is 116.3 s, sent once by `transcribe`. Cutting into pieces doesn't add anything: the pieces add up to the same length. `compare` sends the recording once per way, so four ways is 465.1 s.
-- **Timbre 3: only to make the sample report.** 1,608 billable characters, once. You don't need it to run the included sample, or for your own recordings.
-
-Cutting, joining and scoring happen on your computer and cost nothing.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0`, REST and Batch) | Hearing the recording | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Timbre 3 (`timbre-v3.0`) | Voicing the sample report | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, transcribing the sample report is about ₹0.65, `compare` about ₹2.58, and `make-sample` about ₹2.89. A desk that transcribes 40 two-minute reports a day sends 80 minutes of audio, about ₹27 a day.
-
-[Step 4](#step-4-test-it-for-free) tells you the seconds of audio before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 3 Dec 2026 with `prisma-v3.0` (REST and Batch) and `timbre-v3.0`, Python 3.14. The reporter is a Timbre 3 voice with made-up details, not a real person. REST timings and 429s vary from run to run.
 
@@ -1056,7 +1032,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1547,7 +1523,7 @@ def save_pieces(pieces: list[dict], out: Path, name: str) -> None:
 
 
 def keep_earlier(out: Path, names: list[str]) -> None:
-    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    """Results already in this folder may be worth keeping, and you may have edited them. Move them to a folder of their own."""
     old = [out / n for n in names if (out / n).exists()]
     if not old:
         return
@@ -1707,12 +1683,12 @@ def make_sample(args) -> None:
     if spec and (spec.get("kind") not in ("hiss", "wind", "voices") or not 0 <= spec.get("snr_db", -1) <= 40):
         raise ValueError("'noise' needs kind hiss, wind or voices, and snr_db from 0 to 40.")
 
-    client, rate, billable = TimbreClient(), AUDIO["sample_rate"], 0
+    client, rate, char_count = TimbreClient(), AUDIO["sample_rate"], 0
     track = array("h", bytes(int(0.6 * rate) * 2))  # the phone starts recording a moment before she speaks
     for i, text in enumerate(paragraphs, 1):
         audio = client.synthesize(text, voice=report["voice"], model=MODEL, language=report["language"],
                                   audio_config=AUDIO)
-        billable += len(text)
+        char_count += len(text)
         with wave.open(io.BytesIO(audio)) as w:
             if w.getframerate() != rate or w.getsampwidth() != 2:
                 raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -1724,7 +1700,7 @@ def make_sample(args) -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(wav_bytes(track, rate))
     where = f", {spec['kind']} noise at {spec['snr_db']} dB" if spec else ""
-    print(f"Saved {args.out.name}: {clock(len(track) / rate)}, {rate // 1000} kHz mono{where}. Billable characters: {billable}")
+    print(f"Saved {args.out.name}: {clock(len(track) / rate)}, {rate // 1000} kHz mono{where}. Characters: {char_count}")
 
 
 def main() -> None:

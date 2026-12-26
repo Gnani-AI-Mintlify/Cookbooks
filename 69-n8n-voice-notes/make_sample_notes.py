@@ -146,7 +146,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -223,7 +223,7 @@ TAG_RE = re.compile(r"<([^<>\n]+)>")
 
 
 def check_notes(notes: list[dict]) -> None:
-    """Every name, voice and tag is checked before the first paid request."""
+    """Every name, voice and tag is checked before the first request."""
     seen = set()
     for note in notes:
         name = note["file"]
@@ -248,7 +248,7 @@ def check_notes(notes: list[dict]) -> None:
 
 
 def make_note(client: TimbreClient, note: dict, path: Path) -> int:
-    """Write one note and return the characters it was billed for."""
+    """Write one note and return the characters it used."""
     if "silence" in note:
         with wave.open(str(path), "wb") as w:
             w.setnchannels(1)
@@ -284,11 +284,11 @@ def main() -> None:
 
     client = TimbreClient()
     args.out.mkdir(parents=True, exist_ok=True)
-    billable = 0
+    char_count = 0
     for note in notes:
-        billable += make_note(client, note, args.out / note["file"])
+        char_count += make_note(client, note, args.out / note["file"])
         print(f"  {note['file']:<28} {note.get('voice', 'silence')}")
-    print(f"Saved {len(notes)} notes to {args.out}. Billable characters: {billable}.")
+    print(f"Saved {len(notes)} notes to {args.out}. Characters: {char_count}.")
 
 
 if __name__ == "__main__":

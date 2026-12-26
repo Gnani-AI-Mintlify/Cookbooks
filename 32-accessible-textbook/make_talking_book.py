@@ -4,7 +4,7 @@ Two steps, so a teacher reads every spoken line before anything is voiced:
     python3 make_talking_book.py prepare --chapter chapter.md --out out/book
     python3 make_talking_book.py render  --spoken out/book/spoken.json --voice Shivani
 
-prepare is free: it turns tables into row-by-row speech and maths into words, by fixed rules.
+prepare sends nothing: it turns tables into row-by-row speech and maths into words, by fixed rules.
 render voices the checked text with Timbre 3: one clip per heading, paragraph, table, equation and
 picture, a playlist per heading, and a navigation page (ncc.html) in the spirit of a DAISY talking book.
 """
@@ -151,7 +151,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -207,7 +207,7 @@ class TimbreClient:
 
 AUDIO = AudioConfig(sample_rate=24000)  # speech only; small enough to copy a whole book to a phone
 MAX_CHARS = 800  # longer blocks are split at sentence ends and joined back into one clip
-TAIL_MS = {"heading": 800, "other": 500}  # silence after each clip, added locally, so it costs nothing
+TAIL_MS = {"heading": 800, "other": 500}  # silence after each clip, added locally
 
 # --- timbre-tags:start ---
 ALLOWED_TAGS = {
@@ -644,7 +644,7 @@ def with_page(block: dict, words: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# prepare: the chapter into spoken.json, for a teacher to read (free, nothing is sent)
+# prepare: the chapter into spoken.json, for a teacher to read (nothing is sent)
 # ---------------------------------------------------------------------------
 
 def prepare(args) -> None:
@@ -677,7 +677,7 @@ def prepare(args) -> None:
     path.write_text(text, encoding="utf-8")
     chars = sum(len(with_page(b, words)) for b in out_blocks)
     print(f"Saved spoken.json to {args.out}: {len(out_blocks)} clips to make, {maths_count} with maths, "
-          f"about {chars} billable characters.")
+          f"about {chars} characters.")
     print(f"Next: read {args.out / 'spoken.json'}, then run render.")
 
 
@@ -743,20 +743,20 @@ def clip_entry(block: dict, voice: str, language: str, speed: float | None) -> d
 
 def render_clip(client: TimbreClient, manifest: dict, path: Path, block: dict, voice: str,
                 language: str, speed: float | None) -> int:
-    """Voice one block into one clip. Returns billable characters: 0 if this text was already voiced."""
+    """Voice one block into one clip. Returns characters: 0 if this text was already voiced."""
     entry = clip_entry(block, voice, language, speed)
     old = manifest.get(path.name, {})
     if {k: old.get(k) for k in entry} == entry and path.exists():
         return 0
-    for name, other in manifest.items():  # a paragraph added above shifts the numbers: reuse, don't pay again
+    for name, other in manifest.items():  # a paragraph added above shifts the numbers: reuse, don't repeat work
         if name != path.name and {k: other.get(k) for k in entry} == entry and (path.parent / name).exists():
             path.write_bytes((path.parent / name).read_bytes())
             manifest[path.name] = entry
             return 0
-    params, frames, billable = None, [], 0
+    params, frames, char_count = None, [], 0
     for chunk in split_long(entry["text"]):
         audio = client.synthesize(chunk, voice=voice, model=MODEL, language=language, speed=speed, audio_config=AUDIO)
-        billable += len(chunk)
+        char_count += len(chunk)
         p, f = read_wav(audio)
         params = params or p
         frames.append(f)
@@ -764,12 +764,12 @@ def render_clip(client: TimbreClient, manifest: dict, path: Path, block: dict, v
     frames.append(b"\x00" * int(params.framerate * ms / 1000) * params.sampwidth * params.nchannels)
     write_wav(path, params, b"".join(frames))
     manifest[path.name] = entry
-    return billable
+    return char_count
 
 
 def reuse_moved_clips(manifest: dict, wanted: dict[Path, dict]) -> None:
     """A paragraph added above shifts every number after it. Copy each clip that only moved to its new place,
-    reading them all before any is overwritten, so only the new paragraph is paid for."""
+    reading them all before any is overwritten, so only changed paragraph are sent."""
     fields = ("text", "voice", "language", "speed")
     have = {json.dumps({k: old.get(k) for k in fields}): name for name, old in manifest.items()}
     moved = {}
@@ -788,7 +788,7 @@ def reuse_moved_clips(manifest: dict, wanted: dict[Path, dict]) -> None:
 # ---------------------------------------------------------------------------
 
 def load_spoken(path: Path) -> dict:
-    """Read spoken.json and check every block before the first paid request."""
+    """Read spoken.json and check every block before the first request."""
     spoken = json.loads(path.read_text(encoding="utf-8"))
     words_for(spoken["language"])
     blocks = spoken["blocks"]
@@ -864,12 +864,12 @@ def render(args) -> None:
     audio_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = audio_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    clips, billable, cursor = [], 0, 0.0
+    clips, char_count, cursor = [], 0, 0.0
     paths = [audio_dir / f"{n:03d}_{block['kind']}.wav" for n, block in enumerate(blocks, start=1)]
     try:
         reuse_moved_clips(manifest, {p: clip_entry(b, args.voice, language, args.speed) for p, b in zip(paths, blocks)})
         for n, (path, block) in enumerate(zip(paths, blocks), start=1):
-            billable += render_clip(client, manifest, path, block, args.voice, language, args.speed)
+            char_count += render_clip(client, manifest, path, block, args.voice, language, args.speed)
             secs = seconds_of(path)
             clip = {"id": block["id"], "kind": block["kind"], "file": f"audio/{path.name}", "start": round(cursor, 2),
                     "seconds": round(secs, 2), "display": TAG_RE.sub("", block["text"]).strip(),
@@ -877,7 +877,7 @@ def render(args) -> None:
             clips.append(clip)
             cursor += secs
             print(f"  {n:02d}  {block['kind']:<9} {secs:5.1f}s  {clip['display'][:58]}")
-    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+    finally:  # keep what was voiced, so a re-run after an error doesn't repeat work
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # A heading's part runs until the next heading at the same or a higher level, so 8.2 includes example 8.1.
@@ -907,7 +907,7 @@ def render(args) -> None:
         (out / "sections" / name).write_text(text, encoding="utf-8")
     write_ncc(out / "ncc.html", args.template, spoken, clips, sections, words, cursor)
     print(f"Saved {len(clips)} clips, {len(sections)} section playlists, chapter.m3u8, ncc.html and "
-          f"navigation.json to {out} ({cursor / 60:.1f} min). Billable characters: {billable}")
+          f"navigation.json to {out} ({cursor / 60:.1f} min). Characters: {char_count}")
 
 
 def write_ncc(path: Path, template: Path, spoken: dict, clips: list[dict], sections: list[dict],
@@ -936,7 +936,7 @@ def write_ncc(path: Path, template: Path, spoken: dict, clips: list[dict], secti
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("prepare", help="turn the chapter into spoken.json for a teacher to read (free)")
+    p = sub.add_parser("prepare", help="turn the chapter into spoken.json for a teacher to read")
     p.add_argument("--chapter", type=Path, default=HERE / "chapter.md")
     p.add_argument("--language", default="hi-IN", help="language of the chapter: hi-IN or en-IN")
     p.add_argument("--out", type=Path, default=HERE / "out/book")

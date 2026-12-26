@@ -9,7 +9,6 @@ Hindi speech to text in Python, plus a chat answer and a spoken reply, in one sh
 | | |
 |---|---|
 | **Time needed** | **The script runs in 5 to 9 seconds.** Setting up the first time is separate: allow about 10 minutes for Python, a key and the add-ons. Making the Python space and installing the add-ons took a minute and a half of that on the test computer |
-| **Cost** | About ₹0.11 a run (4.7 seconds of audio, 87 Evon tokens and 47 characters). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner. You copy and paste commands |
 | **Language of the sample** | Hindi. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing extra. cURL is already on Windows 10 and 11 and on a Mac |
@@ -28,7 +27,7 @@ Hindi speech to text in Python, plus a chat answer and a spoken reply, in one sh
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
+13. [Limits](#limits)
 14. [Next steps](#next-steps)
 
 ## What this does, in plain words
@@ -57,11 +56,11 @@ An **SDK** is a ready-made add-on that lets your own program use a service in a 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [quickstart.py](quickstart.py) | **The program itself.** You run this, or copy it into your own project. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
-| [test_quickstart.py](test_quickstart.py) | Free checks of the key handling, for anyone who changes the program. | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
+| [test_quickstart.py](test_quickstart.py) | Checks of the key handling, for anyone who changes the program. | No |
 | [question.wav](question.wav) | **The recorded question,** 4.7 seconds. The speaker is Kalpana, a Timbre 3 voice, not a real person. | No. You can use your own ([how](#use-your-own-recording)) |
 | [chat.json](chat.json), [speak.json](speak.json) | **What the cURL commands send** for the chat and the voice. | No |
-| [sample_run.json](sample_run.json) | The question and answer from a real run, replayed by the free tester. | No |
+| [sample_run.json](sample_run.json) | The question and answer from a real run, replayed by the tester. | No |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | The question and the answer, so you know what to expect. | No |
@@ -83,9 +82,9 @@ Python is the language this program is written in. The sample was run on Python 
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -233,9 +232,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** You don't need a key for this step.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** You don't need a key for this step.
 
 **Windows:**
 
@@ -255,7 +254,7 @@ python3 dry_run.py quickstart.py
 Question: नमस्ते, एक कप चावल पकाने के लिए कितना पानी डालना चाहिए?
 Answer:   एक कप चावल पकाने के लिए दो कप पानी डालना चाहिए।
 Saved ...\71-python-sdk-quickstart\out\answer.mp3
-[dry run] 3 pretend requests, 47 billable characters. Nothing sent, nothing charged.
+[dry run] 3 pretend requests, 47 characters. Nothing sent.
 ```
 
 (On a Mac the folders are separated by `/`.) The question and answer are saved ones from a real run. The pretend voice is a copy of [sample.mp3](sample.mp3), so open `out/answer.mp3` to check that your computer plays it. The next step replaces that file.
@@ -276,7 +275,7 @@ python quickstart.py
 python3 quickstart.py
 ```
 
-This takes 5 to 9 seconds and costs about ₹0.11. **You should see:**
+This takes 5 to 9 seconds. **You should see:**
 
 ```text
 Question: नमस्ते, एक कप चावल पकाने के लिए कितना पानी डालना चाहिए?
@@ -294,7 +293,7 @@ Open the `out` folder inside this folder and double-click `answer.mp3`.
 
 ### Step 7 (optional): Send the same three requests with cURL
 
-Run these in the same terminal, in this folder. The three together cost about ₹0.11, like one run of the script.
+Run these in the same terminal, in this folder. The three together do the same as one run of the script.
 
 **7a. Load your key from `.env` into this terminal window.** The commands below read it from there, so your key is never typed into a command. It is forgotten when you close the window.
 
@@ -348,7 +347,7 @@ curl.exe "https://api.vachana.ai/v1/chat/completions" -H "X-API-Key-ID: $env:GNA
 curl "https://api.vachana.ai/v1/chat/completions" -H "X-API-Key-ID: $GNANI_API_KEY" -H "Content-Type: application/json" -d "@chat.json"
 ```
 
-**You should see** the answer after `"content"`, and the tokens you pay for after `"usage"`:
+**You should see** the answer after `"content"`, and the tokens used after `"usage"`:
 
 ```text
 {"id":"chatcmpl-...","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","content":"एक कप चावल पकाने के लिए दो कप पानी डालना चाहिए।"}}],...,"usage":{"prompt_tokens":70,"completion_tokens":17,"total_tokens":87}}
@@ -436,7 +435,7 @@ For longer recordings, use the SDK's [batch client](https://docs.gnani.ai/python
 
 ### Change the voice
 
-Replace `Avinash` in [quickstart.py](quickstart.py) with another Timbre 3 voice, for example `Shivani` or `Kalpana`, with a capital first letter. You can listen to them on the [voices page](https://docs.gnani.ai/api/TTS/available-voices). If the name is wrong, the program stops and lists the right ones. By then Prisma and Evon have already run, which costs about ₹0.03.
+Replace `Avinash` in [quickstart.py](quickstart.py) with another Timbre 3 voice, for example `Shivani` or `Kalpana`, with a capital first letter. You can listen to them on the [voices page](https://docs.gnani.ai/api/TTS/available-voices). If the name is wrong, the program stops and lists the right ones. By then Prisma and Evon have already run.
 
 ### Change how it answers
 
@@ -543,29 +542,15 @@ The SDK asks for Python 3.9 or newer and lists 3.9 to 3.13. This cookbook was ru
 
 The program can be run from any folder. The sample recording and `out/` are found next to it, and the recording you name is found from the folder your terminal is in.
 
-The key comes from the terminal, else this folder's `.env`, else the `.env` in the folder above. `python test_quickstart.py` checks this for free.
+The key comes from the terminal, else this folder's `.env`, else the `.env` in the folder above. `python test_quickstart.py` checks this.
 
 ## Privacy
 
 A recording of a person's voice is personal data, and the program sends it to Gnani. Ask before you record someone, and delete recordings you no longer need. Keep `.env` private and never commit it.
 
-## Cost
+## Limits
 
-You pay for three things in each run:
-
-- **Prisma: the recording.** The sample is 4.72 seconds.
-- **Evon: the answer.** 70 input and 17 output tokens (tokens are the small pieces of text an AI model is billed by).
-- **Timbre 3: the spoken answer.** 47 characters.
-
-| Service | What it does here | Price | This run |
-|---|---|---|---|
-| Prisma (`prisma-v3.0`, REST) | Hears the question | ₹20 per hour of audio | ₹0.026 |
-| Evon (`evon-v3.5`) | Writes the answer | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input | ₹0.002 |
-| Timbre 3 (`timbre-v3.0`) | Speaks the answer | ₹18 per 10,000 characters | ₹0.085 |
-
-That is about ₹0.11 in total, and the three cURL commands cost about the same again. Free and Pay-as-you-go keys also have a limit of [100,000 Evon tokens a day](https://docs.gnani.ai/api/LLM/limits).
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, without GST, and can change, so check there before you plan a budget.
+Free and Pay-as-you-go keys have a limit of [100,000 Evon tokens a day](https://docs.gnani.ai/api/LLM/limits).
 
 > **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, `gnani-vachana` 0.13.1, Python 3.14, on Windows 11 with PowerShell 5.1. The Mac commands were run in bash on Windows, not on a Mac or on Linux.
 

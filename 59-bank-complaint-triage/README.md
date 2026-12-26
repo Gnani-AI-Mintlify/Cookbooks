@@ -11,7 +11,6 @@ Sort customer complaints into the RBI Ombudsman form's categories, see the AI's 
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹0.29 to run the sample (11,672 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, English, Tamil, Marathi and Bengali, each in its own script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. For real use, a **person who reads the customer's language**, to check every category and reply. |
@@ -29,7 +28,7 @@ Sort customer complaints into the RBI Ombudsman form's categories, see the AI's 
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Safety, privacy and limits](#safety-privacy-and-limits)
-12. [Cost](#cost)
+12. [Limits](#limits)
 13. [Next steps](#next-steps)
 
 ## What this does, in plain words
@@ -90,11 +89,11 @@ The customer's words come from your file. The reply is made of two parts: fixed 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [triage_complaints.py](triage_complaints.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program with the network switched off, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program with the network switched off, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [complaints.json](complaints.json) | **The complaints:** five made-up ones. | **Yes**, to use your own ([how](#write-your-own-complaints)) |
 | [categories.json](categories.json) | **The 16 categories,** with their source and date, the points to flag, the number of days, and the clause behind each. | **Yes**, after Compliance checks it ([how](#keep-the-category-list-up-to-date)) |
 | [reply_frame.json](reply_frame.json) | **The fixed lines of every reply,** in five languages. | To use your bank's wording ([how](#change-the-fixed-lines-or-add-a-language)) |
-| [sample_evon_triage.json](sample_evon_triage.json) | Evon's answers and thinking from a real run, saved so you can replay them for free. | No |
+| [sample_evon_triage.json](sample_evon_triage.json) | Evon's answers and thinking from a real run, saved so you can replay them. | No |
 | [sample_review_pack.md](sample_review_pack.md) | The finished review pack, so you know what to expect. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -116,9 +115,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -266,9 +265,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program on the sample, with Evon's saved answers and the network switched off. **Nothing is sent and nothing is charged.**
+This runs the whole program on the sample, with Evon's saved answers and the network switched off. **Nothing is sent to Gnani.**
 
 **Windows:**
 
@@ -289,8 +288,8 @@ Note: categories.json follows RBI's scheme as read on 22 Dec 2026. Check RBI's s
   TB-1042    1. ATM/Debit Cards                               agree   day 30 PASSED   check: 1
   TB-1043    6. Loans and advances (including complaints aga  agree   16 of 30 left   check: 1
   ...
-Saved review_pack.md, triage.csv and triage.json to out\test_triage. Evon: 0 call(s), 0 tokens in, 0 out, about ₹0.00. Nothing was sent to any customer.
-[dry run] Nothing was sent and nothing was charged.
+Saved review_pack.md, triage.csv and triage.json to out\test_triage. Evon: 0 call(s), 0 tokens in, 0 out. Nothing was sent to any customer.
+[dry run] Nothing was sent.
 ```
 
 (On a Mac the folder is shown as `out/test_triage`.)
@@ -315,7 +314,7 @@ python triage_complaints.py
 python3 triage_complaints.py
 ```
 
-This takes about half a minute and costs about ₹0.29. Running it again costs nothing: answers already saved in `out` are used again unless the complaint, the category list or the model has changed. **You should see** a line appear for each complaint:
+This takes about half a minute. Running it again is quick: answers already saved in `out` are used again unless the complaint, the category list or the model has changed. **You should see** a line appear for each complaint:
 
 ```text
 Note: categories.json follows RBI's scheme as read on 22 Dec 2026. Check RBI's site for a newer version.
@@ -323,7 +322,7 @@ Note: categories.json follows RBI's scheme as read on 22 Dec 2026. Check RBI's s
   TB-1043    6. Loans and advances (including complaints aga  agree   16 of 30 left   check: 1
   ...
   TB-1046    5. Internet/Mobile/Electronic Banking            agree   29 of 30 left   URGENT check: 1
-Saved review_pack.md, triage.csv and triage.json to ...\59-bank-complaint-triage\out. Evon: 15 call(s), 8703 tokens in, 2969 out, about ₹0.29. Nothing was sent to any customer.
+Saved review_pack.md, triage.csv and triage.json to ...\59-bank-complaint-triage\out. Evon: 15 call(s), 8703 tokens in, 2969 out. Nothing was sent to any customer.
 ```
 
 You may also see `Asked again:` with a reason. It means an answer failed one of the program's checks, so Evon was asked once more. That adds a call: there are 15 when nothing is asked again.
@@ -354,7 +353,7 @@ Open the `out` folder inside this folder. You'll find:
 | `review_pack.md` | The page to review | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac, to see it formatted). |
 | `triage.csv` | One row per complaint | Double-click to open it in Excel, or upload it to Google Sheets |
 | `triage.json` | The same data for a complaints system | Any text editor |
-| `evon_triage.json` | Evon's raw answers, saved after each complaint. The next run in the same folder uses them again, so nothing is paid for twice | You don't need to open it |
+| `evon_triage.json` | Evon's raw answers, saved after each complaint. The next run in the same folder uses them again, so nothing is sent again | You don't need to open it |
 
 Part of the pack from the sample run:
 
@@ -422,7 +421,7 @@ Category 11 is "Issues related to KYC updation (including freezing of accounts)"
 
 ### Step 7 (optional): Run it without Evon
 
-To see the sample results without an Evon key, replay the saved answers. It is free.
+To see the sample results without an Evon key, replay the saved answers.
 
 **Windows:**
 
@@ -486,7 +485,7 @@ Make a copy of [complaints.json](complaints.json), name it `my_complaints.json`,
 
 **A missing comma is the most common mistake.** Put a comma after every line and every `}` except the last one in its group.
 
-#### Check your file for free
+#### Check your file first
 
 **Windows:**
 
@@ -516,7 +515,7 @@ python triage_complaints.py --complaints my_complaints.json --out out/my_triage
 python3 triage_complaints.py --complaints my_complaints.json --out out/my_triage
 ```
 
-To try one complaint first, add `--only` and its number, for example `--only C-1`. Each complaint costs about ₹0.06. Then run it without `--only`: the pack keeps that answer, and Evon is asked about the others only.
+To try one complaint first, add `--only` and its number, for example `--only C-1`. Then run it without `--only`: the pack keeps that answer, and Evon is asked about the others only.
 
 **Every run writes `review_pack.md` and `triage.csv` again.** If the one already there is different, for example because a reviewer has written in it, it is kept beside the new one as `review_pack_DATE-TIME.md`, and a `Note:` says so.
 
@@ -606,7 +605,7 @@ Any AI service with an "OpenAI-compatible" connection works. Change `LLM_BASE_UR
 
 ## If something goes wrong
 
-The program checks your files before it asks Evon anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it asks Evon anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -622,10 +621,10 @@ The program checks your files before it asks Evon anything, so most mistakes cos
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Error: Evon returned 400.` (or another number) | Evon, or the AI service in `LLM_BASE_URL`, refused the request. | Check the `LLM_` lines in `.env` against [.env.example](.env.example). |
 | `Retrying (1 of 3): Evon is busy` | Evon is busy, or something else is using the same key. | Nothing. The program waits and tries again by itself. |
-| `Error: Evon is busy (RateLimitError) on all 4 tries. ...` | Evon stayed busy, or today's tokens are used up. | Wait a minute and run the same command again. The answers already saved are kept, and only the complaints that are left are paid for. If it keeps happening, wait until midnight, when the daily limit resets. |
+| `Error: Evon is busy (RateLimitError) on all 4 tries. ...` | Evon stayed busy, or today's tokens are used up. | Wait a minute and run the same command again. The answers already saved are kept, and only the complaints that are left are sent. If it keeps happening, wait until midnight, when the daily limit resets. |
 | `Asked again: ...` | An answer failed a check, for the reason shown. | Nothing. If the second answer fails too, the pack tells the reviewer. |
 | `None: a person must choose` instead of a category | No category fits, or Evon's answer could not be used. | Choose the category yourself, or run that complaint again with `--only`, which always asks Evon again. |
-| `Error: this free test has no network, and Evon is not pretended. ...` | You ran `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`. |
+| `Error: this test run has no network, and Evon is not pretended. ...` | You ran `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`. |
 | `Error: TB-1043: received_on must be a date like 2026-12-22, not '8/12/2026'.` | A date is written another way. `as_of`, `replied_on` and `read_on` have the same rule. | Write year-month-day, like `2026-12-08`. |
 | `Error: TB-1043: received_on, replied_on and as_of are not in order. Check the dates.` | A complaint is dated after `as_of` or today, or the reply is earlier than the complaint. | Correct the dates. If you copied the sample file, delete the `as_of` line. |
 | `Error: TB-1042: longer_limit_days must be a whole number of at least 30.` | The longer limit is in quotes, or shorter than 30. The scheme uses whichever is higher. | Write it like `45`, without quotes, or delete the line. |
@@ -644,7 +643,7 @@ The program checks your files before it asks Evon anything, so most mistakes cos
 | `Error: reply_frame.json: hi-IN needs language, opening, ...` | A fixed line is missing, or has curly brackets the program doesn't know. | See [the list of lines](#change-the-fixed-lines-or-add-a-language). |
 | `Error: reply_frame.json: keep en-IN. ...` | The English lines were deleted. | Put them back. The English version for the reviewer uses them. |
 | `Error: File not found: ...` | A file name in your command is wrong. | Check the spelling, and that the file is in this folder. |
-| `Permission denied: ...triage.csv` | The file is open in Excel. | Close it and run again with `--no-llm --replay out/evon_triage.json`, which is free. |
+| `Permission denied: ...triage.csv` | The file is open in Excel. | Close it and run again with `--no-llm --replay out/evon_triage.json`. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 
 ## How it works, in one picture
@@ -766,7 +765,7 @@ You get:
 | `--frame` | `reply_frame.json` | The fixed lines of the replies |
 | `--only` | all | Ask Evon about these complaint numbers only, even if they have a saved answer. Other complaints with a saved answer stay in the pack. With `--no-llm`, the pack holds only these complaints |
 | `--out` | `out` | Where the files are saved |
-| `--llm` / `--no-llm` | `--llm` | Ask Evon, or replay saved answers for free |
+| `--llm` / `--no-llm` | `--llm` | Ask Evon, or replay saved answers |
 | `--replay` | `sample_evon_triage.json` | The saved answers `--no-llm` uses |
 
 Defaults are found next to the script, so it runs from any folder.
@@ -781,19 +780,9 @@ Defaults are found next to the script, so it runs from any folder.
 - **Fraud can't wait for this.** The program runs when you run it. Keep your bank's 24-hour fraud line as the way to report stolen money.
 - The bank, customers and events in the sample are made up.
 
-## Cost
+## Limits
 
-You pay for one thing: **Evon tokens**. A **token** is a small piece of text an AI model is billed by, roughly a short word or part of a word. The sample's five complaints took 15 requests: 8,703 tokens in and 2,969 out. The output includes the thinking.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Evon (`evon-v3.5`) | Reads each complaint twice and drafts part of the reply | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates the sample is about ₹0.29: ₹0.12 for input and ₹0.16 for output. That is about ₹0.06 a complaint. Unclear complaints make Evon think longer: four of them cost ₹0.46, or about ₹0.12 each. So 1,000 complaints cost roughly ₹60 to ₹120.
-
-**Mind the daily limit.** Free and Pay-as-you-go plans allow 100,000 Evon tokens a day, one request at a time ([limits](https://docs.gnani.ai/api/LLM/limits)). At about 2,300 to 3,300 tokens a complaint, that is about 30 to 40 complaints a day. For more, ask Gnani about a higher limit.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
+Free and Pay-as-you-go plans allow 100,000 Evon tokens a day, one request at a time ([limits](https://docs.gnani.ai/api/LLM/limits)). At about 2,300 to 3,300 tokens a complaint, that is about 30 to 40 complaints a day. For more, ask Gnani about a higher limit.
 
 > **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. The categories, day counts and quoted clauses are from the scheme's text, read the same day.
 
@@ -863,7 +852,6 @@ HERE = Path(__file__).resolve().parent
 TRIES = 4  # one Evon request plus up to 3 retries when it is busy
 LAST_EVON = [float("-inf")]  # when the last Evon request started
 MAX_TOKENS = 4000  # the most Evon may write for one request, thinking included
-INPUT_RATE, OUTPUT_RATE = 14, 55  # rupees per 1 million Evon tokens, from app.gnani.ai
 
 # Words a draft reply may not contain, because they can read as a promise. Checked in the reply
 # and in its English version. Parts of words are enough: "refund" also catches "refunded".
@@ -1402,7 +1390,7 @@ def main() -> None:
     parser.add_argument("--only", nargs="+", metavar="ID", help="ask Evon about these complaints only")
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm replays --replay instead of asking Evon (free)")
+                        help="--no-llm replays --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_triage.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -1453,7 +1441,7 @@ def main() -> None:
         if llm and item["id"] in ask:
             saved[item["id"]] = ask_about(llm, usage, item, mask(item["text"]), rules, frames)
             saved[item["id"]]["asked_with"] = question_id(item, rules, frames)
-            # Saved after every complaint, so a stopped run keeps what was already paid for. Written to a new file
+            # Saved after every complaint, so a stopped run keeps what was already made. Written to a new file
             # that is then swapped in, so stopping halfway can't break the saved answers.
             new = saved_path.with_name("evon_triage.json.new")
             new.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1465,9 +1453,8 @@ def main() -> None:
     keep_edited(args.out / "review_pack.md", write_pack, results, rules, data["bank"], today)
     keep_edited(args.out / "triage.csv", write_csv, results)
     (args.out / "triage.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-    cost = (usage["input"] * INPUT_RATE + usage["output"] * OUTPUT_RATE) / 1_000_000
     print(f"Saved review_pack.md, triage.csv and triage.json to {args.out}. Evon: {usage['calls']} call(s), "
-          f"{usage['input']} tokens in, {usage['output']} out, about ₹{cost:.2f}. Nothing was sent to any customer.")
+          f"{usage['input']} tokens in, {usage['output']} out. Nothing was sent to any customer.")
 
 
 def run(main) -> None:

@@ -9,7 +9,6 @@ Turn a video's subtitle file into one spoken voiceover track, with each line fit
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | Under ₹1 to run the sample (324 characters) |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). English works too. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Only to put the voiceover into a video: the free tool **ffmpeg** ([how](#4-optional-ffmpeg-to-put-the-voiceover-into-your-video)) |
@@ -26,8 +25,7 @@ Turn a video's subtitle file into one spoken voiceover track, with each line fit
 8. [If something goes wrong](#if-something-goes-wrong)
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
-11. [Cost](#cost)
-12. [Next steps](#next-steps)
+11. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -78,7 +76,7 @@ Other Indian languages, such as Tamil (`ta-IN`), Bengali (`bn-IN`) or Marathi (`
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [srt_to_voiceover.py](srt_to_voiceover.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [explainer_hi.srt](explainer_hi.srt) | **The subtitles.** Six Hindi lines from a short video about saving water at home. | Only to voice your own subtitles ([how](#use-your-own-subtitles)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -101,7 +99,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -275,9 +273,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -298,8 +296,8 @@ python3 dry_run.py srt_to_voiceover.py --out out/test_voiceover.wav
   cue   2  slot  6.90s  audio  5.52s  speed 1.0
   ...
   cue   6  slot  4.80s  audio  3.84s  speed 1.0
-Saved out\test_voiceover.wav and test_voiceover.report.csv. 0 cue(s) still over their slot. Billable characters: 324
-[dry run] 6 request(s), 324 billable characters
+Saved out\test_voiceover.wav and test_voiceover.report.csv. 0 cue(s) still over their slot. Characters: 324
+[dry run] 6 request(s), 324 characters
 ```
 
 On a Mac the file is shown as `out/test_voiceover.wav`, with `/` instead of `\`. `out/test_voiceover.wav` is just beeps, because nothing was really sent. That's expected. The lengths are a guess, so the real run will show slightly different numbers.
@@ -320,14 +318,14 @@ python srt_to_voiceover.py
 python3 srt_to_voiceover.py
 ```
 
-This takes about a minute and costs under ₹1. **You should see** one line per subtitle as it's spoken, then a summary:
+This takes about a minute. **You should see** one line per subtitle as it's spoken, then a summary:
 
 ```text
   cue   1  slot  4.70s  audio  4.56s  speed 1.0
   cue   2  slot  6.90s  audio  5.76s  speed 1.0
   cue   3  slot  2.90s  audio  2.24s  speed 1.0
   ...
-Saved out/voiceover.wav and voiceover.report.csv. 0 cue(s) still over their slot. Billable characters: 324
+Saved out/voiceover.wav and voiceover.report.csv. 0 cue(s) still over their slot. Characters: 324
 ```
 
 Each line means:
@@ -375,7 +373,7 @@ ffmpeg -i video.mp4 -i out/voiceover.wav -filter_complex "[0:a]volume=0.2[bg];[b
 
 The dubbed video is saved as `dubbed.mp4` in this folder. Double-click it to watch.
 
-> This command expects the video to have a sound track. Mixing was not tested as part of this cookbook's free test, so check `dubbed.mp4` before you share it.
+> This command expects the video to have a sound track. Mixing was not tested as part of this cookbook's test run, so check `dubbed.mp4` before you share it.
 
 ## Make it your own
 
@@ -450,7 +448,7 @@ python3 srt_to_voiceover.py --srt my_video.srt --out out/my_video.wav
 
 Your voiceover is saved as `out/my_video.wav`, and the report as `out/my_video.report.csv`.
 
-To test your subtitles for free first, put `dry_run.py` before `srt_to_voiceover.py`, the same way as in [Step 4](#step-4-test-it-for-free):
+To test your subtitles first, put `dry_run.py` before `srt_to_voiceover.py`, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -466,7 +464,7 @@ python3 dry_run.py srt_to_voiceover.py --srt my_video.srt --out out/test_my_vide
 
 #### Try a short test first
 
-Before a whole video in a new language or with a new voice, make a tiny `.srt` with just two subtitles, run it for real (it costs a few paise), and listen. If it sounds right, do the rest.
+Before a whole video in a new language or with a new voice, make a tiny `.srt` with just two subtitles, run it for real, and listen. If it sounds right, do the rest.
 
 ### Change the voice or the language
 
@@ -489,7 +487,7 @@ python3 srt_to_voiceover.py --srt my_video.srt --voice Shivani --language hi-IN 
 | `--voice` | The voice that reads every line. | One of the [13 voices](#the-13-voices). Spelling and capital letters matter. If you leave it out, the voice is Vasudha. |
 | `--language` | The language your subtitles are written in. | `hi-IN` for Hindi or `en-IN` for Indian English, or another code such as `ta-IN` (Tamil). If you leave it out, it is `hi-IN`. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 
-You can add `--voice` and `--language` to the free test the same way. Just put `dry_run.py` before `srt_to_voiceover.py`.
+You can add `--voice` and `--language` to the test run the same way. Just put `dry_run.py` before `srt_to_voiceover.py`.
 
 #### The 13 voices
 
@@ -521,7 +519,7 @@ Put a tag in angle brackets where the voice should change: `<slow> छोटी 
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Audio tag tips for voiceover
 
@@ -531,7 +529,7 @@ If you make a typo like `<wisper>`, the program stops and tells you **before any
 
 ## If something goes wrong
 
-The program checks your subtitles for bad tags before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your subtitles for bad tags before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -544,7 +542,7 @@ The program checks your subtitles for bad tags before it sends anything, so most
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: File not found: my_video.srt` | The program can't find your subtitle file. | Check the file is in this folder and the name after `--srt` matches it exactly. |
 | `No subtitle cues found.` | The file has no subtitles in the SRT layout. | Check each subtitle has a time line like `00:00:05,700 --> 00:00:12,600` with text under it. See [the rules for every subtitle](#the-rules-for-every-subtitle). |
-| `Error: Two subtitles are joined together near '00:00:00,500 --> 00:00:05,200'.` | The blank line between two subtitles is missing. The program stops before anything is charged. | Put one empty line after every subtitle's text, near the time shown. |
+| `Error: Two subtitles are joined together near '00:00:00,500 --> 00:00:05,200'.` | The blank line between two subtitles is missing. The program stops before anything is sent. | Put one empty line after every subtitle's text, near the time shown. |
 | `Error: Unknown audio tag(s) ['wisper']` | A tag in your subtitles is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: Unknown audio tag(s) ['/s', 's']` (or another short name) | The file uses subtitle styling the program doesn't remove, such as `<s>` (strikethrough). Only `<i>`, `<b>`, `<u>`, `<font>` and `{\...}` are removed. | Delete that styling from the `.srt` file. |
 | `Error: 'utf-8' codec can't decode byte` | The file was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
@@ -572,10 +570,10 @@ flowchart LR
 Reading it left to right:
 
 1. **The subtitles** are the file you give it.
-2. **Read each subtitle and remove styling.** The program reads each subtitle's time slot and text, takes out styling like `<i>`, and checks the audio tags before spending anything.
+2. **Read each subtitle and remove styling.** The program reads each subtitle's time slot and text, takes out styling like `<i>`, and checks the audio tags before anything is sent.
 3. **Speak it at normal speed.** Each subtitle goes to Timbre 3 on its own and comes back as a short audio clip. The program measures how long it is.
 4. **Fits its slot?** It compares the clip's length with the subtitle's time slot.
-5. **Speak it again, faster.** If the clip is too long, it asks for the same line again at speed 1.2. This second request is billed too.
+5. **Speak it again, faster.** If the clip is too long, it asks for the same line again at speed 1.2.
 6. **Place it at its start time.** Each clip goes in at its subtitle's start time. If the line before is still playing, it waits, so lines never overlap.
 7. **The voiceover and the report** land in the `out` folder.
 
@@ -586,9 +584,9 @@ Everything is in one file, [srt_to_voiceover.py](srt_to_voiceover.py). The main 
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. `SPEEDS` (0.8, 1.0 and 1.2, the only speeds Timbre 3 supports) is set here. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line (shorter when a faster `speed` is asked for), runs `srt_to_voiceover.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line (shorter when a faster `speed` is asked for), runs `srt_to_voiceover.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
 | `AUDIO` | The output format: 48 kHz WAV, which matches most video projects. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `read_wav()`, `seconds()`, `write_wav()` | Small helpers to read a clip, measure its length and save a WAV. |
 | `TIME_RE`, `STYLE_RE`, `to_seconds()`, `parse_srt()` | Read the SRT file into cues with start, end and spoken text, without the styling. |
 | `main()` | Renders each cue, re-renders faster if it overruns, places clips on the timeline, and writes the WAV and the report. |
@@ -620,7 +618,7 @@ Every request names the Timbre 3 model, set once as `MODEL` at the top of the sc
 if length > slot and slot > 0:  # too long for its slot: speak it again at the fastest speed
     speed = SPEEDS[-1]
     p, frames = render(cue["text"], speed)
-    billable += len(cue["text"])  # the retry is billed too
+    char_count += len(cue["text"])  # the retry is a second request
     length = seconds(p, frames)
 ```
 
@@ -648,12 +646,6 @@ The track is then built as one buffer of silence with each clip written in at it
 | `--out` | `out/voiceover.wav` | Where to save the voiceover. The report is saved next to it with `.report.csv` at the end. |
 
 Defaults are found next to the script, so it runs from any folder.
-
-## Cost
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). A line that needs a faster second take is billed twice, so shorter subtitles are cheaper and sound better. The sample is 324 characters, so it costs under ₹1. A 5-minute Hindi voiceover is about 3,750 characters, about ₹6.75. [Step 4](#step-4-test-it-for-free) tells you the count for your own subtitles before you spend anything, though a real run can be a little higher if some lines need a second, faster take. The silence between lines is added on your computer, so it's free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
@@ -815,7 +807,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -972,19 +964,19 @@ def main() -> None:
         )
         return read_wav(audio)
 
-    params, placed, report, billable = None, [], [], 0
+    params, placed, report, char_count = None, [], [], 0
     cursor = 0.0  # where the previous clip ended
     for n, cue in enumerate(cues, start=1):
         slot = cue["end"] - cue["start"]
         speed = 1.0
         p, frames = render(cue["text"], speed)
-        billable += len(cue["text"])
+        char_count += len(cue["text"])
         length = seconds(p, frames)
 
         if length > slot and slot > 0:  # too long for its slot: speak it again at the fastest speed
             speed = SPEEDS[-1]
             p, frames = render(cue["text"], speed)
-            billable += len(cue["text"])  # the retry is billed too
+            char_count += len(cue["text"])  # the retry is a second request
             length = seconds(p, frames)
 
         params = params or p
@@ -1016,7 +1008,7 @@ def main() -> None:
         writer.writerows(report)
     over = sum(r["overruns_slot"] for r in report)
     print(f"Saved {args.out} and {report_path.name}. {over} cue(s) still over their slot. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 if __name__ == "__main__":

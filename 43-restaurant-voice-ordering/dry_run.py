@@ -1,4 +1,4 @@
-"""Test take_orders.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test take_orders.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py take_orders.py answer --audio out/test_calls --no-llm --out out/test
 
@@ -15,7 +15,7 @@ Make the pretend callers first, in their own folder:
     python dry_run.py take_orders.py make-sample --out out/test_calls
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@
 Output: one event per update in dispatch_events.jsonl, exceptions.csv for the ops desk, and
 an optional POST of each event to your dispatch webhook.
 
-    python app.py --dry-run                   # free preview with the three updates in public/
+    python app.py --dry-run                   # preview with the three updates in public/
     python app.py                             # real run
     python app.py my-update.m4a --driver DRV-07
     python app.py --mic --driver DRV-07       # speak an update now
@@ -164,7 +164,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--webhook", default=os.environ.get("DISPATCH_WEBHOOK_URL"), help="POST each event here (or set DISPATCH_WEBHOOK_URL)")
     p.add_argument("--no-confirm", action="store_true", help="don't make the spoken confirmation for the driver")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre")
     return p
 
 

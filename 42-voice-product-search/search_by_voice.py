@@ -151,7 +151,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -241,7 +241,7 @@ def check_voice(voice: str, where: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# The catalogue and the sample searches, checked before anything is paid for
+# The catalogue and the sample searches, checked before anything is sent
 # ---------------------------------------------------------------------------
 LANGUAGES = ("hi-IN", "en-IN", "mr-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN", "pa-IN", "ta-IN", "te-IN")
 MAX_KEYTERMS = 200  # Prisma takes up to 200
@@ -375,19 +375,19 @@ def silence(seconds: float) -> bytes:
 def make_sample(sample_path: Path, catalogue_path: Path, out: Path) -> None:
     cat = load_catalogue(catalogue_path)
     sample = load_searches(sample_path, cat)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     rng, sigma = random.Random(41), 32768 * 10 ** (sample.get("noise_db", -46) / 20)
     for q in sample["searches"]:
         shopper = sample["shoppers"][q["shopper"]]
         clip = array("h", wav_pcm(client.synthesize(q["text"], voice=shopper["voice"], model=MODEL,
                                                     language=shopper.get("language", "hi-IN"), audio_config=AUDIO)))
-        billable += len(q["text"])
+        char_count += len(q["text"])
         # A shopper taps the mic, waits a moment, speaks, and stops: quiet before and after, like a real search.
         clip = array("h", silence(0.4)) + clip + array("h", silence(0.8))
         noisy = array("h", (max(-32768, min(32767, s + int(rng.gauss(0, sigma)))) for s in clip))  # fan, TV
         write_wav(out / f"{q['id']}.wav", noisy.tobytes())
         print(f"  {q['id']}  {q['shopper']:<7} {len(noisy) / RATE:4.1f}s  {q['text']}")
-    print(f"Saved {len(sample['searches'])} searches to {out}. Billable characters: {billable}")
+    print(f"Saved {len(sample['searches'])} searches to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -519,7 +519,7 @@ async def listen(cat: dict, clips: dict[str, bytes], key: str, keyterms: bool) -
 
 
 # ---------------------------------------------------------------------------
-# search, part 2: fuzzy match across Hindi and English script (free, on your computer)
+# search, part 2: fuzzy match across Hindi and English script (on your computer)
 # ---------------------------------------------------------------------------
 CONSONANTS = {
     "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "n",
@@ -841,11 +841,11 @@ def reply_text(found: dict, products: dict) -> str:
 
 def render(texts: dict[str, str], cat: dict, out: Path, client: TimbreClient) -> tuple[dict, int]:
     """One clip per reply. A reply said before (same words, same voice) is reused from manifest.json, so it is
-    paid for once, across every run that shares this folder."""
+    made once, across every run that shares this folder."""
     manifest_path = out / "manifest.json"
     manifest = load_json(manifest_path) if manifest_path.exists() else {}
     voice, language = cat["reply_voice"], cat.get("reply_language", "hi-IN")
-    billable = 0
+    char_count = 0
     for text in dict.fromkeys(texts.values()):
         key = f"{voice}|{language}|{text}"
         name = manifest.get(key)
@@ -854,10 +854,10 @@ def render(texts: dict[str, str], cat: dict, out: Path, client: TimbreClient) ->
         name = f"reply_{len(manifest) + 1:03d}.wav"
         client.synthesize(text, voice=voice, model=MODEL, language=language, audio_config=AUDIO, output_file=out / name)
         manifest[key] = name
-        billable += len(text)
+        char_count += len(text)
         # Saved after every clip, so a run stopped half-way never pays for the same reply twice.
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {qid: out / manifest[f"{voice}|{language}|{text}"] for qid, text in texts.items()}, billable
+    return {qid: out / manifest[f"{voice}|{language}|{text}"] for qid, text in texts.items()}, char_count
 
 
 # ---------------------------------------------------------------------------
@@ -866,7 +866,7 @@ def render(texts: dict[str, str], cat: dict, out: Path, client: TimbreClient) ->
 
 def search(catalogue_path: Path, audio_dir: Path, sample_path: Path, out: Path, replies_dir: Path,
            keyterms: bool, reuse_heard: bool) -> None:
-    import websockets  # noqa: F401  (fail here, before anything is spent, if it is not installed)
+    import websockets  # noqa: F401  (fail here, before anything is sent, if it is not installed)
 
     cat = load_catalogue(catalogue_path)
     products = {p["id"]: p for p in cat["products"]}
@@ -912,7 +912,7 @@ def search(catalogue_path: Path, audio_dir: Path, sample_path: Path, out: Path, 
         ms = f"{h['answer_ms']}ms" if h.get("answer_ms") is not None else "-"
         print(f"  {qid}  {ms:>6}  {text[:30]:<30} -> {found['result']:<10} {what[:44]:<44} {mark}")
 
-    files, billable = render(texts, cat, replies_dir, client)
+    files, char_count = render(texts, cat, replies_dir, client)
 
     # What the shoppers heard, end to end: search, reply, search, reply. For demos and checking by ear.
     session = b"".join(clips[r["id"]] + silence(0.3) + read_pcm(files[r["id"]]) + silence(0.6) for r in rows)
@@ -929,7 +929,7 @@ def search(catalogue_path: Path, audio_dir: Path, sample_path: Path, out: Path, 
     right = f"{summary['right']}/{summary['checked']} searches gave the expected result. " if summary["checked"] else ""
     middle = f"Median answer time: {summary['median_answer_ms']} ms after the shopper stopped. " if times else ""
     print(f"Saved results.json, session.wav and the replies to {out}. {right}{middle}"
-          f"Billable characters: {billable}. Audio streamed to Prisma: {seconds:.1f} s")
+          f"Characters: {char_count}. Audio streamed to Prisma: {seconds:.1f} s")
 
 
 def main() -> None:

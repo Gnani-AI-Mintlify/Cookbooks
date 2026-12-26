@@ -143,7 +143,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -308,20 +308,20 @@ def main() -> None:
 
     client = TimbreClient()
     manifest = {"voice": quiz["voice"], "language": quiz["language"], "clips": {}}
-    billable = 0
+    char_count = 0
     for clip_id, text in clips.items():
         path = args.out / "clips" / f"{clip_id}.wav"
         audio = client.synthesize(
             text, voice=quiz["voice"], model=MODEL, language=quiz["language"],
             audio_config=AUDIO, output_file=path,
         )
-        billable += len(text)
+        char_count += len(text)
         manifest["clips"][clip_id] = {"file": f"clips/{path.name}", "seconds": round(seconds_of(audio), 2)}
         print(f"  {clip_id:<16} {manifest['clips'][clip_id]['seconds']:>5.1f}s")
 
     # The app picks a random variant per moment, e.g. any key starting with "correct_".
     (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Saved {len(clips)} clips and manifest.json to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(clips)} clips and manifest.json to {args.out}. Characters: {char_count}")
 
 
 if __name__ == "__main__":

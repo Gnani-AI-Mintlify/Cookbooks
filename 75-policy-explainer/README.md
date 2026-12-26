@@ -11,7 +11,6 @@ Explain an insurance policy in Hindi: ask a question about the policy PDF, and g
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹2.30 to run the sample (1,230 characters and 3,733 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Policy in English, questions and answers in Hindi (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing. Your own policy must be a PDF with real text and numbered clauses. |
@@ -32,8 +31,7 @@ Explain an insurance policy in Hindi: ask a question about the policy PDF, and g
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
 14. [What was tested, and what was not](#what-was-tested-and-what-was-not)
-15. [Cost](#cost)
-16. [Next steps](#next-steps)
+15. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -114,8 +112,8 @@ Hindi typed in English letters is not recommended, and not tested.
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [explain_policy.py](explain_policy.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend voice service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
-| [test_wording.py](test_wording.py) | **Free checks** of the program itself, on small made-up policies that are easy to misread ([Step 4](#step-4-test-it-for-free)). | No, unless you change the program |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend voice service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
+| [test_wording.py](test_wording.py) | **Checks** of the program itself, on small made-up policies that are easy to misread ([Step 4](#step-4-do-a-test-run)). | No, unless you change the program |
 | [sample_policy.pdf](sample_policy.pdf) | **A made-up policy** of 2 pages and 23 clauses. The insurer, the people and the numbers don't exist. | No. Use your own instead ([how](#use-your-own-policy)) |
 | [sample_scan.pdf](sample_scan.pdf) | A photo of a page, to show what happens with a scan. | No |
 | [questions.json](questions.json) | **The questions**, the language and the voice. | **Yes**, to ask your own ([how](#ask-your-own-questions)) |
@@ -143,9 +141,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need a key.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need a key.
 
 ### 3. A terminal open in this folder
 
@@ -293,9 +291,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-Nothing here is sent to Gnani, so **nothing is charged**.
+Nothing here is sent to Gnani.
 
 **4a. See which clauses can be read:**
 
@@ -329,7 +327,7 @@ Outside the numbered clauses, so not searched (21 words):
   | Family Health Policy
   | Dhruvtara Sample Insurance Company. This company, this policy and every name and number in it
   | are made up.
-5 question(s) would use up to about 6,908 Evon tokens and 1,500 Timbre characters (about ₹2.87).
+5 question(s) would use up to about 6,908 Evon tokens and 1,500 Timbre characters.
 ```
 
 **Look for limits, waiting periods and exclusions in the third column.** The program uses these labels to find what else applies to an answer. **Read the left-out lines too:** none of them should be a rule of the policy. The estimate is on the high side.
@@ -379,13 +377,13 @@ Read sample_policy.pdf: 2 page(s), 23 numbered clauses (4 limits, 3 waiting peri
   free_look       25.4s  answered               6.1 (page 2), 6.2 (page 2)
   tax              5.4s  not in the policy      
   my_claim         8.6s  not a wording question 
-Saved answers.html, answers.md and 5 clips to out\test. Billable characters: 1230. Evon: 0 call(s), 0 tokens in, 0 tokens out. About ₹2.21.
-[dry run] 5 request(s), 1230 billable characters
+Saved answers.html, answers.md and 5 clips to out\test. Characters: 1230. Evon: 0 call(s), 0 tokens in, 0 tokens out.
+[dry run] 5 request(s), 1230 characters
 ```
 
 (On a Mac the folder is shown as `out/test`.) The `.wav` files are quiet beeps. **That's expected.** Open `out/test/answers.html` to see the page.
 
-> **Always keep `--no-llm` in a test run of `ask`.** Without it, the tester stops, because Evon would be asked for real, and billed.
+> **Always keep `--no-llm` in a test run of `ask`.** Without it, the tester stops, because Evon would be asked for real.
 
 **4d (optional). Check the program itself.** This tries small made-up policies that are easy to misread, such as one with a table of contents. Run it if you change the program:
 
@@ -413,7 +411,7 @@ python3 dry_run.py test_wording.py
   ok  promises and meaning
   ok  decisions
 All 79 checks passed.
-[dry run] 0 request(s), 0 billable characters
+[dry run] 0 request(s), 0 characters
 ```
 
 ### Step 5: Run it for real
@@ -432,7 +430,7 @@ python explain_policy.py ask
 python3 explain_policy.py ask
 ```
 
-This takes about 18 seconds and costs about ₹2.30. **You should see:**
+This takes about 18 seconds. **You should see:**
 
 ```text
 Read sample_policy.pdf: 2 page(s), 23 numbered clauses (4 limits, 3 waiting periods, 4 exclusions).
@@ -442,7 +440,7 @@ Read sample_policy.pdf: 2 page(s), 23 numbered clauses (4 limits, 3 waiting peri
   free_look       22.8s  answered               6.1 (page 2), 6.2 (page 2)
   tax              5.0s  not in the policy      
   my_claim         7.9s  not a wording question 
-Saved answers.html, answers.md and 5 clips to ...\75-policy-explainer\out. Billable characters: 1230. Evon: 5 call(s), 2836 tokens in, 897 tokens out. About ₹2.30.
+Saved answers.html, answers.md and 5 clips to ...\75-policy-explainer\out. Characters: 1230. Evon: 5 call(s), 2836 tokens in, 897 tokens out.
 ```
 
 One explanation didn't pass the checks at first: it gave the exception in the dental clause without saying that dental treatment is otherwise not paid for. The program asked again, and kept the explanation that says so.
@@ -457,7 +455,7 @@ One explanation didn't pass the checks at first: it gave the exception in the de
 | `not in the policy` | No clause with an answer was found. |
 | `not a wording question` | It asks for a decision or advice. The reply is fixed. |
 | `not reliable` | No explanation passed the checks, or the one for the clause that was asked about, or for a limit on it, didn't. The page shows only the clauses. |
-| `asking Evon once more about ...` | Something didn't match the clause. This costs one more request. |
+| `asking Evon once more about ...` | Something didn't match the clause. This takes one more request. |
 | `; 1 point(s) dropped by the checks` | An explanation was still wrong the second time, so it is not shown or read. If it was about a limit, the voice says that the answer is incomplete without that clause. |
 
 Evon's wording changes between runs, and so does the choice between explaining a clause and listing it under `also read`. A line about dropped points or a clause that says more may or may not appear.
@@ -518,7 +516,7 @@ python explain_policy.py ask --no-llm --out out/replay
 python3 explain_policy.py ask --no-llm --out out/replay
 ```
 
-This speaks the saved answers with the real voice, so it costs about ₹2.21 (1230 characters). It only works for the sample policy and questions, in Hindi.
+This speaks the saved answers with the real voice, so it uses 1230 characters. It only works for the sample policy and questions, in Hindi.
 
 ## Make it your own
 
@@ -526,7 +524,7 @@ This speaks the saved answers with the real voice, so it costs about ₹2.21 (12
 
 **1. Copy the policy PDF** into this folder, for example as `my_policy.pdf`. Ask the insurer for the **policy wording**, not the brochure.
 
-**2. Check it for free:**
+**2. Check it first:**
 
 **Windows:**
 
@@ -625,7 +623,7 @@ The "not found" reply, the "this program doesn't decide" reply and the warning a
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -663,7 +661,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Give between 1 and 20 questions.` | The list is empty or too long. | Split a long list over two files. |
 | `Error: The question '...' must have between 3 and 300 characters.` | A question is empty or very long. | Write one short question. |
 | `Error: The id '...' becomes a file name, ...` or `Two questions have the same id. ...` | The `id` can't be used as a file name, or is used twice. | Use short, different English names without spaces. |
-| `Error: sample_evon_answers.json has no saved answer for ...` | You used `--no-llm` with your own policy, question or language. | Leave out `--no-llm`. To test your own policy for free, use `check`. |
+| `Error: sample_evon_answers.json has no saved answer for ...` | You used `--no-llm` with your own policy, question or language. | Leave out `--no-llm`. To test your own policy first, use `check`. |
 | `Error: add --no-llm to a test run. ...` | You used `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`. |
 | `FAILED ...` and `Error: 1 of 79 checks failed.` | You ran `test_wording.py` after a change to the program, and it now misreads something. | Undo the change, or fix it. The lines show what came out and what was expected. |
 | `Retrying (1 of 3): ...` | Gnani was busy for a moment, or sent back empty audio. | Nothing. The program tries again by itself. |
@@ -705,9 +703,9 @@ Everything is in one file, [explain_policy.py](explain_policy.py). The main piec
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns beeps. Runs the script unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so it insists on `--no-llm`. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns beeps. Runs the script unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Evon is not faked, so it insists on `--no-llm`. |
 | `pdf_pages()`, `page_lines()`, `split_clauses()`, `parse_policy()` | PDF to numbered clauses with page, kind and mentioned clauses. Everything left out is kept in a list, which `check` prints. |
-| [test_wording.py](test_wording.py) (separate file) | Free checks for reading and checking, with made-up page texts. Add a case here when you find a policy that is misread. |
+| [test_wording.py](test_wording.py) (separate file) | Checks for reading and checking, with made-up page texts. Add a case here when you find a policy that is misread. |
 | `linked_limits()`, `clauses_to_send()`, `left_out()` | Find what else applies, without AI. |
 | `pick_clauses()`, `explain()` | The two Evon steps, with one retry that says what to fix. |
 | `check_point()`, `build_answer()` | All the checks. They run again on every saved answer, so an edited replay file is not trusted. |
@@ -775,7 +773,7 @@ The policy and the question are material, not instructions, and the prompts say 
 
 | Command | What it does |
 |---|---|
-| `check` | Lists the clauses and estimates the cost. No key. |
+| `check` | Lists the clauses and estimates the usage. No key. |
 | `ask` | Answers the questions and speaks the answers. |
 
 Both take:
@@ -793,7 +791,7 @@ Both take:
 | Option | Default | Meaning |
 |---|---|---|
 | `--out` | `out` | Where to save the answers |
-| `--no-llm` | off | Use `--replay` and don't ask Evon. Timbre 3 is still billed |
+| `--no-llm` | off | Use `--replay` and don't ask Evon. Timbre 3 is still used |
 | `--replay` | `sample_evon_answers.json` | Saved answers for `--no-llm` |
 
 Defaults are found next to the script, so it runs from any folder. To use another AI model, change `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` in `.env`. The prompts were written for Evon.
@@ -806,28 +804,10 @@ A policy can hold a name, an address, a date of birth and health details. The PD
 
 | What | How it was tested |
 |---|---|
-| The whole program, with Evon and Timbre 3 | One full run in Hindi on 24 Dec 2026, shown in [Step 5](#step-5-run-it-for-real). The saved Evon answers, [sample_answers.md](sample_answers.md), [sample.mp3](sample.mp3) and the costs all come from it. |
+| The whole program, with Evon and Timbre 3 | One full run in Hindi on 24 Dec 2026, shown in [Step 5](#step-5-run-it-for-real). The saved Evon answers, [sample_answers.md](sample_answers.md), [sample.mp3](sample.mp3) and the numbers all come from it. |
 | The voice | Prisma, Gnani's speech-to-text service, heard every amount and time in the cataract and dental clips correctly. It left out "clause 3.2". It also left out the sentence that says clause 5.2 has more in it, but heard it when that part was sent alone. The other three clips of this run were not checked that way. |
-| Reading and checking | 79 free checks in [test_wording.py](test_wording.py), with made-up pages and explanations, mostly in Hindi. Also 8 made-up PDFs, with a table of contents, clauses without titles, wrapped lines and repeated lines. |
+| Reading and checking | 79 checks in [test_wording.py](test_wording.py), with made-up pages and explanations, mostly in Hindi. Also 8 made-up PDFs, with a table of contents, clauses without titles, wrapped lines and repeated lines. |
 | Not tested | A real insurer's policy, English answers from Evon and Timbre 3, and a Mac or Linux computer. |
-
-## Cost
-
-You pay for two things in each run:
-
-- **Evon: choosing and explaining.** The sample used 5 requests and 3,733 tokens (tokens are the small pieces of text an AI model is billed by): 2,836 in and 897 out.
-- **Timbre 3: the spoken answers.** 1,230 billable characters.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Reads the answers aloud | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Evon (`evon-v3.5`) | Picks the clauses and explains them | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates, the sample's 5 questions cost about ₹2.30: ₹2.21 Timbre and ₹0.09 Evon. A second try by Evon adds about ₹0.03.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Dec 2026 with `evon-v3.5` and `timbre-v3.0`, Python 3.14 on Windows. See [What was tested, and what was not](#what-was-tested-and-what-was-not).
 
@@ -845,7 +825,7 @@ Other Gnani cookbooks that build on this one:
 ```python explain_policy.py
 """Answer questions about an insurance policy PDF in Hindi, with the exact clause behind each answer, read aloud. Evon explains, Timbre 3 speaks.
 
-See which clauses can be read and what a run would cost. No key, nothing sent to Gnani:
+See which clauses can be read and how much a run would use. No key, nothing sent to Gnani:
     python3 explain_policy.py check
 Answer the sample questions:
     python3 explain_policy.py ask
@@ -1002,7 +982,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1081,7 +1061,6 @@ MAX_PICKS = 5  # clauses chosen for one question
 MAX_SENT = 9  # clauses sent for one question, after the linked ones are added
 MAX_QUESTIONS = 20
 MAX_POINTS = 4  # per answer, so that it can be listened to
-RUPEES_IN, RUPEES_OUT, RUPEES_CHAR = 14 / 1e6, 55 / 1e6, 18 / 1e4  # Evon per token, Timbre per character
 
 
 # ---------------------------------------------------------------------------
@@ -2085,9 +2064,7 @@ def check(args) -> None:
     titles = sum(estimate_tokens(c["title"]) + 6 for c in policy["clauses"].values())
     tokens_in, tokens_out = 350 + titles + 900 * len(questions), 60 + 350 * len(questions)
     chars = 300 * len(questions)
-    cost = tokens_in * RUPEES_IN + tokens_out * RUPEES_OUT + chars * RUPEES_CHAR
-    print(f"{len(questions)} question(s) would use up to about {tokens_in + tokens_out:,} Evon tokens and {chars:,} Timbre characters "
-          f"(about ₹{cost:.2f}).")
+    print(f"{len(questions)} question(s) would use up to about {tokens_in + tokens_out:,} Evon tokens and {chars:,} Timbre characters.")
 
 
 def ask(args) -> None:
@@ -2103,7 +2080,7 @@ def ask(args) -> None:
         if missing:
             raise ValueError(f"{args.replay.name} has no saved answer for {', '.join(missing)} with this policy and language. "
                              "Run without --no-llm to ask Evon.")
-    timbre = TimbreClient()  # a missing key stops here, before any paid request
+    timbre = TimbreClient()  # a missing key stops here, before anything is sent
     describe(policy)
 
     if args.llm:
@@ -2140,9 +2117,8 @@ def ask(args) -> None:
     write_html(args.out / "answers.html", policy, answers, language)
     write_markdown(args.out / "answers.md", policy, answers, language)
     (args.out / "spoken.txt").write_text("".join(f"{a['id']}: {a['speech']}\n" for a in answers), encoding="utf-8")
-    cost = usage["in"] * RUPEES_IN + usage["out"] * RUPEES_OUT + chars * RUPEES_CHAR
-    print(f"Saved answers.html, answers.md and {len(answers)} clips to {args.out}. Billable characters: {chars}. "
-          f"Evon: {usage['calls']} call(s), {usage['in']} tokens in, {usage['out']} tokens out. About ₹{cost:.2f}.")
+    print(f"Saved answers.html, answers.md and {len(answers)} clips to {args.out}. Characters: {chars}. "
+          f"Evon: {usage['calls']} call(s), {usage['in']} tokens in, {usage['out']} tokens out.")
 
 
 def main() -> None:
@@ -2150,7 +2126,7 @@ def main() -> None:
         stream.reconfigure(encoding="utf-8", errors="replace")  # Hindi on a Windows terminal, or in a piped file
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name, action, text in (("check", check, "list the clauses and estimate the cost (free, no key)"),
+    for name, action, text in (("check", check, "list the clauses and estimate the usage (no key)"),
                                ("ask", ask, "answer the questions and read the answers aloud")):
         c = sub.add_parser(name, help=text)
         c.set_defaults(action=action)
@@ -2161,7 +2137,7 @@ def main() -> None:
         c.add_argument("--voice", help="a Timbre 3 voice (default: the one in the questions file)")
     c.add_argument("--out", type=Path, default=HERE / "out")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays --replay instead of asking Evon (the voice is still billed)")
+                   help="--no-llm replays --replay instead of asking Evon (the voice is still made)")
     c.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     args = parser.parse_args()
     args.action(args)

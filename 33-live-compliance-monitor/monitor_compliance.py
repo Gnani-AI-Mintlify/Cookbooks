@@ -155,7 +155,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -266,18 +266,18 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
         if line["speaker"] not in speakers:
             raise ValueError(f"Line speaker {line['speaker']!r} is not in 'speakers'.")
     for key, who in speakers.items():
-        check_voice(who["voice"], f"speaker {key}")  # before the first paid request, not halfway through
+        check_voice(who["voice"], f"speaker {key}")  # before the first request, not halfway through
 
     client = TimbreClient()
     language = call["language"]  # Timbre and Prisma both get this one language code
     rate = PHONE["sample_rate"]
     tracks = {name: array("h") for name in speakers}
-    position, billable = int(0.5 * rate), 0
+    position, char_count = int(0.5 * rate), 0
     for line in call["lines"]:
         who = speakers[line["speaker"]]
         audio = client.synthesize(line["text"], voice=who["voice"], model=MODEL, language=language,
                                   audio_config=PHONE)
-        billable += len(line["text"])
+        char_count += len(line["text"])
         with wave.open(io.BytesIO(audio)) as w:
             if w.getframerate() != rate or w.getsampwidth() != 2:
                 raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -305,7 +305,7 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
         w.writeframes(stereo.tobytes())
     labels = [who["label"] for who in speakers.values()]
     print(f"Saved {out} ({end / rate:.1f} s, {rate // 1000} kHz stereo: left {labels[0]}, right {labels[1]}). "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -477,7 +477,7 @@ def prepare_alert_audio(doc: dict, folder: Path) -> tuple[int, int, int]:
     folder.mkdir(parents=True, exist_ok=True)
     manifest_path = folder / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    client, rendered, reused, billable = None, 0, 0, 0
+    client, rendered, reused, char_count = None, 0, 0, 0
     for r in doc["rules"]:
         want = {"text": r["alert"], "voice": doc["alert_voice"], "language": doc.get("alert_language", "hi-IN"),
                 "dry_run": bool(os.getenv("TIMBRE_DRY_RUN"))}  # a pretend beep is never reused on a real run
@@ -492,11 +492,11 @@ def prepare_alert_audio(doc: dict, folder: Path) -> tuple[int, int, int]:
             if w.getnframes() == 0:
                 raise ValueError(f"The spoken alert for {r['id']!r} came back empty. Run it again.")
         manifest[r["id"]] = want
-        billable += len(r["alert"])
+        char_count += len(r["alert"])
         rendered += 1
-        # Saved after every clip, so a run stopped halfway doesn't pay for the same clips again.
+        # Saved after every clip, so a run stopped halfway doesn't make the same clips again.
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    return rendered, reused, billable
+    return rendered, reused, char_count
 
 
 # ---------------------------------------------------------------------------
@@ -743,7 +743,7 @@ RESULT_WORDS = {"kept": "Kept", "late": "Said late", "missed": "Missed", "waitin
 
 
 def keep_earlier(out: Path, names: list[str]) -> None:
-    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    """Results already in this folder may be worth keeping, and you may have edited them. Move them to a folder of their own."""
     old = [out / n for n in names if (out / n).exists()]
     if not old:
         return
@@ -808,7 +808,7 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
             silence_ms: int, spoken: bool, browser: bool, port: int) -> None:
     import websockets  # noqa: F401  (fail here, before anything starts, if it is not installed)
 
-    # Everything is checked before the first paid request.
+    # Everything is checked before the first request.
     context = load_json(context_path) if context_path else {}
     doc = load_rules(rules_path)
     if not labels:
@@ -818,11 +818,11 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
     labels = list(sides)
     mon = Monitor(doc["rules"], agent=labels[0])  # the first channel (left) is the agent
 
-    alert_dir, billable = None, 0
+    alert_dir, char_count = None, 0
     if spoken:
         alert_dir = out / "alert_audio"
-        rendered, reused, billable = prepare_alert_audio(doc, alert_dir)
-        print(f"Spoken alerts: {rendered} made, {reused} reused ({doc['alert_voice']}). Billable characters: {billable}")
+        rendered, reused, char_count = prepare_alert_audio(doc, alert_dir)
+        print(f"Spoken alerts: {rendered} made, {reused} reused ({doc['alert_voice']}). Characters: {char_count}")
 
     server = None
     if browser:
@@ -836,7 +836,7 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
     mon.set_status("Call in progress")
     try:
         seconds = asyncio.run(monitor_call(sides, rate, headers, mon, silence_ms))
-    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep what was already paid for
+    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep what was already made
         if mon.captions or mon.alerts:
             report, _, captions = write_outputs(mon, out, audio, cut_short=True)
             print(f"The call was cut short. Saved the {len(mon.captions)} captions and {len(mon.alerts)} alert(s) so far to "
@@ -851,7 +851,7 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
     summary = ", ".join(f"{n} {RESULT_WORDS[s].lower()}" for s, n in counts.items())
     print(f"Saved {report}, {alerts.name} and {captions.name}: {len(mon.captions)} captions, {len(mon.alerts)} alert(s). "
           f"Rules: {summary}. Audio streamed to Prisma: {' + '.join(f'{s:.1f}' for s in seconds)} = {sum(seconds):.1f} s. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
     if server is not None and not os.getenv("TIMBRE_DRY_RUN"):
         print("The supervisor page stays open until you press Ctrl+C.")
         try:

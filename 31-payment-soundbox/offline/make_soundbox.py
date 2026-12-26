@@ -1,8 +1,8 @@
 """Offline payment soundbox: render phrase clips and common sentences once, then announce any UPI amount with no internet.
 
-Render everything once (Timbre 3, about 7,700 billable characters, about 9 minutes):
+Render everything once (Timbre 3, about 7,700 characters, about 9 minutes):
     python3 make_soundbox.py prerender --shop shop.json --out out/soundbox
-Announce payments from those clips, with no network and no cost:
+Announce payments from those clips, with no network:
     python3 make_soundbox.py announce --payments payments.json --out out/soundbox
     python3 make_soundbox.py announce --amount 1250.50
 """
@@ -147,7 +147,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -498,7 +498,7 @@ def prerender(args) -> None:
             manifest["clips"][clip_id] = old["clips"][clip_id]  # unchanged: keep it, pay nothing
 
     client = TimbreClient()
-    billable, repeats, last = 0, 0, 0.0
+    char_count, repeats, last = 0, 0, 0.0
     for clip_id in todo:
         text, path = texts[clip_id], clips_dir / f"{clip_id}.wav"
         for attempt in (1, 2):  # a clip said twice is made once more before falling back to a cut
@@ -507,7 +507,7 @@ def prerender(args) -> None:
                 time.sleep(wait)
             last = time.monotonic()
             synthesize_patiently(client, text, shop, path)
-            billable += len(text)
+            char_count += len(text)
             samples, repeated = trim(read_wav(path))
             if not repeated:
                 break
@@ -527,7 +527,7 @@ def prerender(args) -> None:
     mb = sum((clips_dir / f"{c}.wav").stat().st_size for c in manifest["clips"]) / 1024 / 1024
     print(f"Saved {len(manifest['clips'])} clips ({mb:.1f} MB) and manifest.json to {args.out}. "
           f"Made {len(todo)}, kept {len(texts) - len(todo)} unchanged, made {repeats} again. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -574,16 +574,16 @@ def announce(args) -> None:
         print(f"  {p['id']:<6} {rupees_label(p['paise']):>15}  {how:<8}  {len(audio) / RATE:>4.1f}s  "
               f"{sentence(p['paise'], shop)}")
     print(f"Saved {len(payments)} announcement(s) to {out_dir}: {counts['whole']} whole, {counts['stitched']} stitched. "
-          "No requests sent, nothing billed.")
+          "No requests sent.")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    r = sub.add_parser("prerender", help="render every clip once with Timbre 3 (paid)")
+    r = sub.add_parser("prerender", help="render every clip once with Timbre 3")
     r.add_argument("--shop", type=Path, default=HERE / "shop.json")
     r.add_argument("--out", type=Path, default=HERE / "out/soundbox")
-    a = sub.add_parser("announce", help="build announcements from the clips (offline, free)")
+    a = sub.add_parser("announce", help="build announcements from the clips (offline)")
     a.add_argument("--shop", type=Path, default=HERE / "shop.json")
     a.add_argument("--payments", type=Path, default=HERE / "payments.json")
     a.add_argument("--amount", type=float, help="announce one amount instead of the payments file")

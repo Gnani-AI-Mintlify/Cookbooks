@@ -9,7 +9,6 @@ Sort customer chats and emails in Hindi, Hinglish, Tamil and other Indian langua
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹0.11 to run the 40 sample tickets (4,669 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, Hinglish (Hindi typed in English letters), Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati and English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. For your own tickets: Excel, Google Sheets or any text editor |
@@ -28,7 +27,7 @@ Sort customer chats and emails in Hindi, Hinglish, Tamil and other Indian langua
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
+13. [Limits](#limits)
 14. [Next steps](#next-steps)
 
 ## What this does, in plain words
@@ -81,11 +80,11 @@ You don't choose a language. Tickets in different languages can sit in the same 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [route_tickets.py](route_tickets.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program with the internet switched off, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program with the internet switched off, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [tickets.csv](tickets.csv) | **The tickets:** 40 made-up messages, with the right queue and priority for each. | **Yes**, to use your own ([how](#write-your-own-tickets)) |
 | [queues.json](queues.json) | **Your teams and priorities:** 6 queues and 3 priorities for the sample shop. | **Yes**, to use your own ([how](#change-the-queues-and-priorities)) |
 | [tickets_fresh.csv](tickets_fresh.csv) | **16 more labelled tickets** that were not used to write the descriptions, for [Step 7](#step-7-optional-try-tickets-the-wording-was-not-tuned-on). | No |
-| [sample_evon_answers.json](sample_evon_answers.json) | How Evon sorted the 40 sample tickets and the 16 fresh ones on real runs, saved so you can replay it for free. | No |
+| [sample_evon_answers.json](sample_evon_answers.json) | How Evon sorted the 40 sample tickets and the 16 fresh ones on real runs, saved so you can replay it. | No |
 | [sample_report.md](sample_report.md) | The accuracy report for the 40 sample tickets, so you know what to expect. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -107,9 +106,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -257,9 +256,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program with the internet switched off. Instead of asking Evon, it uses the answers saved in [sample_evon_answers.json](sample_evon_answers.json). **Nothing is sent and nothing is charged.** You don't need a key for this step.
+This runs the whole program with the internet switched off. Instead of asking Evon, it uses the answers saved in [sample_evon_answers.json](sample_evon_answers.json). **Nothing is sent to Gnani.** You don't need a key for this step.
 
 **Windows:**
 
@@ -292,7 +291,7 @@ python3 dry_run.py route_tickets.py --no-llm --out out/test_tickets
   ...
 Queue right: 39 of 40 (98%). Priority right: 38 of 40 (95%). 'urgent' missed: 0 of 11.
 Saved routed.json, routed.csv, report.md and accuracy.json to out\test_tickets. Evon: 0 call(s), 0 input + 0 output tokens.
-[dry run] Internet switched off, nothing sent, nothing charged.
+[dry run] Internet switched off, nothing sent.
 ```
 
 (On a Mac the folder is shown as `out/test_tickets`.) `0 call(s)` means Evon was not asked. The answers are real ones from an earlier run, so the score is the real score of that run.
@@ -315,7 +314,7 @@ python route_tickets.py
 python3 route_tickets.py
 ```
 
-This takes about 10 seconds and costs about ₹0.11. **You should see:**
+This takes about 10 seconds. **You should see:**
 
 ```text
 40 tickets, 6 queues. Asking Evon about 40 in 5 request(s).
@@ -359,7 +358,7 @@ Open the `out` folder inside this folder. You'll find:
 | `routed.csv` | Every ticket with its queue, priority and reason, most urgent first. | Double-click to open it in Excel or Numbers. |
 | `routed.json` | The same, for other software. | Any text editor. |
 | `accuracy.json` | The scores, for other software. | Any text editor. |
-| `evon_answers.json` | Evon's answers. The program reads this so it doesn't pay twice for the same ticket. | You don't need to open it. |
+| `evon_answers.json` | Evon's answers. The program reads this so it doesn't ask twice about the same ticket. | You don't need to open it. |
 
 One ticket in `routed.json` looks like this:
 
@@ -389,7 +388,7 @@ And the top of `report.md`, formatted, looks like this:
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
-> **Running it again is free.** Tickets already answered in the `out` folder are not sent again unless you change the ticket or [queues.json](queues.json). To ask Evon again anyway, add `--fresh`.
+> **Running it again is quick.** Tickets already answered in the `out` folder are not sent again unless you change the ticket or [queues.json](queues.json). To ask Evon again anyway, add `--fresh`.
 
 ### Step 7 (optional): Try tickets the wording was not tuned on
 
@@ -400,7 +399,7 @@ Evon only knows what your descriptions say, so clearer wording gives better sort
 | Plain | "money was taken wrongly, ..." |
 | Improved, in [queues.json](queues.json) | "money was debited twice, debited without an order, or charged by mistake (for example "paise kat gaye par order nahi hua"), even if the customer is calm; ..." |
 
-**A score on tickets you tuned with is flattering.** That example is almost the same as ticket T14. For a fairer number, [tickets_fresh.csv](tickets_fresh.csv) holds 16 other tickets, half of them Hinglish, that were written and labelled before Evon saw them. Replay their answers for free:
+**A score on tickets you tuned with is flattering.** That example is almost the same as ticket T14. For a fairer number, [tickets_fresh.csv](tickets_fresh.csv) holds 16 other tickets, half of them Hinglish, that were written and labelled before Evon saw them. Replay their answers:
 
 **Windows:**
 
@@ -414,7 +413,7 @@ python dry_run.py route_tickets.py --no-llm --tickets tickets_fresh.csv --out ou
 python3 dry_run.py route_tickets.py --no-llm --tickets tickets_fresh.csv --out out/test_fresh
 ```
 
-**You should see** 16 ticket lines, then `Queue right: 15 of 16 (94%). Priority right: 15 of 16 (94%). 'urgent' missed: 1 of 6.` To ask Evon for real, which costs about ₹0.04:
+**You should see** 16 ticket lines, then `Queue right: 15 of 16 (94%). Priority right: 15 of 16 (94%). 'urgent' missed: 1 of 6.` To ask Evon for real:
 
 **Windows:**
 
@@ -468,7 +467,7 @@ id,channel,language,text,queue,priority
 
 > **Tip: typing in Hindi script without a Hindi keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the Hindi keyboard built into Windows, Mac or your phone. You type `paise kat gaye` in English letters and it turns into `पैसे कट गए` as you go. Paste the result into your file.
 
-#### Check your tickets for free
+#### Check your tickets first
 
 **Windows:**
 
@@ -555,7 +554,7 @@ Start by showing Evon's choice to your agents as a **suggestion** they can chang
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -570,11 +569,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Error: Evon returned 400. ...` (or another number) | Evon refused the request. The rest of the line says why. | Fix what the message names. If it mentions `reasoning_effort` or `response_format` and you use another AI model, that model doesn't support the setting. |
 | `Retrying (1 of 3): Evon is busy (...). Trying again in 5s.` | Evon was busy or slow to answer. | Nothing. The program tries again by itself. |
-| `Error: Evon is busy (...) on all 4 tries. ...` | Evon stayed busy, or your internet is off. | Check your connection, wait a minute and run the same command. Finished tickets are not paid for again. |
+| `Error: Evon is busy (...) on all 4 tries. ...` | Evon stayed busy, or your internet is off. | Check your connection, wait a minute and run the same command. Finished tickets are not sent again. |
 | `Error: Evon's daily token limit is used up. ...` | Free and Pay-as-you-go keys have a limit of 100,000 tokens a day. | Run the same command after midnight, Indian time. It carries on where it stopped. |
 | `Error: Evon's answer could not be used (...). Run it again, or use a smaller --batch.` | Evon's answer failed the checks twice, for the reason in brackets. | Run it again. If it repeats, add `--batch 4`. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
-| `Error: add --no-llm to a free test. ...` | You ran `dry_run.py` without `--no-llm`. | Add `--no-llm`, as in [Step 4](#step-4-test-it-for-free). |
+| `Error: add --no-llm to a test run. ...` | You ran `dry_run.py` without `--no-llm`. | Add `--no-llm`, as in [Step 4](#step-4-do-a-test-run). |
 | `Error: sample_evon_answers.json has no saved answer for ...` | You used `--no-llm` with new or changed tickets, or a changed queues file. Everything else passed. | For a real run, leave out `--no-llm`. |
 | `Error: File not found: ...` | The file name is misspelled, or the file is in another folder. | Check the name. Windows can hide the ending, so `my_tickets.csv` may really be `my_tickets.csv.csv`. |
 | `Error: my_tickets.csv is not saved as UTF-8. ...` | Excel saved a plain "CSV". | Save it again as **CSV UTF-8**. See [Write your own tickets](#write-your-own-tickets). |
@@ -653,13 +652,13 @@ In JSON mode, Evon can fill the space between fields with blank lines that never
 
 ### Batch size
 
-The instructions are roughly 500 tokens and are sent with every request. At 8 tickets per request they are shared, so 40 tickets take 5 requests and about 117 tokens a ticket, output included. A bigger batch is cheaper, but one bad answer means repeating more tickets. Accuracy can change with batch size, so compare reports before changing it: `--batch 1 --out out/one_by_one`.
+The instructions are roughly 500 tokens and are sent with every request. At 8 tickets per request they are shared, so 40 tickets take 5 requests and about 117 tokens a ticket, output included. A bigger batch sends fewer requests, but one bad answer means repeating more tickets. Accuracy can change with batch size, so compare reports before changing it: `--batch 1 --out out/one_by_one`.
 
 ### Busy, or out of tokens for the day?
 
 Both come back as a 429. The daily limit has the code `daily_token_quota_exceeded`, or the same in capitals when the gateway sends it. The `openai` library leaves the code out of the error's text, so `ask_evon()` reads it from `err.body`. It stops at once for the daily limit and retries for the rest.
 
-### Never pay twice
+### Never ask twice
 
 Each answer is saved with a hash of the prompt and the ticket text, after every request. A second run, or a run after a crash, sends only tickets whose hash or model changed. `--fresh` ignores the saved answers. `--no-llm` reads the same format from `--replay`, so `out/evon_answers.json` from your own run can be replayed too.
 
@@ -676,7 +675,7 @@ Customers write the text. The prompt tells Evon not to follow instructions in it
 | `--out` | `out` | Where results are saved |
 | `--batch` | `8` | Tickets per Evon request, 1 to 20 |
 | `--fresh` | off | Ask Evon again, even for tickets already answered in `--out` |
-| `--no-llm` | off | Replay saved answers instead of asking Evon (free) |
+| `--no-llm` | off | Replay saved answers instead of asking Evon |
 | `--replay` | `sample_evon_answers.json` | The saved answers for `--no-llm` |
 
 The input defaults are found next to the script, so it runs from any folder.
@@ -685,19 +684,9 @@ The input defaults are found next to the script, so it runs from any folder.
 
 Tickets are personal data. Before a ticket is sent, the program replaces email addresses and long numbers (phone, card, long order numbers) with `[email]` and `[number]`, and UPI IDs, PANs, and an OTP, PIN or CVV written right after its name with `[upi id]`, `[pan]` and `[code]`. **Names and postal addresses are still sent**, so tell your customers how you handle their messages. If you edit `report.md` or `routed.csv` and run again, your version is kept under a dated name. The files in `out/` hold the full original text: keep them on your own systems and delete them when you're done. All the sample tickets are made up.
 
-## Cost
+## Limits
 
-You pay for one thing: Evon's **tokens**, the small pieces of text an AI model is billed by. The 40 sample tickets used 5 requests, 3,621 input tokens and 1,048 output tokens.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Evon (`evon-v3.5`) | Sorting the tickets | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates the sample is about ₹0.11: ₹0.05 input and ₹0.06 output. That is about ₹2.70 per 1,000 short tickets. Long emails cost more.
-
-**The daily limit matters more than the price.** Free and Pay-as-you-go keys get 100,000 Evon tokens a day, which is about 850 short tickets. See [LLM limits](https://docs.gnani.ai/api/LLM/limits).
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
+Free and Pay-as-you-go keys get 100,000 Evon tokens a day, which is about 850 short tickets. See [LLM limits](https://docs.gnani.ai/api/LLM/limits).
 
 > **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. The tickets are made up and were labelled by the author of this cookbook. Try your own tickets in each language you rely on.
 
@@ -1129,7 +1118,7 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=8, help="tickets per Evon request, 1 to 20 (default 8)")
     parser.add_argument("--fresh", action="store_true", help="ask Evon again, even for tickets already answered in --out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm uses the answers saved in --replay instead of asking Evon (free)")
+                        help="--no-llm uses the answers saved in --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -1171,7 +1160,7 @@ def main() -> None:
             answers[ticket_id] = {**answer, "model": model}
         for t in batch:
             answers[t["id"]]["key"] = t["key"]
-        write_json(saved_path, answers)  # after every request, so a stopped run doesn't pay twice
+        write_json(saved_path, answers)  # after every request, so a stopped run doesn't repeat work
     write_json(saved_path, {t["id"]: answers[t["id"]] for t in tickets})
 
     for t in tickets:

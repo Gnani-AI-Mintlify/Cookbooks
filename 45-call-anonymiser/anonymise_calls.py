@@ -151,7 +151,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1112,7 +1112,7 @@ def anonymise_call(settings: dict, call: dict, args, client: TimbreClient, total
                 continue
             check_tags(spoken)
             clip = synthesize(client, spoken, call["voices"][role], settings["language"], rate)
-            totals["billable"] += len(spoken)
+            totals["char_count"] += len(spoken)
             gap = 0.15 if previous_end is None else min(1.2, max(0.15, (s - previous_end) / rate))
             previous_end = e
             start = max(len(t) for t in tracks.values()) + int(gap * rate)
@@ -1159,7 +1159,7 @@ def anonymise_call(settings: dict, call: dict, args, client: TimbreClient, total
 def anonymise(args) -> None:
     settings = load_settings(args.calls, args.audio)
     client = TimbreClient()
-    totals = {"billable": 0, "prisma_original": 0.0, "prisma_check": 0.0}
+    totals = {"char_count": 0, "prisma_original": 0.0, "prisma_check": 0.0}
     rows = [anonymise_call(settings, call, args, client, totals) for call in settings["calls"]]
     args.out.mkdir(parents=True, exist_ok=True)
     with open(args.out / "report.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel opens it
@@ -1169,7 +1169,7 @@ def anonymise(args) -> None:
     held = sum(r["shareable"] == "no" for r in rows)
     print(f"Saved report.csv and {len(rows)} anonymised call(s) to {args.out} ({len(rows) - held} shareable, "
           f"{held} held back). Details replaced: {sum(r['details_replaced'] for r in rows)}. "
-          f"Billable characters: {totals['billable']}. Audio sent to Prisma: "
+          f"Characters: {totals['char_count']}. Audio sent to Prisma: "
           f"{totals['prisma_original'] + totals['prisma_check']:.1f} s ({totals['prisma_original']:.1f} s of calls, "
           f"{totals['prisma_check']:.1f} s for the leak check)")
 
@@ -1194,13 +1194,13 @@ def make_sample(args) -> None:
             check_voice(voice, f"{call['id']} {role}")
         if len(call["voices"]) != 2:
             raise ValueError(f"{call['id']}: 'voices' needs exactly two people, like agent and customer.")
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         roles = list(call["voices"])
         tracks = {role: array("h") for role in roles}
         for turn in call["turns"]:
             clip = synthesize(client, turn["text"], call["voices"][turn["speaker"]], call["language"], SAMPLE_RATE)
-            billable += len(turn["text"])
+            char_count += len(turn["text"])
             for role, track in tracks.items():
                 track.extend(array("h", bytes(int(0.6 * SAMPLE_RATE) * 2)))
                 track.extend(clip if role == turn["speaker"] else array("h", bytes(2 * len(clip))))
@@ -1209,7 +1209,7 @@ def make_sample(args) -> None:
         stereo[0::2], stereo[1::2] = tracks[roles[0]], tracks[roles[1]]
         write_wav(args.out / f"{call['id']}.wav", stereo, SAMPLE_RATE, channels=2)
     print(f"Saved {len(calls)} stereo call(s) to {args.out} (left: {roles[0]}, right: {roles[1]}). "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 def main() -> None:

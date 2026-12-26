@@ -120,7 +120,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--glossary", default="", help='terms to keep or translate a set way, e.g. "Gnani=Gnani, EMI=EMI"')
     p.add_argument("--original-volume", type=float, default=0.12, help="how loud the original stays underneath, 0 to 1 (default 0.12)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre")
     return p
 
 

@@ -1,4 +1,4 @@
-"""Test capture_address.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test capture_address.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py capture_address.py call --no-llm --out out/test
     python dry_run.py selftest
@@ -16,7 +16,7 @@ sample_evon_turns.json are replayed instead. The word checks, the PIN code check
 read-back and the yes or no are the real ones.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def fake_post(url, headers=None, json=None, timeout=None, data=None, files=None,
 
 
 # ---------------------------------------------------------------------------
-# selftest: free, no network, no key
+# selftest: no network, no key
 # ---------------------------------------------------------------------------
 NAMES = ["मीरा शर्मा", "मीरा", "Meera Sharma", "Meera"]
 
@@ -320,7 +320,7 @@ def whole_run(c, out: Path) -> list[tuple[str, bool]]:
     calls = json.loads((out / "calls.json").read_text(encoding="utf-8"))
     return [("a dropped connection stops one call, not the others", "1 call(s) not finished: D101" in error and saved == 3),
             ("the stopped call works when it is made again", not fixed and len(calls) == 4 and calls[-1]["result"] == "confirmed"),
-            ("nothing is paid for twice", len(paid) == len(set(paid))),
+            ("nothing is sent again", len(paid) == len(set(paid))),
             ("a spoken OTP is in no file and not on the screen", "4821" not in everything and "4821" not in json.dumps(LOG, ensure_ascii=False)),
             (f"'don't call me' is saved even if the goodbye can't be spoken: {blocked} {[x['result'] for x in first]}", sorted(b["why"] for b in blocked.values()) == ["asked not to be called", "wrong number"]),
             ("a blocked number is not phoned on a rerun", again == 0),
@@ -440,7 +440,7 @@ def selftest(work: Path) -> int:
             error = str(err)
         saved.append((f"{name} is named in the error: {error}", name in error))
     saved += whole_run(c, work / "calls")
-    check("saving, and nothing paid for twice", saved)
+    check("saving, and nothing sent twice", saved)
 
     # 5. Files and keys, run as a separate program with an old Windows text encoding
     files = work / "files"
@@ -533,7 +533,7 @@ def main() -> None:
         out.mkdir(exist_ok=True)
         (out / "dry_run_requests.json").write_text(json.dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8")
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

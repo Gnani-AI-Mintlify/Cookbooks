@@ -4,7 +4,7 @@ Make the two sample dictations (Timbre 3 voices, not real people):
     python3 write_doctor_note.py make-sample
 Write the draft notes:
     python3 write_doctor_note.py note
-Check them against the sample script, and test the safety rules on planted mistakes (both free):
+Check them against the sample script, and test the safety rules on planted mistakes:
     python3 write_doctor_note.py compare
     python3 write_doctor_note.py check-rules
 
@@ -155,7 +155,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1067,7 +1067,7 @@ def make_sample(args) -> None:
         client.synthesize(text, voice=d["voice"], language=script["language"], audio_config=REC_AUDIO, output_file=path)
         chars += len(text)
         print(f"  {d['id']:<22} {seconds_of(path):>5.1f}s  {d['voice']}")
-    print(f"Saved {len(script['dictations'])} dictation(s) to {args.out}. Billable characters: {chars}")
+    print(f"Saved {len(script['dictations'])} dictation(s) to {args.out}. Characters: {chars}")
 
 
 def write_notes(args) -> None:
@@ -1079,7 +1079,7 @@ def write_notes(args) -> None:
         saved = json.loads(args.replay.read_text(encoding="utf-8"))
         if lacking := [f.stem for f in files if f.stem not in saved]:
             raise ValueError(f"{args.replay.name} has no saved answers for {', '.join(lacking)}. Leave out --no-llm to ask Evon.")
-    key = TimbreClient().api_key  # checked before the first paid request
+    key = TimbreClient().api_key  # checked before the first request
     args.out.mkdir(parents=True, exist_ok=True)
     turns_file = args.out / "evon_turns.json"
     turns = read_turns(turns_file)
@@ -1135,7 +1135,7 @@ def read_turns(path: Path) -> dict:
 
 
 def compare(args) -> None:
-    """Mark the sample notes against the script that was spoken. Free: it only reads files."""
+    """Mark the sample notes against the script that was spoken. It only reads files."""
     names = load_medicines(args.medicines)
     for d in load_script(args.script)["dictations"]:
         path = args.notes / f"{d['id']}_note.json"
@@ -1182,7 +1182,7 @@ def compare(args) -> None:
 
 
 def check_rules(args) -> None:
-    """Run the safety rules on planted mistakes. Free: nothing is sent."""
+    """Run the safety rules on planted mistakes. Nothing is sent."""
     names, missed = load_medicines(args.medicines), 0
     cases = json.loads(args.mistakes.read_text(encoding="utf-8"))["cases"]
     for case in cases:
@@ -1217,10 +1217,10 @@ def main() -> None:
     n.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
                    help="--no-llm replays --replay instead of asking Evon (Prisma still listens)")
     n.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
-    c = sub.add_parser("compare", help="compare the sample notes with the script that was spoken (free)")
+    c = sub.add_parser("compare", help="compare the sample notes with the script that was spoken")
     c.add_argument("--script", type=Path, default=HERE / "sample_dictations.json")
     c.add_argument("--notes", type=Path, default=HERE / "out")
-    r = sub.add_parser("check-rules", help="test the safety rules on planted mistakes (free)")
+    r = sub.add_parser("check-rules", help="test the safety rules on planted mistakes")
     r.add_argument("--mistakes", type=Path, default=HERE / "planted_mistakes.json")
     for p in (n, c, r):
         p.add_argument("--medicines", type=Path, default=HERE / "medicines.json")

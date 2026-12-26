@@ -1,17 +1,17 @@
-"""Test localise_and_voice.py for free, against a pretend Timbre service. No credits, no network.
+"""Test localise_and_voice.py against a pretend Timbre service. No network.
 
     python dry_run.py localise_and_voice.py --translations sample_translations.json --languages hi-IN --out out/test_game_audio
 
 The pretend service only stands in for Timbre 3 (the voices). It does not pretend to be
 Evon (the AI that translates), so always pass --translations with a file of ready-made
-translations, such as sample_translations.json, during a free test.
+translations, such as sample_translations.json, during a test run.
 
 This cookbook asks for OGG audio, so the pretend service sends back a few placeholder
 bytes instead of a voice. The files it saves won't play. That is enough to check the
 lines, the tags, the voices each character gets, and the report.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -92,7 +92,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r["body"].get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

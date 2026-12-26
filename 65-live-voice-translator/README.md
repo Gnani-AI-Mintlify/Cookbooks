@@ -9,7 +9,6 @@ A real-time voice translator for Hindi and other Indian languages: you speak Tam
 | | |
 |---|---|
 | **Time needed** | About 25 minutes the first time |
-| **Cost** | About ₹0.80 to run the sample (43.6 seconds of audio, 285 characters and 1,466 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Advanced. No coding, but it uses live connections, a web page and, if you want it, voice cloning. |
 | **Language of the sample** | Tamil in, Hindi out. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. Later: a web browser, a microphone, and headphones if you have them. |
@@ -28,8 +27,7 @@ A real-time voice translator for Hindi and other Indian languages: you speak Tam
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Consent, safety and privacy](#consent-safety-and-privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -89,10 +87,10 @@ You choose the two languages in [translator.json](translator.json). The words co
 | [translator.html](translator.html) | **The web page** with the microphone button. You open it at `http://127.0.0.1:8765` in [Step 8](#step-8-speak-into-it-yourself). | No |
 | [translator.json](translator.json) | **The settings:** languages, voice and names. | **Yes**, for your own conversation ([how](#change-the-languages-voice-and-names)) |
 | [consent.json](consent.json) | **The consent record** for the sample's cloned voice. | Only to clone your own voice ([how](#use-your-own-voice)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | `sample_speaker/` | **Karthik's recordings:** [speech.wav](sample_speaker/speech.wav) (his five sentences) and [consent.wav](sample_speaker/consent.wav) (he allows the copy of his voice). Karthik is the Timbre 3 voice Prakash, not a real person. | No |
 | [sample_speaker.json](sample_speaker.json) | The words Karthik says, used to make those recordings. | No, unless you want a different sample ([how](#change-the-sample-speaker)) |
-| [sample_translations.json](sample_translations.json) | Evon's translations from a real run, saved so you can replay them for free. | No |
+| [sample_translations.json](sample_translations.json) | Evon's translations from a real run, saved so you can replay them. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -114,9 +112,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -268,9 +266,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It tells you how many characters and seconds a real run would bill. It takes about 50 seconds, because the recording is played at the speed it was spoken.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It tells you how many characters and seconds a real run would use. It takes about 50 seconds, because the recording is played at the speed it was spoken.
 
 **Windows:**
 
@@ -296,15 +294,15 @@ speech.wav: 42.6 s of Tamil, streamed at real speed. The listener hears Hindi in
      heard 0.7s after the speaker stopped: words 0.6 + translation 0.0 + first sound 0.0 + queue 0.1
   ...
 5 of 5 sentences spoken. Delay: median 0.7 s, longest 0.7 s.
-Saved conversation.wav, translation.wav, sentences.md and translations.json to out\test. Billable characters: 285. Prisma audio: 43.6 s. Evon: 0 call(s), 0 tokens
-[dry run] 6 request(s), 285 billable characters, 43.6 s of audio streamed to Prisma
+Saved conversation.wav, translation.wav, sentences.md and translations.json to out\test. Characters: 285. Prisma audio: 43.6 s. Evon: 0 call(s), 0 tokens
+[dry run] 6 request(s), 285 characters, 43.6 s of audio streamed to Prisma
 ```
 
 (On a Mac the folder is shown as `out/test`.)
 
 The recordings it saves have beeps instead of Hindi speech. The pretend Prisma can't understand words, so it writes the same Hindi placeholder sentence for everything (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"). The delays are much shorter than real ones, because nothing travels over the internet. **That's expected.**
 
-> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon, and Evon is billed.
+> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon.
 
 ### Step 5: Run it for real
 
@@ -322,7 +320,7 @@ python translate_live.py translate
 python3 translate_live.py translate
 ```
 
-This takes about 50 seconds and costs about ₹0.80. **You should see** each sentence appear shortly after it is spoken:
+This takes about 50 seconds. **You should see** each sentence appear shortly after it is spoken:
 
 ```text
 speech.wav: 42.6 s of Tamil, streamed at real speed. The listener hears Hindi in the stock voice Shubham.
@@ -334,7 +332,7 @@ speech.wav: 42.6 s of Tamil, streamed at real speed. The listener hears Hindi in
      heard 1.5s after the speaker stopped: words 1.0 + translation 0.3 + first sound 0.1 + queue 0.1
   ...
 5 of 5 sentences spoken. Delay: median 1.8 s, longest 2.0 s.
-Saved conversation.wav, translation.wav, sentences.md and translations.json to ...\out. Billable characters: 285. Prisma audio: 43.6 s. Evon: 5 call(s), 1466 tokens
+Saved conversation.wav, translation.wav, sentences.md and translations.json to ...\out. Characters: 285. Prisma audio: 43.6 s. Evon: 5 call(s), 1466 tokens
 ```
 
 **How to read the timing line:**
@@ -400,7 +398,7 @@ python3 translate_live.py clone
   consent    heard in consent.wav (15.5 s): என் பெயர் கார்த்திக். இந்த மொழிபெயர்ப்பு கருவி என் குரலை நகலெடுத்து நா...
   voice      saved to ...\out\my_voice.json. Keep this file private: anyone who has it can speak in this voice.
   test clip  ...\out\my_voice_test.wav, voice match 0.81 of 1 (sounds like the recording)
-Cloned. Billable characters: 53. Prisma audio: 15.5 s
+Cloned. Characters: 53. Prisma audio: 15.5 s
 ```
 
 Play `my_voice_test.wav` in the `out` folder. **Voice match** compares the test clip with the recording: near 1 is the same voice, and below 0.70 the program tells you to record again.
@@ -431,7 +429,7 @@ speech.wav: 42.6 s of Tamil, streamed at real speed. The listener hears Hindi in
      heard 2.4s after the speaker stopped: words 1.1 + translation 0.0 + first sound 1.3 + queue 0.1
   ...
 5 of 5 sentences spoken. Delay: median 2.8 s, longest 3.6 s.
-Saved conversation.wav, translation.wav, sentences.md and translations.json to out\cloned. Billable characters: 285. Prisma audio: 43.6 s. Evon: 0 call(s), 0 tokens
+Saved conversation.wav, translation.wav, sentences.md and translations.json to out\cloned. Characters: 285. Prisma audio: 43.6 s. Evon: 0 call(s), 0 tokens
 ```
 
 **The cloned voice is slower to start.** On this run its first sound took 1.3 to 2.5 seconds, against 0.1 to 0.3 for the stock voice. So the Hindi came 2.8 seconds after the speaker stopped, even with no translation to wait for. With Evon it takes about half a second more. For a quick back-and-forth, use the stock voice.
@@ -460,18 +458,18 @@ Open http://127.0.0.1:8765 in your browser. The voice is the stock voice Shubham
 
 1. Open [http://127.0.0.1:8765](http://127.0.0.1:8765) in your browser.
 2. Press **Play the sample** first. You hear only the Hindi, a couple of seconds behind each Tamil sentence that appears on the page.
-3. Press **Use my microphone** and allow the microphone when the browser asks. **From here on, you pay for every second until you press Stop.**
+3. Press **Use my microphone** and allow the microphone when the browser asks. **From here on, it keeps listening until you press Stop.**
 4. Say one sentence in Tamil, then pause. The Hindi plays from your speakers, and both languages appear on the page.
 5. Tick **I'm wearing headphones** only if you are. Without headphones, the microphone is switched off while the Hindi plays. Otherwise the translator would hear its own voice.
 6. Press **Stop** when you finish. In the terminal, press **Ctrl + C** to close the program.
 
 To use a cloned voice here, add `--my-voice out/my_voice.json` to the command. A microphone session stops by itself after 14 minutes; press the button again to go on. Your microphone's sound is not saved.
 
-> **To try the page for free,** put `dry_run.py` in front and add `--no-llm`: `python dry_run.py translate_live.py serve --no-llm` (on a Mac, `python3`). You hear beeps.
+> **To try the page first,** put `dry_run.py` in front and add `--no-llm`: `python dry_run.py translate_live.py serve --no-llm` (on a Mac, `python3`). You hear beeps.
 
 ### Step 9 (optional): Run it without Evon
 
-`--no-llm` replays the translations saved in [sample_translations.json](sample_translations.json), in order. It works only with the sample recording, and costs about ₹0.75: Prisma and the voice.
+`--no-llm` replays the translations saved in [sample_translations.json](sample_translations.json), in order. It works only with the sample recording: Prisma and the voice.
 
 **Windows:**
 
@@ -487,7 +485,7 @@ python3 translate_live.py translate --no-llm
 
 ### Step 10 (optional): Make the sample recordings again
 
-You only need this if you change [sample_speaker.json](sample_speaker.json). It costs about ₹1.05 (584 characters). It goes to a new folder, because the program won't replace the sample that comes with this cookbook unless you add `--force`.
+You only need this if you change [sample_speaker.json](sample_speaker.json). It uses 584 characters. It goes to a new folder, because the program won't replace the sample that comes with this cookbook unless you add `--force`.
 
 **Windows:**
 
@@ -553,7 +551,7 @@ The left side is exactly what's in [translator.json](translator.json). The right
 
 **A missing comma is the most common mistake.** Every line needs one except the last line inside each `{ }`.
 
-#### Check your settings for free
+#### Check your settings first
 
 Save your file as `my_translator.json`, then:
 
@@ -676,7 +674,7 @@ Edit the sentences in [sample_speaker.json](sample_speaker.json), then run [Step
 | `lines` | The sentences. Numbers are written as words, the way people say them. |
 | `consent` | The permission statement, saved as `consent.wav`. |
 
-You can put these 13 audio tags in the lines, for example `<excited>` before a sentence. They aren't used in the sample, and are **not tested** here. Any other tag stops the program before anything is charged.
+You can put these 13 audio tags in the lines, for example `<excited>` before a sentence. They aren't used in the sample, and are **not tested** here. Any other tag stops the program before anything is sent.
 
 `<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`
 
@@ -695,7 +693,7 @@ Any AI service with an "OpenAI-compatible" connection works without changing cod
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -739,7 +737,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: out/my_voice.json does not exist. Run the clone command first ...` | There is no cloned voice yet. | Run [Step 7a](#step-7-hear-it-in-the-speakers-own-voice), or leave out `--my-voice`. |
 | `Error: Voice Clone Embeddings returned ...` | Gnani refused the recording or your key. | Read the rest of the line. Try a cleaner recording. |
 | `Error: Unknown audio tag(s) [...]` | A tag in [sample_speaker.json](sample_speaker.json) is misspelled. | Use only the [13 tags](#change-the-sample-speaker). |
-| `Error: sample_speaker is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/my_speaker` ([Step 10](#step-10-optional-make-the-sample-recordings-again)). |
+| `Error: sample_speaker is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. | Add `--out out/my_speaker` ([Step 10](#step-10-optional-make-the-sample-recordings-again)). |
 | `Error: Timbre sent no sound on all 4 tries ...`, `Error: Timbre said: ...` or `Error: The Timbre connection dropped in the middle of a sentence: ...` | A problem at Gnani's end or with your connection. | Wait a minute and run it again. |
 | `Retrying (1 of 3): ...` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `Error: [Errno 10048] ...` or `Address already in use` | Another program, or an earlier run, is using port 8765. | Press **Ctrl + C** in the other terminal, or add `--port 8766` and open that address. |
@@ -781,8 +779,8 @@ Everything is in one file, [translate_live.py](translate_live.py), plus the page
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. Here only `make-sample` uses it. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and both WebSocket connections for fakes. Runs `translate_live.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable characters and streamed seconds. Evon is not faked, so use `--no-llm`. |
-| `load_settings()`, `check_voice()`, `check_tags()`, `read_mono()` | Everything checked before the first paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and both WebSocket connections for fakes. Runs `translate_live.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the characters and streamed seconds. Evon is not faked, so use `--no-llm`. |
+| `load_settings()`, `check_voice()`, `check_tags()`, `read_mono()` | Everything checked before the first request. |
 | `check_consent()`, `clone()`, `load_my_voice()` | Consent, the embedding, the test clip, and the consent check on every later run. |
 | `Interpreter`, `parts_of()`, `join_parts()`, `translation_problem()` | The Evon call, the numbered parts, one retry with the reason, and the checks. |
 | `Speaker`, `speakable()` | One Timbre WebSocket for every sentence, with a stock voice or an embedding. |
@@ -836,7 +834,7 @@ else:
 
 ### The page
 
-The browser sends 16-bit PCM at its own sample rate (`context.sampleRate`, usually 48,000), which Prisma accepts directly. The API key stays in the Python program. The server listens on `127.0.0.1` only and refuses a WebSocket from any other page, so another website can't spend your credits. Without headphones the page sends silence while the translation plays, which keeps the stream at real speed and keeps the translation out of the microphone.
+The browser sends 16-bit PCM at its own sample rate (`context.sampleRate`, usually 48,000), which Prisma accepts directly. The API key stays in the Python program. The server listens on `127.0.0.1` only and refuses a WebSocket from any other page, so another website can't use your Gnani account. Without headphones the page sends silence while the translation plays, which keeps the stream at real speed and keeps the translation out of the microphone.
 
 ### Commands and options
 
@@ -878,27 +876,6 @@ Defaults are found next to the script, so it runs from any folder.
 - **Don't rely on it where a mistake could hurt someone:** medical, legal, police or safety matters need a human interpreter. For prices, times and addresses, look at the page, or repeat them back.
 - **What is kept:** your microphone's sound is not saved. The sentences and the translated speech are saved in `out/`, so delete them when you're done. The audio and text are sent to Gnani to be processed, so tell the people you're talking to.
 - The sample voices are Timbre 3 voices, not real people.
-
-## Cost
-
-You pay for three things in each conversation:
-
-- **Prisma: the time the translator is listening,** pauses included. The sample sent 43.6 seconds.
-- **Evon: each sentence.** 5 requests and 1,466 tokens (tokens are the small pieces of text an AI model is billed by), about 290 a sentence. On the Free and Pay-as-you-go plans a key gets 100,000 tokens a day, or roughly 340 sentences.
-- **The voice: the translated text.** 285 billable characters.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0`, realtime) | Writes down what you say | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | Translates | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`) | Speaks in a stock voice | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Voice cloning (`vachana-vc-v1`) | Speaks in your voice | ₹18 per 10,000 characters. The price of making the clone itself is not published yet, so ask Gnani. |
-
-At these rates the sample is about ₹0.80: ₹0.51 for the voice, ₹0.24 for Prisma and under ₹0.09 for Evon. The cloned run in Step 7b costs about ₹0.75, because it doesn't use Evon. Cloning adds about ₹0.18 for listening to the statement and speaking the test clip, plus the clone itself. A 10-minute conversation at the sample's pace is about ₹11.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything. Without `--no-llm`, a test run calls Evon for real, and Evon is billed.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) and [docs.gnani.ai](https://docs.gnani.ai) as of 22 Dec 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 22 Dec 2026 with `prisma-v3.0` (realtime), `evon-v3.5`, `timbre-v3.0` and `vachana-vc-v1`, Python 3.14. Tested with Timbre 3 voices played at real speed, not with a real person. The page was tested live in both directions with those recordings in place of a microphone, not with a real microphone.
 
@@ -1079,7 +1056,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1240,7 +1217,7 @@ def make_sample(sample_path: Path, out: Path) -> None:
         check_tags(text)
 
     client, rate = TimbreClient(), MIC["sample_rate"]
-    track, billable = array("h", bytes(rate)), 0  # half a second before Karthik starts
+    track, char_count = array("h", bytes(rate)), 0  # half a second before Karthik starts
     for text in lines:
         audio = client.synthesize(text, voice=voice, language=language, audio_config=MIC)
         with wave.open(io.BytesIO(audio)) as w:
@@ -1248,14 +1225,14 @@ def make_sample(sample_path: Path, out: Path) -> None:
         print(f"  {len(track) / rate:5.1f}s  {len(clip) / rate:4.1f}s  {text}")
         track.extend(clip)
         track.extend(array("h", bytes(2 * int(sample["gap_s"] * rate))))  # he waits for the translation
-        billable += len(text)
+        char_count += len(text)
     write_wav(out / "speech.wav", track.tobytes(), rate)
     client.synthesize(consent, voice=voice, language=language, audio_config=REFERENCE, output_file=out / "consent.wav")
-    billable += len(consent)
+    char_count += len(consent)
     with wave.open(str(out / "consent.wav")) as w:
         length = w.getnframes() / w.getframerate()
     print(f"  consent statement  {length:.1f}s")
-    print(f"Saved speech.wav ({len(track) / rate:.1f} s) and consent.wav to {out}. Billable characters: {billable}")
+    print(f"Saved speech.wav ({len(track) / rate:.1f} s) and consent.wav to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1365,7 +1342,7 @@ def clone(consent_path: Path, out: Path) -> None:
     language = consent["allowed_languages"][0]
     text = TEST_LINES.get(language)
     if not text:
-        print(f"Cloned. Billable characters: 0. Prisma audio: {length:.1f} s")
+        print(f"Cloned. Characters: 0. Prisma audio: {length:.1f} s")
         return
     speaker = Speaker(key, language, None, embedding)
     pcm = b"".join(speaker.say(text))
@@ -1376,7 +1353,7 @@ def clone(consent_path: Path, out: Path) -> None:
     score = voice_match(embedding, embed(key, test.name, test.read_bytes()))
     verdict = "sounds like the recording" if score >= VOICE_MATCH_MIN else "does not sound close: record again somewhere quieter"
     print(f"  test clip  {test}, voice match {score:.2f} of 1 ({verdict})")
-    print(f"Cloned. Billable characters: {len(text)}. Prisma audio: {length:.1f} s")
+    print(f"Cloned. Characters: {len(text)}. Prisma audio: {length:.1f} s")
 
 
 def load_my_voice(path: Path, language: str) -> dict:
@@ -1580,7 +1557,7 @@ class Speaker:
     """Speaks in a stock Timbre 3 voice, or in a cloned voice when an embedding is given."""
 
     def __init__(self, key: str, language: str, voice: str | None, embedding: dict | None):
-        self.key, self.ws, self.stack, self.billable = key, None, ExitStack(), 0
+        self.key, self.ws, self.stack, self.char_count = key, None, ExitStack(), 0
         self.body = ({"model": CLONE_MODEL, "speaker_embedding": embedding} if embedding else
                      {"model": MODEL, "voice": voice, "language": language})
 
@@ -1603,7 +1580,7 @@ class Speaker:
         """Yield 16-bit PCM as it arrives."""
         from websockets.exceptions import WebSocketException
 
-        self.billable += len(text)
+        self.char_count += len(text)
         for attempt in range(1, TRIES + 1):
             got, odd = False, b""
             try:
@@ -1828,7 +1805,7 @@ def summary(live: LiveTranslator) -> str:
 
 
 def usage(live: LiveTranslator) -> str:
-    return (f"Billable characters: {live.speaker.billable}. Prisma audio: {live.streamed_s:.1f} s. "
+    return (f"Characters: {live.speaker.char_count}. Prisma audio: {live.streamed_s:.1f} s. "
             f"Evon: {live.interpreter.calls} call(s), {live.interpreter.tokens} tokens")
 
 
@@ -1914,7 +1891,7 @@ def serve(args) -> None:
         return web.FileResponse(HERE / "translator.html")
 
     async def websocket(request):
-        # Any web page can try to open a connection to this computer. Only our own page may spend your credits.
+        # Any web page can try to open a connection to this computer. Only our own page may use your account.
         if request.headers.get("Origin") not in (f"http://127.0.0.1:{args.port}", f"http://localhost:{args.port}"):
             raise web.HTTPForbidden(text="Open the page from this program.")
         socket = web.WebSocketResponse(max_msg_size=2**20)
@@ -2008,7 +1985,7 @@ def main() -> None:
         p.add_argument("--my-voice", type=Path, help="speak in the cloned voice in this file, made by clone")
         p.add_argument("--silence-ms", type=int, default=600, help="how long a pause ends a sentence (default 600)")
         p.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                       help="--no-llm replays --replay instead of asking Evon (free)")
+                       help="--no-llm replays --replay instead of asking Evon")
         p.add_argument("--replay", type=Path, default=HERE / "sample_translations.json")
         p.add_argument("--out", type=Path, default=HERE / "out")
     s.add_argument("--port", type=int, default=8765)

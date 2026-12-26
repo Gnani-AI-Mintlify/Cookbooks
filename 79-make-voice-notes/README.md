@@ -9,7 +9,6 @@ A Make.com scenario you can import. Email a voice note to it, and the words, a s
 | | |
 |---|---|
 | **Time needed** | Plan about 45 minutes to set it up in Make. This is an estimate, not a timed run. |
-| **Cost** | About ₹0.32 of Gnani credit for the five sample notes, and 55 of the 1,000 credits Make's free plan gives each month |
 | **Difficulty** | Beginner. You click, choose and paste; there is nothing to program. |
 | **Language of the sample** | Hindi, Marathi, English, and Hindi mixed with English. The summaries are in English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A Make account (the free plan is enough), a Google account and a Slack workspace |
@@ -31,8 +30,7 @@ A Make.com scenario you can import. Email a voice note to it, and the words, a s
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the scenario works](#for-developers-how-the-scenario-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -44,7 +42,7 @@ Kaveri Catering, a made-up tiffin and catering business in Pune, gets orders and
 
 | Step | What happens | Which service does it |
 |---|---|---|
-| 1 | The email arrives, and each attached note is looked up in the sheet, so the same note is not paid for twice | Make and Google Sheets |
+| 1 | The email arrives, and each attached note is looked up in the sheet, so the same note is not sent again | Make and Google Sheets |
 | 2 | The spoken words are written down, in the language that was spoken | **Prisma**, Gnani's speech-to-text service |
 | 3 | Phone numbers and codes are hidden | Make |
 | 4 | The words are cut down to a short summary and the next thing to do | **Evon**, Gnani's AI writing model |
@@ -88,13 +86,13 @@ The summaries are in English so that one person can read them all. You can [chan
 | [sample_notes](sample_notes/) | **Five sample notes** in formats phones send. The speakers are Timbre 3 voices, not real people. | No |
 | [sample_result.csv](sample_result.csv) | The rows from those notes. You also use it to [make the sheet](#step-1-make-the-google-sheet). | No |
 | [run_scenario.py](run_scenario.py) | Carries out the scenario on your computer, [without Make](#try-it-on-your-computer-without-make). Optional. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the scenario against a pretend Gnani. Optional. | No |
-| [sample_notes.json](sample_notes.json), [test_phrases.json](test_phrases.json) | The words of the sample notes, and the test phrases. Used by the free tester. | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the scenario against a pretend Gnani. Optional. | No |
+| [sample_notes.json](sample_notes.json), [test_phrases.json](test_phrases.json) | The words of the sample notes, and the test phrases. Used by the tester. | No |
 | [.env.example](.env.example), [requirements.txt](requirements.txt) | The key template and add-on for `run_scenario.py` only. | No |
 
 ## Before you start (one time only)
 
-1. **A Gnani API key, with LLM access.** This is a password that lets the scenario use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. It needs **LLM access**, so it can use Evon.
+1. **A Gnani API key, with LLM access.** This is a password that lets the scenario use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. It needs **LLM access**, so it can use Evon.
 2. **A Make account.** Sign up at [make.com](https://www.make.com). The free plan is enough to try this.
 3. **A Google account**, for the sheet.
 4. **A Slack workspace** where you may add apps. Some workplaces ask an admin to approve them. No Slack? [Leave it out](#leave-out-slack).
@@ -205,7 +203,7 @@ These are the points that could not be confirmed without a Make account. Do them
 |---|---|---|---|
 | 1 | After Step 8, open the bubble on **Voice notes by email** | There is a list called `attachments`, whose items hold a file name (`fileName`) and `data` | In **One note at a time**, choose the list of attachments from the panel. In the boxes after it, replace `3.fileName` or `3.data` with the names you see. |
 | 2 | In the same bubble, look for the sender | The address is under `from`, as `address` | In the filter before **One note at a time**, and in **About this note** > `sent_by`, choose the sender's address from the panel. |
-| 3 | Open the bubble on **About this note** | `note_id` is 64 letters and digits, and `bytes` is a number above 0 | Tell us in an issue. Until then, repeats may be paid for again. |
+| 3 | Open the bubble on **About this note** | `note_id` is 64 letters and digits, and `bytes` is a number above 0 | Tell us in an issue. Until then, repeats may be sent again. |
 | 4 | Open the bubble on **Prisma writes it down** | `Status code` is 200, and `Data` holds a `transcript` | 401 means the key or its name is wrong. 422 means a field was lost: compare them with [the table below](#calling-gnani-from-the-http-module). |
 | 5 | Read `transcript` in the new row | The phone number is replaced by `[number hidden]` | A formula was cut short. Import the file again. |
 | 6 | Look at the row | All nine columns are filled in the right order | [Put the values back](#if-the-nine-values-are-empty). |
@@ -249,7 +247,7 @@ An email with no attachment does nothing, and nobody is told.
 | `No summary` | Prisma worked, Evon didn't. The transcript is saved. | Send the note again. Only the summary is redone. |
 | `Not written down` | Prisma refused the file or could not be reached. The `summary` column says why. | Do what it says, then send the note again. |
 
-Sending a note again updates its row. It does not add a second one, and saved words are used again rather than paid for again. A repeat means exactly the same audio file. The same message recorded or converted again counts as a new note.
+Sending a note again updates its row. It does not add a second one, and saved words are used again rather than asked for again. A repeat means exactly the same audio file. The same message recorded or converted again counts as a new note.
 
 ### What it hides
 
@@ -292,7 +290,7 @@ Evon can mix up a correction. In a live test, "25 plates on Monday, no wait, mak
 - **Evon can leave something out or misread a longer note.** If a number in the summary was not said in the note, the summary starts with `Check the numbers in the transcript.` That catches a wrong number, not a wrong day or a wrong name. It also appears for a correct number that Prisma wrote as a word.
 - **Read `transcript` before you act** on `next_step`, and play the note when money, dates or a changed order matter.
 
-In the free test, 204 phrases check these rules. 69 of them were kept aside until the rules they test were written, and 67 of those 69 came out right the first time. The two misses, a Telugu greeting and "The OTP for you is, 5512", are fixed now. The later rules also broke one older phrase for a while ("Not today, thank you"). The same author wrote the phrases and the rules, so real notes will do less well.
+In the test run, 204 phrases check these rules. 69 of them were kept aside until the rules they test were written, and 67 of those 69 came out right the first time. The two misses, a Telugu greeting and "The OTP for you is, 5512", are fixed now. The later rules also broke one older phrase for a while ("Not today, thank you"). The same author wrote the phrases and the rules, so real notes will do less well.
 
 ### Change the settings
 
@@ -304,12 +302,12 @@ Right-click the box **Tell the team** and delete it. The rest works without it, 
 
 ### Who can send notes
 
-**The address has no password. Anyone who learns it can send files, and each one spends your Gnani credit and your Make credits.** So:
+**The address has no password. Anyone who learns it can send files, and each one uses your Gnani account and your Make credits.** So:
 
 - **Fill in `allowed_senders`.** Emails from anyone else stop at the first filter. A stranger can fake a sender's address, so this keeps out accidents and spam, not a determined person.
 - **Keep the address out of websites, signatures and group chats.** To let customers send notes, have them write to your normal email, and forward the ones you want.
 - **If it leaks,** open the first box, create a new mailhook, and choose it instead. The old address then stops feeding the scenario.
-- **Keep an eye on your Gnani credit** at [app.gnani.ai](https://app.gnani.ai).
+- **Keep an eye on your Gnani usage** at [app.gnani.ai](https://app.gnani.ai).
 
 ### Other ways for a note to arrive
 
@@ -355,9 +353,9 @@ Open a **terminal** (a window where you type commands) in this folder:
 
 Copy one box at a time, only the one for your computer. Boxes headed "You should see" are not commands.
 
-### Test it for free
+### Test it first
 
-This runs the scenario against a pretend Gnani on your computer. It needs no key, and nothing is charged.
+This runs the scenario against a pretend Gnani on your computer. It needs no key, and nothing is sent to Gnani.
 
 **Windows:**
 
@@ -388,12 +386,12 @@ A changed order, an order to the program and a money claim: marked for the reade
 Formula cells, Slack signs, mixed attachments, blocked senders, Slack or the sheet down: handled.
 In Make, the 5 sample notes in one email use 55 credits.
 All of it again, with empty text counted as something: the same requests, messages and rows.
-[dry run] 194 request(s) went to the pretend Gnani on this computer. Nothing was charged.
+[dry run] 194 request(s) went to the pretend Gnani on this computer.
 ```
 
 ### Run it with real Prisma and Evon
 
-**This uses a little of your Gnani credit** (about ₹0.32). A CSV file stands in for Google Sheets, and the Slack messages are printed.
+A CSV file stands in for Google Sheets, and the Slack messages are printed.
 
 1. Install the one add-on:
 
@@ -451,7 +449,7 @@ All of it again, with empty text counted as something: the same requests, messag
 Prisma was asked 5 time(s) and Evon 4 time(s) (1,418 tokens). In Make this email would use 55 credits.
 ```
 
-The rows are in `out/voice_notes.csv`. If you run it again, nothing is sent and nothing is charged. For your own notes, put file or folder names after the command, such as `python run_scenario.py my_note.ogg --sender Asha`.
+The rows are in `out/voice_notes.csv`. If you run it again, nothing is sent to Gnani. For your own notes, put file or folder names after the command, such as `python run_scenario.py my_note.ogg --sender Asha`.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -478,7 +476,7 @@ The rows are in `out/voice_notes.csv`. If you run it again, nothing is sent and 
 | `Not written down`: `Prisma did not accept this request` | Prisma refused it for a reason this scenario doesn't know. | Sending it again won't help. Open the run under **History** and click the bubble on **Prisma writes it down**. |
 | `Not written down`: `Prisma took too long`, `had a problem of its own` or `could not be reached` | The service or the connection was down. | Send the note again. |
 | `No summary` | Evon didn't answer. The `summary` column says why: often the key has no LLM access. | Fix that, then send the note again. Only the summary is redone. |
-| Make emails you that the scenario was **switched off** | A box failed that has no safety net: most often Google Sheets lost its connection, or the sheet or tab was renamed. Make switches off a scenario like this at the first such error. | Open **History**, read the error, reconnect, and switch the scenario on. Then send that email again: finished notes are skipped. A note that reached Slack but not the sheet is charged a second time. |
+| Make emails you that the scenario was **switched off** | A box failed that has no safety net: most often Google Sheets lost its connection, or the sheet or tab was renamed. Make switches off a scenario like this at the first such error. | Open **History**, read the error, reconnect, and switch the scenario on. Then send that email again: finished notes are skipped. A note that reached Slack but not the sheet is sent a second time. |
 | An error that names `formatDate` or a time zone | `time_zone` is mistyped, such as `India`. | Write it like `Asia/Kolkata`. |
 | An apostrophe at the start of a cell, such as `'+91` or `'=5` | A cell that starts with `=`, `+`, `-` or `@` could run as a formula. The scenario adds the `'` so that it stays plain text. | Nothing. |
 | `Check the numbers in the transcript.` | A number in the summary wasn't found in the words. | Play the note. |
@@ -550,7 +548,7 @@ flowchart LR
 
 **Why variables and not one line of boxes.** Router routes can't be joined again in Make. Its help page on [converging routes](https://help.make.com/converger) suggests variables: each route sets them and a later route reads them. Routes run in order, and one note finishes all of them before the next note starts. **About this note** sets every variable again for each note, so nothing leaks from one note to the next.
 
-**Process data in order** is on in the scenario settings. Two emails with the same note then can't be looked up at the same moment and paid for twice. It also keeps to one Gnani request at a time.
+**Process data in order** is on in the scenario settings. Two emails with the same note then can't be looked up at the same moment and sent twice. It also keeps to one Gnani request at a time.
 
 ### Calling Gnani from the HTTP module
 
@@ -606,21 +604,6 @@ Voice notes carry names, addresses and complaints. Before you use this with real
 - **Know what goes where.** The email and its audio go to Make. The audio goes to Prisma, and the words, with numbers hidden as far as possible, go to Evon, Slack and Google Sheets. The full audio still holds every number.
 - **Make keeps a copy.** The history of each run holds the audio and the full words, before hiding, for 7 days on the free plan. Once everything works, turn on **Keep data confidential** in the scenario settings. Make then doesn't store them, but you can't look inside a failed run either.
 - **Limit who can open** the sheet and the Slack channel, and delete rows you no longer need.
-
-## Cost
-
-You pay Gnani once per note, even if Evon fails and you send the note again. The exception is a note that Google Sheets refused.
-
-- **Prisma** is billed by the length of the audio: 52 seconds for the five sample notes, ₹0.29.
-- **Evon** is billed by tokens (small pieces of words): 1,132 in and 286 out in 4 requests, ₹0.03.
-- **Make** is free up to 1,000 credits a month. See [what fits](#makes-free-plan-what-fits).
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0`, REST) | Writes down each note | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | The summary and next step | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates the sample costs about ₹0.32, and 100 notes of 15 seconds cost about ₹9. Gnani's rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, exclude GST and can change, so check there before you plan a budget.
 
 > **Last tested:** 25 Dec 2026 with `prisma-v3.0` and `evon-v3.5`, through `run_scenario.py` on Python 3.14, Windows 11. **Make, Google Sheets, Slack and Mac were not tested.** Make's limits, prices and screens were read from its website on the same day.
 
@@ -1002,7 +985,7 @@ class Sheet:
             self.rows = [(line + [""] * 9)[:9] for line in lines[1:]]
         if path:
             path.parent.mkdir(parents=True, exist_ok=True)
-            self.save()  # a file that is open in Excel is found out here, before anything is charged
+            self.save()  # a file that is open in Excel is found out here, before anything is sent
 
     def save(self) -> None:
         if self.path:

@@ -9,7 +9,6 @@ Turn the voice notes from a WhatsApp group into a written archive you can search
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹0.63 to run the sample (six voice notes, 70.3 seconds of audio) |
 | **Difficulty** | Intermediate. The sample is easy to run. Your own chats mean exporting them from your phone and editing a small settings file. |
 | **Language of the sample** | Five languages: Hindi, Tamil, Kannada, Marathi and Bengali, each in its own script, with English words mixed in. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the sample. For your own group: a WhatsApp chat exported **with its voice notes** ([how](#index-your-own-whatsapp-chat)). |
@@ -29,8 +28,7 @@ Turn the voice notes from a WhatsApp group into a written archive you can search
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -58,7 +56,7 @@ Then you **search with one word**, like `GST`, `payment`, `स्टॉक` or a
 |---|---|
 | **archive.db** | The database. It is a **SQLite** file: one ordinary file that holds a searchable table, with no server to set up. |
 | **archive.md** | A plain text list of every note by day, with who sent it, its language, its words and a link to the audio. |
-| **The `search` command** | Type a word, get every matching note with the sender, time and the words around your search word. Searching is free. |
+| **The `search` command** | Type a word, get every matching note with the sender, time and the words around your search word. |
 
 ## Which languages does this work with?
 
@@ -92,7 +90,7 @@ Then you **search with one word**, like `GST`, `payment`, `स्टॉक` or a
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [voice_note_archive.py](voice_note_archive.py) | **The program itself.** You run this. It has two commands: `index` (add notes) and `search` (find notes). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [archive.json](archive.json) | **The settings for Prisma:** the group's name, languages, what the notes are about, and the names it should spell right. | Yes, for your own group ([how](#describe-your-group)) |
 | `sample_export/` | **The sample WhatsApp export:** `_chat.txt` and six `.opus` voice notes. A made-up week in the field team of a goods distributor, in five languages. No real person's voice is in it. | No |
 | [make_sample_export.py](make_sample_export.py) | A helper that made the sample export, using Gnani's text-to-speech voices. You don't need it for your own chats. | No |
@@ -118,7 +116,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 For the summaries and for searching across scripts, your key also needs **Evon access** (LLM access). Without it you can still transcribe and search: add `--no-llm` to the `index` command.
 
@@ -270,11 +268,11 @@ No quotes and no spaces. **Leave the other lines** (the ones starting with `LLM_
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It builds a test archive called `out/test_archive.db`.
+This runs the program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It builds a test archive called `out/test_archive.db`.
 
 **4a. Index the sample notes into a test archive:**
 
@@ -292,7 +290,7 @@ python3 dry_run.py voice_note_archive.py index --no-llm --poll 0 --db out/test_a
 
 | Part of the command | Why it's there |
 |---|---|
-| `--no-llm` | Skips Evon. The free test can only pretend to be Prisma, not Evon, so without this the Evon part would be real and would cost a little. |
+| `--no-llm` | Skips Evon. The test run can only pretend to be Prisma, not Evon, so without this the Evon part would be real. |
 | `--poll 0` | Stops it from waiting 10 seconds between checks on the long note, since the pretend service finishes at once. |
 | `--db out/test_archive.db` | Keeps the test archive separate from the real one. |
 
@@ -305,14 +303,14 @@ python3 dry_run.py voice_note_archive.py index --no-llm --poll 0 --db out/test_a
   ...
   Vikram Malhotra  ?       30.2 s  Batch  Good morning. Rohit, payment API का status बताओ।
 Indexed 6 notes (0 already there, 6 in all) into out\test_archive.db and archive.md. Prisma audio: 70.3 s. Evon: 0 calls, 0 tokens.
-[dry run] 9 request(s), 0 billable characters
+[dry run] 9 request(s), 0 characters
 ```
 
 (On a Mac the path shows as `out/test_archive.db`.)
 
 Every note says the same made-up sentence ("this is a sample dry-run transcript"), and the long note gets a made-up English and Hindi meeting line. That's expected: the pretend service doesn't really listen. The test only checks that everything on your computer is set up right. `Prisma audio: 70.3 s` tells you how much audio a real run would send.
 
-**4b. Try a search on the test archive.** Searching never costs anything:
+**4b. Try a search on the test archive.** Searching never uses Gnani:
 
 **Windows:**
 
@@ -332,7 +330,7 @@ python3 dry_run.py voice_note_archive.py search payment --db out/test_archive.db
 1 note(s) match 'payment':
   2026-11-20 18:30  Vikram Malhotra  ?        30 s  00000007-AUDIO-2026-11-20-18-30-12.opus
     …Rohit, [payment] API का status बताओ। PR rais…
-[dry run] 0 request(s), 0 billable characters
+[dry run] 0 request(s), 0 characters
 ```
 
 When you're done testing, you can delete the `out` folder so the test archive doesn't mix with the real one.
@@ -353,7 +351,7 @@ python voice_note_archive.py index
 python3 voice_note_archive.py index
 ```
 
-This takes about 30 seconds and costs about ₹0.63. **You should see** one line per note: who sent it, the language Prisma detected, its length, how it was sent (`REST` for notes up to 30 seconds, `Batch` for longer ones) and the start of its words. From a real run:
+This takes about 30 seconds. **You should see** one line per note: who sent it, the language Prisma detected, its length, how it was sent (`REST` for notes up to 30 seconds, `Batch` for longer ones) and the start of its words. From a real run:
 
 ```text
   6 voice notes in sample_export, 6 matched to a sender in the chat text
@@ -366,7 +364,7 @@ This takes about 30 seconds and costs about ₹0.63. **You should see** one line
 Indexed 6 notes (0 already there, 6 in all) into out/archive.db and archive.md. Prisma audio: 70.3 s. Evon: 12 calls, 4226 tokens.
 ```
 
-Prisma detected all six languages correctly. **If you run `index` again**, it prints `Indexed 0 notes (6 already there, 6 in all)` and costs nothing, because it remembers every note it has already done.
+Prisma detected all six languages correctly. **If you run `index` again**, it prints `Indexed 0 notes (6 already there, 6 in all)`, because it remembers every note it has already done.
 
 > **No Evon access on your key?** Add `--no-llm` to the end of the command. You can add the summaries later ([how](#add-summaries-later)).
 
@@ -474,7 +472,7 @@ You only need this if you change [sample_notes.json](sample_notes.json) and want
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line.
 
-**9a. Test it for free first.** This writes empty test files to `out/test_export`, so your real `sample_export` folder is not touched:
+**9a. Test it first.** This writes empty test files to `out/test_export`, so your real `sample_export` folder is not touched:
 
 **Windows:**
 
@@ -495,13 +493,13 @@ python3 dry_run.py make_sample_export.py --out out/test_export
   00000003-AUDIO-2026-11-18-11-02-17.opus  Selvi Murugan    ta-IN    0.0 KB
   ...
   00000007-AUDIO-2026-11-20-18-30-12.opus  Vikram Malhotra  hi-IN    0.0 KB
-Saved a 8-message export to out\test_export. Billable characters: 1007
-[dry run] 6 request(s), 1007 billable characters
+Saved a 8-message export to out\test_export. Characters: 1007
+[dry run] 6 request(s), 1007 characters
 ```
 
 The files are `0.0 KB` because nothing was really spoken. That's expected.
 
-**9b. Make it for real, in a new folder.** This costs 1,007 characters, about ₹1.81:
+**9b. Make it for real, in a new folder.** This uses 1,007 characters:
 
 **Windows:**
 
@@ -549,7 +547,7 @@ Pass the same `--db out/my_archive.db` to `search`.
 
 3. **Unzip it into a folder** inside this cookbook folder, for example `my_export`. It should have a `_chat.txt` (or `WhatsApp Chat ... .txt`) file and the voice notes in it.
 4. **Describe your group** in a copy of [archive.json](archive.json), saved as `my_group.json` ([how](#describe-your-group)).
-5. **Test it for free** (same terminal, with `(.venv)` at the start of the line):
+5. **Test it first** (same terminal, with `(.venv)` at the start of the line):
 
    **Windows:**
 
@@ -563,7 +561,7 @@ Pass the same `--db out/my_archive.db` to `search`.
    python3 dry_run.py voice_note_archive.py index --export my_export --context my_group.json --no-llm --poll 0 --db out/test_my_group.db
    ```
 
-   The first line tells you how many voice notes it found and how many it matched to a sender. The `Prisma audio` number at the end tells you how much audio a real run will send ([cost](#cost)).
+   The first line tells you how many voice notes it found and how many it matched to a sender. The `Prisma audio` number at the end tells you how much audio a real run will send.
 
 6. **Run it for real:**
 
@@ -590,7 +588,7 @@ Pass the same `--db out/my_archive.db` to `search`.
 | **A voice note not in the chat text** | Still indexed, with the file's date and no sender. |
 | **Dates** | Read day first, as Indian phones write them (`18/11/26`). If your phone writes the month first (`11/18/26`), add `--month-first` to the `index` command. |
 
-**Next week:** export the same chat again, unzip it over the same folder, and run the same command. Only new notes are sent to Prisma and Evon, so you only pay for those. Each note is saved as soon as Prisma has written it out, before Evon is asked, so if a run stops halfway, you keep what you already paid for.
+**Next week:** export the same chat again, unzip it over the same folder, and run the same command. Only new notes are sent to Prisma and Evon. Each note is saved as soon as Prisma has written it out, before Evon is asked, so if a run stops halfway, you keep what you already made.
 
 #### What the chat text looks like (you don't edit it)
 
@@ -624,7 +622,7 @@ Open [archive.json](archive.json) in any text editor. The left side is exactly w
 | `language_code` | Which languages to listen for. `indic-auto` means "work it out for each note", from Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and English. If everyone speaks one or two languages, you can name them instead, like `hi-IN,en-IN` (not tested with this cookbook). | No. Leaving it out means `indic-auto`. |
 | `format` | How Prisma writes the words. `codemix` keeps English words in English letters inside any language, like `payment Friday तक UPI से`. That is what lets one search for `payment` or `GST` find notes in every script. **Keep it.** | No. Leaving it out means `codemix`. |
 | `topic` | One sentence about what the notes are about. It helps Prisma with trade words like scheme, carton and cheque. | No, but it helps. |
-| `keyterms` | The names your team says every day, like brands, shops and places. Prisma then spells them the same way in every language, so one search finds them all. | No, but it is the cheapest way to make names searchable. |
+| `keyterms` | The names your team says every day, like brands, shops and places. Prisma then spells them the same way in every language, so one search finds them all. | No, but it is the simplest way to make names searchable. |
 
 **Rules for the file:** keep the curly brackets, the quotes around every name and value, the commas between lines (but not after the last line), and the square brackets around the `keyterms` list.
 
@@ -735,7 +733,7 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 #### Audio tags
 
-Put a tag in angle brackets where the way of speaking should change, like `<sigh>` at the start of the Kannada sample note. The effect lasts until the next tag or the end of the text. Tags count as characters you pay for, angle brackets included.
+Put a tag in angle brackets where the way of speaking should change, like `<sigh>` at the start of the Kannada sample note. The effect lasts until the next tag or the end of the text.
 
 **Only these 13 tags work:**
 
@@ -747,7 +745,7 @@ Put a tag in angle brackets where the way of speaking should change, like `<sigh
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-If you make a typo like `<sighs>`, the program stops and tells you **before anything is charged**.
+If you make a typo like `<sighs>`, the program stops and tells you **before anything is sent**.
 
 ## Use the archive in your own tools
 
@@ -764,14 +762,14 @@ ORDER BY sent_at DESC;
 ## Prisma and Evon tips for voice-note archives
 
 - **Use `indic-auto`** when a group mixes languages. If everyone speaks one or two languages, you can give those codes instead (`hi-IN,en-IN`).
-- **Fill `keyterms`** with your shop, brand, product and place names. It is the cheapest way to make names searchable across languages, because Prisma then writes them the same way in every note.
+- **Fill `keyterms`** with your shop, brand, product and place names. It is the simplest way to make names searchable across languages, because Prisma then writes them the same way in every note.
 - **Search amounts by a nearby word.** Prisma writes spoken numbers in the note's own words or digits depending on the language, for example `अठारह हज़ार पाँच सौ` in Hindi. Search for the shop or `payment`, not the figure.
 - **Evon's summary is for finding a note, not for quoting it.** Before you act on an amount, a date or a name, read the words or play the note.
 - **Busy services are handled for you.** Prisma and Evon each take about one request a second per key. The program spaces its Prisma requests, waits and retries when Evon is busy, and stops with a clear message if the key's daily Evon allowance is used up. Run `index` again later and it carries on where it stopped.
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -807,7 +805,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `0 note(s) match 'xyz'.` | No note has that word. | Try another spelling, an English word, or add `--translate`. |
 | `Error: Unknown audio tag(s) ['sighs']` (Step 9) | A tag in the sample notes is misspelled. | Use one of the [13 tags](#audio-tags). |
 | `Error: Yash is not a voice this cookbook uses.` (Step 9) | A voice name in [sample_notes.json](sample_notes.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: sample_export is the sample that comes with this cookbook, so it was not replaced.` (Step 9) | You ran `make_sample_export.py` without `--out`. The program stopped before sending anything, so nothing was charged. | Add `--out out/my_export`, as in [Step 9](#step-9-optional-rebuild-the-sample-export). Add `--force` only if you really want to replace the sample. |
+| `Error: sample_export is the sample that comes with this cookbook, so it was not replaced.` (Step 9) | You ran `make_sample_export.py` without `--out`. The program stopped before sending anything. | Add `--out out/my_export`, as in [Step 9](#step-9-optional-rebuild-the-sample-export). Add `--force` only if you really want to replace the sample. |
 
 ## How it works, in one picture
 
@@ -860,7 +858,7 @@ An export is a folder with `_chat.txt` and one file per voice note. The chat tex
 
 Dates are read day first, as Indian phones write them. Pass `--month-first` if your phone writes `11/18/26`. A voice note that isn't in the chat text is still indexed, with the file's date and no sender.
 
-The sample export, `sample_export/`, is a made-up week in the field team of an FMCG distributor: five reps and the owner, in five languages. The notes were voiced by Timbre 3 from [sample_notes.json](sample_notes.json) with `make_sample_export.py`, straight to Ogg Opus like real WhatsApp notes, so no real person's voice is in the repo. Rebuilding it costs 1,007 billable characters.
+The sample export, `sample_export/`, is a made-up week in the field team of an FMCG distributor: five reps and the owner, in five languages. The notes were voiced by Timbre 3 from [sample_notes.json](sample_notes.json) with `make_sample_export.py`, straight to Ogg Opus like real WhatsApp notes, so no real person's voice is in the repo. Rebuilding it costs 1,007 characters.
 
 ### Step 2: Transcribe each note with automatic language detection
 
@@ -953,28 +951,6 @@ Defaults are found next to the scripts, so they run from any folder.
 ## Privacy
 
 Voice notes carry customer names, phone numbers, amounts and personal talk. Tell the group before you transcribe their notes, keep `out/` and your exports out of version control (if you use git, add `out/` to your `.gitignore`), and delete notes you no longer need. Everything stays on your computer except the audio sent to Prisma and the words sent to Evon.
-
-## Cost
-
-You pay once per note, the first time it is indexed:
-
-- **Prisma** is billed by the length of the audio: 70.3 seconds for the six sample notes.
-- **Evon** is billed by tokens (small pieces of words) for the summary, keywords and romanised copy: 4,226 tokens in 12 calls for the sample, about 700 per note.
-- **Searching is free**, except `--translate`, which uses one small Evon call (about 120 tokens).
-- **Re-running** on a bigger export pays only for new notes.
-- **Timbre 3** is used only to make the sample export with `make_sample_export.py`: 1,007 characters, once.
-
-In rupees, the six sample notes cost about ₹0.63 at most (₹0.39 for Prisma, under ₹0.24 for Evon), and making the sample export cost ₹1.81. [Step 4](#step-4-test-it-for-free) is free.
-
-| Service | What it's used for here | Price |
-|---|---|---|
-| **Prisma** REST and Batch (`prisma-v3.0`) | Writing down each voice note | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | Summary, keywords, Latin-letter copy, `--translate` | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| **Timbre 3** (`timbre-v3.0`) | Only for remaking the sample export | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-A **token** is roughly a short word or part of a word. For your own group, an hour of voice notes costs about ₹20 for Prisma, plus about 700 Evon tokens per note.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0` (for the sample notes), Python 3.14.
 
@@ -1139,7 +1115,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1507,7 +1483,7 @@ def index(args) -> None:
     context.setdefault("format", "codemix")
     chat_name = context.get("chat") or export.name
 
-    # Check everything before sending anything, so a mistake costs nothing.
+    # Check everything before sending anything, so mistakes are caught early.
     notes = sorted(p for p in export.iterdir() if p.suffix.lower() in AUDIO_TYPES)
     if not notes:
         raise ValueError(f"No voice notes in {export}. Export the chat with media, unzip it and point --export at it.")
@@ -1547,7 +1523,7 @@ def index(args) -> None:
                 (path.name, sha1, chat_name, info.get("sender", ""), sent_at, round(seconds, 1), language, text,
                  datetime.now().isoformat(" ", "seconds"))).lastrowid
             save_fts(db, note_id)
-            db.commit()  # Prisma is paid for now: if Evon fails next, the next run asks only Evon
+            db.commit()  # Prisma is done now: if Evon fails next, the next run asks only Evon
         if llm and text:
             extra = enrich(llm, usage, LANGUAGES.get(language, "an Indian language"), names, chat_name, text)
             keywords = extra.get("keywords") or []
@@ -1556,7 +1532,7 @@ def index(args) -> None:
                         ", ".join(keywords) if isinstance(keywords, list) else str(keywords),
                         str(extra.get("roman", "")).strip(), note_id))
         save_fts(db, note_id)
-        db.commit()  # one note at a time, so a stopped run keeps what it paid for
+        db.commit()  # one note at a time, so a stopped run keeps what is already done
         new += 1
         print(f"  {info.get('sender', '?')[:16]:<16} {language or '?':<6} {seconds:5.1f} s  {how:<5}  {text[:48]}")
 

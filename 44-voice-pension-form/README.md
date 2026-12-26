@@ -9,7 +9,6 @@ Let someone who can't read or type fill in a government form by speaking: a voic
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹2.53 for the two sample applicants (1,255 characters spoken, 48 seconds listened to). Running it again costs only the listening, about ₹0.27, because every sentence the voice said is kept and reused. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but making your own form means editing a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Nothing for the sample: recordings of two made-up applicants are included, **no microphone**. For your own recordings: the free tool ffmpeg to convert them ([how](#add-your-own-applicants)). |
@@ -28,8 +27,7 @@ Let someone who can't read or type fill in a government form by speaking: a voic
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -46,7 +44,7 @@ At the Jan Seva Kendra (a government help desk) in Laharpur, a made-up centre in
 
 | Step | Who does it | What happens |
 |---|---|---|
-| 1. Ask | **Timbre 3** (Gnani's text-to-speech: it turns written text into speech) | Speaks the question. Each sentence is made once and kept, so the next applicant hears it for free. |
+| 1. Ask | **Timbre 3** (Gnani's text-to-speech: it turns written text into speech) | Speaks the question. Each sentence is made once and kept, so the next applicant hears it straight away. |
 | 2. Listen | **Prisma** (Gnani's speech-to-text: it turns speech into written text) | Writes down the answer. The words this question expects go with it, like the village names or the banks, so Prisma spells them the way your form does. |
 | 3. Understand | **Plain rules in the program, no AI model** | Turns the answer into a value: "अड़सठ साल" becomes `68`, "ढाई हज़ार" ("two and a half thousand") becomes `2500`, "नौ आठ तीन..." becomes a mobile number, "औरत हूँ" ("I'm a woman") becomes `Female`. It checks the value too: an age must be 60 to 110, a mobile number must have 10 digits. |
 | 4. Repeat back | **Timbre 3** | "आपने कहा, 68 साल। सही है?" ("You said 68 years. Is that right?") The person says yes, or no, or no with the right answer ("नहीं, बहत्तर साल"). A yes-or-no answer isn't repeated, and neither is one with `confirm` set to `false`, like gender in the sample. |
@@ -61,7 +59,7 @@ At the Jan Seva Kendra (a government help desk) in Laharpur, a made-up centre in
 | **The saved form** (`applications/LHP-1042.json`) | Every value, with exactly what Prisma heard each time. |
 | **A recording of each session** | The voice and the applicant, question by question. |
 
-**Why no AI model?** The answers on a form like this are short: a name, a number, yes or no, one of a few choices. Rules read them the same way every time, cost nothing, and can't invent an answer. Anything the rules can't read goes to a person.
+**Why no AI model?** The answers on a form like this are short: a name, a number, yes or no, one of a few choices. Rules read them the same way every time and can't invent an answer. Anything the rules can't read goes to a person.
 
 ## Why is the sample in Hindi?
 
@@ -84,7 +82,7 @@ The sample help desk is in a Hindi-speaking district of Uttar Pradesh. The quest
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [fill_form.py](fill_form.py) | **The program itself.** You run this. It has two commands: `fill` (fill in the form for each applicant) and `make-sample` (make pretend applicants). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [pension_form.json](pension_form.json) | **The form:** the questions, the kind of answer each expects, the options, which questions to skip, the voice, and what it says at the start and end. | **Yes**, for your own form ([how](#describe-your-form)) |
 | [sample_applicants.json](sample_applicants.json) | The two made-up applicants: their voice and every answer they give, in order. | Only to add your own test applicants ([how](#add-your-own-applicants)) |
 | `sample_applicants/` | **The recordings of those answers**, one folder per applicant with `turn_1.wav`, `turn_2.wav` and so on. Next to each is a `.txt` file with the words it was made from. Ramvati and Raghunath are Timbre 3 voices, not real people. | No |
@@ -109,7 +107,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -257,9 +255,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** Instead of listening, the pretend Prisma returns the words each recording was made from (the `.txt` file next to it). So the free test runs the real rules: every number, yes and no, name and choice is read exactly as in a real run. It tells you how many characters a real run would bill.
+This runs the program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** Instead of listening, the pretend Prisma returns the words each recording was made from (the `.txt` file next to it). So the test run uses the real rules: every number, yes and no, name and choice is read exactly as in a real run. It tells you how many characters a real run would use.
 
 **4a. Test making the sample applicants.** The test recordings go into `out/test_applicants`, so the real ones in `sample_applicants/` are not touched:
 
@@ -282,8 +280,8 @@ python3 dry_run.py fill_form.py make-sample --out out/test_applicants
   ramvati    turn  2   0.3s  हाँ।
   ramvati    turn  3   0.8s  अड़सठ साल।
   ...
-Saved 32 recorded answers to out\test_applicants. Billable characters: 444
-[dry run] 32 request(s), 444 billable characters
+Saved 32 recorded answers to out\test_applicants. Characters: 444
+[dry run] 32 request(s), 444 characters
 ```
 
 **4b. Test filling the form with those answers:**
@@ -312,8 +310,8 @@ Applicant ramvati (16 recorded answers):
     = name: रामवती देवी
   ...
   -> receipt LHP-1042, 1 answer(s) for staff
-Saved applications.csv, applications, receipts and sessions to out\test. 2 form(s), 1 answer(s) for staff. Billable characters: 1255 (11 sentence(s) reused). Audio sent to Prisma: 48.5 s
-[dry run] 58 request(s), 1255 billable characters
+Saved applications.csv, applications, receipts and sessions to out\test. 2 form(s), 1 answer(s) for staff. Characters: 1255 (11 sentence(s) reused). Audio sent to Prisma: 48.5 s
+[dry run] 58 request(s), 1255 characters
 ```
 
 The audio files in `out/test` are just beeps, so the seconds are a guess; the real recordings are a little longer. On a Mac, the folder names show `/` instead of `\`.
@@ -336,13 +334,13 @@ python fill_form.py fill
 python3 fill_form.py fill
 ```
 
-This took about 2 and a half minutes and cost about ₹2.53 the first time. Run it again and it costs about ₹0.27, because every sentence is reused from `out/voice_cache/`.
+This took about 2 and a half minutes the first time. Run it again and every sentence is reused from `out/voice_cache/`.
 
 **You should see:**
 
 | Line starts with | What it shows |
 |---|---|
-| `kiosk` | What the voice said, and how long it took to say. `(reused)` means the sentence was already made, so it cost nothing. |
+| `kiosk` | What the voice said, and how long it took to say. `(reused)` means the sentence was already made. |
 | `applicant` | What Prisma heard the applicant say. |
 | `=` | An answer that was understood and confirmed, as it is saved. |
 | `!` | An answer left for the staff. |
@@ -386,7 +384,7 @@ Applicant raghunath (16 recorded answers):
   ...
   kiosk      11.2s  धन्यवाद रघुनाथ प्रसाद जी। आपकी रसीद का नंबर 1042 है। 1 जवाब कर्मचारी के साथ भरने बाकी हैं। रसीद लेकर काउंटर पर जाइए।
   -> receipt LHP-1042, 1 answer(s) for staff
-Saved applications.csv, applications, receipts and sessions to out. 2 form(s), 1 answer(s) for staff. Billable characters: 1255 (11 sentence(s) reused). Audio sent to Prisma: 48.5 s
+Saved applications.csv, applications, receipts and sessions to out. 2 form(s), 1 answer(s) for staff. Characters: 1255 (11 sentence(s) reused). Audio sent to Prisma: 48.5 s
 ```
 
 **Every answer came out right, and the one bank that isn't on the form was left for the staff.** Prisma wrote some answers differently from how they were spoken: "बासठ" as words but "बहत्तर" as `72`, the mobile number one digit at a time, "सरैया" as `सरैय्या`, "तीन हज़ार" as `3,000`. The rules read all of these. The village matched because `सरैय्या` is listed as a `heard_as` spelling in the form.
@@ -403,7 +401,7 @@ Open the `out` folder inside this folder. You'll find:
 | **sessions/LHP-1042_raghunath.wav** and so on | One applicant's whole session: each question, their answer, the repeat-back. | Double-click it. |
 | **all_sessions.wav** | Both sessions, one after the other. | Double-click it. |
 | **log.json** | Every sentence said and every answer heard, in order. | Any text editor. |
-| **voice_cache/** | Every sentence the voice has said, kept so it is never paid for twice. | You don't need to open it. Delete it to make every sentence again. |
+| **voice_cache/** | Every sentence the voice has said, kept so it is never made again. | You don't need to open it. Delete it to make every sentence again. |
 
 `receipts/LHP-1042.txt` from the run above:
 
@@ -436,7 +434,7 @@ To fill in with staff: Bank
 
 ### Step 7 (optional): Make the sample applicants again
 
-You only need this if you change [sample_applicants.json](sample_applicants.json). It has Timbre 3 speak every answer (444 characters, about ₹0.80). Test it for free first with [Step 4a](#step-4-test-it-for-free).
+You only need this if you change [sample_applicants.json](sample_applicants.json). It has Timbre 3 speak every answer (444 characters). Test it first with [Step 4a](#step-4-do-a-test-run).
 
 **7a. Make the recordings.** Save them to a new folder, so the recordings that come with this cookbook in `sample_applicants/` stay as they are:
 
@@ -452,7 +450,7 @@ python fill_form.py make-sample --out out/sample_applicants
 python3 fill_form.py make-sample --out out/sample_applicants
 ```
 
-**You should see** one line per answer, like the test in [Step 4a](#step-4-test-it-for-free), ending `Saved 32 recorded answers to ... Billable characters: 444`.
+**You should see** one line per answer, like the test in [Step 4a](#step-4-do-a-test-run), ending `Saved 32 recorded answers to ... Characters: 444`.
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_applicants is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
 
@@ -591,7 +589,7 @@ Copy this into a new file, for example `my_form.json`, then replace the details.
 
 **A missing comma is the most common mistake.** A comma goes between two items, but not after the last one in a list or a `{ }` block.
 
-#### Check your form for free
+#### Check your form first
 
 **Windows:**
 
@@ -637,9 +635,9 @@ The easiest way is a separate file, so the sample stays as it is. Copy this into
 | `voice` | The Timbre 3 voice that plays the applicant. | One of [the 13 voices](#the-13-voices). Pick a different voice from the form's. |
 | `turns` | Every answer, in order. | One short sentence per turn. |
 
-**The recordings are used in order.** If an answer is understood differently from what you planned (asked again, or not repeated back), the rest of the answers arrive at the wrong questions. The program then says `recorded answer(s) were not used`. Run [the free test](#step-4-test-it-for-free) first: it reads the same words the real run will hear.
+**The recordings are used in order.** If an answer is understood differently from what you planned (asked again, or not repeated back), the rest of the answers arrive at the wrong questions. The program then says `recorded answer(s) were not used`. Run [the test run](#step-4-do-a-test-run) first: it reads the same words the real run will hear.
 
-**Record the answers.** Either let Timbre 3 speak them (test it for free first):
+**Record the answers.** Either let Timbre 3 speak them (test it first):
 
 **Windows:**
 
@@ -732,7 +730,7 @@ Put a tag in angle brackets where the voice should change. The sample's welcome 
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<pause>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<pause>`, the program stops and tells you **before anything is sent**.
 
 ### Tips for a spoken form
 
@@ -753,7 +751,7 @@ This was tested on recorded answers, **not** on a live kiosk or a real microphon
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -766,11 +764,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Prisma returned 401: ...` or `403` | Prisma did not accept the key. | Check the key in `.env`, or copy a fresh one from [app.gnani.ai](https://app.gnani.ai). |
 | `Retrying (1 of 3): the connection to Timbre dropped. Waiting 3s.` | The connection to Gnani dropped. | Nothing. The program sends the sentence again by itself. |
-| `Error: Could not reach the Timbre API: ...` | The connection dropped four times in a row. Sentences already made are kept in `out/voice_cache/`, so they are not paid for again. | Check your internet and run the same command again. |
+| `Error: Could not reach the Timbre API: ...` | The connection dropped four times in a row. Sentences already made are kept in `out/voice_cache/`, so they are not sent again. | Check your internet and run the same command again. |
 | `Error: Prisma returned 503 on all 4 tries. Try again in a minute.` (or `Could not reach Prisma`) | Prisma was busy, and the program gave up after four tries. | Wait a minute and run it again. |
 | `Expecting ',' delimiter`, `Expecting property name enclosed in double quotes` or another `Expecting ...` message | One of your JSON files has a missing or extra comma, quote or bracket. The line and column are in the message. | Compare it with the [blank template](#a-blank-template-to-start-from). A comma goes between items, but not after the last one. |
 | `Error: ...turn_1.wav is missing. Run make-sample first.` | An applicant in the applicants file has no recording in the `--audio` folder. | Run [Step 7](#step-7-optional-make-the-sample-applicants-again) and pass `--audio out/sample_applicants` to `fill`, or add the recording yourself ([how](#add-your-own-applicants)). |
-| `Error: sample_applicants is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was sent or charged. | Add `--out out/sample_applicants` ([Step 7](#step-7-optional-make-the-sample-applicants-again)). To replace the sample on purpose, add `--force`. |
+| `Error: sample_applicants is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was sent. | Add `--out out/sample_applicants` ([Step 7](#step-7-optional-make-the-sample-applicants-again)). To replace the sample on purpose, add `--force`. |
 | `! the recordings ended before the form was finished` | An applicant ran out of recorded answers. The rest of the form is left for staff. | Check the order of `turns` against the questions ([why](#add-your-own-applicants)). On a real kiosk, this is someone walking away. |
 | `! N recorded answer(s) were not used` | The questions went differently from the recordings, for example because an answer was asked again. | Read the `applicant` lines to see where it changed, and fix the answer or the form. |
 | `Error: Two applicants share an id in my_applicants.json. ...` | Two applicants have the same `id`. | Give every applicant their own `id`. |
@@ -838,8 +836,8 @@ Everything is in one file, [fill_form.py](fill_form.py). The main pieces:
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get the `.txt` script next to the recording (or a fixed Hindi sentence if there is none). Runs `fill_form.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get the `.txt` script next to the recording (or a fixed Hindi sentence if there is none). Runs `fill_form.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `norm()`, `NUMBERS`, `parse_number()`, `parse_phone()`, `parse_yes_no()`, `parse_name()`, `parse_choice()`, `parse()` | The rules that turn a Hindi answer into a value. Two numbers ("पाँच छह हज़ार"), or a yearly or daily amount where the question asks for a month, are asked again. |
 | `spoken_value()` | How a value is said back: a phone number digit by digit in Hindi words, a choice by its Hindi name, a number with its unit. |
 | `load_form()`, `load_applicants()` | Read the form and applicants files and check every question, option, rule, voice, tag and sentence before anything is sent. |
@@ -850,7 +848,7 @@ Everything is in one file, [fill_form.py](fill_form.py). The main pieces:
 
 ### Make test applicants with Timbre 3
 
-`make-sample` voices two made-up applicants from `sample_applicants.json` into `<out>/<applicant>/turn_N.wav` (444 billable characters) at 24 kHz, the same rate as the questions, so each session joins into one WAV. It also writes `turn_N.txt` with the words of each recording, which the free test reads back as the transcript. The shipped `sample_applicants/` is only replaced with `--force`.
+`make-sample` voices two made-up applicants from `sample_applicants.json` into `<out>/<applicant>/turn_N.wav` (444 characters) at 24 kHz, the same rate as the questions, so each session joins into one WAV. It also writes `turn_N.txt` with the words of each recording, which the test run reads back as the transcript. The shipped `sample_applicants/` is only replaced with `--force`.
 
 ### Hear each answer
 
@@ -936,26 +934,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 A pension form holds a person's name, age, mobile number, bank and income. Tell applicants the questions are asked by a machine and that their voice is recorded, keep `out/` and the recordings on the centre's own computers, and delete recordings once the application is processed. The sample applicants and their numbers are made up.
-
-## Cost
-
-You pay for two things:
-
-- **Timbre 3: each sentence the voice says, once.** The first run of the sample made 1,255 billable characters: the welcome, the nine questions, the hints, and every repeat-back. The second applicant reused 11 sentences, and a second run reuses all of them.
-- **Prisma: the audio it listens to.** The 32 sample answers were 48.5 seconds in all, about 1.5 seconds each.
-
-At the rates below, the first run of the two sample applicants comes to about ₹2.53: ₹2.26 Timbre and ₹0.27 Prisma. Running the sample again costs about ₹0.27, because only the listening is paid for. `make-sample` used 444 Timbre characters (₹0.80), once, and you don't need it to run the included samples. There is no AI model to pay for.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters before you spend anything.
-
-The rates this cookbook uses:
-
-| Service | What it does here | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Asks the questions and repeats the answers | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma REST** (`prisma-v3.0`) | Hears every answer | ₹20 per hour of audio (about ₹0.33 a minute) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 20 Dec 2026 with `prisma-v3.0` and `timbre-v3.0`, Python 3.14. Tested on recorded answers, not on a live kiosk. The applicants are Timbre 3 voices, not real people.
 
@@ -1123,7 +1101,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1601,7 +1579,7 @@ def transcribe(path: Path, form: dict, field: dict, key: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The kiosk's voice: every sentence is made once and kept, so the questions cost nothing after the first person
+# The kiosk's voice: every sentence is made once and kept, so the questions are ready for the next person
 # ---------------------------------------------------------------------------
 
 def synthesize(client: TimbreClient, text: str, voice: str, language: str, path: Path) -> None:
@@ -1620,7 +1598,7 @@ def synthesize(client: TimbreClient, text: str, voice: str, language: str, path:
 class Voice:
     def __init__(self, form: dict, cache: Path):
         self.client, self.form, self.cache = TimbreClient(), form, cache
-        self.billable, self.reused = 0, 0
+        self.char_count, self.reused = 0, 0
 
     def say(self, text: str) -> tuple[Path, bool]:
         check_tags(text)
@@ -1630,7 +1608,7 @@ class Voice:
             self.reused += 1
             return path, True
         synthesize(self.client, text, self.form["voice"], self.form["language"], path)
-        self.billable += len(text)
+        self.char_count += len(text)
         return path, False
 
 
@@ -1756,15 +1734,15 @@ def make_sample(path: Path, out: Path) -> None:
         check_voice(person["voice"], person["id"])
         for text in person["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for person in people:
         for n, text in enumerate(person["turns"], start=1):
             wav = out / person["id"] / f"turn_{n}.wav"
             synthesize(client, text, person["voice"], person["language"], wav)
             wav.with_suffix(".txt").write_text(text + "\n", encoding="utf-8")  # what the recording says
-            billable += len(text)
+            char_count += len(text)
             print(f"  {person['id']:<10} turn {n:>2}  {seconds_of(wav):4.1f}s  {text}")
-    print(f"Saved {sum(len(p['turns']) for p in people)} recorded answers to {out}. Billable characters: {billable}")
+    print(f"Saved {sum(len(p['turns']) for p in people)} recorded answers to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1794,7 +1772,7 @@ def receipt(form: dict, code: str, person: str, result: dict) -> str:
 
 
 def open_list(path: Path, columns: list[str]) -> None:
-    """Get a list such as applications.csv ready before the first paid request. Rows from earlier runs stay in it.
+    """Get a list such as applications.csv ready before the first request. Rows from earlier runs stay in it.
     If someone changed its columns, that file is kept under a new name and a new list is started."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -1805,7 +1783,7 @@ def open_list(path: Path, columns: list[str]) -> None:
             same = False
         if same:
             ends_well = path.read_bytes().endswith(b"\n")
-            with open(path, "ab") as f:  # also fails here, before anything is paid for, if the file is locked
+            with open(path, "ab") as f:  # also fails here, before anything is sent, if the file is locked
                 f.write(b"" if ends_well else b"\r\n")
             return
         kept, n = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}{path.suffix}"), 1
@@ -1885,7 +1863,7 @@ def fill(args) -> None:
     write_wav(args.out / "all_sessions.wav", everything)
     staff = sum(len(r["to_check"].split("; ")) for r in rows if r["to_check"])
     print(f"Saved applications.csv, applications, receipts and sessions to {args.out}. {len(rows)} form(s), "
-          f"{staff} answer(s) for staff. Billable characters: {voice.billable} ({voice.reused} sentence(s) reused). "
+          f"{staff} answer(s) for staff. Characters: {voice.char_count} ({voice.reused} sentence(s) reused). "
           f"Audio sent to Prisma: {stats['prisma_seconds']:.1f} s")
 
 

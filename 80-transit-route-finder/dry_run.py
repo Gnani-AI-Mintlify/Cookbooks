@@ -1,4 +1,4 @@
-"""Test find_route.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test find_route.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py find_route.py ask --no-llm --out out/test
     python dry_run.py check_routes.py
@@ -10,7 +10,7 @@ Evon (the AI that copies the stop names) is not pretended either: --no-llm repla
 notes from the same file. The route finder itself is real, so the answers are real too.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -102,7 +102,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

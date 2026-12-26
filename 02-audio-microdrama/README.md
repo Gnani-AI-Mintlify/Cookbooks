@@ -9,7 +9,6 @@ Turn a short drama script into a finished audio episode that ends on a cliffhang
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | Under ₹1 to run the sample (485 characters) |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). English works too. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 
@@ -25,8 +24,7 @@ Turn a short drama script into a finished audio episode that ends on a cliffhang
 8. [If something goes wrong](#if-something-goes-wrong)
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
-11. [Cost](#cost)
-12. [Next steps](#next-steps)
+11. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -73,7 +71,7 @@ Other Indian languages, such as Tamil (`ta-IN`), Bengali (`bn-IN`) or Marathi (`
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_episode.py](make_episode.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [episode_03.txt](episode_03.txt) | **The episode script.** A short Hindi mystery about a letter found in an old mansion. | Only to make your own episode ([how](#write-your-own-episode)) |
 | [cast.json](cast.json) | **The cast list:** which voice plays which character, the language, and the target episode length. | Only to change voices or language ([how](#change-the-voices-the-language-and-the-target-length)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -97,7 +95,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -245,9 +243,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -269,8 +267,8 @@ python3 dry_run.py make_episode.py --out out/test_episode
   ...
     38.4s MAMAJI    <slow> वो चिट्ठी मुझे दे दो, अर्जुन। <pauses>
 
-हवेली का राज़, एपिसोड 3: 0.8 min, 9 lines, 485 billable characters
-[dry run] 9 request(s), 485 billable characters
+हवेली का राज़, एपिसोड 3: 0.8 min, 9 lines, 485 characters
+[dry run] 9 request(s), 485 characters
 ```
 
 The files in `out/test_episode` are just beeps, because nothing was really sent. That's expected. The timings are close to a real run but not exact.
@@ -291,13 +289,13 @@ python make_episode.py
 python3 make_episode.py
 ```
 
-This takes about a minute and costs under ₹1. **You should see** one line per line of dialogue as it's spoken, with the second it starts at in the episode, then a summary:
+This takes about a minute. **You should see** one line per line of dialogue as it's spoken, with the second it starts at in the episode, then a summary:
 
 ```text
      0.0s NARRATOR  पिछले एपिसोड में, अर्जुन और प्रिया को हवेली क
      6.1s PRIYA     <whispers> अर्जुन, धीरे बोलो। मामाजी अभी जाग
   ...
-हवेली का राज़, एपिसोड 3: 0.7 min, 9 lines, 485 billable characters
+हवेली का राज़, एपिसोड 3: 0.7 min, 9 lines, 485 characters
 ```
 
 ### Step 6: Listen to your result
@@ -358,7 +356,7 @@ Some smaller pauses are added automatically, with no marker needed:
 - **0.45 seconds** between two lines of dialogue.
 - **2.5 seconds of silence** at the very end of every episode.
 
-All pauses are added on your computer, so they're free.
+All pauses are added on your computer.
 
 #### Example: what the sample script sounds like
 
@@ -427,7 +425,7 @@ python3 make_episode.py --script episode_04.txt --out out/episode_04
 
 Your episode is saved in `out/episode_04`.
 
-To test your script for free first, put `dry_run.py` before `make_episode.py`, the same way as in [Step 4](#step-4-test-it-for-free):
+To test your script first, put `dry_run.py` before `make_episode.py`, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -443,7 +441,7 @@ python3 dry_run.py make_episode.py --script episode_04.txt --out out/test_episod
 
 #### Try a two-line test first
 
-Before a full episode in a new language or with new voices, make a tiny script with just two lines, run it for real (it costs a few paise), and listen. If it sounds right, write the rest.
+Before a full episode in a new language or with new voices, make a tiny script with just two lines, run it for real, and listen. If it sounds right, write the rest.
 
 ### Change the voices, the language and the target length
 
@@ -501,7 +499,7 @@ Put a tag in angle brackets where the voice should change: `PRIYA: <whispers> �
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Audio tag tips for microdramas
 
@@ -520,7 +518,7 @@ ffmpeg -i out/episode_03/episode.wav -b:a 128k out/episode_03/episode.mp3
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -557,7 +555,7 @@ flowchart LR
 Reading it left to right:
 
 1. **The script and the cast list** are the two files you give it.
-2. **Check every line.** Before spending anything, the program makes sure every speaker has a voice and every tag is on the allowed list. If anything is wrong, it stops here and tells you what to fix.
+2. **Check every line.** Before anything is sent, the program makes sure every speaker has a voice and every tag is on the allowed list. If anything is wrong, it stops here and tells you what to fix.
 3. **Send each line to Timbre 3.** Each line of dialogue goes to Gnani's service on its own, with that character's voice, and comes back as a short audio clip.
 4. **stems/** Each clip is saved straight away as its own numbered file.
 5. **Join the lines with pauses and keep a clock.** The clips are joined in order, with short pauses between lines and longer ones between parts. The program counts the seconds as it goes, so it knows where every line starts and ends.
@@ -571,9 +569,9 @@ Everything is in one file, [make_episode.py](make_episode.py). The main pieces:
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `make_episode.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `make_episode.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
 | `AUDIO`, `GAP_MS` | The output format (44.1 kHz WAV) and the length of each kind of pause, in milliseconds. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `read_wav()`, `silence()`, `seconds()`, `write_wav()` | Small helpers to read a clip, make silence, measure length and save a WAV. |
 | `parse_script()` | Reads the title, section markers and `SPEAKER:` lines from the script file. |
 | `remove_old_stems()` | Deletes this program's own clips from an earlier, longer script. |
@@ -635,12 +633,6 @@ cue,section,scene_note,speaker,start,end,stem,text
 | `--out` | `out/episode_03` | The folder to save `episode.wav`, `cues.csv` and `stems/` in |
 
 Defaults are found next to the script, so it runs from any folder.
-
-## Cost
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). The sample episode is 485 characters, so it costs under ₹1. A five-minute episode is usually a few thousand characters: 3,000 characters is about ₹5.40. The pauses between lines are added on your computer, so they're free. [Step 4](#step-4-test-it-for-free) tells you the exact count for your own script before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
@@ -802,7 +794,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -964,7 +956,7 @@ def main() -> None:
     cast = json.loads(args.cast.read_text(encoding="utf-8"))
     title, items = parse_script(args.script)
     for speaker, voice in cast["voices"].items():
-        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are billed
+        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are sent
             raise ValueError(f"'{voice}' ({speaker} in {args.cast.name}) is not a voice this cookbook uses. "
                              f"Choose one of: {', '.join(VOICES)}.")
     for item in items:
@@ -974,7 +966,7 @@ def main() -> None:
             check_tags(item["text"])
 
     client = TimbreClient()
-    params, timeline, cues, billable = None, [], [], 0
+    params, timeline, cues, char_count = None, [], [], 0
     cursor = 0.0  # seconds from the start of the episode
 
     def add_silence(ms: int) -> None:
@@ -996,7 +988,7 @@ def main() -> None:
             language=cast["language"],
             audio_config=AUDIO,
         )
-        billable += len(item["text"])
+        char_count += len(item["text"])
         p, frames = read_wav(audio)
         if params is None:
             params = p
@@ -1028,7 +1020,7 @@ def main() -> None:
 
     minutes = cursor / 60
     target = cast.get("target_minutes")
-    print(f"\n{title}: {minutes:.1f} min, {len(cues)} lines, {billable} billable characters")
+    print(f"\n{title}: {minutes:.1f} min, {len(cues)} lines, {char_count} characters")
     if target and not target[0] <= minutes <= target[1]:
         print(f"Note: outside the target length of {target[0]} to {target[1]} minutes.")
 

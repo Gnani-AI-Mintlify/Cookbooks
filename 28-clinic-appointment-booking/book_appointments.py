@@ -147,7 +147,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -754,7 +754,7 @@ def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], calenda
 
 
 def replay_turn(record: dict, calendar: Calendar) -> tuple[list[dict], str]:
-    """--no-llm: run the tool calls a live run made (sample_evon_turns.json) against the calendar, for free."""
+    """--no-llm: run the tool calls a live run made (sample_evon_turns.json) against the calendar."""
     made = [dict(c, result=call_tool(calendar, c["name"], c["arguments"])) for c in record["tool_calls"]]
     return made, record["reply"]
 
@@ -774,16 +774,16 @@ def make_sample(calls_path: Path, out: Path) -> None:
             raise ValueError(f"'{call['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
         for text in call["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         for n, text in enumerate(call["turns"], start=1):
             path = turn_file(out, call, n)
             client.synthesize(text, voice=call["voice"], model=MODEL, language=call["language"],
                               audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             print(f"  {call['id']:<20} turn {n}  {seconds_of(path):4.1f}s  {text}")
     print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {out}. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -842,7 +842,7 @@ def answer(args) -> None:
         for n in range(1, len(call["turns"]) + 1):
             if not turn_file(args.audio, call, n).exists():
                 raise ValueError(f"{turn_file(args.audio, call, n)} is missing. Run make-sample first.")
-            check_recording(turn_file(args.audio, call, n))  # every file is opened before the first paid request
+            check_recording(turn_file(args.audio, call, n))  # every file is opened before the first request
     data = json.loads(args.calendar.read_text(encoding="utf-8"))
 
     llm, replay, usage = None, {}, {"calls": 0, "tokens": 0}
@@ -867,7 +867,7 @@ def answer(args) -> None:
     if clinic["today"] != "auto":
         print(f"Note: today is set to {clinic['today']} in {args.clinic.name}. For a real clinic, set it to \"auto\".")
     log, change_count, evon_turns = [], 0, {}
-    billable, prisma_seconds, everything = 0, 0.0, b""
+    char_count, prisma_seconds, everything = 0, 0.0, b""
     gap = bytes(int(0.5 * RATE) * 2)
     for call in calls:
         calendar, saved = Calendar(data, clinic, call["phone"]), 0
@@ -916,7 +916,7 @@ def answer(args) -> None:
             reply_path = args.out / "calls" / call["id"] / f"reply_{n}.wav"
             client.synthesize(spoken, voice=clinic["languages"][code]["voice"], model=MODEL, language=code,
                               audio_config=AUDIO, output_file=reply_path)
-            billable += len(spoken)
+            char_count += len(spoken)
 
             print(f"  caller  {detected or '?':<6} {transcript}")
             for c in made:
@@ -946,7 +946,7 @@ def answer(args) -> None:
         add_changes(changes_path, "", [])  # no changes yet: just the headings
     write_wav(args.out / "conversation.wav", everything)
     print(f"Saved calendar.json, {changes_path.name}, calls.json and conversation.wav to {args.out}. "
-          f"{change_count} change(s) to the calendar. Billable characters: {billable}. "
+          f"{change_count} change(s) to the calendar. Characters: {char_count}. "
           f"Audio sent to Prisma: {prisma_seconds:.1f} s. Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 
@@ -966,7 +966,7 @@ def main() -> None:
                    help="the calendar to start from; the updated one is written to --out")
     a.add_argument("--out", type=Path, default=HERE / "out")
     a.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the tool calls saved in --replay instead of asking Evon (free)")
+                   help="--no-llm replays the tool calls saved in --replay instead of asking Evon")
     a.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
 

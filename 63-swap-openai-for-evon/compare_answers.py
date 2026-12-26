@@ -140,7 +140,7 @@ def evon_side() -> dict:
         raise ValueError("Set GNANI_API_KEY in your environment or in a .env file.")
     if not key.startswith("vach_") or any(c.isspace() for c in key):
         raise ValueError("GNANI_API_KEY should start with vach_ and have no spaces or extra characters.")
-    # Evon thinks before it answers unless told not to. Thinking is billed and counts towards the answer's limit.
+    # Evon thinks before it answers unless told not to. Thinking counts towards the answer's limit.
     return {"name": "Evon", "model": EVON_MODEL, "key": key, "base_url": EVON_URL,
             "extra": {"reasoning_effort": "none"}}
 
@@ -206,7 +206,7 @@ def ask_all(side: dict | None, path: Path, saved: dict, system: str, prompts: li
             continue
         saved[p["id"]] = {"key": p["key"], **ask(side, system, p["prompt"], settings)}
         usage.update(calls=1, input=saved[p["id"]]["input_tokens"], output=saved[p["id"]]["output_tokens"])
-        write_json(path, saved)  # so a stopped run doesn't pay twice
+        write_json(path, saved)  # so a stopped run doesn't repeat work
     write_json(path, {p["id"]: saved[p["id"]] for p in prompts})
     return usage
 
@@ -336,7 +336,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--fresh", action="store_true", help="ask again, even for questions already answered in --out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm uses the Evon answers saved in --replay instead of asking Evon (free)")
+                        help="--no-llm uses the Evon answers saved in --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -371,7 +371,7 @@ def main() -> None:
         ids = ", ".join(todo[:5]) + (" and more" if len(todo) > 5 else "")
         raise ValueError(f"{args.replay.name} has no saved answer for {ids}. Your files passed every other check: "
                          f"a real run (without --no-llm) sends {len(todo)} Evon request(s).")
-    # Check both keys before the first paid request.
+    # Check both keys before the first request.
     evon_to = evon_side() if todo else None
     openai_to = openai_side() if args.openai else None
     if openai_to:

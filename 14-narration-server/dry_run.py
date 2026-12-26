@@ -1,4 +1,4 @@
-"""Test narration_server.py for free, against a pretend Timbre service. No credits, no network.
+"""Test narration_server.py against a pretend Timbre service. No network.
 
     python dry_run.py narration_server.py bench --words-per-sec 200 --out out/test_bench
 
@@ -9,7 +9,7 @@ WebSocket (one open connection, the clip in small pieces). That is enough to che
 text, the tags, the sentence splitting and the output files. The times are not real.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -142,7 +142,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

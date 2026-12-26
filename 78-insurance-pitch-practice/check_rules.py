@@ -1,4 +1,4 @@
-"""Free checks of the marks, the customer's lines, private numbers and saved work. No credits, no network:
+"""Checks of the marks, the customer's lines, private numbers and saved work. No network:
 
     python dry_run.py check_rules.py
 
@@ -345,7 +345,7 @@ def check_mistakes(folder: Path) -> None:
         option = {"disclosures.json": "--rules", "scenario.json": "--scenario", "sample_agents.json": "--agents"}[name]
         service = Service()
         error = go(service, "practise", "--no-llm", option, str(path), "--out", str(folder / "never"))
-        check(f"nothing is paid for: {error[:50]}", (service.requests, bool(error)), (0, True))
+        check(f"nothing is sent: {error[:50]}", (service.requests, bool(error)), (0, True))
         return error
 
     check("a voice typed wrong", "Chetna" in broken("scenario.json", lambda d: d.update(customer_voice="Chetna")), True)

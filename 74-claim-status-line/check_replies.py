@@ -1,4 +1,4 @@
-"""Check the bot's replies for free: when it ends a call, what it says about money, and what it keeps secret.
+"""Check the bot's replies: when it ends a call, what it says about money, and what it keeps secret.
 
     python dry_run.py check_replies.py
 

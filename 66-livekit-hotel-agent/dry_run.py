@@ -1,4 +1,4 @@
-"""Test hotel_agent.py for free, against a pretend Gnani service on this computer. No credits, no internet.
+"""Test hotel_agent.py against a pretend Gnani service on this computer. No internet.
 
     python dry_run.py hotel_agent.py call --out out/test
     python dry_run.py hotel_agent.py make-sample --out out/test_caller
@@ -11,7 +11,7 @@ server here instead of Gnani:
 That is enough to check the turn-taking, the tools, the prices, the read-back and the bookings.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the last line
-printed says how many characters a real run would bill.
+printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -170,7 +170,7 @@ def main() -> None:
         out.mkdir(exist_ok=True)
         (out / "dry_run_requests.json").write_text(json.dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8")
         chars = sum(len(r["body"].get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

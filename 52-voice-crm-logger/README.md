@@ -7,20 +7,19 @@ Say a 30-second voice memo after a client meeting and get a CRM record, action i
 | Models | Gnani Prisma v3.0 (speech-to-text) and Gnani Evon v3.5 (LLM) |
 | You need | No coding. You copy and paste commands. |
 | Time | 10 minutes |
-| Cost | The preview is free. The 17-second sample memo costs under Rs 0.50, plus Evon tokens. |
 
-> **You'll need a free Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=52-voice-crm-logger). New accounts get free credits, and Step 1 shows you how.
+> **You'll need a Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=52-voice-crm-logger). New accounts get free credits, and Step 1 shows you how.
 
 ## Contents
 
 - [What you get](#what-you-get)
 - [How it fits together](#how-it-fits-together)
 - [Before you start](#before-you-start)
-- [Step 1: Get your free Gnani API key](#step-1-get-your-free-gnani-api-key)
+- [Step 1: Get your Gnani API key](#step-1-get-your-gnani-api-key)
 - [Try Gnani in 30 seconds](#try-gnani-in-30-seconds)
 - [Step 2: Install Python](#step-2-install-python)
 - [Step 3: Open this folder in a terminal](#step-3-open-this-folder-in-a-terminal)
-- [Step 4: Install and preview for free](#step-4-install-and-preview-for-free)
+- [Step 4: Install and preview](#step-4-install-and-preview)
 - [Step 5: Run it with your key](#step-5-run-it-with-your-key)
 - [Step 6: Log your own meetings](#step-6-log-your-own-meetings)
 - [Troubleshooting](#troubleshooting)
@@ -61,10 +60,10 @@ flowchart LR
 ## Before you start
 
 - A computer with Windows 10 or later, or macOS 12 or later.
-- Your own Gnani API key (free to get, see Step 1).
+- Your own Gnani API key (see Step 1).
 - A microphone, to record a memo with `--mic`.
 
-## Step 1: Get your free Gnani API key
+## Step 1: Get your Gnani API key
 
 Everything this cookbook makes comes from Gnani's models, so you need your own key. It takes about two minutes, and new accounts get free credits.
 
@@ -171,7 +170,7 @@ ls
 
 You should see `README.md` and `app.py` in the list. If not, go back to 3.3.
 
-## Step 4: Install and preview for free
+## Step 4: Install and preview
 
 **4.1 Make a private space for this cookbook** (a virtual environment). This takes a few seconds.
 
@@ -219,7 +218,7 @@ pip install -r requirements.txt
 
 It ends with `Successfully installed ...`. If you also see `[notice] A new release of pip is available`, ignore it.
 
-**4.4 Run the free preview.** It goes through every step with the sample files but sends nothing to Gnani, so it costs nothing and needs no key. It uses the reference transcript of the sample memo and a simulated Evon answer, so you see every file it makes.
+**4.4 Run the preview.** It goes through every step with the sample files but sends nothing to Gnani, so it needs no key. It uses the reference transcript of the sample memo and a simulated Evon answer, so you see every file it makes.
 
 **Windows**
 
@@ -243,9 +242,9 @@ Summary: (preview) Met Karthik Raman of Nimbus Pay at HSR Layout.
   intro: Karthik Raman -> Meera Iyer
   meeting: Follow-up call with Karthik Raman on 2026-12-15 at 11:00
 Files in out/dry-run/crm: memo_20261208-153259.json, memo_20261208-153259_followup.eml, memo_20261208-153259_invite.ics, contacts.csv
-[dry run] 1 request(s), 16.9 s of audio, 1 LLM call(s), about Rs 0.09 plus LLM tokens
+[dry run] 1 request(s), 16.9 s of audio, 1 LLM call(s)
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
-Get your free Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=52-voice-crm-logger , then run the same command without --dry-run.
+Get your Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=52-voice-crm-logger , then run the same command without --dry-run.
 ```
 
 ## Step 5: Run it with your key
@@ -380,7 +379,7 @@ Run `python app.py --help` for the same list.
 | `--me` | `Me` | your name, to sign the email draft |
 | `--today` | - | pretend today is this date, YYYY-MM-DD (for testing) |
 | `--out` | `out` | output folder |
-| `--dry-run` | off | simulate Prisma and Evon; spend nothing |
+| `--dry-run` | off | simulate Prisma and Evon |
 
 ### How Gnani Evon v3.5 is used here
 
@@ -422,7 +421,7 @@ python tests/test_smoke.py
 python3 tests/test_smoke.py
 ```
 
-It runs the sample in preview mode for free. Add `--live` to run it for real with your key (costs a few paise).
+It runs the sample in preview mode. Add `--live` to run it for real with your key.
 
 ## FAQ
 

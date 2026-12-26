@@ -160,7 +160,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1845,7 +1845,7 @@ def transcribe(audio: bytes, name: str, model: str, language: str, key: str) -> 
 
 
 def listen(path: Path, args, key: str, spent: dict, keep_private: bool, saved: dict) -> dict:
-    """What both models heard, with private details hidden unless the settings keep them. Work already paid for is reused."""
+    """What both models heard, with private details hidden unless the settings keep them. Work already made is reused."""
     rate, samples = read_wav(path)
     levels = loudness(samples, rate)
     ranked = sorted(levels)
@@ -1916,7 +1916,7 @@ def empty_report(why: str) -> dict:
 
 
 def reports_for(path: Path, args, tools: dict, saved: dict) -> tuple[list[dict], dict]:
-    """All the reports of one recording, and what to keep so that it is not paid for twice."""
+    """All the reports of one recording, and what to keep so that it is not sent again."""
     entry = listen(path, args, tools["key"], tools["spent"], tools["settings"]["keep_private_details"], saved)
     if entry["silent"]:
         return [empty_report("the recording is silent")], entry
@@ -1985,7 +1985,7 @@ def earlier_reports(out: Path) -> list[dict]:
     except (ValueError, KeyError, TypeError):
         raise ValueError(f"{path} was changed or damaged. Rename it, or choose another --out, so that nothing in it is lost.") from None
     if bool(data.get("test_run")) != bool(os.getenv("TIMBRE_DRY_RUN")):
-        raise ValueError(f"{out} holds the results of a {'free test' if data.get('test_run') else 'real run'}. Choose another folder with --out, so that the two are not mixed.")
+        raise ValueError(f"{out} holds the results of a {'test run' if data.get('test_run') else 'real run'}. Choose another folder with --out, so that the two are not mixed.")
     return data["incidents"]
 
 
@@ -1996,7 +1996,7 @@ def write_reports(args) -> None:
         tools["llm"] = connect_evon()
     else:
         tools["replay"] = load_json(args.replay)
-    tools["key"] = TimbreClient().api_key  # checked before the first paid request
+    tools["key"] = TimbreClient().api_key  # checked before the first request
     if not re.fullmatch(r"[!-~]+", tools["key"]):
         raise ValueError("GNANI_API_KEY has a space or a hidden character in it. Copy the key again, and paste it into .env with nothing around it.")
     done = earlier_reports(args.out)
@@ -2045,7 +2045,7 @@ def write_reports(args) -> None:
     if unread:
         raise ValueError(f"{len(unread)} recording(s) could not be read: {', '.join(unread)}. Each has an UNKNOWN report. Call those drivers.")
     if tools["evon_down"]:
-        raise ValueError(f"{tools['evon_down']} The reports have their severity, but no type. Run the same command again: what Prisma heard is not paid for twice.")
+        raise ValueError(f"{tools['evon_down']} The reports have their severity, but no type. Run the same command again: what Prisma heard is not sent again.")
 
 
 def try_words(args) -> None:
@@ -2107,7 +2107,7 @@ def make_sample(args) -> None:
             path.write_bytes(wav_bytes(array("h", bytes(2 * 16000 * 5)), 16000))
         with wave.open(str(path)) as w:
             print(f"  {item['id']:<26} {w.getnframes() / w.getframerate():>5.1f}s  {item['voice'] if text else 'silence'}{', with road noise' if item.get('noise') else ''}")
-    print(f"Saved {len(script['reports'])} recording(s) to {args.out}. Billable characters: {chars}")
+    print(f"Saved {len(script['reports'])} recording(s) to {args.out}. Characters: {chars}")
 
 
 def main() -> None:
@@ -2126,7 +2126,7 @@ def main() -> None:
     r.add_argument("--out", type=Path, default=HERE / "out")
     r.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True, help="--no-llm replays --replay instead of asking Evon (Prisma still listens)")
     r.add_argument("--replay", type=Path, default=HERE / "sample_answers.json")
-    t = sub.add_parser("try", help="try the fixed rules on typed words (free)")
+    t = sub.add_parser("try", help="try the fixed rules on typed words")
     t.add_argument("words", help="what the driver says, between quotes")
     args = parser.parse_args()
     {"make-sample": make_sample, "report": write_reports, "try": try_words}[args.command](args)

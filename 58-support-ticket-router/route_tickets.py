@@ -414,7 +414,7 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=8, help="tickets per Evon request, 1 to 20 (default 8)")
     parser.add_argument("--fresh", action="store_true", help="ask Evon again, even for tickets already answered in --out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm uses the answers saved in --replay instead of asking Evon (free)")
+                        help="--no-llm uses the answers saved in --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -456,7 +456,7 @@ def main() -> None:
             answers[ticket_id] = {**answer, "model": model}
         for t in batch:
             answers[t["id"]]["key"] = t["key"]
-        write_json(saved_path, answers)  # after every request, so a stopped run doesn't pay twice
+        write_json(saved_path, answers)  # after every request, so a stopped run doesn't repeat work
     write_json(saved_path, {t["id"]: answers[t["id"]] for t in tickets})
 
     for t in tickets:

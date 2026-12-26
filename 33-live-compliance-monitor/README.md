@@ -9,7 +9,6 @@ Listen to a call while it happens and tell a supervisor at once, on screen and o
 | | |
 |---|---|
 | **Time needed** | About 30 minutes the first time |
-| **Cost** | About ₹1.21 to monitor the sample call (126.2 seconds of streamed audio and 285 characters of spoken alerts). Later runs reuse the spoken alerts, so they cost about ₹0.70. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Advanced. No coding, but you write your rules in a settings file, run a small web page on your own computer and stop it yourself. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), with a few English words like EMI. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | A web browser (Chrome, Edge, Firefox or Safari). Nothing else to set up. |
@@ -29,8 +28,7 @@ Listen to a call while it happens and tell a supervisor at once, on screen and o
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy and fairness](#privacy-and-fairness)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -50,7 +48,7 @@ It is built for the collections desk of Kaveri Finance in Nagpur, a made-up comp
 |---|---|---|
 | 1 | Turns each rule's alert into a short spoken message, once. Later runs reuse them. | **Timbre 3**, Gnani's text-to-speech service (it turns written text into speech) |
 | 2 | Plays the call as if it were happening now and sends each side, a little at a time, to be written down. A sentence comes back as text about a second after the person stops talking. | **Prisma**, Gnani's speech-to-text service (it turns speech into written text), in its **realtime** version |
-| 3 | Checks every sentence the **agent** says against the rules. When a deadline passes without a required sentence, or a banned phrase is heard, it alerts the supervisor. | This program, on your computer (free) |
+| 3 | Checks every sentence the **agent** says against the rules. When a deadline passes without a required sentence, or a banned phrase is heard, it alerts the supervisor. | This program, on your computer |
 
 **Only the agent's side is checked.** A customer who says "मैं पुलिस में शिकायत कर दूँगा" (I'll complain to the police) does not set off the "threats" rule. Only the agent saying it would.
 
@@ -99,7 +97,7 @@ A few words you'll see:
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [monitor_compliance.py](monitor_compliance.py) | **The program itself.** It has two jobs: `make-call` (make a test call) and `monitor` (check a call and alert the supervisor). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [rules.json](rules.json) | **The rules:** three required disclosures and two banned kinds of phrase for a loan-reminder call, each with its spoken alert. | **Yes**, to use your own ([how](#write-your-own-rules)) |
 | [call.json](call.json) | **The call description:** its language, important words, the two speakers and (for the test call) every line they say. | Only for your own calls ([how](#describe-your-own-call)) |
 | [sample_call.wav](sample_call.wav) | **The test call:** Rohit, the agent, on the left; Sunil, the customer, on the right. Both are Timbre 3 voices, not real people. | No. Use your own recordings instead ([how](#monitor-your-own-recording)) |
@@ -125,7 +123,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key works for Prisma and Timbre 3.**
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key works for Prisma and Timbre 3.**
 
 ### 3. A terminal open in this folder
 
@@ -277,9 +275,9 @@ No quotes and no spaces. **Save the file and close the editor.** The key stays i
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It has two parts, one for each job.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It has two parts, one for each job.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -303,8 +301,8 @@ python3 dry_run.py monitor_compliance.py make-call --out out/test_call.wav
     0.5s  Agent      8.1s  नमस्ते, मैं रोहित बोल रहा हूँ, कावेरी फ़ाइनेंस, 
     9.1s  Customer   2.7s  हाँ, मैं सुनील बोल रहा हूँ। बताइए?
   ...
-Saved out\test_call.wav (64.7 s, 8 kHz stereo: left Agent, right Customer). Billable characters: 734
-[dry run] 9 request(s), 734 billable characters
+Saved out\test_call.wav (64.7 s, 8 kHz stereo: left Agent, right Customer). Characters: 734
+[dry run] 9 request(s), 734 characters
 ```
 
 **4b. Monitor that pretend call,** without opening the browser:
@@ -324,7 +322,7 @@ python3 dry_run.py monitor_compliance.py monitor --audio out/test_call.wav --no-
 This plays the call at normal speed, so it takes a little over a minute. **You should see** the pretend spoken alerts being made, one caption each time someone stops talking, an alert each time a deadline passes, then a summary:
 
 ```text
-Spoken alerts: 5 made, 0 reused (Tarika). Billable characters: 285
+Spoken alerts: 5 made, 0 reused (Tarika). Characters: 285
 Streaming 2 side(s) of test_call.wav at 8000 Hz to prisma-v3.0, in real time. Checking Agent against 5 rules:
   00:08.5  Agent     +0.5s  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
   00:11.8  Customer  +0.5s  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
@@ -332,11 +330,11 @@ Streaming 2 side(s) of test_call.wav at 8000 Hz to prisma-v3.0, in real time. Ch
   00:22.0  ALERT     missed: Company name in the opening (due by 00:20)
   ...
   01:09.7  ALERT     missed: Grievance helpline (due by the end of the call)
-Saved out\test_monitor\compliance_report.md, alerts.jsonl and captions.jsonl: 9 captions, 3 alert(s). Rules: 3 missed, 2 not said. Audio streamed to Prisma: 65.7 + 65.7 = 131.5 s. Billable characters: 285
-[dry run] 7 request(s), 285 billable characters, 131.1 s of audio streamed to Prisma
+Saved out\test_monitor\compliance_report.md, alerts.jsonl and captions.jsonl: 9 captions, 3 alert(s). Rules: 3 missed, 2 not said. Audio streamed to Prisma: 65.7 + 65.7 = 131.5 s. Characters: 285
+[dry run] 7 request(s), 285 characters, 131.1 s of audio streamed to Prisma
 ```
 
-The pretend Prisma hears the same Hindi placeholder sentence for everything (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"), and the call itself is just beeps. So no rule ever matches, **every required disclosure is reported as missed** and no banned phrase is heard. **That's expected.** The test checks your files, the deadlines and the outputs, and the last line of each part tells you what a real run would bill: **characters** for the call and the spoken alerts, and **seconds of audio** for Prisma. On a Mac the paths print with `/` instead of `\`.
+The pretend Prisma hears the same Hindi placeholder sentence for everything (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"), and the call itself is just beeps. So no rule ever matches, **every required disclosure is reported as missed** and no banned phrase is heard. **That's expected.** The test checks your files, the deadlines and the outputs, and the last line of each part tells you what a real run would use: **characters** for the call and the spoken alerts, and **seconds of audio** for Prisma. On a Mac the paths print with `/` instead of `\`.
 
 ### Step 5: Make a fresh test call (optional)
 
@@ -356,7 +354,7 @@ python monitor_compliance.py make-call --out out/my_call.wav
 python3 monitor_compliance.py make-call --out out/my_call.wav
 ```
 
-Timbre 3 speaks each line in the agent's or customer's voice at phone quality, puts the agent on the left and the customer on the right, and adds steady line hiss. It takes about a minute and costs about ₹1.32 (734 characters). **You should see** each line with where it starts in the call, who says it and how long it lasts:
+Timbre 3 speaks each line in the agent's or customer's voice at phone quality, puts the agent on the left and the customer on the right, and adds steady line hiss. It takes about a minute and uses 734 characters. **You should see** each line with where it starts in the call, who says it and how long it lasts:
 
 ```text
     0.5s  Agent      7.4s  नमस्ते, मैं रोहित बोल रहा हूँ, कावेरी फ़ाइनेंस, 
@@ -365,7 +363,7 @@ Timbre 3 speaks each line in the agent's or customer's voice at phone quality, p
    20.9s  Customer   5.1s  <sigh> इस महीने तनख़्वाह देर से आई है। मैं बीस त
    26.5s  Agent      5.8s  बीस तारीख़ बहुत देर है। अगर इस हफ़्ते पैसा नहीं 
   ...
-Saved out\my_call.wav (62.1 s, 8 kHz stereo: left Agent, right Customer). Billable characters: 734
+Saved out\my_call.wav (62.1 s, 8 kHz stereo: left Agent, right Customer). Characters: 734
 ```
 
 To monitor your new call in Step 6, add `--audio out/my_call.wav` to the command there.
@@ -394,10 +392,10 @@ Three things happen:
 2. **Your web browser opens the supervisor page** at `http://127.0.0.1:8770`. If it doesn't open by itself, open your browser and type that address into the address bar. **Click "Turn on spoken alerts"** at the top right. (Browsers only play sound after you click something on the page.)
 3. **The call plays in real time** (about a minute). On the left of the page, each rule shows **Waiting**, then **Kept** or **Missed** (required rules), or **Not said** or **Said** (banned rules). Each alert appears as a red card and is read out. On the right are the captions of the call, with a red outline around any sentence that broke a rule.
 
-It takes about 75 seconds and costs about ₹1.21. **You should see** the same in the terminal as it happens:
+It takes about 75 seconds. **You should see** the same in the terminal as it happens:
 
 ```text
-Spoken alerts: 5 made, 0 reused (Tarika). Billable characters: 285
+Spoken alerts: 5 made, 0 reused (Tarika). Characters: 285
 Supervisor page: http://127.0.0.1:8770
 Streaming 2 side(s) of sample_call.wav at 8000 Hz to prisma-v3.0, in real time. Checking Agent against 5 rules:
   00:02.6  Agent     +1.0s  नमस्ते, मैं रोहित बोल रहा हूँ।
@@ -414,7 +412,7 @@ Streaming 2 side(s) of sample_call.wav at 8000 Hz to prisma-v3.0, in real time. 
   ...
   01:00.2  Agent     +1.3s  किसी भी शिकायत के लिए आप हमारी helpline 1800... 0004242 पर कॉल कर सकते हैं, आपका दिन शुभ हो।
   01:00.2  KEPT      Grievance helpline
-Saved out\compliance_report.md, alerts.jsonl and captions.jsonl: 16 captions, 2 alert(s). Rules: 2 kept, 1 missed, 1 said, 1 not said. Audio streamed to Prisma: 63.1 + 63.1 = 126.2 s. Billable characters: 285
+Saved out\compliance_report.md, alerts.jsonl and captions.jsonl: 16 captions, 2 alert(s). Rules: 2 kept, 1 missed, 1 said, 1 not said. Audio streamed to Prisma: 63.1 + 63.1 = 126.2 s. Characters: 285
 The supervisor page stays open until you press Ctrl+C.
 ```
 
@@ -582,9 +580,9 @@ Copy this into a new file, for example `my_rules.json`, in this folder, then rep
 
 **A missing comma is the most common mistake.** Keep the quotes around every name and text, put a comma between items (but **not** after the last one in a list), and keep every `{` `[` paired with its `}` `]`.
 
-#### Check your rules for free
+#### Check your rules first
 
-Put `dry_run.py` before `monitor_compliance.py`, as in [Step 4](#step-4-test-it-for-free). This checks every rule and makes pretend alerts, without charging anything:
+Put `dry_run.py` before `monitor_compliance.py`, as in [Step 4](#step-4-do-a-test-run). This checks every rule and makes pretend alerts, without charging anything:
 
 **Windows:**
 
@@ -688,7 +686,7 @@ In the test call's lines you can put a tag in angle brackets where the voice sho
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Monitor your own recording
 
@@ -723,7 +721,7 @@ ffmpeg -i my_call.wav -af "pan=stereo|c0=c1|c1=c0" my_call_swapped.wav
 
 Then use `--audio my_call_swapped.wav`.
 
-To check your recording is in the right format for free first (every caption will be the placeholder sentence):
+To check your recording is in the right format first (every caption will be the placeholder sentence):
 
 **Windows:**
 
@@ -768,11 +766,11 @@ This cookbook plays a recorded call in real time. To monitor calls as they happe
 - **One monitor per call, one page per supervisor.** Run it on a server, key the alerts by supervisor, and serve the page behind your normal login. Keep the server on your own network: captions are customer data.
 - **G.711 µ-law or A-law audio** (what most media streams carry) must be decoded to 16-bit PCM before sending. Prisma takes raw PCM only.
 - **Sessions last up to 15 minutes,** so the program refuses a longer file. For longer live calls, open a new session before the limit and carry on with the same `Monitor`, so deadlines and rule states carry over.
-- **To save cost, stream only the agent.** Only the agent's side is checked. Streaming the customer too doubles the Prisma cost but gives the supervisor the context of what led to an alert.
+- **To send less audio, stream only the agent.** Only the agent's side is checked. Streaming the customer too doubles the audio sent to Prisma but gives the supervisor the context of what led to an alert.
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -787,7 +785,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: my_call.wav is 22.0 minutes long, and one Prisma session lasts up to 15. ...` | The recording is too long for one session. Nothing was sent. | Cut it with the ffmpeg line in the message. |
 | `The call was cut short. Saved the ...` | Prisma hung up or the internet dropped during the call. The next line says which. The part heard before that is saved in files ending in `_cut_short`, and the report says it isn't a full one. | Read what was saved in the `--out` folder, then run it again if you need the whole call. |
 | `Prisma did not accept the Agent stream: ...` or `Prisma closed the Agent stream: ...` | Prisma turned the call away or hung up. The rest of the message says why. | Check `language` in [call.json](call.json) is a single code like `hi-IN`, then try again. |
-| `Error: The API returned 429 on all 4 tries for: ...` | Timbre is busy, or your key sent too many requests in the last minute. | Wait a minute and run it again. Spoken alerts already made are kept, so they aren't paid for twice. |
+| `Error: The API returned 429 on all 4 tries for: ...` | Timbre is busy, or your key sent too many requests in the last minute. | Wait a minute and run it again. Spoken alerts already made are kept, so they aren't sent again. |
 | `Error: File not found: my_call.wav` (or `my_rules.json`) | The file isn't where the command says. | Check the file name and that it is in this folder. |
 | `my_call.wav must be 16-bit PCM at one of (8000, 16000, 44100, 48000) Hz` | The recording is in a format Prisma can't take. | Save it again as a 16-bit WAV at one of those rates ([details](#monitor-your-own-recording)). |
 | `my_call.wav has 3 channels; name each one with --speakers.` | The recording has more sides than names. | Add `--speakers "Agent,Customer,Supervisor"` with one name per channel, left first. |
@@ -808,7 +806,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Line speaker 'manager' is not in 'speakers'.` | A line in [call.json](call.json) names someone not listed under `speakers`. | Use `agent` or `customer`, or fix the spelling. |
 | `'topic' is sent as a connection header, so write it in English letters.` | The `topic` in [call.json](call.json) has Hindi or another script in it. | Rewrite the topic in English letters. |
 | `--silence-ms must be between 100 and 2000.` | The number after `--silence-ms` is too small or too big. | Use a number from 100 to 2000, like 700. |
-| `Error: sample_call.wav is the sample that comes with this cookbook, so it was not replaced.` | You ran `make-call` without `--out`. The program stopped before sending anything, so nothing was charged. | Add `--out out/my_call.wav`, as in [Step 5](#step-5-make-a-fresh-test-call-optional). Add `--force` only if you really want to replace the sample. |
+| `Error: sample_call.wav is the sample that comes with this cookbook, so it was not replaced.` | You ran `make-call` without `--out`. The program stopped before sending anything. | Add `--out out/my_call.wav`, as in [Step 5](#step-5-make-a-fresh-test-call-optional). Add `--force` only if you really want to replace the sample. |
 | `The spoken alert for 'threats' came back empty. Run it again.` | Timbre sent back an alert with no sound. | Run it again. Alerts already made are kept. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | A rule doesn't fire although the agent said it | Prisma wrote the words differently from your phrase, or split the sentence. | Find the sentence in `compliance_report.md`, and add Prisma's spelling to `phrases` ([tips](#tips-for-writing-rules)). |
@@ -854,8 +852,8 @@ Everything is in one file, [monitor_compliance.py](monitor_compliance.py), plus 
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the text, and `websockets.connect` for a fake Prisma realtime stream that answers with a placeholder sentence after each stretch of speech. Runs `monitor_compliance.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable characters and streamed seconds. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the text, and `websockets.connect` for a fake Prisma realtime stream that answers with a placeholder sentence after each stretch of speech. Runs `monitor_compliance.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the characters and streamed seconds. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `make_call()` | The `make-call` job: voices each line at 8 kHz, places it on the left or right channel, adds hiss, writes a stereo WAV. |
 | `load_rules()` | Reads and checks [rules.json](rules.json), and turns each phrase into a list of words. |
 | `words()`, `find_phrase()` | Normalise a caption and look for a rule's phrases in it. |
@@ -896,7 +894,7 @@ def words(text: str) -> list[str]:
 - `PUNCT_RE` lists punctuation (danda included) explicitly. `\W` would split Hindi words at their vowel signs, which `re` doesn't count as word characters.
 - `find_phrase()` matches a phrase word against any caption word that **starts with** it (Hindi inflects at the end: `रिकॉर्ड` / `रिकॉर्डिंग`), in order, with up to `MAX_GAP = 2` other words between phrase words.
 - Matching is per caption. Prisma closes a caption after `--silence-ms` of quiet, so a phrase that spans a pause is not matched.
-- It is plain rules, with no AI model in the loop: free, instant (an alert is about 1.1 s after the agent stops, almost all of it Prisma's silence wait and transcription), and every alert can be explained by the phrase that matched. The cost is that every wording must be listed. For "did the agent explain the fees correctly"-style checks, run an LLM over `captions.jsonl` after the call.
+- It is plain rules, with no AI model in the loop: instant (an alert is about 1.1 s after the agent stops, almost all of it Prisma's silence wait and transcription), and every alert can be explained by the phrase that matched. The cost is that every wording must be listed. For "did the agent explain the fees correctly"-style checks, run an LLM over `captions.jsonl` after the call.
 
 ### Deadlines
 
@@ -913,7 +911,7 @@ async def watch_deadline(r: dict, t0: float, mon: Monitor) -> None:
 
 ### Spoken alerts
 
-`prepare_alert_audio()` renders each rule's `alert` at 24 kHz into `out/alert_audio/<id>.wav` before streaming starts, and records the text, voice and language in `manifest.json`. A clip is re-rendered only if one of those changed. The manifest is written after each clip, so a run stopped by a 429 doesn't pay twice, and it records whether the clip came from a dry run, so a pretend beep is never reused on a real run.
+`prepare_alert_audio()` renders each rule's `alert` at 24 kHz into `out/alert_audio/<id>.wav` before streaming starts, and records the text, voice and language in `manifest.json`. A clip is re-rendered only if one of those changed. The manifest is written after each clip, so a run stopped by a 429 doesn't repeat work, and it records whether the clip came from a dry run, so a pretend beep is never reused on a real run.
 
 The page plays `/alert/<id>.wav` through one promise queue, so two alerts close together play one after the other. Browsers block audio until the user interacts with the page, hence the button.
 
@@ -963,27 +961,6 @@ Defaults are found next to the script, so it runs from any folder.
 - **An alert is a prompt to listen, not proof.** Prisma can mishear a word, and a phrase can match in a harmless sentence ("मैं पुलिस से नहीं हूँ" still contains "पुलिस"). A supervisor should listen to the moment before acting, and agents should be able to see and question their reports.
 - **Don't score or rank agents on alert counts alone.** Use them to find calls to review and topics to coach on.
 - The agent Rohit and the customer Sunil in the sample are Timbre 3 voices, not real people, and Kaveri Finance is made up.
-
-## Cost
-
-You pay for two things each time you monitor a call, and a third only for a test call:
-
-- **Prisma: audio streamed, per call.** Each side is a separate stream, so a call costs about twice its length. The sample streamed 126.2 seconds (63.1 per side, including one second of closing silence), about ₹0.70. A 6-minute call is about 12 minutes of streamed audio, about ₹4.
-- **Timbre 3: the spoken alerts, once.** The five sample alerts are 285 billable characters, about ₹0.51. They are reused on every later run until you change an alert's text or voice. `--no-spoken-alerts` skips them.
-- **Timbre 3: the test call, optional.** `make-call` used 734 billable characters, about ₹1.32. You can skip it, because the test call is already in this folder.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma realtime (`prisma-v3.0`) | Listening to the call | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Timbre 3 (`timbre-v3.0`) | The spoken alerts, and the test call | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, monitoring the sample call the first time is about ₹1.21: ₹0.70 Prisma and ₹0.51 Timbre. After that it is ₹0.70 a run.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 1 Dec 2026 with `prisma-v3.0` (realtime) and `timbre-v3.0`, Python 3.14. Tested on a recorded call played in real time, not on a live phone line. The agent and customer are Timbre 3 voices.
 
@@ -1156,7 +1133,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1267,18 +1244,18 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
         if line["speaker"] not in speakers:
             raise ValueError(f"Line speaker {line['speaker']!r} is not in 'speakers'.")
     for key, who in speakers.items():
-        check_voice(who["voice"], f"speaker {key}")  # before the first paid request, not halfway through
+        check_voice(who["voice"], f"speaker {key}")  # before the first request, not halfway through
 
     client = TimbreClient()
     language = call["language"]  # Timbre and Prisma both get this one language code
     rate = PHONE["sample_rate"]
     tracks = {name: array("h") for name in speakers}
-    position, billable = int(0.5 * rate), 0
+    position, char_count = int(0.5 * rate), 0
     for line in call["lines"]:
         who = speakers[line["speaker"]]
         audio = client.synthesize(line["text"], voice=who["voice"], model=MODEL, language=language,
                                   audio_config=PHONE)
-        billable += len(line["text"])
+        char_count += len(line["text"])
         with wave.open(io.BytesIO(audio)) as w:
             if w.getframerate() != rate or w.getsampwidth() != 2:
                 raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -1306,7 +1283,7 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
         w.writeframes(stereo.tobytes())
     labels = [who["label"] for who in speakers.values()]
     print(f"Saved {out} ({end / rate:.1f} s, {rate // 1000} kHz stereo: left {labels[0]}, right {labels[1]}). "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1478,7 +1455,7 @@ def prepare_alert_audio(doc: dict, folder: Path) -> tuple[int, int, int]:
     folder.mkdir(parents=True, exist_ok=True)
     manifest_path = folder / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    client, rendered, reused, billable = None, 0, 0, 0
+    client, rendered, reused, char_count = None, 0, 0, 0
     for r in doc["rules"]:
         want = {"text": r["alert"], "voice": doc["alert_voice"], "language": doc.get("alert_language", "hi-IN"),
                 "dry_run": bool(os.getenv("TIMBRE_DRY_RUN"))}  # a pretend beep is never reused on a real run
@@ -1493,11 +1470,11 @@ def prepare_alert_audio(doc: dict, folder: Path) -> tuple[int, int, int]:
             if w.getnframes() == 0:
                 raise ValueError(f"The spoken alert for {r['id']!r} came back empty. Run it again.")
         manifest[r["id"]] = want
-        billable += len(r["alert"])
+        char_count += len(r["alert"])
         rendered += 1
-        # Saved after every clip, so a run stopped halfway doesn't pay for the same clips again.
+        # Saved after every clip, so a run stopped halfway doesn't make the same clips again.
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    return rendered, reused, billable
+    return rendered, reused, char_count
 
 
 # ---------------------------------------------------------------------------
@@ -1744,7 +1721,7 @@ RESULT_WORDS = {"kept": "Kept", "late": "Said late", "missed": "Missed", "waitin
 
 
 def keep_earlier(out: Path, names: list[str]) -> None:
-    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    """Results already in this folder may be worth keeping, and you may have edited them. Move them to a folder of their own."""
     old = [out / n for n in names if (out / n).exists()]
     if not old:
         return
@@ -1809,7 +1786,7 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
             silence_ms: int, spoken: bool, browser: bool, port: int) -> None:
     import websockets  # noqa: F401  (fail here, before anything starts, if it is not installed)
 
-    # Everything is checked before the first paid request.
+    # Everything is checked before the first request.
     context = load_json(context_path) if context_path else {}
     doc = load_rules(rules_path)
     if not labels:
@@ -1819,11 +1796,11 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
     labels = list(sides)
     mon = Monitor(doc["rules"], agent=labels[0])  # the first channel (left) is the agent
 
-    alert_dir, billable = None, 0
+    alert_dir, char_count = None, 0
     if spoken:
         alert_dir = out / "alert_audio"
-        rendered, reused, billable = prepare_alert_audio(doc, alert_dir)
-        print(f"Spoken alerts: {rendered} made, {reused} reused ({doc['alert_voice']}). Billable characters: {billable}")
+        rendered, reused, char_count = prepare_alert_audio(doc, alert_dir)
+        print(f"Spoken alerts: {rendered} made, {reused} reused ({doc['alert_voice']}). Characters: {char_count}")
 
     server = None
     if browser:
@@ -1837,7 +1814,7 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
     mon.set_status("Call in progress")
     try:
         seconds = asyncio.run(monitor_call(sides, rate, headers, mon, silence_ms))
-    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep what was already paid for
+    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep what was already made
         if mon.captions or mon.alerts:
             report, _, captions = write_outputs(mon, out, audio, cut_short=True)
             print(f"The call was cut short. Saved the {len(mon.captions)} captions and {len(mon.alerts)} alert(s) so far to "
@@ -1852,7 +1829,7 @@ def monitor(audio: Path, context_path: Path | None, rules_path: Path, labels: li
     summary = ", ".join(f"{n} {RESULT_WORDS[s].lower()}" for s, n in counts.items())
     print(f"Saved {report}, {alerts.name} and {captions.name}: {len(mon.captions)} captions, {len(mon.alerts)} alert(s). "
           f"Rules: {summary}. Audio streamed to Prisma: {' + '.join(f'{s:.1f}' for s in seconds)} = {sum(seconds):.1f} s. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
     if server is not None and not os.getenv("TIMBRE_DRY_RUN"):
         print("The supervisor page stays open until you press Ctrl+C.")
         try:

@@ -9,7 +9,6 @@ Translate a game's English dialogue into Indian languages and voice every line, 
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹1 to voice the sample in Hindi (339 characters). Translating with Evon costs a little extra. |
 | **Difficulty** | Intermediate. No coding, but you edit small settings files and choose between two ways to run it. |
 | **Language of the sample** | English lines, voiced in Hindi written in Hindi script (देवनागरी). Evon can also translate into Tamil, Kannada, Bengali and more. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 
@@ -25,8 +24,7 @@ Translate a game's English dialogue into Indian languages and voice every line, 
 8. [If something goes wrong](#if-something-goes-wrong)
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
-11. [Cost](#cost)
-12. [Next steps](#next-steps)
+11. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -97,7 +95,7 @@ For anything marked "not tested", voice two or three lines first and have a nati
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [localise_and_voice.py](localise_and_voice.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani voice service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani voice service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [strings.json](strings.json) | **The English lines:** six lines for a guard, a merchant, an oracle and a kid in a fantasy game. | Only to voice your own game ([how](#write-your-own-lines)) |
 | [characters.json](characters.json) | **The characters:** each one's gender, and an optional voice per language. | Only to change the cast ([how](#describe-your-characters)) |
 | [sample_translations.json](sample_translations.json) | **Ready-made Hindi translations** of the six lines, so you can run it without Evon. | Only to add your own translations ([how](#bring-your-own-translations)) |
@@ -122,7 +120,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key also works for Evon**, so you don't need a second key.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key also works for Evon**, so you don't need a second key.
 
 ### 3. A terminal open in this folder
 
@@ -270,13 +268,13 @@ No quotes and no spaces. **Leave the other lines as they are:** they already poi
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's voice service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's voice service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Where to type this:** in the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-The free test can't pretend to be Evon, so it uses the ready-made Hindi translations instead (that's what `--translations sample_translations.json` means):
+The test run can't pretend to be Evon, so it uses the ready-made Hindi translations instead (that's what `--translations sample_translations.json` means):
 
 **Windows:**
 
@@ -298,8 +296,8 @@ python3 dry_run.py localise_and_voice.py --translations sample_translations.json
   hi-IN merchant_hello     Yashraj  ok
   ...
   hi-IN kid_found_map      Lakshmi  ok
-Voiced 6 lines, 0 need review. Billable TTS characters: 339
-[dry run] 6 request(s), 339 billable characters
+Voiced 6 lines, 0 need review. TTS characters: 339
+[dry run] 6 request(s), 339 characters
 ```
 
 The files in `out/test_game_audio` are not real audio, because nothing was really sent. **They won't play.** That's expected.
@@ -322,7 +320,7 @@ python localise_and_voice.py --translations sample_translations.json --languages
 python3 localise_and_voice.py --translations sample_translations.json --languages hi-IN
 ```
 
-This takes under a minute and costs about ₹1. **You should see** one line per line of dialogue as it's voiced:
+This takes under a minute. **You should see** one line per line of dialogue as it's voiced:
 
 ```text
   hi-IN guard_halt         Shubham  ok
@@ -330,7 +328,7 @@ This takes under a minute and costs about ₹1. **You should see** one line per 
   hi-IN oracle_warning     Kalpana  ok
   hi-IN kid_found_map      Lakshmi  ok
   ...
-Voiced 6 lines, 0 need review. Billable TTS characters: 339
+Voiced 6 lines, 0 need review. TTS characters: 339
 ```
 
 Each line shows the language, the line's name, the voice used, and `ok` if it was voiced.
@@ -359,14 +357,14 @@ It takes a few minutes, because each line is translated and voiced in four langu
   hi-IN guard_halt         Shubham  ok
   ...
   bn-IN kid_found_map      Kalpana  ok
-Voiced 24 lines, 0 need review. Billable TTS characters: ...
+Voiced 24 lines, 0 need review. TTS characters: ...
 ```
 
 The number of characters depends on Evon's translations. **Any line that ends in something other than `ok` needs a look** (see [Step 8](#step-8-read-the-report)).
 
-Evon's translations are saved, so running it again only translates new lines. That saves time and money. To pick your own languages, see [Choose the languages](#choose-the-languages).
+Evon's translations are saved, so running it again only translates new lines. That saves time. To pick your own languages, see [Choose the languages](#choose-the-languages).
 
-> The free test in Step 4 can't try this step, because it doesn't pretend to be Evon.
+> The test run in Step 4 can't try this step, because it doesn't pretend to be Evon.
 
 ### Step 7: Listen to your result
 
@@ -466,7 +464,7 @@ python3 localise_and_voice.py --strings my_strings.json --out out/my_game
 
 Your audio, `translations.json` and `report.csv` are saved in `out/my_game`. If you made your own characters file, add `--characters my_characters.json` too.
 
-The free test needs ready-made translations (it can't pretend to be Evon). If you have a translations file for your lines ([how](#bring-your-own-translations)), test it for free like this:
+The test run needs ready-made translations (it can't pretend to be Evon). If you have a translations file for your lines ([how](#bring-your-own-translations)), test it first like this:
 
 **Windows:**
 
@@ -552,7 +550,7 @@ python localise_and_voice.py --languages hi-IN mr-IN gu-IN
 python3 localise_and_voice.py --languages hi-IN mr-IN gu-IN
 ```
 
-**For a language marked "not tested",** try it on two or three lines first: make a small lines file with just those lines and run it with `--strings`, as in [Run your own lines](#run-your-own-lines). It costs a few paise. If it sounds right, do the rest.
+**For a language marked "not tested",** try it on two or three lines first: make a small lines file with just those lines and run it with `--strings`, as in [Run your own lines](#run-your-own-lines). If it sounds right, do the rest.
 
 ### Bring your own translations
 
@@ -618,7 +616,7 @@ python localise_and_voice.py --translations my_translations.json --languages hi-
 python3 localise_and_voice.py --translations my_translations.json --languages hi-IN --out out/my_game
 ```
 
-If your lines are not the sample lines, add `--strings my_strings.json` too. To test it for free first, put `dry_run.py` before `localise_and_voice.py`, the same way as in [Step 4](#step-4-test-it-for-free):
+If your lines are not the sample lines, add `--strings my_strings.json` too. To test it first, put `dry_run.py` before `localise_and_voice.py`, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -648,7 +646,7 @@ python localise_and_voice.py --translations out/game_audio/translations.json --l
 python3 localise_and_voice.py --translations out/game_audio/translations.json --languages hi-IN ta-IN kn-IN bn-IN --out out/game_audio_fixed
 ```
 
-This voices every line in the file again, so it is billed again.
+This voices every line in the file again, so it is sent again.
 
 ### Casting across languages
 
@@ -668,12 +666,12 @@ Put a tag in angle brackets where the voice should change: `<whispers> Come clos
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Audio tag tips for game dialogue
 
 - **Tag the English source, never the translations.** One source of acting direction keeps every language consistent.
-- **Short barks** (`<giggle>`, `<laugh>`, `<coughs>`) at the start of a line make NPCs (the characters players meet) feel alive at almost no cost.
+- **Short barks** (`<giggle>`, `<laugh>`, `<coughs>`) at the start of a line make NPCs (the characters players meet) feel alive.
 - **Use `<whispers>` for secrets**, and `<slow>` with `<pauses>` for anything ominous. Preview each language once before a full render.
 
 ### Use a different AI model
@@ -758,9 +756,9 @@ Everything is in one file, [localise_and_voice.py](localise_and_voice.py). The m
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns placeholder bytes instead of OGG audio, runs `localise_and_voice.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so pass `--translations` during a dry run. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns placeholder bytes instead of OGG audio, runs `localise_and_voice.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. It doesn't fake Evon, so pass `--translations` during a dry run. |
 | `AUDIO` | The output format: 48 kHz OGG Opus, which keeps game builds small. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `LANGUAGE_NAMES` | The language codes the program knows, and the name used in the prompt. |
 | `FEMALE`, `MALE`, `VOICE_POOL` | The voices by gender, per language. Remove a voice from a list if it doesn't suit a language. |
 | `PROMPT`, `translate()` | The instruction to Evon, and the call that translates one line. It names the line's tags so Evon keeps them. |
@@ -829,22 +827,6 @@ tts.synthesize(text, voice=voice, model=MODEL, language=language,
 | `--out` | `out/game_audio` | The folder to save the audio, `translations.json` and `report.csv` in |
 
 Defaults are found next to the script, so it runs from any folder.
-
-## Cost
-
-There are two costs: Evon for translating, and Timbre 3 for speaking.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Speaks each line | ₹18 per 10,000 characters (₹1.80 per 1,000), for each language |
-| Evon (`evon-v3.5`) | Translates each line | Per 1 million tokens: ₹14 sent to it, ₹55 written back, ₹4 for repeated (cached) input |
-
-- **Speaking:** tags count as characters, angle brackets included. The six Hindi sample lines are 339 characters, so voicing them costs about ₹1.
-- **Translating:** a **token** is roughly a short word or part of a word. Six short lines are a tiny fraction of a million tokens. If you use `--translations`, there is no Evon cost at all.
-
-Saved translations mean re-runs only pay **Evon** for new or changed lines. The speech is made again on every run, so all lines are charged for speaking each time. [Step 4](#step-4-test-it-for-free) tells you the exact speaking cost before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0` and `evon-v3.5`, Python 3.14.
 
@@ -1006,7 +988,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1196,7 +1178,7 @@ def main() -> None:
     if unknown:
         raise ValueError(f"--languages {' '.join(unknown)}: choose from {', '.join(VOICE_POOL)}.")
     voices_for = {language: assign_voices(characters, language) for language in args.languages}
-    for language, voices in voices_for.items():  # checked now, so a typo doesn't show up after other lines are billed
+    for language, voices in voices_for.items():  # checked now, so a typo doesn't show up after other lines are sent
         for name, (voice, _) in voices.items():
             if voice not in VOICES:
                 raise ValueError(f"'{voice}' ({name}, {language} in {args.characters.name}) is not a voice this cookbook uses. "
@@ -1221,7 +1203,7 @@ def main() -> None:
     source_path = args.out / "translated_from.json"
     made_from = json.loads(source_path.read_text(encoding="utf-8")) if llm and source_path.exists() else {}
     tts = TimbreClient()
-    report, billable = [], 0
+    report, char_count = [], 0
     for language in args.languages:
         voices = voices_for[language]
         for line in lines:
@@ -1256,7 +1238,7 @@ def main() -> None:
                 path = args.out / language / f"{key}.ogg"
                 tts.synthesize(text, voice=voice, model=MODEL, language=language,
                                audio_config=AUDIO, output_file=path)
-                billable += len(text)
+                char_count += len(text)
                 file = str(path.relative_to(args.out))
                 if fallback:
                     status = "ok, fallback voice (no voice of this gender for this language)"
@@ -1275,7 +1257,7 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(report)
     review = sum(not r["status"].startswith("ok") for r in report)
-    print(f"Voiced {len(report) - review} lines, {review} need review. Billable TTS characters: {billable}")
+    print(f"Voiced {len(report) - review} lines, {review} need review. TTS characters: {char_count}")
 
 
 if __name__ == "__main__":

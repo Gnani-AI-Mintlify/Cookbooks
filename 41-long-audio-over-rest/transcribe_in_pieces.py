@@ -155,7 +155,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -646,7 +646,7 @@ def save_pieces(pieces: list[dict], out: Path, name: str) -> None:
 
 
 def keep_earlier(out: Path, names: list[str]) -> None:
-    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    """Results already in this folder may be worth keeping, and you may have edited them. Move them to a folder of their own."""
     old = [out / n for n in names if (out / n).exists()]
     if not old:
         return
@@ -806,12 +806,12 @@ def make_sample(args) -> None:
     if spec and (spec.get("kind") not in ("hiss", "wind", "voices") or not 0 <= spec.get("snr_db", -1) <= 40):
         raise ValueError("'noise' needs kind hiss, wind or voices, and snr_db from 0 to 40.")
 
-    client, rate, billable = TimbreClient(), AUDIO["sample_rate"], 0
+    client, rate, char_count = TimbreClient(), AUDIO["sample_rate"], 0
     track = array("h", bytes(int(0.6 * rate) * 2))  # the phone starts recording a moment before she speaks
     for i, text in enumerate(paragraphs, 1):
         audio = client.synthesize(text, voice=report["voice"], model=MODEL, language=report["language"],
                                   audio_config=AUDIO)
-        billable += len(text)
+        char_count += len(text)
         with wave.open(io.BytesIO(audio)) as w:
             if w.getframerate() != rate or w.getsampwidth() != 2:
                 raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -823,7 +823,7 @@ def make_sample(args) -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(wav_bytes(track, rate))
     where = f", {spec['kind']} noise at {spec['snr_db']} dB" if spec else ""
-    print(f"Saved {args.out.name}: {clock(len(track) / rate)}, {rate // 1000} kHz mono{where}. Billable characters: {billable}")
+    print(f"Saved {args.out.name}: {clock(len(track) / rate)}, {rate // 1000} kHz mono{where}. Characters: {char_count}")
 
 
 def main() -> None:

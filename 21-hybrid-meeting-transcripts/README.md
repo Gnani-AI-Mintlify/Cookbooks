@@ -9,7 +9,6 @@ Turn the recording of a long Hindi-English meeting, with some people in a room a
 | | |
 |---|---|
 | **Time needed** | About 25 minutes the first time |
-| **Cost** | About ₹0.43 to run the sample (70.9 seconds of audio) |
 | **Difficulty** | Intermediate. No coding, but you may install one extra tool (ffmpeg) and you edit a small settings file. |
 | **Language of the sample** | Hindi and English mixed in the same sentences, the way many Indian teams talk. See [Why is the sample in Hindi and English?](#why-is-the-sample-in-hindi-and-english) |
 | **What else you need** | The free tool **ffmpeg** for recordings over 10 MB (most meetings longer than a few minutes). The sample works without it. |
@@ -28,8 +27,7 @@ Turn the recording of a long Hindi-English meeting, with some people in a room a
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -45,7 +43,7 @@ It sends the whole recording to Gnani's speech-to-text service, called **Prisma*
 **What happens to it:**
 
 1. **Prisma tells the voices apart.** This is called **diarization**: it marks each sentence "speaker 1", "speaker 2" and so on.
-2. **The program puts real names on those speakers.** Most hybrid meetings start with a round of "who's on the call", like "मैं Imran, Hyderabad से", and the program uses that to work out who is who. If it can't tell, it leaves the speaker as "Speaker 4", and you type the name in yourself. Fixing names later costs nothing from Prisma.
+2. **The program puts real names on those speakers.** Most hybrid meetings start with a round of "who's on the call", like "मैं Imran, Hyderabad से", and the program uses that to work out who is who. If it can't tell, it leaves the speaker as "Speaker 4", and you type the name in yourself. Fixing names later doesn't send the audio again.
 3. **Evon, Gnani's AI writing model, adds chapters** like "Intro and delivery time" and "Hindi voice search", so you can jump to the part you need. Evon is optional.
 
 **You get, in the `out/review` folder:**
@@ -88,7 +86,7 @@ English words stay in English letters (`inventory sync हर घंटे च�
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [hybrid_transcript.py](hybrid_transcript.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [team.json](team.json) | **The attendee list:** names, where each person sat, other spellings of their names, and the meeting's languages. | **Yes, for your own meeting** ([how](#list-who-was-in-your-meeting)) |
 | [review.wav](review.wav) | **The sample meeting recording** (71 seconds). A made-up meeting, voiced by Gnani's text-to-speech, so no real person's voice is in it. | No |
 | [review_script.txt](review_script.txt) | The words of the sample meeting, used only to make `review.wav`. | Only to make a different sample ([how](#change-the-sample-meeting)) |
@@ -116,7 +114,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **For the chapters, your key also needs Evon (LLM) access.** Without it, you can still run everything else with `--no-llm`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **For the chapters, your key also needs Evon (LLM) access.** Without it, you can still run everything else with `--no-llm`.
 
 ### 3. A terminal open in this folder
 
@@ -176,7 +174,7 @@ ffmpeg -version
 | Your recording | Without ffmpeg |
 | --- | --- |
 | Under 10 MB | It uploads the file unchanged and carries on. You'll see `ffmpeg not found; review.wav is under 10 MB, so it goes up unchanged`. The sample works this way. |
-| Over 10 MB | It stops with `Error: <file> is over 10 MB. Install ffmpeg so the script can shrink it`. Nothing is uploaded and nothing is billed. |
+| Over 10 MB | It stops with `Error: <file> is over 10 MB. Install ffmpeg so the script can shrink it`. Nothing is uploaded and nothing is sent. |
 
 > **Before you record or transcribe a real meeting, get everyone's consent.**
 
@@ -299,9 +297,9 @@ No quotes and no spaces. **Leave the `LLM_` lines as they are:** they point at E
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Prisma. **Nothing is sent and nothing is charged.** `--no-llm` skips Evon (the pretend service can't stand in for it), and `--poll 0` stops it waiting between status checks.
+This runs the whole program against a pretend version of Prisma. **Nothing is sent to Gnani.** `--no-llm` skips Evon (the pretend service can't stand in for it), and `--poll 0` stops it waiting between status checks.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -329,8 +327,8 @@ python3 dry_run.py hybrid_transcript.py --no-llm --poll 0 --out out/test_review
   00:00  Speaker 1  Good morning. Rohit, payment API का status बताओ।
   ...
   by location: unknown 100%
-Saved transcript.md, captions.vtt (3 cues), talk_time.csv, speakers.json, transcript.json to out\test_review. Prisma audio: 12.8 s. Evon: 0 call(s), 0 tokens. Billable characters: 0
-[dry run] 4 request(s), 0 billable characters
+Saved transcript.md, captions.vtt (3 cues), talk_time.csv, speakers.json, transcript.json to out\test_review. Prisma audio: 12.8 s. Evon: 0 call(s), 0 tokens. Characters: 0
+[dry run] 4 request(s), 0 characters
 ```
 
 The pretend Prisma always sends back the same three short lines about a different meeting, so the names don't match your team. That's expected. If you have installed ffmpeg, the first line instead shows the recording being shrunk to `upload.ogg`. On a Mac the folder prints as `out/test_review`.
@@ -351,7 +349,7 @@ python hybrid_transcript.py
 python3 hybrid_transcript.py
 ```
 
-This sends [review.wav](review.wav) to Prisma with the attendee list from [team.json](team.json), and saves the results in `out/review`. It takes under a minute for the sample and costs about ₹0.43. Prisma works on the file on its side, and the program checks on it every 15 seconds. **You should see:**
+This sends [review.wav](review.wav) to Prisma with the attendee list from [team.json](team.json), and saves the results in `out/review`. It takes under a minute for the sample. Prisma works on the file on its side, and the program checks on it every 15 seconds. **You should see:**
 
 ```text
   review.wav: 1.2 min, 3.4 MB -> upload.ogg at 24 kbps, 0.18 MB
@@ -371,12 +369,12 @@ This sends [review.wav](review.wav) to Prisma with the attendee list from [team.
   -- Hindi voice search
   00:49  Kavya      voice search का beta दो हज़ार users को दिया था, लोग आधा किलो टमा
   ...
-Saved transcript.md, captions.vtt (17 cues), talk_time.csv, speakers.json, transcript.json to out/review. Prisma audio: 70.9 s. Evon: 1 call(s), 661 tokens. Billable characters: 0
+Saved transcript.md, captions.vtt (17 cues), talk_time.csv, speakers.json, transcript.json to out/review. Prisma audio: 70.9 s. Evon: 1 call(s), 661 tokens. Characters: 0
 ```
 
 The lines starting `--` are Evon's chapters. If Prisma is busy you may also see a `Retrying` line. The program waits and tries again by itself. Without ffmpeg, the first line is the `ffmpeg not found` line from Step 4 instead.
 
-**To skip Evon** (no chapters, and no Evon cost), add `--no-llm`:
+**To skip Evon** (no chapters), add `--no-llm`:
 
 **Windows:**
 
@@ -420,7 +418,7 @@ open -e out/review/speakers.json
 
 **Keep the quotes around the name. Don't change the `prisma_speaker_id` numbers.** Save the file.
 
-**6c. Rebuild everything** from the transcript Prisma already sent. This sends nothing to Prisma, so it costs no Prisma audio, only the Evon tokens for the chapters:
+**6c. Rebuild everything** from the transcript Prisma already sent. This sends nothing to Prisma. Only Evon is used, for the chapters:
 
 **Windows:**
 
@@ -443,12 +441,12 @@ python3 hybrid_transcript.py --prisma-json out/review/prisma_transcript.json --n
   talk time  Meenakshi  room       5.7 s    8%  1 turn(s)
   talk time  Arjun      room       5.0 s    7%  2 turn(s)
   by location: room 52%, remote 48%
-Saved transcript.md, captions.vtt (17 cues), talk_time.csv, speakers.json, transcript.json to out/review. Prisma audio: 0.0 s. Evon: 1 call(s), 660 tokens. Billable characters: 0
+Saved transcript.md, captions.vtt (17 cues), talk_time.csv, speakers.json, transcript.json to out/review. Prisma audio: 0.0 s. Evon: 1 call(s), 660 tokens. Characters: 0
 ```
 
 If you changed `transcript.md` or `captions.vtt` by hand after the last run, your version isn't overwritten: it is kept beside the new one with the date and time in its name, such as `transcript_20260905-101500.md`. (`.written.json` in the same folder is how the program can tell. Leave it there.) The same goes for names you typed in `speakers.json` if you forget `--names`.
 
-**To make the rebuild completely free**, add `--no-llm` (you lose the chapters):
+**To rebuild without using Gnani at all**, add `--no-llm` (you lose the chapters):
 
 **Windows:**
 
@@ -473,7 +471,7 @@ Open the `out` folder inside this folder, then `review`. You'll find:
 | **talk_time.csv** | Seconds, share and number of turns for each person, and whether they were in the room or on the call. | Excel, Numbers or Google Sheets. |
 | **speakers.json** | Which speaker number is which name, and why. Edit it to fix names ([Step 6](#step-6-fill-in-the-missing-names)). | Any text editor. |
 | **transcript.json** | Everything above in one file, for loading into a wiki, a search tool or a meeting app. | Any text editor. |
-| **prisma_transcript.json** | Prisma's own answer, saved so you can re-run without paying for Prisma again. | You don't need to open it. |
+| **prisma_transcript.json** | Prisma's own answer, saved so you can re-run without sending it again. | You don't need to open it. |
 | **upload.ogg** | The shrunk copy of your recording that was uploaded. Only there if ffmpeg is installed. | You don't need to open it. Delete it when you're done. |
 
 A caption in `captions.vtt` looks like this:
@@ -496,7 +494,7 @@ You only need this to make a different sample meeting. To transcribe your own me
 
 `make_sample_meeting.py` reads [review_script.txt](review_script.txt), speaks each line with the voice set in [team.json](team.json), and makes the people on the call sound like laptop call audio.
 
-**8a. Test it for free first** (same terminal, line starts with `(.venv)`):
+**8a. Test it first** (same terminal, line starts with `(.venv)`):
 
 **Windows:**
 
@@ -517,13 +515,13 @@ python3 dry_run.py make_sample_meeting.py --out out/test_review.wav
   IMRAN     Devansh  call   3.5 s  Hi, मैं Imran, Hyderabad से join कर रहा हूँ।
   KAVYA     Riyaa    call   3.4 s  और मैं Kavya, Pune से। आवाज़ ठीक आ रही है?
   ...
-Saved 78.0 s meeting to out\test_review.wav. Billable characters: 900
-[dry run] 12 request(s), 900 billable characters
+Saved 78.0 s meeting to out\test_review.wav. Characters: 900
+[dry run] 12 request(s), 900 characters
 ```
 
 The test file is just a tone, because nothing was really sent.
 
-**8b. Make the real recording** (900 billable characters, about ₹1.62). Save it under a new name:
+**8b. Make the real recording** (900 characters). Save it under a new name:
 
 **Windows:**
 
@@ -573,7 +571,7 @@ python3 hybrid_transcript.py --audio my_meeting.mp4 --out out/my_meeting
 
 **Give each meeting its own `--out` folder**, so it doesn't overwrite the last one. Also update [team.json](team.json) for the people in that meeting (next section), or make a copy and add `--team my_team.json` to the command.
 
-To check your files for free first (the transcript will be the pretend three lines, but your attendee list and file type get checked):
+To check your files first (the transcript will be the pretend three lines, but your attendee list and file type get checked):
 
 **Windows:**
 
@@ -699,7 +697,7 @@ Open [review_script.txt](review_script.txt). Each line is one turn.
 
 - **Each name must match a `name` in [team.json](team.json)** (in any case: `PRIYA` matches `Priya`), and that person needs a `voice`.
 - People marked `remote` in team.json are made to sound like call audio.
-- You can add [audio tags](#audio-tags-for-the-sample-meeting) like `<sigh>`. A misspelled tag stops the program before anything is charged.
+- You can add [audio tags](#audio-tags-for-the-sample-meeting) like `<sigh>`. A misspelled tag stops the program before anything is sent.
 
 Then run [Step 8](#step-8-optional-rebuild-the-sample-recording).
 
@@ -733,12 +731,12 @@ Put a tag in angle brackets where the voice should change: `IMRAN: <sigh> हा
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<sign>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<sign>`, the program stops and tells you **before anything is sent**.
 
 ## Prisma tips for hybrid meetings
 
 - Record from the meeting app (Zoom, Meet or Teams cloud recording), not a phone on the table. The app recording gets the remote voices clean and the room through its mic, which is the mix the sample imitates.
-- Open with a round of introductions ("main Kavya, Pune se"). It costs 20 seconds and names most speakers automatically. Ask the people in the room to introduce themselves too.
+- Open with a round of introductions ("main Kavya, Pune se"). It takes 20 seconds and names most speakers automatically. Ask the people in the room to introduce themselves too.
 - Prisma gives each segment (about one sentence) a single speaker number by matching it to the voices it has heard. Two people with similar voices can get swapped for a sentence, usually right where one hands over to the other. In the sample, the first sentence of Arjun's answer at 00:21 came back under Imran's number, while the rest of his answer was correct. The same thing happened with the uncompressed WAV, so the shrinking step doesn't cause it. Renaming in `speakers.json` fixes whole speakers. For a single swapped sentence, edit `transcript.md` by hand before you share it.
 - Give 2 language hints, the main language first (`hi-IN,en-IN`). For a Tamil-English team use `ta-IN,en-IN`.
 - `codemix` keeps most English in English letters, but common words sometimes come back in Hindi script (`पायलट`, `ग्रेट`). Search in both scripts. (`aliases` don't help here: they are only for people's names. A product name there can put the wrong name on a speaker.)
@@ -746,7 +744,7 @@ If you make a typo like `<sign>`, the program stops and tells you **before anyth
 
 ## If something goes wrong
 
-The program checks your files before it uploads anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it uploads anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -762,9 +760,9 @@ The program checks your files before it uploads anything, so most mistakes cost 
 | `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key isn't set up for Evon. | Ask Gnani to turn on Evon for your key, or add `--no-llm`. |
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is only ever sent to Gnani. | Put that provider's key after `LLM_API_KEY=` in `.env`. |
-| `Error: Evon is busy (...) on all 4 tries. Try again in a minute.` | Evon was overloaded. | Wait a minute and re-run with `--prisma-json out/review/prisma_transcript.json`, so Prisma isn't paid for again. |
+| `Error: Evon is busy (...) on all 4 tries. Try again in a minute.` | Evon was overloaded. | Wait a minute and re-run with `--prisma-json out/review/prisma_transcript.json`, so Prisma isn't sent again. |
 | `Error: Evon did not reply with JSON` | Evon sent back something the program couldn't read. | Run the same `--prisma-json` command again. Chapters can differ a little between runs. |
-| `Error: <file> is over 10 MB. Install ffmpeg so the script can shrink it` | Your recording is too big to upload as it is. | Install ffmpeg ([how](#4-ffmpeg-for-recordings-over-10-mb)), open a new terminal, and run again. Nothing was billed. |
+| `Error: <file> is over 10 MB. Install ffmpeg so the script can shrink it` | Your recording is too big to upload as it is. | Install ffmpeg ([how](#4-ffmpeg-for-recordings-over-10-mb)), open a new terminal, and run again. Nothing was sent. |
 | `Error: ffprobe could not read <file>. Is it an audio or video file?` | The file is damaged, or isn't audio or video. | Check it plays in a media player. Export it again from the meeting app if not. |
 | `Error: <file>: use one of .aac, .amr, ...` | The file type isn't one Prisma accepts. | Use one of the listed types. Most meeting apps export `.mp4` or `.m4a`. |
 | `Error: File not found: my_meeting.mp4` (or `my_team.json`) | The file isn't where the command says. | Check the file name and that it is in this folder. |
@@ -784,7 +782,7 @@ The program checks your files before it uploads anything, so most mistakes cost 
 | `Error: Missing field 'voice' in an input file.` (sample maker) | Someone in team.json has no `voice`. | Add a `voice` from [the 13 voices](#the-13-voices) for every person in team.json. |
 | `Error: Unknown audio tag(s) ['sign']` (sample maker) | A tag in the script is misspelled or not supported. | Fix it using the [list of audio tags](#audio-tags-for-the-sample-meeting). |
 | `Error: 'Riya' is not a voice this cookbook uses` (sample maker) | A `voice` in team.json is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: review.wav is the sample that comes with this cookbook, so it was not replaced.` (sample maker) | You ran `make_sample_meeting.py` without `--out`. The program stopped before sending anything, so nothing was charged. | Add `--out out/my_review.wav`, as in [Step 8](#step-8-optional-rebuild-the-sample-recording). Add `--force` only if you really want to replace the sample. |
+| `Error: review.wav is the sample that comes with this cookbook, so it was not replaced.` (sample maker) | You ran `make_sample_meeting.py` without `--out`. The program stopped before sending anything. | Add `--out out/my_review.wav`, as in [Step 8](#step-8-optional-rebuild-the-sample-recording). Add `--force` only if you really want to replace the sample. |
 
 ## How it works, in one picture
 
@@ -795,19 +793,19 @@ flowchart LR
   C --> D[names from<br/>introductions]
   D --> E[Evon: chapters]
   E --> F[transcript.md<br/>captions.vtt<br/>talk_time.csv]
-  D -.-> G[speakers.json<br/>edit, re-run free]
+  D -.-> G[speakers.json<br/>edit, re-run]
   G -.-> D
 ```
 
 Reading it left to right:
 
-1. **The meeting recording and team.json** are the two things you give it. Before anything is sent, the program checks the attendee list and your key, so a mistake costs nothing.
-2. **ffmpeg shrinks the recording.** An hour of meeting audio is hundreds of MB, but Prisma takes at most 10 MB per upload. ffmpeg turns it into one-channel, small Opus audio (Opus is a compact audio format made for speech), which keeps voices clear and fits about 1 hour 45 minutes into 10 MB. This happens on your computer, so it's free.
+1. **The meeting recording and team.json** are the two things you give it. Before anything is sent, the program checks the attendee list and your key, so mistakes are caught early.
+2. **ffmpeg shrinks the recording.** An hour of meeting audio is hundreds of MB, but Prisma takes at most 10 MB per upload. ffmpeg turns it into one-channel, small Opus audio (Opus is a compact audio format made for speech), which keeps voices clear and fits about 1 hour 45 minutes into 10 MB. This happens on your computer.
 3. **Prisma Batch** transcribes the whole meeting in one job. It tells the voices apart and keeps English words in English letters (`codemix`). It also gets the first 4 names from team.json to help it spell them.
 4. **Names from introductions.** Prisma only says "speaker 1", "speaker 2". The program reads the opening round of introductions to put real names on them. When it can't tell, it leaves the number.
 5. **Evon: chapters.** Evon reads the named transcript and marks where each new topic starts. You can skip this with `--no-llm`.
 6. **The finished files** land in the `out` folder: the transcript, the captions and the talk-time table.
-7. **speakers.json** (the dotted arrows) is saved on every run. You fill in any missing names and re-run with `--names`. That goes straight back to the naming step, using Prisma's saved answer, so Prisma isn't paid for again.
+7. **speakers.json** (the dotted arrows) is saved on every run. You fill in any missing names and re-run with `--names`. That goes straight back to the naming step, using Prisma's saved answer, so Prisma isn't sent again.
 
 ## For developers: how the code works
 
@@ -816,7 +814,7 @@ Everything is in one file, [hybrid_transcript.py](hybrid_transcript.py). The mai
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` and `timbre-tags` blocks (top) | Shared by every cookbook. This script doesn't speak, but it uses `run()` and the key checks from `TimbreClient`. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for a fake Prisma Batch (a finished job with three speakers) and a fake Timbre that returns a beep as long as the line. Runs `hybrid_transcript.py` or `make_sample_meeting.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so use `--no-llm` with it. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and `requests.get` for a fake Prisma Batch (a finished job with three speakers) and a fake Timbre that returns a beep as long as the line. Runs `hybrid_transcript.py` or `make_sample_meeting.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. It doesn't fake Evon, so use `--no-llm` with it. |
 | `probe_seconds()`, `prepare_upload()` | Measure the recording with ffprobe and shrink it with ffmpeg to mono 16 kHz Opus under 10 MB. Without ffmpeg, a file under 10 MB goes up unchanged. |
 | `prisma()` | One Prisma Batch call, about one per second, retried on 429 and 5xx. |
 | `transcribe_meeting()`, `fetch_transcript()` | Create the job, start it, poll until it's done, then download the transcript from its pre-signed link. |
@@ -900,7 +898,7 @@ If two speakers have equal evidence for one name, or one speaker for two names, 
 {"prisma_speaker_id": 5, "label": "Speaker 5", "name": "Meenakshi", "why": null}
 ```
 
-Then rebuild everything from the saved Prisma transcript. This costs no Prisma audio, only the Evon tokens for the chapters:
+Then rebuild everything from the saved Prisma transcript. This uses only Evon, for the chapters:
 
 ```bash
 python hybrid_transcript.py --prisma-json out/review/prisma_transcript.json --names out/review/speakers.json
@@ -933,7 +931,7 @@ Load it next to the meeting recording in a video player or your LMS. Players tha
 | `--audio` | `review.wav` | The meeting recording |
 | `--team` | `team.json` | The attendee list |
 | `--out` | `out/review` | The folder for the results |
-| `--names` | none | An edited `speakers.json` from an earlier run: fixes names for free |
+| `--names` | none | An edited `speakers.json` from an earlier run: fixes names |
 | `--format` | `codemix` | Prisma's output style: `codemix`, `transcribe` or `verbatim`. `codemix` keeps English words in Latin script |
 | `--chapter-language` | `English` | The language of the chapter titles |
 | `--prisma-json` | none | Reuse a saved `prisma_transcript.json` and skip Prisma |
@@ -956,28 +954,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 Meeting audio and transcripts can hold personal and confidential information. Tell people they are being recorded and transcribed, keep `out/` and `.env` out of version control (list them in a `.gitignore` file if you use Git), and delete recordings and `upload.ogg` files you no longer need.
-
-## Cost
-
-You pay once per meeting:
-
-- **Prisma** charges by the length of the audio: 70.9 seconds for the sample, 60 minutes for an hour-long meeting.
-- **Evon** charges by tokens (small pieces of words): about 660 for the sample. For an hour-long meeting the transcript sent to Evon is capped at about 40,000 characters per request.
-- **Timbre 3** isn't used by the main program at all. Making the sample recording with `make_sample_meeting.py` costs 900 Timbre characters, once.
-
-The rates this cookbook uses:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma Batch (`prisma-v3.0`) | The transcript | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | The chapters (optional) | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`) | Rebuilding the sample recording (optional) | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, the sample is about ₹0.43 (₹0.39 Prisma, under ₹0.04 Evon). An hour-long meeting is ₹20 of Prisma plus Evon. The sample recording was ₹1.62.
-
-Re-running with `--prisma-json`, for example after fixing names, costs only Evon tokens, and with `--no-llm` it is free. [Step 4](#step-4-test-it-for-free) runs the whole flow free with a pretend Prisma and without Evon.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Nov 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0` (for the sample recording), Python 3.14.
 
@@ -1139,7 +1115,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1662,7 +1638,7 @@ def main() -> None:
     parser.add_argument("--audio", type=Path, default=HERE / "review.wav")
     parser.add_argument("--team", type=Path, default=HERE / "team.json")
     parser.add_argument("--out", type=Path, default=HERE / "out/review")
-    parser.add_argument("--names", type=Path, help="an edited speakers.json from an earlier run: fixes names for free")
+    parser.add_argument("--names", type=Path, help="an edited speakers.json from an earlier run: fixes names")
     parser.add_argument("--format", default="codemix", choices=["codemix", "transcribe", "verbatim"],
                         help="codemix keeps English words in Latin script, as the team said them")
     parser.add_argument("--chapter-language", default="English")
@@ -1673,7 +1649,7 @@ def main() -> None:
     parser.add_argument("--timeout", type=float, default=3600, help="give up waiting after this many seconds")
     args = parser.parse_args()
 
-    # 1. Check everything before uploading, so a mistake costs nothing.
+    # 1. Check everything before uploading, so mistakes are caught early.
     team = json.loads(args.team.read_text(encoding="utf-8"))
     members = team["members"]
     if not 1 <= len(members) <= 8:
@@ -1775,7 +1751,7 @@ def main() -> None:
     prisma_seconds = 0 if (args.prisma_json or args.job_id) else duration
     print(f"Saved transcript.md, captions.vtt ({cues} cues), talk_time.csv, speakers.json, transcript.json to {args.out}. "
           f"Prisma audio: {prisma_seconds:.1f} s. Evon: {usage['calls']} call(s), {usage['tokens']} tokens. "
-          "Billable characters: 0")
+          "Characters: 0")
 
 
 if __name__ == "__main__":

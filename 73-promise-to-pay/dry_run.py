@@ -1,5 +1,5 @@
-"""Test extract_promises.py and its rules for free, against a pretend Timbre and Prisma Batch service.
-No credits, no network.
+"""Test extract_promises.py and its rules against a pretend Timbre and Prisma Batch service.
+No network.
 
     python dry_run.py extract_promises.py make-sample --out out/test_calls
     python dry_run.py extract_promises.py extract --no-llm --poll 0 --out out/test_run
@@ -16,7 +16,7 @@ Evon (the AI that points at the customer's words) is not pretended. Add --no-llm
 answers saved in sample_evon_turns.json are replayed instead.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -125,7 +125,7 @@ def main() -> None:
             json.dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

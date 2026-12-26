@@ -1,4 +1,4 @@
-"""Test prescreen_loan.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test prescreen_loan.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py prescreen_loan.py call --no-llm --out out/test
     python dry_run.py selftest
@@ -17,7 +17,7 @@ answers saved in sample_evon_turns.json are replayed instead. The number checks,
 read-back, the yes or no and the calculator are the real ones.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ def fake_post(url, headers=None, json=None, timeout=None, stream=False, data=Non
 
 
 # ---------------------------------------------------------------------------
-# selftest: things callers say and things that go wrong, checked one by one. Free, no network
+# selftest: things callers say and things that go wrong, checked one by one. No network
 # ---------------------------------------------------------------------------
 HERE = Path(__file__).resolve().parent
 # One turn, or two turns with | between them. No digit or digit word of the secret may be left.
@@ -740,7 +740,7 @@ def main() -> None:
             json.dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

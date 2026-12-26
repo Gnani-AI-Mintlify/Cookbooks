@@ -149,7 +149,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -301,7 +301,7 @@ def silence(seconds: float) -> bytes:
 
 def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str, path: Path,
                       voice: str, language: str) -> int:
-    """Render only new or changed text, so the same questions don't cost anything on the next practice."""
+    """Render only new or changed text, so the same questions are reused on the next practice."""
     entry = {"text": text, "voice": voice, "language": language}  # a new voice needs a new clip too
     if manifest.get(key) == entry and path.exists():
         return 0
@@ -581,18 +581,18 @@ def make_sample(viva_path: Path, answers_path: Path, out: Path) -> None:
         raise ValueError(f"'{sample['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for text in sample["answers"].values():
         check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for q in viva["questions"]:
         text = sample["answers"][q["id"]]
         audio = client.synthesize(text, voice=sample["voice"], model=MODEL, language=viva["language"],
                                   audio_config=AUDIO)
-        billable += len(text)
+        char_count += len(text)
         with wave.open(io.BytesIO(audio)) as w:
             pcm = w.readframes(w.getnframes())
         path = out / f"{q['id']}.wav"
         write_wav(path, silence(0.6) + pcm + silence(0.6))  # a moment before and after, as a phone recording has
         print(f"  {q['id']:<18} {seconds_of(path):4.1f}s  {' '.join(TAG_RE.sub('', text).split())}")
-    print(f"Saved {len(viva['questions'])} sample answers to {out}. Billable characters: {billable}")
+    print(f"Saved {len(viva['questions'])} sample answers to {out}. Characters: {char_count}")
 
 
 def practise(args) -> None:
@@ -622,7 +622,7 @@ def practise(args) -> None:
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out / "audio_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    billable, prisma_seconds, session = 0, 0.0, b""
+    char_count, prisma_seconds, session = 0, 0.0, b""
     results, judgements, got_all, total_all = [], {}, 0, 0
     total_marks = sum(p["marks"] for q in viva["questions"] for p in q["rubric"])
     print(f"{viva['subject']}: {len(viva['questions'])} questions, {total_marks} marks. "
@@ -630,11 +630,11 @@ def practise(args) -> None:
 
     for q in viva["questions"]:
         ask_path, answer_path = out / "questions" / f"{q['id']}.wav", args.answers / f"{q['id']}.wav"
-        billable += render_if_changed(client, manifest, f"ask:{q['id']}", q["ask"], ask_path, voice, language)
+        char_count += render_if_changed(client, manifest, f"ask:{q['id']}", q["ask"], ask_path, voice, language)
         transcript = transcribe(answer_path, viva, client.api_key)
         prisma_seconds += seconds_of(answer_path)
 
-        if not norm_words(transcript):  # nothing heard: nothing to mark, and no Evon call to pay for
+        if not norm_words(transcript):  # nothing heard: nothing to mark, and no Evon call to make
             judgement = {"points": {}}
         elif llm is not None:
             judgement = judge_with_evon(llm, usage, viva, q, transcript)
@@ -650,7 +650,7 @@ def practise(args) -> None:
         feedback_path = out / "feedback" / f"{q['id']}.wav"
         client.synthesize(spoken, voice=voice, model=MODEL, language=language, audio_config=AUDIO,
                           output_file=feedback_path)
-        billable += len(spoken)
+        char_count += len(spoken)
 
         print(f"  {q['id']:<18} question {seconds_of(ask_path):4.1f}s  answer {seconds_of(answer_path):4.1f}s")
         print(f"    heard: {transcript}")
@@ -672,7 +672,7 @@ def practise(args) -> None:
     check_tags(closing)
     client.synthesize(closing, voice=voice, model=MODEL, language=language, audio_config=AUDIO,
                       output_file=out / "feedback" / "total.wav")
-    billable += len(closing)
+    char_count += len(closing)
     session += read_wav(out / "feedback" / "total.wav")[1]
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -684,7 +684,7 @@ def practise(args) -> None:
     print(f"Total {got_all}/{total_all} ({percent}%): {'ready' if passed else 'needs practice'} "
           f"(pass mark {viva['pass_percent']}%)")
     print(f"Saved report.md, report.json, evon_judgements.json and session.wav to {out}. "
-          f"Billable characters: {billable}. Prisma audio: {prisma_seconds:.1f} s. "
+          f"Characters: {char_count}. Prisma audio: {prisma_seconds:.1f} s. "
           f"Evon: {usage['calls']} call(s), {usage['tokens']} tokens")
 
 
@@ -702,7 +702,7 @@ def main() -> None:
                    help="folder with QUESTION_ID.wav for every question (16-bit mono, up to 30 s each)")
     p.add_argument("--out", type=Path, default=HERE / "out")
     p.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the marking saved in --replay instead of asking Evon (free)")
+                   help="--no-llm replays the marking saved in --replay instead of asking Evon")
     p.add_argument("--replay", type=Path, default=HERE / "sample_judgements.json")
     args = parser.parse_args()
 

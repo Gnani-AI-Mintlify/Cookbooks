@@ -13,7 +13,6 @@ Twilio Hindi text to speech for a real job: a computer voice phones a patient, a
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time, for the practice calls |
-| **Cost** | About ₹2.83 to run the sample (1,049 characters and 169 seconds of audio). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Advanced. The practice calls need no coding. Real calls need a Twilio account, a public web address and a check of the latest official rules. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the practice calls. For real calls: a paid Twilio account and a tunnel ([what that is](#set-up-twilio)). |
@@ -33,8 +32,7 @@ Twilio Hindi text to speech for a real job: a computer voice phones a patient, a
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Safety and privacy](#safety-and-privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -107,17 +105,17 @@ It is built for a neighbourhood pharmacy, निरोग मेडिकल स
 |---|---|---|
 | [call_refills.py](call_refills.py) | **The program itself.** You run this. | No |
 | [pretend_twilio.py](pretend_twilio.py) | **The pretend phone line** for practice calls. It does what Twilio does, on your computer. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [contacts.json](contacts.json) | **Who to call:** three made-up patients. Their numbers start with 0, so they can't be dialled. | **Yes**, for your own ([how](#write-your-own-contact-list)) |
 | [call_script.json](call_script.json) | **What the voice says,** the calling hours and the answer words. | **Yes**, for your own ([how](#change-what-the-voice-says)) |
 | [sample_patients.json](sample_patients.json) | **The practice calls:** what the pretend patients say. | No, unless you want others ([how](#add-your-own-practice-calls)) |
 | `sample_patients/` | **The patients' recordings.** They are the Timbre 3 voices Vasudha and Prakash, not real people. | No |
 | [sample_answers.json](sample_answers.json) | 967 answers and what each should be understood as. | Add your own patients' words ([how](#teach-it-new-answers)) |
-| [sample_heard.json](sample_heard.json) | What Prisma heard on a real run, saved so the free test can replay it. | No |
+| [sample_heard.json](sample_heard.json) | What Prisma heard on a real run, saved so the test run can replay it. | No |
 | [.env.example](.env.example) | **A template for your private keys.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
-| `out/` | Appears after your first run. Practice calls and the recorded lines are saved here. Keep `out/prompts/`, or the lines are paid for again. | No |
+| `out/` | Appears after your first run. Practice calls and the recorded lines are saved here. Keep `out/prompts/`, or the lines are sent again. | No |
 | `call_records/` | Appears after your first **real** call: the staff lists, the tries, and the do-not-call list. **Never delete it.** | No |
 | `.venv/` | Appears after [Step 1](#step-1-make-a-private-python-space). Python's private copy of the add-ons. | No |
 
@@ -136,7 +134,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -284,13 +282,13 @@ open -e .env
 GNANI_API_KEY=vach_abc123yourkeyhere
 ```
 
-No quotes and no spaces. The file also has four lines for Twilio. **Leave them empty.** The free test and the practice calls don't use them. **Save the file and close the editor.**
+No quotes and no spaces. The file also has four lines for Twilio. **Leave them empty.** The test run and the practice calls don't use them. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This makes all eight practice calls against a pretend version of Gnani's services. **Nothing is sent, nothing is charged and no phone rings.** It tells you how many characters and seconds a real run would bill. It takes about 25 seconds.
+This makes all eight practice calls against a pretend version of Gnani's services. **Nothing is sent and no phone rings.** It tells you how many characters and seconds a real run would use. It takes about 25 seconds.
 
 **Windows:**
 
@@ -321,8 +319,8 @@ Practice calls to सुनीता जोशी on a pretend phone line. No ph
   8_no_answer: Nobody picks up
     result: no_answer
 8 of 8 calls ended as expected. The patient waited 0.5 s for a reply (median), 0.6 s at most.
-Saved the calls, report.md and staff_list.csv to out\test. Billable characters: 1049. Prisma audio: 166.5 s
-[dry run] 17 request(s), 1049 billable characters, 166.5 s of audio streamed to Prisma
+Saved the calls, report.md and staff_list.csv to out\test. Characters: 1049. Prisma audio: 166.5 s
+[dry run] 17 request(s), 1049 characters, 166.5 s of audio streamed to Prisma
 ```
 
 (On a Mac the folder is shown as `out/test`.)
@@ -347,7 +345,7 @@ python call_refills.py simulate
 python3 call_refills.py simulate
 ```
 
-This takes about three minutes, because the calls play at real speed, and costs about ₹2.83. **You should see** each call after it ends:
+This takes about three minutes, because the calls play at real speed. **You should see** each call after it ends:
 
 ```text
 Practice calls to सुनीता जोशी on a pretend phone line. No phone rings.
@@ -377,7 +375,7 @@ Practice calls to सुनीता जोशी on a pretend phone line. No ph
   8_no_answer: Nobody picks up
     result: no_answer
 8 of 8 calls ended as expected. The patient waited 0.8 s for a reply (median), 0.9 s at most.
-Saved the calls, report.md and staff_list.csv to ...\out. Billable characters: 1049. Prisma audio: 168.8 s
+Saved the calls, report.md and staff_list.csv to ...\out. Characters: 1049. Prisma audio: 168.8 s
 ```
 
 **How to read a call:**
@@ -406,7 +404,7 @@ Open the `out` folder inside this folder. You'll find:
 | `staff_list.csv` | What the staff should do next | Excel, or any spreadsheet program |
 | `report.md` | Every call, word for word | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac, to see it formatted). |
 | `heard.json` | What Prisma heard in each call | Any text editor |
-| `prompts/` | The caller's lines, recorded once and reused by every later run, even with another `--out`. If you change a line, only that line is recorded, and paid for, again. | Double-click to play. |
+| `prompts/` | The caller's lines, recorded once and reused by every later run, even with another `--out`. If you change a line, only that line is recorded again. | Double-click to play. |
 
 The start of `staff_list.csv`:
 
@@ -427,7 +425,7 @@ If one of these files is still open in Excel or another program when you run it 
 
 ### Step 7: See who may be called
 
-This checks every contact and explains each refusal. It is free, needs no key, and **dials nobody**.
+This checks every contact and explains each refusal. It needs no key, and **dials nobody**.
 
 **Windows:**
 
@@ -455,7 +453,7 @@ Before 10:00 and after 19:00 in India, each line also says `outside calling hour
 
 ### Step 8 (optional): Make only some of the practice calls
 
-Name the calls after `--only`. The recorded lines are reused, so you pay only for Prisma.
+Name the calls after `--only`. The recorded lines are reused, so only Prisma is used.
 
 **Windows:**
 
@@ -471,7 +469,7 @@ python3 call_refills.py simulate --only 4_stop 7_voicemail
 
 ### Step 9 (optional): Record the pretend patients again
 
-You only need this if you change [sample_patients.json](sample_patients.json). It costs about ₹0.32 (177 characters). It goes to a new folder, because the program won't replace the sample that comes with this cookbook unless you add `--force`.
+You only need this if you change [sample_patients.json](sample_patients.json). It uses 177 characters. It goes to a new folder, because the program won't replace the sample that comes with this cookbook unless you add `--force`.
 
 **Windows:**
 
@@ -607,7 +605,7 @@ The words are under `words` in the call script:
 
 **"I'm not her" counts at any point,** and so does "wrong number". Both end the call, and the number is never called again. "I'm her son" and "she has gone out" also end the call, but the number is right, so it goes to a person instead (`needs_person`). "Her number has changed" or news that the patient has died blocks the number. If the program can't place a sentence about who is speaking, a later yes is not taken as an order: it ends as `needs_person`.
 
-Spelling differences (`फ़ोन` and `फोन`, `हाँ` and `हां`) are handled for you. Put what your patients really say into [sample_answers.json](sample_answers.json), with what it should mean, then check. It is free and takes a second:
+Spelling differences (`फ़ोन` and `फोन`, `हाँ` and `हां`) are handled for you. Put what your patients really say into [sample_answers.json](sample_answers.json), with what it should mean, then check. It takes a second:
 
 **Windows:**
 
@@ -645,7 +643,7 @@ Add a call to [sample_patients.json](sample_patients.json), then [record it](#st
 | `over_s` | Beside `say`: speak this many seconds after the question starts, without waiting for its end |
 | `answered_by`, `status` | `"machine_start"` for an answering machine; `"no-answer"` or `"busy"` when nobody picks up |
 
-In the free test, new recordings come back as one fixed Hindi sentence, so a new call ends with `needs_person` there.
+In the test run, new recordings come back as one fixed Hindi sentence, so a new call ends with `needs_person` there.
 
 #### The 13 voices
 
@@ -665,7 +663,7 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 ### Audio tags
 
-You can put these 13 tags in the lines, for example `<slow>` before the refill question. The sample doesn't use them, and they are **not tested** here. Any other tag stops the program before anything is charged. Tags count as characters you pay for.
+You can put these 13 tags in the lines, for example `<slow>` before the refill question. The sample doesn't use them, and they are **not tested** here. Any other tag stops the program before anything is sent.
 
 `<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`
 
@@ -765,7 +763,7 @@ Before the first phone rings, the program checks that the public address leads b
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -807,11 +805,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: PUBLIC_URL (...) does not reach this program: ... Nobody was called.` | The tunnel isn't running, its address changed, or it leads to another port. | Start the tunnel for port 8768 and copy its address again. |
 | `Error: Twilio did not place the call to R201: ...` | Twilio refused. The rest of the line says why. | Common reasons: wrong Twilio settings, no permission to call India, or a trial account. |
 | `Error: Lost the connection to Twilio while calling R201. ...` | The internet dropped at the moment of dialling. | Check in the Twilio Console whether the call was made before you run it again. |
-| `Error: --dial makes real calls, so it can't be used in a free test. ...` | `dry_run.py` never phones anyone. | Use `simulate`. |
+| `Error: --dial makes real calls, so it can't be used in a test run. ...` | `dry_run.py` never phones anyone. | Use `simulate`. |
 | `Error: The recording 1_yes_1.wav is missing from ...` | A pretend patient has no recording. | Run [Step 9](#step-9-optional-record-the-pretend-patients-again). |
 | `Error: ... must be a 16-bit mono WAV at 8000 Hz.` | A recording in the patients' folder has another format. | Make it with `make-sample`, or convert it: `ffmpeg -i in.wav -ac 1 -ar 8000 -c:a pcm_s16le out.wav` (the same command on Windows and Mac). |
 | `Error: sample_patients.json has no call named ...` | The name after `--only` is misspelled. | Use a name from the list in the message. |
-| `Error: sample_patients is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/my_patients`. |
+| `Error: sample_patients is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. | Add `--out out/my_patients`. |
 | `Error: [Errno 10048] ...` or `address already in use` | An earlier run is still going, or another program uses port 8768. | Wait for it to finish, or add `--port 8769` (and point the tunnel there). |
 | `Retrying (1 of 3): ...` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
@@ -851,8 +849,8 @@ The program is one file, [call_refills.py](call_refills.py), plus the stand-in, 
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and the Prisma WebSocket for fakes. Runs `call_refills.py` unchanged, logs every Gnani request to `out/dry_run_requests.json` and prints the billable characters and streamed seconds. |
-| `load_script()`, `load_contacts()` | Everything checked before the first paid request, including where `{medicine}` may appear. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` and the Prisma WebSocket for fakes. Runs `call_refills.py` unchanged, logs every Gnani request to `out/dry_run_requests.json` and prints the characters and streamed seconds. |
+| `load_script()`, `load_contacts()` | Everything checked before the first request, including where `{medicine}` may appear. |
 | `why_not()`, `Records` | Every reason not to call, and the files it reads. |
 | `plain()`, `decide()` | Spelling, then yes, no, later, stop, not_me, question or unclear. |
 | `refuses_calls()`, `not_the_patient()` | "Don't call me" and "I'm not her", which count at any point in the call. |
@@ -881,7 +879,7 @@ await asyncio.to_thread(
 
 - **Sound in:** 8 kHz [mu-law, base64](https://www.twilio.com/docs/voice/media-streams/websocket-messages). It becomes 16-bit PCM in 1,024-byte frames for Prisma, with `x-sample-rate: 8000`. Python 3.13 removed `audioop`, so the two conversion tables are built here. Timbre renders at 8 kHz too, so nothing is resampled.
 - **Sound out:** a whole line in one `media` message, then a `mark`. Twilio sends the mark back when the line has been played, and the 6-second wait for an answer starts there. `clear` stops a line in the middle.
-- **Time** is counted from the sound received, not from the computer's clock, so the free test can run eight times faster.
+- **Time** is counted from the sound received, not from the computer's clock, so the test run can run eight times faster.
 
 ### Two proofs that a request is genuine
 
@@ -972,26 +970,6 @@ Defaults are found next to the script, so it runs from any folder.
 - **The rules can still be wrong,** both ways. A person must read the answers that were unclear. The rules were tested with 952 answers and thousands of made-up combinations, not with real patients.
 - The sample voices are Timbre 3 voices, not real people.
 
-## Cost
-
-You pay Gnani for two things:
-
-- **Timbre 3: the lines.** The sample's 11 lines for one patient are 1,049 billable characters. Each line is recorded once and reused, so all eight calls use the same recordings.
-- **Prisma: the time the program is listening,** which is the whole call, except the goodbye to a number that has just been blocked. The sample sent 169 seconds.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Speaks the lines | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Prisma (`prisma-v3.0`, realtime) | Writes down what the patient says | ₹20 per hour of audio (about ₹0.33 a minute) |
-
-At these rates the sample is about ₹2.83: ₹1.89 for the voice and ₹0.94 for Prisma. For a real patient, all 11 lines are recorded, even the ones that aren't needed, so count about ₹1.90 for the voice and ₹0.21 for the 37 seconds of a call that ends in a yes. The goodbyes don't contain a name, so they are recorded only once for everyone, and each further patient costs under ₹1.
-
-**Twilio is billed separately, in dollars.** Its [price page for India](https://www.twilio.com/en-us/voice/pricing/in) listed $0.0496 a minute to a mobile, $0.0075 a call for detecting answering machines and $0.0044 a minute for the live audio on 24 Dec 2026, plus the phone number.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything.
-
-Gnani's rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
-
 > **Last tested:** 24 Dec 2026 with `prisma-v3.0` (realtime) and `timbre-v3.0`, Python 3.14, on Windows. Tested with Timbre 3 voices as patients and a pretend Twilio on the same computer. **Not tested:** a real phone call, a real Twilio account, a tunnel, real patients or a noisy line.
 
 ## Next steps
@@ -1011,13 +989,13 @@ Other Gnani cookbooks that build on this one:
 Practice calls, with a pretend phone line and pretend patients (no phone rings):
     python3 call_refills.py simulate
 
-See who could be called now, and why the others can't (free, nothing is dialled):
+See who could be called now, and why the others can't (nothing is dialled):
     python3 call_refills.py call --contacts my_contacts.json --script my_call_script.json
 
 Really phone them, one at a time. Read "Before you call a real person" in the README first:
     python3 call_refills.py call --contacts my_contacts.json --script my_call_script.json --dial
 
-Check the rules that turn an answer into yes, no or later (free), and remake the pretend patients:
+Check the rules that turn an answer into yes, no or later, and remake the pretend patients:
     python3 call_refills.py check-answers
     python3 call_refills.py make-sample
 """
@@ -1173,7 +1151,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1717,22 +1695,22 @@ def read_phone_wav(path: Path) -> bytes:
 
 
 def prompts_folder(out: Path) -> Path:
-    """Paid recordings are shared by every run, whatever its --out. A free test's beeps must never end up among them."""
+    """Paid recordings are shared by every run, whatever its --out. A test run's beeps must never end up among them."""
     return out / "beeps" if os.getenv("TIMBRE_DRY_RUN") else HERE / "out" / "prompts"
 
 
 def record_lines(texts: list[str], script: dict, folder: Path) -> tuple[dict[str, bytes], int]:
     """Every line as phone sound, recorded with Timbre before any phone rings. A line already recorded is reused."""
-    client, sounds, billable = None, {}, 0
+    client, sounds, char_count = None, {}, 0
     for text in dict.fromkeys(texts):
         key = hashlib.sha256(f"{MODEL}|{script['voice']}|{script['language']}|{text}".encode()).hexdigest()[:16]
         path = folder / f"{key}.wav"
         if not path.exists():
             client = client or TimbreClient()
             client.synthesize(text, voice=script["voice"], language=script["language"], audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
         sounds[text] = read_phone_wav(path)
-    return sounds, billable
+    return sounds, char_count
 
 
 # ---------------------------------------------------------------------------
@@ -2246,7 +2224,7 @@ def make_sample(path: Path, out: Path) -> None:
         client.synthesize(text, voice=voice, language=sample["language"], audio_config=AUDIO, output_file=out / name)
         with wave.open(str(out / name)) as w:
             print(f"  {name:<18} {w.getnframes() / RATE:4.1f}s  {voice:<8} {text}")
-    print(f"Saved {len(clips)} recordings to {out}. Billable characters: {sum(len(text) for _, text, _, _ in clips)}")
+    print(f"Saved {len(clips)} recordings to {out}. Characters: {sum(len(text) for _, text, _, _ in clips)}")
 
 
 def show(call: Call) -> list[str]:
@@ -2260,8 +2238,8 @@ async def simulate(args, script: dict, contact: dict, patients: list[dict]) -> N
 
     key = TimbreClient().api_key
     args.out.mkdir(parents=True, exist_ok=True)
-    sounds, billable = record_lines(list(spoken(script, contact).values()), script, prompts_folder(args.out))
-    # In a free test nothing has to travel, so the calls can run faster than real ones.
+    sounds, char_count = record_lines(list(spoken(script, contact).values()), script, prompts_folder(args.out))
+    # In a test run nothing has to travel, so the calls can run faster than real ones.
     twilio = PretendTwilio(PRETEND_TOKEN, speed=8 if os.getenv("TIMBRE_DRY_RUN") else 1)
     line = Line(Client(PRETEND_SID, PRETEND_TOKEN, http_client=twilio), PRETEND_TOKEN, PRETEND_NUMBER,
                 f"http://127.0.0.1:{args.port}", key)
@@ -2298,7 +2276,7 @@ async def simulate(args, script: dict, contact: dict, patients: list[dict]) -> N
     good = sum(c.outcome == p["expect"] for p, c in zip(patients, calls))
     print(f"{good} of {len(calls)} calls ended as expected."
           + (f" The patient waited {statistics.median(gaps):.1f} s for a reply (median), {max(gaps):.1f} s at most." if gaps else ""))
-    print(f"Saved the calls, report.md and {staff.name} to {args.out}. Billable characters: {billable}. "
+    print(f"Saved the calls, report.md and {staff.name} to {args.out}. Characters: {char_count}. "
           f"Prisma audio: {sum(c.prisma_s for c in calls):.1f} s")
 
 
@@ -2338,12 +2316,12 @@ async def dial(args, script: dict, ready: list[dict], records: Records, settings
     client = Client(settings["TWILIO_ACCOUNT_SID"], settings["TWILIO_AUTH_TOKEN"], http_client=TwilioHttpClient(timeout=20))
     line = Line(client, settings["TWILIO_AUTH_TOKEN"], settings["TWILIO_FROM_NUMBER"], settings["PUBLIC_URL"], key)
     calls: list[Call] = []
-    billable = 0
+    char_count = 0
     await line.open(args.port)
     try:
         await line.check_reachable()
         texts = [text for contact in ready for text in spoken(script, contact).values()]
-        sounds, billable = record_lines(texts, script, prompts_folder(args.out))
+        sounds, char_count = record_lines(texts, script, prompts_folder(args.out))
         for contact in ready:
             # Checked again just before each call: the clock moves on, and an earlier call may have blocked this number.
             if reasons := why_not(contact, script, records, dt.datetime.now(IST)):
@@ -2362,7 +2340,7 @@ async def dial(args, script: dict, ready: list[dict], records: Records, settings
         if calls:
             staff = args.records / f"staff_list_{dt.datetime.now(IST):%Y-%m-%d_%H%M%S}.csv"
             write_staff_list(staff, calls)
-            print(f"Saved {staff}. Billable characters: {billable}. Prisma audio: {sum(c.prisma_s for c in calls):.1f} s")
+            print(f"Saved {staff}. Characters: {char_count}. Prisma audio: {sum(c.prisma_s for c in calls):.1f} s")
 
 
 def main() -> None:
@@ -2372,7 +2350,7 @@ def main() -> None:
     m.add_argument("--patients", type=Path, default=HERE / "sample_patients.json")
     m.add_argument("--out", type=Path, default=HERE / "sample_patients")
     m.add_argument("--force", action="store_true", help="replace the sample that comes with this cookbook")
-    a = sub.add_parser("check-answers", help="check how answers are understood (free)")
+    a = sub.add_parser("check-answers", help="check how answers are understood")
     a.add_argument("--answers", type=Path, default=HERE / "sample_answers.json")
     s = sub.add_parser("simulate", help="practice calls on a pretend phone line")
     s.add_argument("--patients", type=Path, default=HERE / "sample_patients.json")
@@ -2411,7 +2389,7 @@ def main() -> None:
     elif not ready:
         print("Nobody was called.")
     elif os.getenv("TIMBRE_DRY_RUN"):
-        raise ValueError("--dial makes real calls, so it can't be used in a free test. Use simulate.")
+        raise ValueError("--dial makes real calls, so it can't be used in a test run. Use simulate.")
     else:
         asyncio.run(dial(args, script, ready, records, twilio_settings()))
 

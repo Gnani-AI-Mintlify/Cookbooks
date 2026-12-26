@@ -1,4 +1,4 @@
-"""Test write_incident_report.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test write_incident_report.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py write_incident_report.py make-sample --out out/test_recordings
     python dry_run.py write_incident_report.py report --no-llm --out out/test
@@ -97,7 +97,7 @@ def main() -> None:
         raise SystemExit(__doc__)
     script = Path(sys.argv[1]).resolve()
     if "report" in sys.argv[2:3] and "--no-llm" not in sys.argv and not {"-h", "--help"} & set(sys.argv):
-        raise SystemExit("Error: Add --no-llm to a free test. Evon is not pretended, so without it the real Evon would be asked.")
+        raise SystemExit("Error: Add --no-llm to a test run. Evon is not pretended, so without it the real Evon would be asked.")
     os.environ.setdefault("GNANI_API_KEY", "vach_dry_run_key")
     os.environ["TIMBRE_DRY_RUN"] = "1"
     requests.post = fake_post  # every request goes to the pretend service instead of Gnani
@@ -114,7 +114,7 @@ def main() -> None:
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
         seconds = sum(r.get("audio_seconds", 0) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters, {seconds:.1f} s of audio for Prisma. Nothing was charged.")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters, {seconds:.1f} s of audio for Prisma.")
 
 
 if __name__ == "__main__":

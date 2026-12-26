@@ -144,7 +144,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -306,7 +306,7 @@ def main() -> None:
     cast = json.loads(args.cast.read_text(encoding="utf-8"))
     title, items = parse_script(args.script)
     for speaker, voice in cast["voices"].items():
-        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are billed
+        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are sent
             raise ValueError(f"'{voice}' ({speaker} in {args.cast.name}) is not a voice this cookbook uses. "
                              f"Choose one of: {', '.join(VOICES)}.")
     for item in items:
@@ -316,7 +316,7 @@ def main() -> None:
             check_tags(item["text"])
 
     client = TimbreClient()
-    params, timeline, cues, billable = None, [], [], 0
+    params, timeline, cues, char_count = None, [], [], 0
     cursor = 0.0  # seconds from the start of the episode
 
     def add_silence(ms: int) -> None:
@@ -338,7 +338,7 @@ def main() -> None:
             language=cast["language"],
             audio_config=AUDIO,
         )
-        billable += len(item["text"])
+        char_count += len(item["text"])
         p, frames = read_wav(audio)
         if params is None:
             params = p
@@ -370,7 +370,7 @@ def main() -> None:
 
     minutes = cursor / 60
     target = cast.get("target_minutes")
-    print(f"\n{title}: {minutes:.1f} min, {len(cues)} lines, {billable} billable characters")
+    print(f"\n{title}: {minutes:.1f} min, {len(cues)} lines, {char_count} characters")
     if target and not target[0] <= minutes <= target[1]:
         print(f"Note: outside the target length of {target[0]} to {target[1]} minutes.")
 

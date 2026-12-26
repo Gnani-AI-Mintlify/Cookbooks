@@ -1,4 +1,4 @@
-"""Test voice_form_filler.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test voice_form_filler.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py voice_form_filler.py fill --no-llm --out out/test_fill
     python dry_run.py voice_form_filler.py make-sample --out out/test_answers
@@ -12,7 +12,7 @@ the recordings, the live stream, the record, the spreadsheet row and the read-ba
 Evon (the AI writing model) is not pretended, so pass --no-llm to fill during a dry run.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters and seconds of audio a real run would bill.
+last line printed says how many characters and seconds of audio a real run would use.
 """
 
 from __future__ import annotations
@@ -178,7 +178,7 @@ def main() -> None:
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
         streamed = sum(r.get("stream_seconds", 0) for r in LOG)
         extra = f", {streamed:.1f} s of audio streamed to Prisma" if streamed else ""
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters{extra}")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters{extra}")
 
 
 if __name__ == "__main__":

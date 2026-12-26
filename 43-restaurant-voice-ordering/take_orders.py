@@ -148,7 +148,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -884,7 +884,7 @@ def evon_turn(llm, usage: dict, messages: list[dict], tools: list[dict], cart: C
 
 
 def replay_turn(record: dict, cart: Cart) -> tuple[list[dict], str]:
-    """--no-llm: run the tool calls a live run made (sample_evon_turns.json) against the cart, for free."""
+    """--no-llm: run the tool calls a live run made (sample_evon_turns.json) against the cart."""
     made = [dict(c, result=call_tool(cart, c["name"], c["arguments"])) for c in record["tool_calls"]]
     return made, record["reply"]
 
@@ -916,15 +916,15 @@ def make_sample(calls_path: Path, out: Path) -> None:
         check_voice(call["voice"], call["id"])
         for text in call["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         for n, text in enumerate(call["turns"], start=1):
             path = turn_file(out, call, n)
             client.synthesize(text, voice=call["voice"], model=MODEL, language=call["language"],
                               audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             print(f"  {call['id']:<22} turn {n}  {seconds_of(path):4.1f}s  {text}")
-    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {out}. Billable characters: {billable}")
+    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -948,7 +948,7 @@ def kitchen_ticket(cart: Cart) -> str:
 
 
 def open_list(path: Path, columns: list[str]) -> None:
-    """Get a list such as orders.csv ready before the first paid request. Rows from earlier runs stay in it.
+    """Get a list such as orders.csv ready before the first request. Rows from earlier runs stay in it.
     If someone changed its columns, that file is kept under a new name and a new list is started."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -959,7 +959,7 @@ def open_list(path: Path, columns: list[str]) -> None:
             same = False
         if same:
             ends_well = path.read_bytes().endswith(b"\n")
-            with open(path, "ab") as f:  # also fails here, before anything is paid for, if the file is locked
+            with open(path, "ab") as f:  # also fails here, before anything is sent, if the file is locked
                 f.write(b"" if ends_well else b"\r\n")
             return
         kept, n = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}{path.suffix}"), 1
@@ -1021,14 +1021,14 @@ def answer(args) -> None:
     else:
         replay = json.loads(args.replay.read_text(encoding="utf-8"))
         gaps = [c["id"] for c in calls if len(replay.get(c["id"], [])) < len(c["turns"])]
-        if gaps:  # checked up front, so a replay never stops halfway through a paid run
+        if gaps:  # checked up front, so a replay never stops halfway through a real run
             raise ValueError(f"{args.replay.name} has no saved LLM turns for {', '.join(gaps)}. "
                              "Run without --no-llm for your own calls.")
 
     client = TimbreClient()
     tools = tool_specs(shop)
     log, orders, evon_turns = [], [], {}
-    billable, prisma_seconds, everything = 0, 0.0, b""
+    char_count, prisma_seconds, everything = 0, 0.0, b""
     gap = bytes(int(0.5 * RATE) * 2)
     tickets, order_list = args.out / "tickets", args.out / "orders.csv"
     carry_on_numbers(shop, args.out)
@@ -1067,7 +1067,7 @@ def answer(args) -> None:
             reply_path = args.out / "calls" / call["id"] / f"reply_{n}.wav"
             client.synthesize(spoken, voice=shop["voice"], model=MODEL, language=shop["language"],
                               audio_config=AUDIO, output_file=reply_path)
-            billable += len(spoken)
+            char_count += len(spoken)
 
             print(f"  caller           {transcript}")
             for c in made:
@@ -1104,7 +1104,7 @@ def answer(args) -> None:
     (args.out / "evon_turns.json").write_text(json.dumps(evon_turns, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_wav(args.out / "conversation.wav", everything)
     print(f"Saved orders.csv, tickets, calls.json and conversation.wav to {args.out}. "
-          f"{len(orders)} order(s) placed. Billable characters: {billable}. "
+          f"{len(orders)} order(s) placed. Characters: {char_count}. "
           f"Audio sent to Prisma: {prisma_seconds:.1f} s. Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 
@@ -1122,7 +1122,7 @@ def main() -> None:
     a.add_argument("--restaurant", type=Path, default=HERE / "restaurant.json")
     a.add_argument("--out", type=Path, default=HERE / "out")
     a.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the tool calls saved in --replay instead of asking the LLM (free)")
+                   help="--no-llm replays the tool calls saved in --replay instead of asking the LLM")
     a.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
 

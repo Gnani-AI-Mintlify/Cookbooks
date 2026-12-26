@@ -9,7 +9,6 @@ Give students a patient examiner to practise their spoken exams (vivas) with, ma
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1.78 for the first practice with the sample answers. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you write a marking scheme in a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), with English textbook words like "Wheatstone bridge". See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Nothing for the first run. To practise with your own answers later: a microphone (a phone or a laptop's built-in one is enough). |
@@ -28,8 +27,7 @@ Give students a patient examiner to practise their spoken exams (vivas) with, ma
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -92,11 +90,11 @@ Other Indian languages, such as Tamil (`ta-IN`), Bengali (`bn-IN`) or Marathi (`
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [viva_tutor.py](viva_tutor.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [viva.json](viva.json) | **The viva:** the questions, the model answers, the rubric with a spoken hint for each point, the examiner's voice, the student's name, the pass mark and the sentences the examiner says. The sample is a Class 12 physics practical viva. | Yes, for your own subject ([how](#write-your-own-questions-and-rubric)) |
 | [sample_answers.json](sample_answers.json) | What the pretend student says for each question. Only used to make the sample recordings. | No |
 | `sample_answers/` | **The sample student's recorded answers**, one per question (`q1_ohms_law.wav` and so on). The student is a Timbre 3 voice, not a real student. | No. Use your own recordings instead ([how](#practise-with-a-microphone)) |
-| [sample_judgements.json](sample_judgements.json) | How Evon marked the sample answers on a real run, saved so you can replay it for free. | No |
+| [sample_judgements.json](sample_judgements.json) | How Evon marked the sample answers on a real run, saved so you can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -118,9 +116,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -272,9 +270,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -298,8 +296,8 @@ python3 dry_run.py viva_tutor.py make-sample --out out/test_answers
   q1_ohms_law        18.2s  ओम के नियम के अनुसार, किसी conductor में बहने वाली current ...
   q2_meter_bridge    12.6s  सर, मीटर ब्रिज Wheatstone bridge के principle पर काम करता है। ...
   q3_potentiometer   13.0s  क्योंकि पोटेंशियोमीटर की wire बहुत लंबी होती है, ...
-Saved 3 sample answers to out\test_answers. Billable characters: 503
-[dry run] 3 request(s), 503 billable characters
+Saved 3 sample answers to out\test_answers. Characters: 503
+[dry run] 3 request(s), 503 characters
 ```
 
 (On a Mac the folder is shown as `out/test_answers`.)
@@ -330,13 +328,13 @@ Class 12 Physics practical viva: 3 questions, 8 marks. Student: अनन्य�
     -> 0/3  feedback 19.0s  अनन्या, इस सवाल में आपको 3 में से 0 अंक मिले। सही जवाब ध्यान से सुनिए। ...
   ...
 Total 0/8 (0%): needs practice (pass mark 70%)
-Saved report.md, report.json, evon_judgements.json and session.wav to out\test. Billable characters: 1067. Prisma audio: 43.8 s. Evon: 0 call(s), 0 tokens
-[dry run] 10 request(s), 1067 billable characters
+Saved report.md, report.json, evon_judgements.json and session.wav to out\test. Characters: 1067. Prisma audio: 43.8 s. Evon: 0 call(s), 0 tokens
+[dry run] 10 request(s), 1067 characters
 ```
 
 **The 0 out of 8 is expected.** In a test run, the pretend Prisma hears the same placeholder sentence for every answer (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"). The student's words aren't in it, so the quote check rightly refuses every point. Because every answer then gets the full model answer as feedback, the test shows more characters than a real run. The audio files in `out/test` are just beeps.
 
-> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon, and Evon is billed.
+> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon.
 
 ### Step 5: Run a practice viva for real
 
@@ -356,7 +354,7 @@ python viva_tutor.py practise
 python3 viva_tutor.py practise
 ```
 
-This takes about 20 seconds and costs about ₹1.78. For each question **you should see** how long the question and answer were, what Prisma heard, one line per rubric point with the marks and the student's words that earned them (or Evon's note on why not), and the feedback spoken:
+This takes about 20 seconds. For each question **you should see** how long the question and answer were, what Prisma heard, one line per rubric point with the marks and the student's words that earned them (or Evon's note on why not), and the feedback spoken:
 
 ```text
 Class 12 Physics practical viva: 3 questions, 8 marks. Student: अनन्या. Examiner: Prakash.
@@ -378,7 +376,7 @@ Class 12 Physics practical viva: 3 questions, 8 marks. Student: अनन्य�
     true_emf      0/1  Student does not mention measuring true emf or absence of internal resistance drop.
     -> 0/2  feedback 17.6s  अनन्या, इस सवाल में आपको 2 में से 0 अंक मिले। सही जवाब ध्यान से सुनिए। संतुलन बिंदु पर पोटेंशियोमीटर सेल से कोई धारा नहीं लेता। ...
 Total 5/8 (62%): needs practice (pass mark 70%)
-Saved report.md, report.json, evon_judgements.json and session.wav to out. Billable characters: 590. Prisma audio: 38.9 s. Evon: 3 call(s), 1522 tokens
+Saved report.md, report.json, evon_judgements.json and session.wav to out. Characters: 590. Prisma audio: 38.9 s. Evon: 3 call(s), 1522 tokens
 ```
 
 This output is from a run where the question clips were already made, so the 231 characters for them are not in the 590. **On your first run you'll see 821.**
@@ -407,13 +405,13 @@ Open the `out` folder inside this folder. You'll find:
 | **questions** (folder) | The examiner asking each question, like `q1_ohms_law.wav`. | Double-click a file. |
 | **feedback** (folder) | The spoken feedback for each answer, like `q1_ohms_law.wav`, and `total.wav`, the closing total. | Double-click a file. |
 | **evon_judgements.json** | How Evon marked this run, in the same form as [sample_judgements.json](sample_judgements.json). | Any text editor. |
-| **audio_manifest.json** | A note of the text and voice each question clip was made from, so unchanged questions are not paid for again. | You don't need to open it. |
+| **audio_manifest.json** | A note of the text and voice each question clip was made from, so unchanged questions are not sent again. | You don't need to open it. |
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
 ### Step 7 (optional): Make the sample answers again
 
-You only need this if you change [sample_answers.json](sample_answers.json). It has Timbre 3 speak the pretend student's answers, and costs about ₹0.91 (503 characters). Save them to a new folder, so the answers that come with this cookbook in `sample_answers/` stay as they are.
+You only need this if you change [sample_answers.json](sample_answers.json). It has Timbre 3 speak the pretend student's answers and uses 503 characters. Save them to a new folder, so the answers that come with this cookbook in `sample_answers/` stay as they are.
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -431,7 +429,7 @@ python viva_tutor.py make-sample --out out/sample_answers
 python3 viva_tutor.py make-sample --out out/sample_answers
 ```
 
-**You should see** one line per answer, like the test in [Step 4](#step-4-test-it-for-free), ending `Saved 3 sample answers to ... Billable characters: 503`.
+**You should see** one line per answer, like the test in [Step 4](#step-4-do-a-test-run), ending `Saved 3 sample answers to ... Characters: 503`.
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_answers is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
 
@@ -459,7 +457,7 @@ The three answers are spoken the way students actually answer, in Hindi with the
 
 ### Step 8 (optional): Run it without Evon
 
-To hear real feedback without paying for Evon, add `--no-llm`. Prisma and Timbre run for real, but Evon's marking is replayed from [sample_judgements.json](sample_judgements.json).
+To hear real feedback without using Evon, add `--no-llm`. Prisma and Timbre run for real, but Evon's marking is replayed from [sample_judgements.json](sample_judgements.json).
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -528,7 +526,7 @@ You can add audio tags like `<slow>` and `<pauses>` ([the full list](#add-feelin
 | `rubric` > `point` | The idea Evon looks for. | **In English**, as one idea a student either states or doesn't. |
 | `rubric` > `hint` | What the student hears if they miss this point. | In the student's language. |
 
-The program refuses to start if a sentence, a hint or a voice is missing or wrong, so **nothing is paid for until the file is complete**.
+The program refuses to start if a sentence, a hint or a voice is missing or wrong, so **nothing is sent until the file is complete**.
 
 #### Example: one question, explained
 
@@ -587,7 +585,7 @@ Copy this into [viva.json](viva.json) (replacing everything), then replace each 
 
 **Keep the punctuation exactly like the example:** quotes around every piece of text, a comma between items, no comma after the last item in a list, and numbers (`marks`, `pass_percent`) without quotes. If you break this, the program stops with a message like `Expecting ',' delimiter: line 12 column 5`, which tells you the line to look at.
 
-#### Check your file for free
+#### Check your file first
 
 You need one recording per question first ([how](#practise-with-a-microphone)). Then, with your recordings in a folder called `my_answers` in this folder, run:
 
@@ -637,7 +635,7 @@ Put a tag in angle brackets where the voice should change, like `<slow> {hints}`
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<paus>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<paus>`, the program stops and tells you **before anything is sent**.
 
 ### Tips for marking spoken answers with a rubric
 
@@ -706,7 +704,7 @@ python viva_tutor.py practise --answers my_answers
 python3 viva_tutor.py practise --answers my_answers
 ```
 
-To check everything for free first, see [Check your file for free](#check-your-file-for-free).
+To check everything first, see [Check your file first](#check-your-file-first).
 
 **More ideas:**
 
@@ -716,7 +714,7 @@ To check everything for free first, see [Check your file for free](#check-your-f
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -737,9 +735,9 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: ...q1_ohms_law.wav is missing. Record it, or run make-sample first.` | A question has no recorded answer in the answers folder. | Add a recording named after the question id. See [Practise with a microphone](#practise-with-a-microphone). |
 | `Error: q1_ohms_law.wav must be 16-bit mono WAV.` | A recording is stereo or in another WAV format. | Convert it with ffmpeg, as shown in [Practise with a microphone](#practise-with-a-microphone). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg, as shown in [Practise with a microphone](#practise-with-a-microphone). |
-| `Error: sample_answers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample answers are already there. Nothing was sent or charged. | Add `--out out/sample_answers` ([Step 7](#step-7-optional-make-the-sample-answers-again)). To replace the sample on purpose, add `--force`. |
+| `Error: sample_answers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample answers are already there. Nothing was sent. | Add `--out out/sample_answers` ([Step 7](#step-7-optional-make-the-sample-answers-again)). To replace the sample on purpose, add `--force`. |
 | `Error: q1_ohms_law.wav is 34 s; one request takes up to 30 s. Keep viva answers short, or split the answer at a pause.` | An answer is too long. | Record a shorter answer. |
-| `Error: sample_judgements.json has no marking for q4_...` | You used `--no-llm` with a question that has no saved marking. In a free check of your own file, this means everything else passed ([Check your file for free](#check-your-file-for-free)). | For a real run, leave out `--no-llm`, so Evon marks it. |
+| `Error: sample_judgements.json has no marking for q4_...` | You used `--no-llm` with a question that has no saved marking. In a check of your own file, this means everything else passed ([Check your file first](#check-your-file-first)). | For a real run, leave out `--no-llm`, so Evon marks it. |
 | `Error: viva.json needs a 'pass_percent' field.` | A required field is missing from [viva.json](viva.json). | Add the field it names. See [The settings at the top](#the-settings-at-the-top). |
 | `Error: viva.json has no full template in "say".` | One of the seven examiner sentences is missing. | Add it under `say` in [viva.json](viva.json). See [The examiner's sentences](#the-examiners-sentences-say). |
 | `Error: Question q4_... needs a 'model_answer' field.` | A question is missing its `ask`, `model_answer` or `rubric`. | Add the field it names. See [Each question](#each-question). |
@@ -774,7 +772,7 @@ flowchart LR
 Reading it left to right:
 
 1. **viva.json** is the file you give it: the questions and the rubric.
-2. **Timbre 3 asks.** The examiner's voice reads each question. Each question clip is made once and kept, so the next practice with the same questions and examiner voice costs nothing for them.
+2. **Timbre 3 asks.** The examiner's voice reads each question. Each question clip is made once and kept, so the next practice with the same questions and examiner voice reuses them.
 3. **Student answers.** One recording per question.
 4. **Prisma, codemix, with keyterms.** Prisma writes down the answer, keeping English textbook words in English letters. The `keyterms` in `viva.json` help it hear the words that carry the marks.
 5. **Evon: each rubric point covered, plus a quote.** Evon reads the question, the rubric, the model answer and what the student said. For each point it says whether it was made, quotes the words that earn it, and adds a one-line note.
@@ -791,8 +789,8 @@ Everything is in one file, [viva_tutor.py](viva_tutor.py). The main pieces:
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi placeholder transcript. Runs `viva_tutor.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm`. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi placeholder transcript. Runs `viva_tutor.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Evon is not faked, so use `--no-llm`. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `load_viva()` | Reads `viva.json` and checks every voice, template and rubric point before anything is sent. |
 | `render_if_changed()` | Makes a question clip only when its text is new or changed. |
 | `transcribe()` | Sends one answer to Prisma in `codemix` format with the topic and key terms. |
@@ -806,15 +804,15 @@ Everything is in one file, [viva_tutor.py](viva_tutor.py). The main pieces:
 
 `viva.json` is a Class 12 physics practical viva: Ohm's law, the meter bridge and the potentiometer, 8 marks in all. Each question has what the examiner says, a model answer and a rubric. Each rubric point has the marks, the idea Evon looks for, and a `hint` in Hindi that the student hears if they miss it.
 
-Write each `point` in English, as one idea a student either states or doesn't. If a common wrong answer sounds close, say so in the point: the potentiometer rubric adds "A long wire or a high resistance alone does not earn this point". The file also holds the examiner's voice, the pass mark, the `say` templates, and a `topic` and `keyterms` for Prisma. The script refuses to start if a template, a hint or a voice is missing or wrong, so nothing is paid for until the file is complete.
+Write each `point` in English, as one idea a student either states or doesn't. If a common wrong answer sounds close, say so in the point: the potentiometer rubric adds "A long wire or a high resistance alone does not earn this point". The file also holds the examiner's voice, the pass mark, the `say` templates, and a `topic` and `keyterms` for Prisma. The script refuses to start if a template, a hint or a voice is missing or wrong, so nothing is sent until the file is complete.
 
 ### Make a test student with Timbre 3
 
-`make-sample` voices three answers from `sample_answers.json` into `<out>/QUESTION_ID.wav` with the Riyaa voice (503 billable characters). The shipped `sample_answers/` is only replaced with `--force`. They are spoken the way students actually answer, in Hindi with the English terms from their textbook.
+`make-sample` voices three answers from `sample_answers.json` into `<out>/QUESTION_ID.wav` with the Riyaa voice (503 characters). The shipped `sample_answers/` is only replaced with `--force`. They are spoken the way students actually answer, in Hindi with the English terms from their textbook.
 
 ### Ask, and hear the answer
 
-The examiner's question clips are rendered once and cached in `out/audio_manifest.json`, so the next practice with the same questions and examiner voice costs nothing for them. Each answer goes to Prisma in one REST request. `codemix` keeps English terms in Latin script, and `keyterms` from `viva.json` help with the words that carry the marks:
+The examiner's question clips are rendered once and cached in `out/audio_manifest.json`, so the next practice with the same questions and examiner voice reuses them. Each answer goes to Prisma in one REST request. `codemix` keeps English terms in Latin script, and `keyterms` from `viva.json` help with the words that carry the marks:
 
 ```python
 form = {
@@ -857,7 +855,7 @@ You get:
 - `out/questions/` and `out/feedback/`: the examiner's clips, one per question, plus `feedback/total.wav`.
 - `out/session.wav`: each question, the answer and the feedback, in order.
 - `out/report.md` and `out/report.json`: the transcript, the marks, quotes and notes for every point, and what was said.
-- `out/evon_judgements.json`: Evon's marking, which `--no-llm` replays for free.
+- `out/evon_judgements.json`: Evon's marking, which `--no-llm` replays.
 
 ### Commands and options
 
@@ -879,7 +877,7 @@ The program has two commands. Type the command name right after `viva_tutor.py`.
 | `--viva` | `viva.json` | The questions and rubric |
 | `--answers` | `sample_answers` | Folder with `QUESTION_ID.wav` for every question (16-bit mono, up to 30 s each) |
 | `--out` | `out` | Where to save everything |
-| `--llm` / `--no-llm` | `--llm` | `--no-llm` replays the marking saved in `--replay` instead of asking Evon (free) |
+| `--llm` / `--no-llm` | `--llm` | `--no-llm` replays the marking saved in `--replay` instead of asking Evon |
 | `--replay` | `sample_judgements.json` | The saved marking used by `--no-llm` |
 
 Defaults are found next to the script, so it runs from any folder.
@@ -887,28 +885,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 Students' voices and marks are personal data, and many students are minors. Get consent from the student, or a parent where needed, before recording. Keep recordings and `out/` on the school's or the student's own device, and delete recordings once the practice is marked. Use this tool for practice, not for marks that count. The sample student is a Timbre 3 voice.
-
-## Cost
-
-You pay for three things in each practice:
-
-- **Timbre 3: the questions, once, and the feedback, every time.** The three sample questions are 231 billable characters, kept after the first run. The feedback and closing clip were 590, about 150 per answer. A first run of the sample is 821 characters.
-- **Prisma: the length of each answer.** The three sample answers were 38.9 s in all.
-- **Evon: one request per answer,** plus one more only if a quote has to be fixed. The sample used 3 requests and 1,522 tokens (tokens are the small pieces of text an AI model is billed by), about 500 per answer.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | The examiner's voice | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Prisma (`prisma-v3.0`, REST) | Writing down the answers | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | Marking | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates, a first run of the sample is about ₹1.78: ₹1.48 Timbre, ₹0.22 Prisma and under ₹0.08 Evon. `make-sample` used 503 Timbre characters (₹0.91), once, and you don't need it to run the included samples.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything. Without `--no-llm`, a test run calls Evon for real, and Evon is billed.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Nov 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. The student is a Timbre 3 voice, not a real student.
 
@@ -1075,7 +1051,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1227,7 +1203,7 @@ def silence(seconds: float) -> bytes:
 
 def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str, path: Path,
                       voice: str, language: str) -> int:
-    """Render only new or changed text, so the same questions don't cost anything on the next practice."""
+    """Render only new or changed text, so the same questions are reused on the next practice."""
     entry = {"text": text, "voice": voice, "language": language}  # a new voice needs a new clip too
     if manifest.get(key) == entry and path.exists():
         return 0
@@ -1507,18 +1483,18 @@ def make_sample(viva_path: Path, answers_path: Path, out: Path) -> None:
         raise ValueError(f"'{sample['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
     for text in sample["answers"].values():
         check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for q in viva["questions"]:
         text = sample["answers"][q["id"]]
         audio = client.synthesize(text, voice=sample["voice"], model=MODEL, language=viva["language"],
                                   audio_config=AUDIO)
-        billable += len(text)
+        char_count += len(text)
         with wave.open(io.BytesIO(audio)) as w:
             pcm = w.readframes(w.getnframes())
         path = out / f"{q['id']}.wav"
         write_wav(path, silence(0.6) + pcm + silence(0.6))  # a moment before and after, as a phone recording has
         print(f"  {q['id']:<18} {seconds_of(path):4.1f}s  {' '.join(TAG_RE.sub('', text).split())}")
-    print(f"Saved {len(viva['questions'])} sample answers to {out}. Billable characters: {billable}")
+    print(f"Saved {len(viva['questions'])} sample answers to {out}. Characters: {char_count}")
 
 
 def practise(args) -> None:
@@ -1548,7 +1524,7 @@ def practise(args) -> None:
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out / "audio_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    billable, prisma_seconds, session = 0, 0.0, b""
+    char_count, prisma_seconds, session = 0, 0.0, b""
     results, judgements, got_all, total_all = [], {}, 0, 0
     total_marks = sum(p["marks"] for q in viva["questions"] for p in q["rubric"])
     print(f"{viva['subject']}: {len(viva['questions'])} questions, {total_marks} marks. "
@@ -1556,11 +1532,11 @@ def practise(args) -> None:
 
     for q in viva["questions"]:
         ask_path, answer_path = out / "questions" / f"{q['id']}.wav", args.answers / f"{q['id']}.wav"
-        billable += render_if_changed(client, manifest, f"ask:{q['id']}", q["ask"], ask_path, voice, language)
+        char_count += render_if_changed(client, manifest, f"ask:{q['id']}", q["ask"], ask_path, voice, language)
         transcript = transcribe(answer_path, viva, client.api_key)
         prisma_seconds += seconds_of(answer_path)
 
-        if not norm_words(transcript):  # nothing heard: nothing to mark, and no Evon call to pay for
+        if not norm_words(transcript):  # nothing heard: nothing to mark, and no Evon call to make
             judgement = {"points": {}}
         elif llm is not None:
             judgement = judge_with_evon(llm, usage, viva, q, transcript)
@@ -1576,7 +1552,7 @@ def practise(args) -> None:
         feedback_path = out / "feedback" / f"{q['id']}.wav"
         client.synthesize(spoken, voice=voice, model=MODEL, language=language, audio_config=AUDIO,
                           output_file=feedback_path)
-        billable += len(spoken)
+        char_count += len(spoken)
 
         print(f"  {q['id']:<18} question {seconds_of(ask_path):4.1f}s  answer {seconds_of(answer_path):4.1f}s")
         print(f"    heard: {transcript}")
@@ -1598,7 +1574,7 @@ def practise(args) -> None:
     check_tags(closing)
     client.synthesize(closing, voice=voice, model=MODEL, language=language, audio_config=AUDIO,
                       output_file=out / "feedback" / "total.wav")
-    billable += len(closing)
+    char_count += len(closing)
     session += read_wav(out / "feedback" / "total.wav")[1]
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -1610,7 +1586,7 @@ def practise(args) -> None:
     print(f"Total {got_all}/{total_all} ({percent}%): {'ready' if passed else 'needs practice'} "
           f"(pass mark {viva['pass_percent']}%)")
     print(f"Saved report.md, report.json, evon_judgements.json and session.wav to {out}. "
-          f"Billable characters: {billable}. Prisma audio: {prisma_seconds:.1f} s. "
+          f"Characters: {char_count}. Prisma audio: {prisma_seconds:.1f} s. "
           f"Evon: {usage['calls']} call(s), {usage['tokens']} tokens")
 
 
@@ -1628,7 +1604,7 @@ def main() -> None:
                    help="folder with QUESTION_ID.wav for every question (16-bit mono, up to 30 s each)")
     p.add_argument("--out", type=Path, default=HERE / "out")
     p.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the marking saved in --replay instead of asking Evon (free)")
+                   help="--no-llm replays the marking saved in --replay instead of asking Evon")
     p.add_argument("--replay", type=Path, default=HERE / "sample_judgements.json")
     args = parser.parse_args()
 

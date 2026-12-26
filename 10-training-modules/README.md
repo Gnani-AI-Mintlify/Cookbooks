@@ -9,7 +9,6 @@ Turn the speaker notes of a PowerPoint training deck into narrated audio in a re
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹0.78 to run the sample (431 characters) |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | For your own module: a PowerPoint deck saved as `.pptx`, with speaker notes. You can write the notes in PowerPoint, Google Slides, Keynote or LibreOffice Impress. |
@@ -27,8 +26,7 @@ Turn the speaker notes of a PowerPoint training deck into narrated audio in a re
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Before you roll it out](#before-you-roll-it-out)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -86,7 +84,7 @@ One deck is read in **one voice and one language**. For another language, make a
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [pptx_to_training_audio.py](pptx_to_training_audio.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [sample_deck.pptx](sample_deck.pptx) | **The sample deck:** three slides about customer identity checks (KYC), with Hindi speaker notes. You can open it in PowerPoint. | No. Use your own deck instead ([how](#use-your-own-deck)) |
 | [make_sample_deck.py](make_sample_deck.py) | A small helper that builds `sample_deck.pptx` from scratch. You only need it if the sample deck gets changed or deleted ([how](#rebuild-the-sample-deck)). | No |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -110,7 +108,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -262,11 +260,11 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** in the same terminal window, with the line starting with `(.venv)`. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -286,8 +284,8 @@ python3 dry_run.py pptx_to_training_audio.py --out out/test_module
   slide  1   10.8s  ग्राहक की पहचान: KYC की मूल बातें
   slide  2   15.3s  दस्तावेज़ जाँचते समय
   slide  3   10.3s  याद रखने वाली बातें
-Saved 3 slide tracks, module.wav and manifest.json. Billable characters: 431
-[dry run] 7 request(s), 431 billable characters
+Saved 3 slide tracks, module.wav and manifest.json. Characters: 431
+[dry run] 7 request(s), 431 characters
 ```
 
 The test audio in `out/test_module` is just a beep, because nothing was really sent. That's expected. The lengths here are guesses; the real ones come in the next step.
@@ -308,13 +306,13 @@ python pptx_to_training_audio.py
 python3 pptx_to_training_audio.py
 ```
 
-This reads [sample_deck.pptx](sample_deck.pptx) with the voice **Yashraj** in Hindi, and saves the result in `out/module_01`. It takes about a minute and costs about ₹0.78. **You should see** one line per slide, with how long its audio is:
+This reads [sample_deck.pptx](sample_deck.pptx) with the voice **Yashraj** in Hindi, and saves the result in `out/module_01`. It takes about a minute. **You should see** one line per slide, with how long its audio is:
 
 ```text
   slide  1    9.7s  ग्राहक की पहचान: KYC की मूल बातें
   slide  2   13.2s  दस्तावेज़ जाँचते समय
   slide  3    9.3s  याद रखने वाली बातें
-Saved 3 slide tracks, module.wav and manifest.json. Billable characters: 431
+Saved 3 slide tracks, module.wav and manifest.json. Characters: 431
 ```
 
 The short command uses these settings. Typing them out in full does exactly the same thing:
@@ -336,7 +334,7 @@ Open the `out` folder inside this folder, then `module_01`. You'll find:
 | **module.wav** | All three slides in one track, with a 1.5 second pause between slides. | Double-click to play. It should sound like [sample.mp3](sample.mp3). |
 | **manifest.json** | The list of slides. | Open it in any text editor, or give it to whoever runs your learning system. |
 
-`manifest.json` looks like this (the numbers here are from the free test, so a real run's lengths are a little different):
+`manifest.json` looks like this (the numbers here are from the test run, so a real run's lengths are a little different):
 
 ```text
 {
@@ -382,7 +380,7 @@ Open the `out` folder inside this folder, then `module_01`. You'll find:
 | **Blank line** | Leave it empty. | | Ignored. |
 | **Audio tag** | A tag in angle brackets, like `<laugh>`. | `<laugh> चलिए शुरू करते हैं।` | See [the 13 tags](#tips-for-the-notes). Keep them rare in training. |
 
-**Pauses added for you:** half a second between lines, and 1.5 seconds between slides. They're added on your computer, so they're free.
+**Pauses added for you:** half a second between lines, and 1.5 seconds between slides. They're added on your computer.
 
 **The slide title** (the title box on the slide) goes into `manifest.json`. It is **not** read aloud. A slide with no title box is listed as `Slide 4` and so on.
 
@@ -421,7 +419,7 @@ If a document looks suspicious, tell your branch manager straight away.
 
 #### Run your own deck
 
-If your deck is called `kyc_training.pptx`, test it for free first, the same way as in [Step 4](#step-4-test-it-for-free). This also shows the exact character count:
+If your deck is called `kyc_training.pptx`, test it first, the same way as in [Step 4](#step-4-do-a-test-run). This also shows the exact character count:
 
 **Windows:**
 
@@ -453,7 +451,7 @@ Use a different `--out` folder for each module, or the new run replaces the old 
 
 #### Try a one-slide test first
 
-Before a full deck in a new language or with a new voice, make a copy of the deck with just one slide, run it for real (it costs a few paise), and listen. If it sounds right, run the whole deck.
+Before a full deck in a new language or with a new voice, make a copy of the deck with just one slide, run it for real, and listen. If it sounds right, run the whole deck.
 
 ### Change the voice or language
 
@@ -510,11 +508,11 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. (`!` and `[pause]` are just easier ways to type `<slow>` and `<pauses>`.)
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**. (`!` and `[pause]` are just easier ways to type `<slow>` and `<pauses>`.)
 
 ### Rebuild the sample deck
 
-[make_sample_deck.py](make_sample_deck.py) writes `sample_deck.pptx` from scratch, with the three slides and their notes. It works offline and costs nothing. You only need it if the sample deck was changed or deleted:
+[make_sample_deck.py](make_sample_deck.py) writes `sample_deck.pptx` from scratch, with the three slides and their notes. It works offline. You only need it if the sample deck was changed or deleted:
 
 **Windows:**
 
@@ -538,7 +536,7 @@ It replaces any `sample_deck.pptx` already in this folder, without asking.
 
 ## If something goes wrong
 
-The program checks your deck before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your deck before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -550,7 +548,7 @@ The program checks your deck before it sends anything, so most mistakes cost not
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: kyc_training.pptx not found. Run make_sample_deck.py to create the sample deck, or pass --deck.` | There's no deck with that name in this folder. | Check the spelling after `--deck`, and that the deck is saved in this folder. For the sample, see [Rebuild the sample deck](#rebuild-the-sample-deck). |
-| `Error: Could not open old.ppt as a PowerPoint deck` | The file is not a `.pptx` deck, for example an old `.ppt` file or a PDF. Nothing was charged. | Open it in PowerPoint (or Google Slides, Keynote) and save it again as `.pptx`. |
+| `Error: Could not open old.ppt as a PowerPoint deck` | The file is not a `.pptx` deck, for example an old `.ppt` file or a PDF. | Open it in PowerPoint (or Google Slides, Keynote) and save it again as `.pptx`. |
 | `No speaker notes found in the deck.` | None of the slides have notes. | Add notes to your slides ([how](#use-your-own-deck)) and save the deck again. |
 | `Error: Unknown audio tag(s) ['wisper']` | A tag in the notes is misspelled or not supported. | Fix it using the [list of 13 tags](#tips-for-the-notes). |
 | A key rule is read at normal pace | The `!` is not the very first character of the line (for example there's a word or a bullet before it). | Put `!` at the very start of the line. See [the rules for the speaker notes](#the-rules-for-the-speaker-notes). |
@@ -575,9 +573,9 @@ Reading it left to right:
 
 1. **The deck** is the PowerPoint file you give it.
 2. **Read the notes.** The program opens the deck and takes the speaker notes from each slide, line by line. Slides without notes are skipped.
-3. **Apply the marks.** A line starting with `!` gets a "read slowly" tag, and `[pause]` becomes a pause tag. Then every tag is checked. If anything is wrong, it stops here, before spending anything.
+3. **Apply the marks.** A line starting with `!` gets a "read slowly" tag, and `[pause]` becomes a pause tag. Then every tag is checked. If anything is wrong, it stops here, before anything is sent.
 4. **Send each line to Timbre 3.** Each line goes on its own, so "read slowly" covers only the key rule and the next line is back to normal pace.
-5. **Join lines into one track per slide.** Lines are joined with a half-second pause, and slides with a longer pause. These pauses are added on your computer, so they're free.
+5. **Join lines into one track per slide.** Lines are joined with a half-second pause, and slides with a longer pause. These pauses are added on your computer.
 6. **The finished files** land in `out/module_01`: a track for each slide, the whole module, and the manifest.
 
 ## For developers: how the code works
@@ -587,9 +585,9 @@ The program is one file, [pptx_to_training_audio.py](pptx_to_training_audio.py).
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `pptx_to_training_audio.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line, runs `pptx_to_training_audio.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
 | `GAP_MS` | The silence between lines (500 ms) and between slides (1,500 ms). |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `read_notes()` | Opens the deck with `python-pptx` and returns each slide's number, title and note lines. |
 | `to_speech()` | Applies the notes markup: `!` becomes `<slow>`, `[pause]` becomes `<pauses>`. |
 | `main()` | Validates, synthesises each line, writes the slide tracks, `module.wav` and `manifest.json`. |
@@ -650,16 +648,6 @@ Defaults are found next to the script, so it runs from any folder. `make_sample_
 ## Before you roll it out
 
 Training content on regulated topics such as KYC or data handling should be reviewed by your compliance team in each language before release. The sample deck is demo content only.
-
-## Cost
-
-You pay once per module, and every learner reuses the audio. Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). The sample deck's notes are 431 characters, so it costs about ₹0.78. A 15-slide module with about 60 words of notes per slide comes to roughly 5,000 characters in Hindi, about ₹9. Changing one slide still means running the whole deck again, unless you make a copy of the deck with only that slide. [Step 4](#step-4-test-it-for-free) tells you the exact count for your own deck before you spend anything.
-
-| Service | What it does | Price |
-|---|---|---|
-| Timbre (`timbre-v3.0`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
@@ -827,7 +815,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -982,14 +970,14 @@ def main() -> None:
             check_tags(to_speech(line))
 
     client = TimbreClient()
-    params, module_frames, manifest, billable = None, [], [], 0
+    params, module_frames, manifest, char_count = None, [], [], 0
     for slide in slides:
         slide_frames = []
         for line in slide["lines"]:
             text = to_speech(line)  # each line is its own request, so <slow> ends with the line
             audio = client.synthesize(text, voice=args.voice, model=MODEL,
                                       language=args.language, audio_config=AUDIO)
-            billable += len(text)
+            char_count += len(text)
             p, f = read_wav(audio)
             params = params or p
             if slide_frames:
@@ -1013,7 +1001,7 @@ def main() -> None:
                    ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"Saved {len(manifest)} slide tracks, module.wav and manifest.json. Billable characters: {billable}")
+    print(f"Saved {len(manifest)} slide tracks, module.wav and manifest.json. Characters: {char_count}")
 
 
 if __name__ == "__main__":

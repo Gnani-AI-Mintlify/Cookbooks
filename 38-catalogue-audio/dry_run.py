@@ -1,10 +1,10 @@
-"""Test voice_catalogue.py for free, against a pretend Timbre service. No credits, no network.
+"""Test voice_catalogue.py against a pretend Timbre service. No network.
 
     python dry_run.py voice_catalogue.py --no-llm --out out/test
     python dry_run.py voice_catalogue.py --catalogue catalogue_week2.csv --no-llm --out out/test
 
 The pretend service only stands in for Timbre 3 (the voices). It does not pretend to be
-Evon (the AI that translates), so always add --no-llm during a free test: the translations
+Evon (the AI that translates), so always add --no-llm during a test run: the translations
 saved in sample_translations.json are replayed instead.
 
 This cookbook asks for OGG audio, so the pretend service sends back a few placeholder
@@ -13,7 +13,7 @@ That is enough to check the catalogue, the settings, the voices, which products 
 changed, unchanged or removed, and the output files.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -94,7 +94,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r["body"].get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

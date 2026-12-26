@@ -9,7 +9,6 @@ Turn a list of train updates into ready-to-play station announcements in Hindi, 
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹2.60 to run the sample (1,399 characters, plus a little Evon) |
 | **Difficulty** | Beginner, no coding needed. You only edit small settings files. |
 | **Language of the sample** | Hindi, English and Kannada, each in its own script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing extra to make the announcements. To play them on loudspeakers, a computer connected to the station's sound system ([see the sketch](#hook-it-to-your-live-feed), not tested). |
@@ -28,8 +27,7 @@ Turn a list of train updates into ready-to-play station announcements in Hindi, 
 10. [If something goes wrong](#if-something-goes-wrong)
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -58,7 +56,7 @@ A railway station gets a fresh list of train updates every minute: this train is
 | **A play plan** (`schedule.json`) | The time each announcement should play in the next hour, and anything a person should check. |
 | **The translations** (`translations.json`) | The Hindi and Kannada text Evon wrote, so you can check it and reuse it. |
 
-**Every spoken piece is saved and reused.** The opening lines are paid for once. If you run it again on the next update, anything already spoken costs nothing.
+**Every spoken piece is saved and reused.** The opening lines are made once. If you run it again on the next update, anything already spoken is reused.
 
 You don't have to use Evon. You can give it translations you've written or checked yourself instead ([how](#use-your-own-translations-instead-of-evon)).
 
@@ -104,7 +102,7 @@ For any other language code, the program can't ask Evon and stops with `Missing 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_announcements.py](make_announcements.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [train_status.json](train_status.json) | **The train updates** (the "live feed"). Three sample trains at KSR Bengaluru at 14:20. | Only to announce your own trains ([how](#change-the-train-updates)) |
 | [station.json](station.json) | **The station settings:** languages, voices, opening lines, English wording and when to play each kind of announcement. | Only for your own station ([how](#set-up-your-own-station)) |
 | [sample_translations.json](sample_translations.json) | **Hindi and Kannada versions** of the three sample announcements, checked by eye. Lets you run without Evon. | Only if you write your own translations ([how](#use-your-own-translations-instead-of-evon)) |
@@ -129,7 +127,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and Evon, and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key works for Evon.**
+This is a password that lets the program use Gnani's voices and Evon, through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key works for Evon.**
 
 ### 3. A terminal open in this folder
 
@@ -277,11 +275,11 @@ No quotes and no spaces. **Leave the `LLM_BASE_URL` and `LLM_MODEL` lines as the
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** The free test can't pretend to be Evon, so it uses the ready-made translations in [sample_translations.json](sample_translations.json) instead. It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** The test run can't pretend to be Evon, so it uses the ready-made translations in [sample_translations.json](sample_translations.json) instead. It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -305,11 +303,11 @@ python3 dry_run.py make_announcements.py --translations sample_translations.json
   14:20:56  12628_arriving.wav
   ...
   15:20:00  12658_delayed.wav
-Saved 3 announcements and a 11-play schedule to out\test_announcements. Phrases: 12 rendered, 6 from cache. Evon: 0 calls, 0 tokens. Billable characters: 1399
-[dry run] 12 request(s), 1399 billable characters
+Saved 3 announcements and a 11-play schedule to out\test_announcements. Phrases: 12 rendered, 6 from cache. Evon: 0 calls, 0 tokens. Characters: 1399
+[dry run] 12 request(s), 1399 characters
 ```
 
-The files in `out/test_announcements` are just a chime and beeps, because nothing was really sent. That's expected. If you run the free test a second time, it says `12 from cache ... Billable characters: 0` instead, because the beeps were saved and reused. You can delete the `out` folder afterwards.
+The files in `out/test_announcements` are just a chime and beeps, because nothing was really sent. That's expected. If you run the test run a second time, it says `12 from cache ... Characters: 0` instead, because the beeps were saved and reused. You can delete the `out` folder afterwards.
 
 ### Step 5: Run it for real
 
@@ -329,7 +327,7 @@ python make_announcements.py
 python3 make_announcements.py
 ```
 
-This takes about a minute and costs about ₹2.60. **You should see** one line per train, then the time each announcement should play:
+This takes about a minute. **You should see** one line per train, then the time each announcement should play:
 
 ```text
   12628 arriving          41.1 s  ok
@@ -341,7 +339,7 @@ This takes about a minute and costs about ₹2.60. **You should see** one line p
   14:28:00  12628_arriving.wav
   ...
   15:20:00  12658_delayed.wav
-Saved 3 announcements and a 11-play schedule to out/announcements. Phrases: 12 rendered, 6 from cache. Evon: 6 calls, 1409 tokens. Billable characters: 1399
+Saved 3 announcements and a 11-play schedule to out/announcements. Phrases: 12 rendered, 6 from cache. Evon: 6 calls, 1409 tokens. Characters: 1399
 ```
 
 | You see | What it means |
@@ -365,7 +363,7 @@ python make_announcements.py --translations sample_translations.json
 python3 make_announcements.py --translations sample_translations.json
 ```
 
-### Step 6: Run it again (free)
+### Step 6: Run it again
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line.
 
@@ -386,10 +384,10 @@ python3 make_announcements.py
 Nothing has changed in the train updates, so nothing new is spoken or translated. **You should see** the last line now end like this:
 
 ```text
-Phrases: 0 rendered, 18 from cache. Evon: 0 calls, 0 tokens. Billable characters: 0
+Phrases: 0 rendered, 18 from cache. Evon: 0 calls, 0 tokens. Characters: 0
 ```
 
-This is how it works at a real station: run it on every new update, and **you only pay for what changed**.
+This is how it works at a real station: run it on every new update, and **only what changed is made again**.
 
 ### Step 7: Listen to your result
 
@@ -399,14 +397,14 @@ Open the `out` folder inside this folder, then the `announcements` folder. You'l
 |---|---|---|
 | **12628_arriving.wav**, **12658_delayed.wav**, **16526_platform_change.wav** | One announcement per train. | Double-click to play. The first should sound like [sample.mp3](sample.mp3). |
 | **schedule.json** | The play plan. | Open it in Notepad or TextEdit. Each entry under `plays` has a time (`play_at`) and the file to play. Anything under `needs_review` had a language left out and should be checked by a person. |
-| **translations.json** | The Hindi and Kannada text Evon wrote. Saved as soon as each one arrives, so you never pay for the same translation twice. (Not made when you use `--translations`.) | Have a native speaker check it ([why](#before-it-goes-on-air)). |
-| **phrase_cache** (folder) | Every spoken piece, saved so it's never paid for again. | Leave it alone. |
+| **translations.json** | The Hindi and Kannada text Evon wrote. Saved as soon as each one arrives, so the same translation is never asked for twice. (Not made when you use `--translations`.) | Have a native speaker check it ([why](#before-it-goes-on-air)). |
+| **phrase_cache** (folder) | Every spoken piece, saved so it's never sent again. | Leave it alone. |
 
 ## Make it your own
 
 All the files you edit are **JSON** files: plain text with a strict shape of quotes, commas and brackets. Open them in Notepad, TextEdit or VS Code.
 
-> **Keep the shape exactly.** Every name and text goes in "double quotes". Put a comma between items, but **not** after the last one in a list or block. A missing comma or quote stops the program with an `Expecting ...` message before anything is charged ([fix](#if-something-goes-wrong)).
+> **Keep the shape exactly.** Every name and text goes in "double quotes". Put a comma between items, but **not** after the last one in a list or block. A missing comma or quote stops the program with an `Expecting ...` message before anything is sent ([fix](#if-something-goes-wrong)).
 >
 > **In TextEdit (Mac), first choose Format > Make Plain Text**, or the file can't be read.
 
@@ -496,7 +494,7 @@ python make_announcements.py --feed my_trains.json
 python3 make_announcements.py --feed my_trains.json
 ```
 
-To test your file for free first, put `dry_run.py` before `make_announcements.py`, the same way as in [Step 4](#step-4-test-it-for-free). The sample translations only cover the sample trains, so for your own trains the free test plays English only and says `hi-IN skipped: no translation` and `kn-IN skipped: no translation`. That's expected:
+To test your file first, put `dry_run.py` before `make_announcements.py`, the same way as in [Step 4](#step-4-do-a-test-run). The sample translations only cover the sample trains, so for your own trains the test run plays English only and says `hi-IN skipped: no translation` and `kn-IN skipped: no translation`. That's expected:
 
 **Windows:**
 
@@ -684,7 +682,7 @@ Audio tags are small instructions in angle brackets, like `<slow>`, that change 
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-Tags count as characters you pay for, angle brackets included. If you make a typo like `<slo>`, the program stops and tells you **before anything is charged**.
+If you make a typo like `<slo>`, the program stops and tells you **before anything is sent**.
 
 **Tips for a station loudspeaker:**
 
@@ -719,7 +717,7 @@ This player is a sketch and was **not tested** on real station loudspeakers. A r
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -748,7 +746,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `hi-IN skipped: does not start with "गाड़ी संख्या" and the train number, needs review` | The translation has other words before the train number. | Read the line in `out/announcements/translations.json` and move the train number to the start. |
 | `kn-IN skipped: unknown audio tag in translation, needs review` | The translation has a tag that isn't one of the 13. | Remove or correct it in the translations file, and run again. |
 | `Error: 'xx-IN' in station.json is not a language this cookbook uses.` | A code in `order` is misspelled or not supported. | Use a code from the list in the message. |
-| `Error: ... is not 24000 Hz 16-bit mono; delete the phrase cache and re-run.` | A saved audio piece in `phrase_cache` is in the wrong format. | Delete the `out/announcements/phrase_cache` folder and run again. It will re-speak (and re-bill) those pieces. |
+| `Error: ... is not 24000 Hz 16-bit mono; delete the phrase cache and re-run.` | A saved audio piece in `phrase_cache` is in the wrong format. | Delete the `out/announcements/phrase_cache` folder and run again. It will re-speak those pieces. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 
@@ -768,11 +766,11 @@ flowchart LR
 Reading it left to right:
 
 1. **train_status.json** is the list of train updates you give it.
-2. **English wording per event.** For each train, the program picks the English wording for its event from [station.json](station.json) and fills in the details. Before spending anything, it checks every train has wording and a play rule, every language has a voice and an opening line, and every tag is allowed.
+2. **English wording per event.** For each train, the program picks the English wording for its event from [station.json](station.json) and fills in the details. Before anything is sent, it checks every train has wording and a play rule, every language has a voice and an opening line, and every tag is allowed.
 3. **Evon writes Hindi and Kannada.** Each English announcement goes to Evon, which rewrites it in the standard wording used at Indian stations. With `--translations`, this step is skipped and your own translations are used.
 4. **Same numbers, each in its own place?** The program compares every number in the translation with the English, and checks the words beside them, so a new and an old platform can't swap unnoticed. It also checks that the reply isn't still in English. If a check fails, it asks Evon once more.
 5. **Skip that language.** If it still fails, that language is left out for that train and listed under `needs_review`. English always plays.
-6. **Phrase cache.** Each opening line and each announcement in each language is sent to Timbre 3 only if it hasn't been spoken before. Anything already spoken comes from the saved copy, for free.
+6. **Phrase cache.** Each opening line and each announcement in each language is sent to Timbre 3 only if it hasn't been spoken before. Anything already spoken comes from the saved copy.
 7. **One WAV per train.** A chime, a short silence, then each language's opening line and announcement, with 0.8 s between languages. The chime is made by the program, so there is no sound file to license.
 8. **schedule.json** says when to play each announcement, using the play rules in [station.json](station.json).
 
@@ -783,8 +781,8 @@ Everything is in one file, [make_announcements.py](make_announcements.py). The m
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (longer at `speed` 0.8), runs `make_announcements.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It doesn't fake Evon, so pass `--translations`. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (longer at `speed` 0.8), runs `make_announcements.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. It doesn't fake Evon, so pass `--translations`. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `LANGUAGE_NAMES`, `PROMPT` | The languages Evon can write, and the instructions it gets. |
 | `body_text()` | Fills an English template and spaces out the train number. |
 | `join_letters()`, `numbers()`, `beside()`, `swapped()`, `problem()`, `tidy()` | The checks on numbers and on the words beside them, and the fix for Evon's two common slips. |
@@ -861,7 +859,7 @@ In testing, Evon made two slips often enough to fix in code instead of asking ag
 
 ### Step 5: Render from the phrase cache
 
-Every spoken piece (an intro, or one train's body in one language) is stored under a hash of its model, voice, language, speed and text. A piece already in the cache is never sent again. The intros are paid for once per station. A delayed train announced every 15 minutes is paid for once. When the feed changes only the expected time, only that train's three bodies are new.
+Every spoken piece (an intro, or one train's body in one language) is stored under a hash of its model, voice, language, speed and text. A piece already in the cache is never sent again. The intros are made once per station. A delayed train announced every 15 minutes is made once. When the feed changes only the expected time, only that train's three bodies are new.
 
 ```python
 key = hashlib.sha1(json.dumps([MODEL, voice, language, speed, text], ensure_ascii=False).encode()).hexdigest()[:16]
@@ -897,19 +895,6 @@ Each event has a rule in `station.json`. `before_expected` plays it a set number
 
 Defaults are found next to the script, so it runs from any folder.
 
-## Cost
-
-You pay Timbre characters only for text that hasn't been spoken before, and Evon only for English announcements it hasn't translated before. The sample run billed 1,399 Timbre characters (12 pieces) and used 1,409 Evon tokens (6 calls). The 11 plays in the next hour cost nothing more, and a re-run on unchanged train updates costs nothing. At the rates below, the sample run is about ₹2.60 at most (₹2.52 Timbre, under ₹0.08 Evon).
-
-At a busy station, the opening lines are paid for once. Each new update (a train arriving, a new delay) costs about 400 to 500 Timbre characters for three languages (₹0.72 to ₹0.90), and a repeat costs nothing. [Step 4](#step-4-test-it-for-free) tells you the exact Timbre count for your own files before you spend anything.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Speaks each new piece of text | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| Evon (`evon-v3.5`) | Writes the Hindi and Kannada | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input. A **token** is roughly a short word or part of a word. |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
-
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0` and `evon-v3.5`, Python 3.14.
 
 ## Next steps
@@ -929,7 +914,7 @@ Usage:
     python3 make_announcements.py --feed train_status.json --station station.json --out out/announcements
 
 Add --translations translations.json to reuse saved translations and skip the LLM.
-Re-run it on every new feed: phrases already rendered come from the cache and cost nothing.
+Re-run it on every new feed: phrases already rendered come from the cache.
 """
 
 from __future__ import annotations
@@ -1076,7 +1061,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1364,13 +1349,13 @@ def translate(llm, text: str, language: str, note: str = "") -> tuple[str, int]:
 
 
 class PhraseCache:
-    """Render each (voice, language, speed, text) once and keep the WAV. Repeats and re-runs are free."""
+    """Render each (voice, language, speed, text) once and keep the WAV. Repeats and re-runs use the cache."""
 
     def __init__(self, folder: Path, tts: TimbreClient):
         self.folder, self.tts = folder, tts
         self.index_path = folder / "index.json"
         self.index = json.loads(self.index_path.read_text(encoding="utf-8")) if self.index_path.exists() else {}
-        self.billable = self.rendered = self.reused = 0
+        self.char_count = self.rendered = self.reused = 0
 
     def get(self, text: str, voice: str, language: str, speed: float | None = None) -> Path:
         key = hashlib.sha1(json.dumps([MODEL, voice, language, speed, text], ensure_ascii=False).encode()).hexdigest()[:16]
@@ -1380,7 +1365,7 @@ class PhraseCache:
             return path
         self.tts.synthesize(text, voice=voice, model=MODEL, language=language, speed=speed,
                             audio_config=AUDIO, output_file=path)
-        self.billable += len(text)
+        self.char_count += len(text)
         self.rendered += 1
         self.index[key] = {"voice": voice, "language": language, "speed": speed, "text": text}
         self.index_path.write_text(json.dumps(self.index, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1463,7 +1448,7 @@ def main() -> None:
     as_of = datetime.fromisoformat(feed["as_of"])
     horizon = as_of + timedelta(minutes=station.get("horizon_minutes", 60))
 
-    # 1. Build the English body for each train and check every line before any paid request.
+    # 1. Build the English body for each train and check every line before anything is sent.
     jobs = []
     for train in feed["trains"]:
         event = train["event"]
@@ -1476,7 +1461,7 @@ def main() -> None:
         if language not in LANGUAGE_NAMES:
             raise ValueError(f"'{language}' in station.json is not a language this cookbook uses. "
                              f"Choose from: {', '.join(LANGUAGE_NAMES)}.")
-        if voices[language] not in VOICES:  # every voice now, so a typing mistake never stops a half-paid run
+        if voices[language] not in VOICES:  # every voice now, so a typing mistake never stops a half-finished run
             raise ValueError(f"'{voices[language]}' ({language}) is not a voice this cookbook uses. "
                              f"Choose one of: {', '.join(VOICES)}.")
         check_tags(station["intro"][language])
@@ -1581,7 +1566,7 @@ def main() -> None:
 
     print(f"Saved {len(rendered)} announcements and a {len(schedule)}-play schedule to {args.out}. "
           f"Phrases: {cache.rendered} rendered, {cache.reused} from cache. "
-          f"Evon: {evon_calls} calls, {evon_tokens} tokens. Billable characters: {cache.billable}")
+          f"Evon: {evon_calls} calls, {evon_tokens} tokens. Characters: {cache.char_count}")
 
 
 if __name__ == "__main__":

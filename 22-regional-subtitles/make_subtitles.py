@@ -143,7 +143,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -594,7 +594,7 @@ def main() -> None:
     rules = {"max_line": args.max_line, "max_cps": args.max_cps, "min_duration": args.min_duration,
              "max_duration": args.max_duration, "min_gap": 0.083}  # 2 frames at 24 fps between cues
 
-    # 1. Check everything before uploading, so a mistake costs nothing.
+    # 1. Check everything before uploading, so mistakes are caught early.
     video = json.loads(args.video.read_text(encoding="utf-8"))
     if not args.prisma_json:
         if args.audio.suffix.lower() not in AUDIO_TYPES:
@@ -657,7 +657,7 @@ def main() -> None:
 
     # 4. Evon: a Latin-script Hinglish track with the same cue times.
     if llm:
-        cache_path = args.out / "hinglish.json"  # re-runs only pay for new or changed lines
+        cache_path = args.out / "hinglish.json"  # re-runs only ask for new or changed lines
         spellings = video.get("spellings", {})
         saved = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
         cache = saved.get("lines", {}) if saved.get("spellings") == spellings else {}  # new spellings: start fresh
@@ -717,7 +717,7 @@ def main() -> None:
     prisma_seconds = 0 if args.prisma_json else duration
     print(f"Saved {', '.join(made)} to {args.out}. {len(cues)} cues, {len(flagged)} to check. "
           f"Prisma audio: {prisma_seconds:.1f} s. Evon: {usage['calls']} call(s), {usage['tokens']} tokens. "
-          "Billable characters: 0")
+          "Characters: 0")
 
 
 if __name__ == "__main__":

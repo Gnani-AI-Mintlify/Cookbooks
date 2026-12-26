@@ -9,7 +9,6 @@ Copy one person's voice, with their written and spoken permission, and use it to
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1.90 for the sample: ₹1.33 for 737 characters in the cloned voice, about ₹0.50 of speech-to-text and under ₹0.11 of AI writing. Making the voice fingerprint may cost extra, as its price isn't published yet. See [Cost](#cost). |
 | **Difficulty** | Intermediate. No coding, but you'll fill in a consent record and read a report. |
 | **Language of the sample** | The ad is written in Hindi (देवनागरी script) and voiced in Hindi, Tamil and Bengali. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing extra for the sample. To clone a **real person's** voice: a quiet room, a microphone and that person's signed consent ([more](#4-only-to-clone-a-real-persons-voice-a-recording-and-consent)). |
@@ -27,8 +26,7 @@ Copy one person's voice, with their written and spoken permission, and use it to
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Consent and safety](#consent-and-safety)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -91,14 +89,14 @@ The sample asks for **Marathi too, on purpose.** The consent doesn't cover Marat
 
 > **Tip: typing in Hindi script without a Hindi keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the Hindi keyboard built into Windows, Mac or your phone. You type `mithaas` in English letters and it turns into `मिठास` as you go. Paste the result into your file.
 
-**Translations must be in the right script.** Every translated line is checked: each letter must belong to that language's alphabet (Tamil letters for Tamil, and so on). A line with letters from another alphabet is not voiced and is marked `wrong script, needs review`, so you don't pay for it.
+**Translations must be in the right script.** Every translated line is checked: each letter must belong to that language's alphabet (Tamil letters for Tamil, and so on). A line with letters from another alphabet is not voiced and is marked `wrong script, needs review`.
 
 ## What's in this folder
 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [brand_voice_campaign.py](brand_voice_campaign.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [reference.wav](reference.wav) | **The recording to clone:** 22.5 seconds of a Hindi consent statement. It was made with the Timbre 3 voice Vasudha, so no real person's voice ships with this cookbook. | Only to clone a real voice ([how](#use-your-own-voice-recording)) |
 | [consent.json](consent.json) | **The written consent record:** brand, allowed languages, end date, and words that must be heard in the recording. | Only for your own voice ([how](#fill-in-the-consent-record)) |
 | [campaign.json](campaign.json) | **The ad:** brand, languages, the brand name's spelling in each language, and four Hindi lines. | Only for your own ad ([how](#write-your-own-ad)) |
@@ -124,7 +122,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 **For this cookbook, your key needs access to four services:** text-to-speech, voice cloning, speech-to-text (Prisma) and Evon. **Check this on your account page.**
 
@@ -287,11 +285,11 @@ The file also has lines for Evon (`LLM_BASE_URL`, `LLM_MODEL` and so on). **Leav
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** in the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill. The test uses the ready-made translations (`--translations sample_translations.json`), so it doesn't need Evon. **Always keep that part in a free test:** Evon is not pretended.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It tells you how many characters a real run would use. The test uses the ready-made translations (`--translations sample_translations.json`), so it doesn't need Evon. **Always keep that part in a test run:** Evon is not pretended.
 
 **Windows:**
 
@@ -319,13 +317,13 @@ Brand voice: new embedding [1, 768] saved to brand_voice.json
   mr-IN open     skipped: not covered by consent
   ...
 Saved 0 clips, 16 skipped or flagged, log in out\test_brand_voice\usage_log.jsonl
-Billable characters: 737. Prisma audio: 59.0 s. Evon tokens: 0
-[dry run] 37 request(s), 737 billable characters
+Characters: 737. Prisma audio: 59.0 s. Evon tokens: 0
+[dry run] 37 request(s), 737 characters
 ```
 
 (On a Mac the path in the `Saved` line uses `/` instead of `\`.)
 
-**Every clip says `words differ, needs review` here, and that's expected.** The pretend service always "hears" the same test sentence, so the words never match. The clips in `out/test_brand_voice` are just beeps. What matters is that it ran to the end, refused Marathi, and counted 737 billable characters.
+**Every clip says `words differ, needs review` here, and that's expected.** The pretend service always "hears" the same test sentence, so the words never match. The clips in `out/test_brand_voice` are just beeps. What matters is that it ran to the end, refused Marathi, and counted 737 characters.
 
 ### Step 5: Run it for real
 
@@ -361,7 +359,7 @@ Brand voice: new embedding [1, 768] saved to brand_voice.json
   mr-IN open     skipped: not covered by consent
   ...
 Saved 10 clips, 6 skipped or flagged, log in out/brand_voice/usage_log.jsonl
-Billable characters: 688. Prisma audio: 66.9 s. Evon tokens: 1836
+Characters: 688. Prisma audio: 66.9 s. Evon tokens: 1836
 ```
 
 **Reading it line by line:**
@@ -372,7 +370,7 @@ Billable characters: 688. Prisma audio: 66.9 s. Evon tokens: 1836
 | **mr-IN blocked** | Marathi isn't in the consent, so nothing is made for it. |
 | **Brand voice: new embedding** | The voice fingerprint was made and saved. Next time it's reused. |
 | **Each clip line** | The language, the line's name, its length, and two scores from 0 to 1. **voice** is how close the clip sounds to the recording (below 0.70 is flagged). **words** is how closely Prisma's transcript matches the text (below 0.80 is flagged). **heard** is what Prisma heard. |
-| **wrong script, needs review** | Evon slipped some Hindi letters (here, part of the word Diwali) into the Tamil and Bengali opening lines, even after one retry. The program caught it and didn't voice those lines, so you didn't pay for them. |
+| **wrong script, needs review** | Evon slipped some Hindi letters (here, part of the word Diwali) into the Tamil and Bengali opening lines, even after one retry. The program caught it and didn't voice those lines. |
 
 Your scores and Evon's wording may differ a little from run to run.
 
@@ -439,7 +437,7 @@ python brand_voice_campaign.py --translations out\brand_voice\translations.json
 python3 brand_voice_campaign.py --translations out/brand_voice/translations.json
 ```
 
-**Clips whose text and voice haven't changed are reused, so you only pay for the lines you fixed.**
+**Clips whose text and voice haven't changed are reused, so only the lines you fixed are made again.**
 
 **7c. If you change a Hindi line later**, run the program again with the same command as before:
 
@@ -462,7 +460,7 @@ Brand voice: reusing brand_voice.json
   bn-IN open      2.4s  voice 0.83  words 0.88  ok
   ...
 Saved 12 clips, 4 skipped or flagged, log in out/brand_voice/usage_log.jsonl
-Billable characters: 267. Prisma audio: 38.8 s. Evon tokens: 0
+Characters: 267. Prisma audio: 38.8 s. Evon tokens: 0
 ```
 
 Now all 12 Hindi, Tamil and Bengali clips are ready. The 4 still "skipped" are the Marathi lines, which the consent doesn't allow.
@@ -648,7 +646,7 @@ python3 brand_voice_campaign.py --consent my_consent.json --campaign my_campaign
 
 This uses Evon for the translations. Add `--translations my_translations.json` to use your own instead. Your clips are saved in `out/my_ad`.
 
-**To test your files for free first**, put `dry_run.py` in front, the same way as in [Step 4](#step-4-test-it-for-free). **Keep `--translations` in the free test**, because Evon is not pretended:
+**To test your files first**, put `dry_run.py` in front, the same way as in [Step 4](#step-4-do-a-test-run). **Keep `--translations` in the test run**, because Evon is not pretended:
 
 **Windows:**
 
@@ -662,9 +660,9 @@ python dry_run.py brand_voice_campaign.py --consent my_consent.json --campaign m
 python3 dry_run.py brand_voice_campaign.py --consent my_consent.json --campaign my_campaign.json --translations my_translations.json --out out/test_my_ad
 ```
 
-The free test checks the consent dates, brand, languages, recording length, tags and scripts, but **not** the spoken statement (Prisma is pretended).
+The test run checks the consent dates, brand, languages, recording length, tags and scripts, but **not** the spoken statement (Prisma is pretended).
 
-**Try one short line first.** Before a full ad in a new language or with a new recording, make a campaign with just one line, run it for real (it costs a few paise), and listen.
+**Try one short line first.** Before a full ad in a new language or with a new recording, make a campaign with just one line, run it for real, and listen.
 
 ### Use another AI model instead of Evon
 
@@ -701,7 +699,7 @@ You can put audio tags in angle brackets in the lines, like `<pauses>`, and the 
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as billable characters, angle brackets included. Translated lines must keep the **same tags in the same order** as the source line.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**. Translated lines must keep the **same tags in the same order** as the source line.
 
 ### Voice match scores
 
@@ -709,7 +707,7 @@ Short lines score a little lower on the voice match (2 to 3 s clips scored 0.81 
 
 ## If something goes wrong
 
-The program checks the consent, recording and lines before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks the consent, recording and lines before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -738,7 +736,7 @@ The program checks the consent, recording and lines before it sends anything, so
 | `skipped: source line changed, check the translation, needs review` | You changed the Hindi line, but not its translation. | Correct the translation, or add `--checked` once if it still fits ([Step 7c](#step-7-review-and-fix-the-translations)). |
 | `skipped: missing translation` | Your translations file has no text for that line. | Add it, using the line's `key` ([format](#use-your-own-translations)). |
 | `voice drifted, needs review` | The clip sounds less like the recording than it should (voice score under 0.70). | Listen to it. Run again to make a fresh clip, or use a longer, cleaner recording. |
-| `words differ, needs review` | Prisma heard different words (words score under 0.80). | Listen to it. If it's wrong, simplify the line or write numbers as words. In the free test, this is expected on every line. |
+| `words differ, needs review` | Prisma heard different words (words score under 0.80). | Listen to it. If it's wrong, simplify the line or write numbers as words. In the test run, this is expected on every line. |
 | `Retrying (1 of 3): Prisma returned 429. Sending the same request again in 4s.` | Gnani asked the program to slow down. | Nothing. The program waits and tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 
@@ -781,10 +779,10 @@ Everything is in one file, [brand_voice_campaign.py](brand_voice_campaign.py). T
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. Here it's used to check the key, and its `fix_wav_header()` cleans every clip. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Voice Cloned TTS (a beep as long as the line), a fake Prisma (a fixed transcript) and a fake Voice Clone Embeddings (a fixed vector), runs `brand_voice_campaign.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--translations`. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Voice Cloned TTS (a beep as long as the line), a fake Prisma (a fixed transcript) and a fake Voice Clone Embeddings (a fixed vector), runs `brand_voice_campaign.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Evon is not faked, so use `--translations`. |
 | `AUDIO`, `CLONE_MODEL`, `EMBED_URL`, `STT_URL`, `STT_MODEL` | Output format (44.1 kHz WAV) and the model and endpoint names. |
 | `VOICE_MATCH_MIN`, `WORDS_MATCH_MIN` | The 0.70 and 0.80 thresholds for flagging a clip. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `SCRIPTS`, `wrong_script()` | Which Unicode script each language uses, and a check for letters from another script. |
 | `post()` | Sends a request and retries 429 and 5xx answers with growing waits. |
 | `check_consent()` | Brand, expiry and language checks. |
@@ -891,29 +889,6 @@ Defaults are found next to the script, so it runs from any folder.
 - The checks here record consent. They can't prove it: a person could still read a statement under pressure, so keep the human process too.
 - Delete `brand_voice.json` and stop rendering when the consent expires or is withdrawn. The script refuses expired consent, and the log shows every file you may need to take down.
 - Ads need the usual review for your market: claims, offers and a native-speaker read of every language.
-
-## Cost
-
-You pay once per clip made, not per play. Reused clips cost nothing.
-
-- **Voice cloning** is billed by characters, like Timbre 3. The sample is 737 characters for 12 clips (688 on the first Evon run, which voiced 10). At ₹18 per 10,000 characters, the same as Timbre 3, the 737 characters cost about ₹1.33.
-- **Prisma** is billed by length of audio: the 22.5 s recording on every run, plus each new clip (66.9 s on the first run). That first run was 89.4 s, about ₹0.50 at ₹20 per hour.
-- **Evon** used 1,836 tokens to adapt 8 lines (10 calls, with the two retries). Saved translations make re-runs free. That is under ₹0.11. (A token is roughly a short word or part of a word.)
-- **Voice Clone Embeddings** runs once for the brand voice and once per clip for the voice check. Its price isn't published yet, so ask Gnani before a big campaign.
-
-A 30-second spot in 10 languages is about 4,000 characters, or about ₹7.20 in the cloned voice. [Step 4](#step-4-test-it-for-free) tells you the exact character count for your own ad before you spend anything.
-
-The rates used above:
-
-| Service | What it does | Price |
-|---|---|---|
-| Voice cloning (`vachana-vc-v1`) | Speaking in the cloned voice | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Voice Clone Embeddings | Making the voice fingerprint | Not published yet. Ask Gnani. |
-| Prisma REST (`prisma-v3.0`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`), for comparison | Text to speech with the stock voices | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, and the voice cloning rate is from Gnani's [voice cloning limits](https://docs.gnani.ai/api/VC/limits) page as of 22 Dec 2026 (without GST). Rates can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `vachana-vc-v1` (voice cloning), `timbre-v3.0`, `prisma-v3.0` and `evon-v3.5`, Python 3.14.
 
@@ -1084,7 +1059,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1430,7 +1405,7 @@ def main() -> None:
     ref_vector = vector(embedding)
     embedding_sha = sha256(embedding["embedding"].encode())
 
-    # Clips already rendered and passed with this exact text and voice: not paid for twice.
+    # Clips already rendered and passed with this exact text and voice: not sent again.
     log_path = args.out / "usage_log.jsonl"
     done, logged = {}, []
     if log_path.exists():
@@ -1476,7 +1451,7 @@ def main() -> None:
             llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
     # 4. Render every line in the cloned voice, then check it: words with Prisma, voice with a fresh embedding.
-    report, billable = [], 0
+    report, char_count = [], 0
     prisma_seconds = 0.0 if os.getenv("TIMBRE_DRY_RUN") else length  # the statement check sent the reference
     topic = f"{campaign['brand']} radio ad"
     with open(log_path, "a", encoding="utf-8") as log:
@@ -1523,7 +1498,7 @@ def main() -> None:
                     print(f"  {lang} {line['key']:<8} unchanged, reusing {file}")
                 elif status == "ok":
                     synthesize_cloned(key, text, embedding, path)
-                    billable += len(text)
+                    char_count += len(text)
                     clip = seconds(path)
                     heard = transcribe(key, path, lang, topic)
                     prisma_seconds += clip
@@ -1556,7 +1531,7 @@ def main() -> None:
         writer.writerows(report)
     ready = sum(r["status"].startswith("ok") for r in report)
     print(f"Saved {ready} clips, {len(report) - ready} skipped or flagged, log in {log_path}")
-    print(f"Billable characters: {billable}. Prisma audio: {prisma_seconds:.1f} s. Evon tokens: {tokens}")
+    print(f"Characters: {char_count}. Prisma audio: {prisma_seconds:.1f} s. Evon tokens: {tokens}")
 
 
 if __name__ == "__main__":

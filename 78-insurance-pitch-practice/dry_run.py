@@ -1,4 +1,4 @@
-"""Test practise_pitch.py for free, against a pretend Timbre and Prisma service. No credits, no network.
+"""Test practise_pitch.py against a pretend Timbre and Prisma service. No network.
 
     python dry_run.py practise_pitch.py practise --no-llm --out out/test
     python dry_run.py practise_pitch.py make-sample --out out/test_agents
@@ -8,14 +8,14 @@ The pretend Timbre service sends back a quiet beep whose length grows with the t
 character, like a real voice), instead of a voice.
 
 The pretend Prisma service "hears" the words saved in sample_transcripts.json for the sample agents, so the
-free test runs the real rules and gives real marks. Any other recording is heard as a fixed Hindi sentence
+test run runs the real rules and gives real marks. Any other recording is heard as a fixed Hindi sentence
 ("this is a sample dry-run transcript").
 
 Evon (the AI that plays the customer and points at your words) is not pretended. Add --no-llm, so the answers
 saved in sample_evon_answers.json are replayed instead.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the last line printed says
-how many characters and seconds a real run would bill.
+how many characters and seconds a real run would use.
 """
 
 from __future__ import annotations
@@ -105,7 +105,7 @@ def main() -> None:
         out.mkdir(exist_ok=True)
         (out / "dry_run_requests.json").write_text(json.dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8")
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters, {SECONDS[0]:.1f} s of audio for Prisma")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters, {SECONDS[0]:.1f} s of audio for Prisma")
 
 
 if __name__ == "__main__":

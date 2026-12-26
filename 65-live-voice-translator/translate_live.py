@@ -163,7 +163,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -324,7 +324,7 @@ def make_sample(sample_path: Path, out: Path) -> None:
         check_tags(text)
 
     client, rate = TimbreClient(), MIC["sample_rate"]
-    track, billable = array("h", bytes(rate)), 0  # half a second before Karthik starts
+    track, char_count = array("h", bytes(rate)), 0  # half a second before Karthik starts
     for text in lines:
         audio = client.synthesize(text, voice=voice, language=language, audio_config=MIC)
         with wave.open(io.BytesIO(audio)) as w:
@@ -332,14 +332,14 @@ def make_sample(sample_path: Path, out: Path) -> None:
         print(f"  {len(track) / rate:5.1f}s  {len(clip) / rate:4.1f}s  {text}")
         track.extend(clip)
         track.extend(array("h", bytes(2 * int(sample["gap_s"] * rate))))  # he waits for the translation
-        billable += len(text)
+        char_count += len(text)
     write_wav(out / "speech.wav", track.tobytes(), rate)
     client.synthesize(consent, voice=voice, language=language, audio_config=REFERENCE, output_file=out / "consent.wav")
-    billable += len(consent)
+    char_count += len(consent)
     with wave.open(str(out / "consent.wav")) as w:
         length = w.getnframes() / w.getframerate()
     print(f"  consent statement  {length:.1f}s")
-    print(f"Saved speech.wav ({len(track) / rate:.1f} s) and consent.wav to {out}. Billable characters: {billable}")
+    print(f"Saved speech.wav ({len(track) / rate:.1f} s) and consent.wav to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -449,7 +449,7 @@ def clone(consent_path: Path, out: Path) -> None:
     language = consent["allowed_languages"][0]
     text = TEST_LINES.get(language)
     if not text:
-        print(f"Cloned. Billable characters: 0. Prisma audio: {length:.1f} s")
+        print(f"Cloned. Characters: 0. Prisma audio: {length:.1f} s")
         return
     speaker = Speaker(key, language, None, embedding)
     pcm = b"".join(speaker.say(text))
@@ -460,7 +460,7 @@ def clone(consent_path: Path, out: Path) -> None:
     score = voice_match(embedding, embed(key, test.name, test.read_bytes()))
     verdict = "sounds like the recording" if score >= VOICE_MATCH_MIN else "does not sound close: record again somewhere quieter"
     print(f"  test clip  {test}, voice match {score:.2f} of 1 ({verdict})")
-    print(f"Cloned. Billable characters: {len(text)}. Prisma audio: {length:.1f} s")
+    print(f"Cloned. Characters: {len(text)}. Prisma audio: {length:.1f} s")
 
 
 def load_my_voice(path: Path, language: str) -> dict:
@@ -664,7 +664,7 @@ class Speaker:
     """Speaks in a stock Timbre 3 voice, or in a cloned voice when an embedding is given."""
 
     def __init__(self, key: str, language: str, voice: str | None, embedding: dict | None):
-        self.key, self.ws, self.stack, self.billable = key, None, ExitStack(), 0
+        self.key, self.ws, self.stack, self.char_count = key, None, ExitStack(), 0
         self.body = ({"model": CLONE_MODEL, "speaker_embedding": embedding} if embedding else
                      {"model": MODEL, "voice": voice, "language": language})
 
@@ -687,7 +687,7 @@ class Speaker:
         """Yield 16-bit PCM as it arrives."""
         from websockets.exceptions import WebSocketException
 
-        self.billable += len(text)
+        self.char_count += len(text)
         for attempt in range(1, TRIES + 1):
             got, odd = False, b""
             try:
@@ -912,7 +912,7 @@ def summary(live: LiveTranslator) -> str:
 
 
 def usage(live: LiveTranslator) -> str:
-    return (f"Billable characters: {live.speaker.billable}. Prisma audio: {live.streamed_s:.1f} s. "
+    return (f"Characters: {live.speaker.char_count}. Prisma audio: {live.streamed_s:.1f} s. "
             f"Evon: {live.interpreter.calls} call(s), {live.interpreter.tokens} tokens")
 
 
@@ -998,7 +998,7 @@ def serve(args) -> None:
         return web.FileResponse(HERE / "translator.html")
 
     async def websocket(request):
-        # Any web page can try to open a connection to this computer. Only our own page may spend your credits.
+        # Any web page can try to open a connection to this computer. Only our own page may use your account.
         if request.headers.get("Origin") not in (f"http://127.0.0.1:{args.port}", f"http://localhost:{args.port}"):
             raise web.HTTPForbidden(text="Open the page from this program.")
         socket = web.WebSocketResponse(max_msg_size=2**20)
@@ -1092,7 +1092,7 @@ def main() -> None:
         p.add_argument("--my-voice", type=Path, help="speak in the cloned voice in this file, made by clone")
         p.add_argument("--silence-ms", type=int, default=600, help="how long a pause ends a sentence (default 600)")
         p.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                       help="--no-llm replays --replay instead of asking Evon (free)")
+                       help="--no-llm replays --replay instead of asking Evon")
         p.add_argument("--replay", type=Path, default=HERE / "sample_translations.json")
         p.add_argument("--out", type=Path, default=HERE / "out")
     s.add_argument("--port", type=int, default=8765)

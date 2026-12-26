@@ -11,7 +11,6 @@ This is the **online** version: it needs the internet at the counter. Not sure t
 | | |
 |---|---|
 | **Time needed** | About 10 minutes the first time |
-| **Cost** | About ₹0.63 to run the sample (348 characters). After that, about ₹0.07 for each new amount, and nothing for an amount said before. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | An internet connection wherever the program runs. Putting it in a real speaker or app needs a developer ([how](#put-it-in-a-soundbox)). |
@@ -29,8 +28,7 @@ This is the **online** version: it needs the internet at the counter. Not sure t
 9. [If something goes wrong](#if-something-goes-wrong)
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -50,7 +48,7 @@ The sample shop is Gupta Kirana Store in Lucknow (a made-up shop).
 | Step | What happens |
 |---|---|
 | 1. **Writes the sentence** | Turns the amount into Hindi words: ₹12,050.50 becomes "यूपीआई से बारह हज़ार पचास रुपये और पचास पैसे प्राप्त हुए।" |
-| 2. **Checks if it was said before** | If this exact sentence was made earlier (another ₹20 chai), it plays the saved copy straight away, for free. |
+| 2. **Checks if it was said before** | If this exact sentence was made earlier (another ₹20 chai), it plays the saved copy straight away. |
 | 3. **Otherwise, makes it now** | Sends the whole sentence to Gnani's text-to-speech service (called **Timbre 3**), which sends back spoken audio in about a second. |
 | 4. **If the internet is down** | Plays a saved, general line instead: "यूपीआई से भुगतान प्राप्त हुआ।" (a UPI payment was received), so the shopkeeper still hears something. |
 
@@ -61,7 +59,7 @@ Because Timbre 3 speaks the whole sentence in one go, it sounds like a real pers
 | You get | What it is |
 |---|---|
 | **One announcement per payment** (`announcements/`) | A sound file for each payment, like `p5.wav`. |
-| **A cache** (`cache/`) | Every sentence made so far, so the same amount never costs twice. |
+| **A cache** (`cache/`) | Every sentence made so far, so the same amount is never made twice. |
 
 It can announce any amount from 1 paisa to ₹99,99,999.99.
 
@@ -72,7 +70,7 @@ The numbers are turned into words by the program, and the words around the amoun
 | Set `language` in [shop.json](shop.json) to | Number words | Write the words around the amount in | What to expect |
 |---|---|---|---|
 | `hi-IN` | Hindi, built in | **Hindi, in Hindi script**, like `प्राप्त हुए।` | **Recommended.** This is what the sample uses and what was tested. |
-| Anything else, like `ta-IN` or `en-IN` | None yet | | The program stops with `Add number words for ta-IN to NUMBERS first.` before anything is charged. A developer can add them ([how](#add-another-language)). **Not tested.** |
+| Anything else, like `ta-IN` or `en-IN` | None yet | | The program stops with `Add number words for ta-IN to NUMBERS first.` before anything is sent. A developer can add them ([how](#add-another-language)). **Not tested.** |
 
 **Why is the sample in Hindi?** Most small shops in North India hear their payments in Hindi, and Timbre 3 is built for Indian languages.
 
@@ -85,7 +83,7 @@ The numbers are turned into words by the program, and the words around the amoun
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [announce_payment.py](announce_payment.py) | **The program itself.** You run this. It also holds the Hindi number words. | No, unless you add a language ([how](#add-another-language)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [shop.json](shop.json) | **The shop's settings:** the voice, the language, the words around the amount and the fallback line. | **Yes**, to change the voice or the words ([how](#change-what-the-soundbox-says)) |
 | [payments.json](payments.json) | **Nine sample payments**, from ₹0.75 to ₹1,00,000. The last one repeats the first amount, to show the cache. | **Yes**, to try your own amounts ([how](#announce-your-own-amounts)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -109,7 +107,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -257,9 +255,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -283,8 +281,8 @@ python3 dry_run.py announce_payment.py --out out/test_online
   p2           ₹1,499.00  live     0.02s wait   4.3s  यूपीआई से एक हज़ार चार सौ निन्यानवे रुपये प्राप्त हुए।
   ...
   p9              ₹20.00  cached   0.00s wait   2.6s  यूपीआई से बीस रुपये प्राप्त हुए।
-Announced 9 payment(s): 8 live, 1 cached, 0 fallback. Average wait for a live one: 0.02 s. Saved to out\test_online\announcements. Billable characters: 348
-[dry run] 9 request(s), 348 billable characters
+Announced 9 payment(s): 8 live, 1 cached, 0 fallback. Average wait for a live one: 0.02 s. Saved to out\test_online\announcements. Characters: 348
+[dry run] 9 request(s), 348 characters
 ```
 
 (On a Mac the folder is shown as `out/test_online`.) The announcements in `out/test_online` are just beeps, because nothing was really sent, and the waits are near zero because nothing went over the internet. That's expected. The sentences on each line are the real check: they show exactly what the soundbox will say.
@@ -305,7 +303,7 @@ python announce_payment.py
 python3 announce_payment.py
 ```
 
-This takes about 10 seconds and costs about ₹0.63. **You should see:**
+This takes about 10 seconds. **You should see:**
 
 ```text
   Saved the fallback line: यूपीआई से भुगतान प्राप्त हुआ।
@@ -318,7 +316,7 @@ This takes about 10 seconds and costs about ₹0.63. **You should see:**
   p7               ₹0.75  live     1.11s wait   2.4s  यूपीआई से पचहत्तर पैसे प्राप्त हुए।
   p8        ₹1,00,000.00  live     1.00s wait   2.5s  यूपीआई से एक लाख रुपये प्राप्त हुए।
   p9              ₹20.00  cached   0.00s wait   2.4s  यूपीआई से बीस रुपये प्राप्त हुए।
-Announced 9 payment(s): 8 live, 1 cached, 0 fallback. Average wait for a live one: 1.06 s. Saved to ...\31-payment-soundbox\online\out\online\announcements. Billable characters: 348
+Announced 9 payment(s): 8 live, 1 cached, 0 fallback. Average wait for a live one: 1.06 s. Saved to ...\31-payment-soundbox\online\out\online\announcements. Characters: 348
 ```
 
 **How to read a line:**
@@ -326,11 +324,11 @@ Announced 9 payment(s): 8 live, 1 cached, 0 fallback. Average wait for a live on
 | Part | What it means |
 |---|---|
 | `live` | This sentence was made just now, over the internet. |
-| `cached` | This sentence was made before, so the saved copy was played, instantly and for free. |
+| `cached` | This sentence was made before, so the saved copy was played instantly. |
 | `fallback` | The internet was down, so the general line was played instead. |
 | `0.95s wait` | How long it took from sending the sentence to having the whole announcement back, ready to play. |
 
-The first payment waited longest (1.72 s), because the program was opening its connection to Gnani. The rest took about a second. Run the same command again and every line says `cached`, with 0 billable characters.
+The first payment waited longest (1.72 s), because the program was opening its connection to Gnani. The rest took about a second. Run the same command again and every line says `cached`, with 0 characters.
 
 ### Step 6: Listen to your result
 
@@ -359,7 +357,7 @@ python announce_payment.py --amount 1250.50
 python3 announce_payment.py --amount 1250.50
 ```
 
-This saves `out/online/announcements/amount_1250_5.wav`. It costs about ₹0.07 the first time, and nothing after that.
+This saves `out/online/announcements/amount_1250_5.wav`.
 
 **A list of amounts:** open [payments.json](payments.json) in any text editor (Notepad, TextEdit, VS Code) and change the amounts.
 
@@ -389,7 +387,7 @@ Copy this into [payments.json](payments.json) (replacing everything), then chang
 
 To add a payment, copy one `{ ... }` line, put a comma after the previous one, and change the values. **A missing comma is the most common mistake.** There is no comma after the last payment.
 
-To test your file for free first, put `dry_run.py` in front, as in [Step 4](#step-4-test-it-for-free).
+To test your file first, put `dry_run.py` in front, as in [Step 4](#step-4-do-a-test-run).
 
 ### Change what the soundbox says
 
@@ -421,7 +419,7 @@ The left side is exactly what's in [shop.json](shop.json). The right side (after
 
 So ₹250 is said as one sentence: `before` + दो सौ पचास + `rupees` + `after`, "यूपीआई से दो सौ पचास रुपये प्राप्त हुए।"
 
-Changes take effect on the next payment. A changed sentence is made fresh (about ₹0.07); sentences made with the old words stay in the cache but are no longer used.
+Changes take effect on the next payment. A changed sentence is made fresh; sentences made with the old words stay in the cache but are no longer used.
 
 #### The 13 voices
 
@@ -453,7 +451,7 @@ You can put tags in angle brackets in the `say` words, for example `"after": "�
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<exited>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included, on every new sentence.
+If you make a typo like `<exited>`, the program stops and tells you **before anything is sent**.
 
 ### Add another language
 
@@ -462,8 +460,8 @@ This needs a developer. In [announce_payment.py](announce_payment.py), `NUMBERS`
 ### Tips for an online soundbox
 
 - **A whole sentence sounds like a person.** Timbre 3 reads the amount with the rhythm and tone of a real sentence. Sentences built from separate word clips, as in the [offline version](../offline), always have small joins you can hear.
-- **Expect about a second before the speaker can talk.** At 16 kHz the whole announcement came back in 0.8 to 1.1 seconds, and the first request of a session took 1.7 seconds while the connection opened. Make the fallback line (or any request) when the device starts, so the first real payment doesn't pay that cost.
-- **Keep everything you make.** At a kirana counter the same amounts come up again and again (₹10, ₹20, a pack of milk). From the cache they play instantly and cost nothing.
+- **Expect about a second before the speaker can talk.** At 16 kHz the whole announcement came back in 0.8 to 1.1 seconds, and the first request of a session took 1.7 seconds while the connection opened. Make the fallback line (or any request) when the device starts, so the first real payment doesn't wait for it.
+- **Keep everything you make.** At a kirana counter the same amounts come up again and again (₹10, ₹20, a pack of milk). From the cache they play instantly.
 - **Always have something to say.** If the internet drops, saying "यूपीआई से भुगतान प्राप्त हुआ।" still tells the shopkeeper the payment arrived. Silence makes them check their phone.
 
 ## Put it in a soundbox
@@ -494,7 +492,7 @@ play(path)
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -507,13 +505,13 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `(Could not reach the Timbre API: ...)` and a line marked `fallback` | The internet was down for that payment, so the general line was played. | Check the connection. The next payment tries again by itself. |
 | `Error: Missing field 'X' in an input file. Check that file for a missing or misspelled name.` | A name the program needs is missing from [payments.json](payments.json), such as `payments`, `id` or `amount`, or is misspelled. | Compare your file with [the blank payments file](#a-blank-payments-file). |
-| `Error: shop.json needs a 'voice' field.` | A setting is missing from [shop.json](shop.json). Nothing was charged. | Add the setting it names. Every shop file needs `voice`, `language` and `say`. |
+| `Error: shop.json needs a 'voice' field.` | A setting is missing from [shop.json](shop.json). | Add the setting it names. Every shop file needs `voice`, `language` and `say`. |
 | `Error: shop.json has no 'and' line in "say". Use "" to leave it out.` | One of the eight `say` lines is missing. | Add it back. To leave an optional one out, write it as `"and": ""`. See [The words in say](#the-words-in-say-explained). |
 | `Error: The 'fallback' line in shop.json can't be empty.` | `rupee`, `rupees`, `after`, `after_one` or `fallback` is empty. | Write the words for it. These five are always needed. |
-| `Error: 'Shivni' is not a voice this cookbook uses. Choose one of: ...` | The voice in [shop.json](shop.json) is misspelled. Nothing was charged. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: 'Shivni' is not a voice this cookbook uses. Choose one of: ...` | The voice in [shop.json](shop.json) is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: Add number words for ta-IN to NUMBERS first.` | The `language` in [shop.json](shop.json) has no number words yet. | Use `hi-IN`, or [add another language](#add-another-language). |
 | `Error: Unknown audio tag(s) ['cheers'] ...` | A tag in [shop.json](shop.json) is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
-| `Error: Payment p1: "amount" must be a number without quotes or commas, like 1250 or 99.50.` | An amount is written like `"1,250"` or `"₹250"`. Nothing was charged. | Write it as a plain number: `1250`. |
+| `Error: Payment p1: "amount" must be a number without quotes or commas, like 1250 or 99.50.` | An amount is written like `"1,250"` or `"₹250"`. | Write it as a plain number: `1250`. |
 | `Error: Payment p1: 10.505 has more than two digits after the decimal point.` | An amount has more than two digits for paise. | Round it to two digits, like `10.51`. |
 | `Error: Payment amount_20000000: the amount must be between 0.01 and 9999999.99 rupees.` | The amount is zero, negative, or ₹1 crore or more. | Use an amount from ₹0.01 to ₹99,99,999.99. |
 | `Error: Two payments have the id 'p1'. Give every payment a different id.` | Two payments share an `id`. | Give every payment a different `id`. |
@@ -544,7 +542,7 @@ Reading it left to right:
 1. **Payment amount.** An amount comes in: from [payments.json](payments.json), from `--amount`, or, in a real soundbox, from the payment.
 2. **Write the sentence in Hindi words.** ₹12,050.50 becomes "यूपीआई से बारह हज़ार पचास रुपये और पचास पैसे प्राप्त हुए।"
 3. **Said before?** The program looks for that exact sentence in the cache.
-4. **Play the cached copy** if it's there: instant and free.
+4. **Play the cached copy** if it's there: instant.
 5. **Timbre 3, whole sentence.** Otherwise the sentence goes to Gnani's service in one request.
 6. **Trim, set loudness, save to cache.** The quiet start and end are cut, every announcement is set to the same loudness, and the result is saved for next time.
 7. **announcements/*.wav** One file per payment.
@@ -557,9 +555,9 @@ Everything is in one file, [announce_payment.py](announce_payment.py). The main 
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `announce_payment.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `announce_payment.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
 | `RATE`, `AUDIO` | The output format: 16 kHz mono WAV, for a small speaker and a quick download. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `NUMBERS`, `number_words()`, `sentence()` | Hindi words for 1 to 99, and an amount turned into one sentence, Indian style (lakh, thousand, hundred). |
 | `load_shop()`, `to_paise()` | Read and check `shop.json` and each amount. |
 | `tidy()` | Cut the quiet start and end, and anything after a long silence; set every announcement to the same loudness. |
@@ -616,25 +614,13 @@ You get:
 
 Defaults are found next to the script, so it runs from any folder.
 
-## Cost
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). You pay for each **new** sentence:
-
-- **The sample:** 348 characters, about ₹0.63: eight sentences averaging 40 characters, plus the 29-character fallback line, made once.
-- **Each new amount:** about 40 characters, about ₹0.07.
-- **An amount said before:** nothing. It comes from the cache.
-
-For example, a shop taking 100 payments a day at 100 different amounts pays about ₹7 a day, about ₹216 a month. In practice many amounts repeat (₹10, ₹20, ₹50), so it pays less, and it pays less every week as the cache fills. If that's more than you want to pay, the [offline version](../offline) pays about ₹15 once and nothing per payment. [Step 4](#step-4-test-it-for-free) tells you the exact count before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
-
 > **Last tested:** 30 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
 ## Next steps
 
 Other Timbre cookbooks that build on this one:
 
-- **Payment soundbox for small shops: offline**, for a soundbox that needs no internet and costs nothing per payment
+- **Payment soundbox for small shops: offline**, for a soundbox that needs no internet
 - **Low-latency narration server**, to stream the audio so the speaker starts talking before the whole sentence arrives
 - **Smart-home announcements**, for another speaker that caches what it says
 
@@ -644,7 +630,7 @@ Other Timbre cookbooks that build on this one:
 ```python announce_payment.py
 """Online payment soundbox: speak each UPI payment as one whole sentence with Timbre 3, the moment it arrives.
 
-Announce the sample payments (about 340 billable characters):
+Announce the sample payments (about 340 characters):
     python3 announce_payment.py --payments payments.json --out out/online
 Announce one amount:
     python3 announce_payment.py --amount 1250.50
@@ -792,7 +778,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1032,7 +1018,7 @@ class Speaker:
         self.index_path = self.dir / "index.json"
         self.index = json.loads(self.index_path.read_text(encoding="utf-8")) if self.index_path.exists() else {}
         self.client = TimbreClient()
-        self.billable, self.waits = 0, []
+        self.char_count, self.waits = 0, []
 
     def path_for(self, text: str) -> Path:
         key = f"{self.shop['voice']}|{self.shop['language']}|{text}"
@@ -1048,7 +1034,7 @@ class Speaker:
         self.client.synthesize(text, voice=self.shop["voice"], language=self.shop["language"],
                                model=MODEL, audio_config=AUDIO, output_file=path)
         self.waits.append(time.monotonic() - start)  # how long the shop waits before the speaker can talk
-        self.billable += len(text)
+        self.char_count += len(text)
         write_wav(path, tidy(read_wav(path)))
         self.index[path.name] = text
         self.save()
@@ -1117,7 +1103,7 @@ def main() -> None:
     average = sum(speaker.waits) / len(speaker.waits) if speaker.waits else 0.0
     print(f"Announced {len(payments)} payment(s): {counts['live']} live, {counts['cached']} cached, "
           f"{counts['fallback']} fallback. Average wait for a live one: {average:.2f} s. "
-          f"Saved to {args.out / 'announcements'}. Billable characters: {speaker.billable}")
+          f"Saved to {args.out / 'announcements'}. Characters: {speaker.char_count}")
 
 
 if __name__ == "__main__":

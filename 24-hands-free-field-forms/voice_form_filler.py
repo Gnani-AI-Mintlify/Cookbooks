@@ -152,7 +152,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -297,7 +297,7 @@ def make_sample(form_path: Path, out: Path, noise_db: float) -> None:
     for text in sample["answers"].values():
         check_tags(text)
 
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     rng, sigma = random.Random(42), 32768 * 10 ** (noise_db / 20)
     for field in form["fields"]:
         text = sample["answers"].get(field["id"])
@@ -305,12 +305,12 @@ def make_sample(form_path: Path, out: Path, noise_db: float) -> None:
             continue
         clip = array("h", wav_pcm(client.synthesize(text, voice=sample["voice"], model=MODEL,
                                                     language=form["language"], audio_config=AUDIO)))
-        billable += len(text)
+        char_count += len(text)
         clip = array("h", bytes(int(0.3 * RATE) * 2)) + clip + array("h", bytes(int(0.4 * RATE) * 2))
         noisy = array("h", (max(-32768, min(32767, s + int(rng.gauss(0, sigma)))) for s in clip))  # wind, traffic
         write_wav(out / f"{field['id']}.wav", noisy.tobytes())
         print(f"  {field['id']:<15} {len(noisy) / RATE:4.1f}s  {text}")
-    print(f"Saved {len(sample['answers'])} answers to {out}. Billable characters: {billable}")
+    print(f"Saved {len(sample['answers'])} answers to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -321,7 +321,7 @@ def render_prompts(form: dict, out: Path, client: TimbreClient) -> int:
     """One clip per question. Only sent again if its words, voice or language changed, so the app pays once."""
     manifest_path = out / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    billable = 0
+    char_count = 0
     out.mkdir(parents=True, exist_ok=True)
     try:
         for field in form["fields"]:
@@ -332,10 +332,10 @@ def render_prompts(form: dict, out: Path, client: TimbreClient) -> int:
             client.synthesize(field["prompt"], voice=form["prompt_voice"], model=MODEL, language=form["language"],
                               audio_config=AUDIO, output_file=path)
             manifest[field["id"]] = wanted
-            billable += len(field["prompt"])
-    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+            char_count += len(field["prompt"])
+    finally:  # keep what was voiced, so a re-run after an error doesn't repeat work
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return billable
+    return char_count
 
 
 # ---------------------------------------------------------------------------
@@ -674,7 +674,7 @@ def write_record(form: dict, rows: list[dict], out: Path) -> tuple[Path, Path]:
 
 
 def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_heard: bool) -> None:
-    import websockets  # noqa: F401  (fail here, before anything is spent, if it is not installed)
+    import websockets  # noqa: F401  (fail here, before anything is sent, if it is not installed)
 
     form = load_form(form_path)
     answers = {f["id"]: read_pcm(answers_dir / f"{f['id']}.wav")
@@ -696,8 +696,8 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
         llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
     client = TimbreClient()
-    billable = render_prompts(form, out / "prompts", client)
-    print(f"Questions: {out / 'prompts'} ({billable} new billable characters)")
+    char_count = render_prompts(form, out / "prompts", client)
+    print(f"Questions: {out / 'prompts'} ({char_count} new characters)")
 
     heard_path = out / "heard.json"
     if reuse_heard and heard_path.exists():  # change the form's rules or prompts and re-convert, without re-streaming
@@ -731,7 +731,7 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
     readback = out / "readback.wav"
     client.synthesize(text, voice=form["prompt_voice"], model=MODEL, language=form["language"],
                       audio_config=AUDIO, output_file=readback)
-    billable += len(text)
+    char_count += len(text)
 
     # What the agent heard, end to end: question, answer, question, answer, ... read-back. For demos and QA.
     gap = bytes(int(0.4 * RATE) * 2)
@@ -742,7 +742,7 @@ def fill(form_path: Path, answers_dir: Path, out: Path, use_llm: bool, reuse_hea
     record_path, csv_path = write_record(form, rows, out)
     done = sum(r["status"] == "ok" for r in rows)
     print(f"Saved {record_path}, a row in {csv_path.name}, readback.wav and session.wav to {out}. "
-          f"{done}/{len(rows)} fields filled. Billable characters: {billable}. "
+          f"{done}/{len(rows)} fields filled. Characters: {char_count}. "
           f"Audio streamed to Prisma: {seconds:.1f} s. Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 

@@ -152,7 +152,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -369,7 +369,7 @@ def narrate(text: str, upstream: Upstream, words_per_sec: float, on_event, cance
     upstream.open()  # the WebSocket connects while the first sentence is still arriving
 
     stats = {"mode": upstream.mode, "first_audio": None, "stalls": 0, "stall_seconds": 0.0,
-             "billable": 0, "sentences": [], "audio_seconds": 0.0}
+             "char_count": 0, "sentences": [], "audio_seconds": 0.0}
     play_end = 0.0  # when the listener would hear the last byte so far, if playback started at first audio
     carry = b""  # chunks can split a 16-bit sample in half; keep the odd byte for the next chunk
 
@@ -415,7 +415,7 @@ def narrate(text: str, upstream: Upstream, words_per_sec: float, on_event, cance
                 print(f"  Retrying ({attempt} of {TRIES - 1}): the API sent back empty audio.")
             if not got and not cancel.is_set():
                 raise TimbreError(f"No audio on all {TRIES} tries for: {sentence[:40]!r}. Try again in a minute.")
-            stats["billable"] += len(sentence)
+            stats["char_count"] += len(sentence)
             stats["sentences"].append({"text": sentence, "ready": ready, "done": clock(),
                                        "seconds": round(got / BYTES_PER_SECOND, 2)})
     finally:
@@ -438,7 +438,7 @@ def write_wav(path: Path, pcm: bytes) -> None:
 
 def bench(args, client: TimbreClient, text: str) -> None:
     """Narrate the same text once per mode and compare when the first audio arrives."""
-    results, billable = [], 0
+    results, char_count = [], 0
     print(f"Text arrives at {args.words_per_sec:g} words a second ({len(text.split())} words). "
           f"Voice {args.voice}, {args.language}.")
     for mode in args.modes:
@@ -446,7 +446,7 @@ def bench(args, client: TimbreClient, text: str) -> None:
         stats = narrate(text, Upstream(mode, client, args.voice, args.language), args.words_per_sec,
                         lambda kind, data: pcm.append(data) if kind == "audio" else None)
         write_wav(args.out / f"narration_{mode}.wav", b"".join(pcm))
-        billable += stats["billable"]
+        char_count += stats["char_count"]
         results.append(stats)
         print(f"  {MODES[mode]:<24} first audio {stats['first_audio']:5.2f} s   all audio in {stats['last_audio']:5.2f} s"
               f"   stalls {stats['stalls']} ({stats['stall_seconds']:.2f} s)   {stats['audio_seconds']:4.1f} s of speech")
@@ -461,7 +461,7 @@ def bench(args, client: TimbreClient, text: str) -> None:
     (args.out / "latency.json").write_text(json.dumps(
         {"voice": args.voice, "language": args.language, "words_per_sec": args.words_per_sec, "runs": results},
         ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Saved latency.md, latency.json and {len(results)} narration WAVs to {args.out}. Billable characters: {billable}")
+    print(f"Saved latency.md, latency.json and {len(results)} narration WAVs to {args.out}. Characters: {char_count}")
 
 
 def serve(args, client: TimbreClient, text: str) -> None:
@@ -471,7 +471,7 @@ def serve(args, client: TimbreClient, text: str) -> None:
     from aiohttp import WSMsgType, web
 
     busy = asyncio.Lock()  # Timbre allows one active request per key, so one narration at a time
-    total = {"billable": 0}
+    total = {"char_count": 0}
 
     async def run_narration(mode: str, label: str, send) -> None:
         loop, events, cancel = asyncio.get_running_loop(), asyncio.Queue(), threading.Event()
@@ -497,12 +497,12 @@ def serve(args, client: TimbreClient, text: str) -> None:
         finally:
             cancel.set()  # if the browser left, stop sending text to Timbre
             stats = await job
-            if stats:  # count what was billed, even for a narration the listener stopped
-                total["billable"] += stats["billable"]
+            if stats:  # count what was used, even for a narration the listener stopped
+                total["char_count"] += stats["char_count"]
                 ended = "" if finished else ", stopped by the browser"
                 first = f"{stats['first_audio']:.2f} s" if stats["first_audio"] is not None else "none"
                 print(f"  {label:<20} {MODES[mode]:<24} first audio {first}, "
-                      f"{len(stats['sentences'])} request(s), {stats['billable']} characters{ended}", flush=True)
+                      f"{len(stats['sentences'])} request(s), {stats['char_count']} characters{ended}", flush=True)
             elif finished:
                 print(f"  {label:<20} Error: {data}", flush=True)
 
@@ -563,7 +563,7 @@ def serve(args, client: TimbreClient, text: str) -> None:
     app.add_routes([web.get("/", page), web.get("/sse", sse), web.get("/ws", websocket)])
     print(f"Open http://{args.host}:{args.port} and press Play. Ctrl+C to stop.", flush=True)
     web.run_app(app, host=args.host, port=args.port, access_log=None, print=None)
-    print(f"Stopped. Billable characters: {total['billable']}")
+    print(f"Stopped. Characters: {total['char_count']}")
 
 
 def main() -> None:

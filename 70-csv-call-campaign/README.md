@@ -13,7 +13,6 @@ Turn a spreadsheet of customers into an outbound call campaign: clean the list, 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes for the practice campaign |
-| **Cost** | The practice campaign is free. Gnani doesn't publish a price for campaign calls, so ask before you go live. See [Cost](#cost) |
 | **Difficulty** | Intermediate. No coding, but you check a call list with care |
 | **Language of the sample** | English settings and names. The spoken language belongs to your Gnani agent, which you set up in the Gnani app |
 | **What else you need** | Nothing for the practice campaign. For real calls: a Campaign Manager key, a tested voice agent, a calling number, and a qualified person who has checked the calling rules |
@@ -34,8 +33,7 @@ Turn a spreadsheet of customers into an outbound call campaign: clean the list, 
 12. [How it works, in one picture](#how-it-works-in-one-picture)
 13. [For developers: how the code works](#for-developers-how-the-code-works)
 14. [Privacy](#privacy)
-15. [Cost](#cost)
-16. [Next steps](#next-steps)
+15. [Next steps](#next-steps)
 
 ## Pause or stop the calls now
 
@@ -133,7 +131,7 @@ So make your first live campaign a test with one or two of your own colleagues' 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [run_campaign.py](run_campaign.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Campaign Manager on your own computer. No phone can ring. | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Campaign Manager on your own computer. No phone can ring. | No |
 | [contacts.csv](contacts.csv) | **The customers:** 16 made-up rows, most with a problem the program must catch. | **Yes**, to use your own ([how](#write-your-own-contacts)) |
 | [dnd.csv](dnd.csv) | **The do-not-call list:** 3 made-up numbers. | **Yes**, to use your own ([how](#write-your-own-do-not-call-list)) |
 | [campaign.json](campaign.json) | **The settings:** agent, day, hours and limits. | **Yes**, for real calls ([how](#change-the-settings)) |
@@ -204,7 +202,7 @@ Every command is shown in a grey box. Here is how to use them:
 
 ## Run it, step by step
 
-These steps run a **practice campaign**. Every command starts with `dry_run.py`, which means: use the pretend Campaign Manager. Nothing leaves your computer, nothing is charged and no phone rings.
+These steps run a **practice campaign**. Every command starts with `dry_run.py`, which means: use the pretend Campaign Manager. Nothing leaves your computer and no phone rings.
 
 All steps happen in **the same terminal window** you opened in [Before you start](#2-a-terminal-open-in-this-folder).
 
@@ -621,7 +619,7 @@ Make a copy of [campaign.json](campaign.json), call it `my_campaign.json`, and o
 
 **Keep the punctuation exactly like the example:** double quotes around words, none around `10` and `120`, and a comma after every line except the last one.
 
-### Check your files for free
+### Check your files first
 
 **Windows:**
 
@@ -943,12 +941,6 @@ That someone has a loan overdue is private. The program uploads only the phone n
 
 The files in `out/` hold names, numbers and amounts. Keep them on your own systems, share them only with people who need them, and delete them when the law and your policy allow. Never upload them, or your `.env`, to GitHub. All the people and numbers in the sample are made up.
 
-## Cost
-
-The practice campaign, the check and the self-test are free.
-
-**The documentation pages used for this cookbook show no price for Campaign Manager calls.** Ask your Gnani contact, and ask about each part: call minutes, the voice agent, the calling number and unanswered calls. To limit a first bill, keep `max_people` low and leave `try_again_after` empty (`[]`).
-
 > **Last tested:** 24 Dec 2026 against the pretend Campaign Manager in [dry_run.py](dry_run.py), Python 3.14, on Windows. **The live API was not run.**
 
 ## Next steps
@@ -1043,7 +1035,7 @@ def on_test_server() -> bool:
 
 
 def now() -> datetime:
-    pretend = os.getenv("CAMPAIGN_TEST_NOW", "")  # the free tester can move the clock, a real run can't
+    pretend = os.getenv("CAMPAIGN_TEST_NOW", "")  # the tester can move the clock, a real run can't
     return datetime.fromisoformat(pretend) if pretend and on_test_server() else datetime.now(IST)
 
 
@@ -1287,7 +1279,7 @@ def load_plan(contacts: Path, dnd_path: Path, settings_path: Path) -> dict:
 
 
 def refuse_sample_data(plan: dict) -> None:
-    """The sample files work with the free tester only."""
+    """The sample files work with the tester only."""
     if on_test_server():
         return
     if any(r["phone"].startswith("00000") for r in plan["call"]):

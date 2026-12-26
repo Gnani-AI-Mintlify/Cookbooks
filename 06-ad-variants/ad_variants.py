@@ -144,7 +144,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -280,16 +280,16 @@ def main() -> None:
             check_tags(f"{DELIVERIES[name][part]} {ad['script'][part]}")
 
     client = TimbreClient()
-    billable = 0
+    char_count = 0
 
     def render(name: str, speed: float):
-        nonlocal billable
+        nonlocal char_count
         params, frames = None, []
         for part in PARTS:
             text = f"{DELIVERIES[name][part]} {ad['script'][part]}".strip()
             audio = client.synthesize(text, voice=ad["voice"], model=MODEL, language=ad["language"],
                                       speed=speed, audio_config=AUDIO)
-            billable += len(text)
+            char_count += len(text)
             p, f = read_wav(audio)
             if params is None:
                 params = p
@@ -318,7 +318,7 @@ def main() -> None:
         writer = csv.DictWriter(f, fieldnames=list(summary[0]))
         writer.writeheader()
         writer.writerows(summary)
-    print(f"Saved {len(summary)} variants to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(summary)} variants to {args.out}. Characters: {char_count}")
 
 
 if __name__ == "__main__":

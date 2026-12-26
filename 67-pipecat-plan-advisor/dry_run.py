@@ -1,4 +1,4 @@
-"""Test advise_plan.py for free, against a pretend Gnani service on your own computer. No credits, no key.
+"""Test advise_plan.py against a pretend Gnani service on your own computer. No key.
 
     python dry_run.py advise_plan.py call --out out/test
     python dry_run.py advise_plan.py make-sample --out out/test_caller
@@ -13,7 +13,7 @@ That is enough to check your plans, the prices, the spoken lines and the whole c
 how well Prisma hears your own recordings.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the last line
-printed says how many characters a real run would bill.
+printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -164,7 +164,7 @@ def main() -> None:
         out.mkdir(exist_ok=True)
         (out / "dry_run_requests.json").write_text(json.dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8")
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

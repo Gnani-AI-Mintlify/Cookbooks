@@ -7,20 +7,19 @@ Score every recorded call against your QA rubric, with the transcript line that 
 | Models | Gnani Prisma v3.0 Batch (speech-to-text), Gnani Evon v3.5 (LLM), Gnani Timbre v3.0 (text-to-speech) |
 | You need | No coding. You copy and paste commands. |
 | Time | 15 minutes |
-| Cost | The preview is free. The 3 sample calls cost about Rs 0.70 for speech, plus Evon tokens. |
 
-> **You'll need a free Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=48-post-call-qa-scorecards). New accounts get free credits, and Step 1 shows you how.
+> **You'll need a Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=48-post-call-qa-scorecards). New accounts get free credits, and Step 1 shows you how.
 
 ## Contents
 
 - [What you get](#what-you-get)
 - [How it fits together](#how-it-fits-together)
 - [Before you start](#before-you-start)
-- [Step 1: Get your free Gnani API key](#step-1-get-your-free-gnani-api-key)
+- [Step 1: Get your Gnani API key](#step-1-get-your-gnani-api-key)
 - [Try Gnani in 30 seconds](#try-gnani-in-30-seconds)
 - [Step 2: Install Python](#step-2-install-python)
 - [Step 3: Open this folder in a terminal](#step-3-open-this-folder-in-a-terminal)
-- [Step 4: Install and preview for free](#step-4-install-and-preview-for-free)
+- [Step 4: Install and preview](#step-4-install-and-preview)
 - [Step 5: Run it with your key](#step-5-run-it-with-your-key)
 - [Step 6: Use your own rubric and calls](#step-6-use-your-own-rubric-and-calls)
 - [Troubleshooting](#troubleshooting)
@@ -62,9 +61,9 @@ flowchart LR
 ## Before you start
 
 - A computer with Windows 10 or later, or macOS 12 or later.
-- Your own Gnani API key (free to get, see Step 1).
+- Your own Gnani API key (see Step 1).
 
-## Step 1: Get your free Gnani API key
+## Step 1: Get your Gnani API key
 
 Everything this cookbook makes comes from Gnani's models, so you need your own key. It takes about two minutes, and new accounts get free credits.
 
@@ -171,7 +170,7 @@ ls
 
 You should see `README.md` and `qa_scorecards.py` in the list. If not, go back to 3.3.
 
-## Step 4: Install and preview for free
+## Step 4: Install and preview
 
 **4.1 Make a private space for this cookbook** (a virtual environment). This takes a few seconds.
 
@@ -219,7 +218,7 @@ pip install -r requirements.txt
 
 It ends with `Successfully installed ...`. If you also see `[notice] A new release of pip is available`, ignore it.
 
-**4.4 Run the free preview.** It goes through every step with the sample files but sends nothing to Gnani, so it costs nothing and needs no key. It simulates Prisma, Evon and Timbre. The preview scores come from simple phrase checks, so you can see the scorecard layout.
+**4.4 Run the preview.** It goes through every step with the sample files but sends nothing to Gnani, so it needs no key. It simulates Prisma, Evon and Timbre. The preview scores come from simple phrase checks, so you can see the scorecard layout.
 
 **Windows**
 
@@ -258,9 +257,9 @@ You should see something like this (numbers can differ slightly):
 Average 71%, 1 call(s) with a critical miss.
 Digest: आज 3 कॉल की जाँच हुई। औसत स्कोर 71 प्रतिशत रहा। 1 कॉल में ज़रूरी बात छूट गई। सबसे कमज़ोर हिस्सा: recording_disclosure।
 Files in out/dry-run/qa: scorecards.csv, scorecards.json, manager_digest.wav
-[dry run] 3 request(s), 118 characters, 116.8 s of audio, 4 LLM call(s), about Rs 0.86 plus LLM tokens
+[dry run] 3 request(s), 118 characters, 116.8 s of audio, 4 LLM call(s)
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
-Get your free Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=48-post-call-qa-scorecards , then run the same command without --dry-run.
+Get your Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=48-post-call-qa-scorecards , then run the same command without --dry-run.
 ```
 
 ## Step 5: Run it with your key
@@ -383,7 +382,7 @@ Run `python qa_scorecards.py --help` for the same list.
 | `--manager-language` | `hi-IN` | language of the spoken digest |
 | `--voice` | `Avinash` | digest voice |
 | `--out` | `out` | output folder |
-| `--dry-run` | off | simulate Prisma, Evon and Timbre; spend nothing |
+| `--dry-run` | off | simulate Prisma, Evon and Timbre |
 
 ### How Gnani Evon v3.5 is used here
 
@@ -425,7 +424,7 @@ python tests/test_smoke.py
 python3 tests/test_smoke.py
 ```
 
-It runs the sample in preview mode for free. Add `--live` to run it for real with your key (costs a few paise).
+It runs the sample in preview mode. Add `--live` to run it for real with your key.
 
 ## FAQ
 

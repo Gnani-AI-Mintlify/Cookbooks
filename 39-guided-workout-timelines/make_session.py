@@ -144,7 +144,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -226,9 +226,9 @@ RATE = 24000
 AUDIO = AudioConfig(sample_rate=RATE)
 
 # Timing
-SECONDS_PER_CHAR = 0.08  # Hindi speech, about; used to catch a cue that can't fit before anything is paid
+SECONDS_PER_CHAR = 0.08  # Hindi speech, about; used to catch a cue that can't fit before anything is sent
 PAUSE_SECONDS = 0.5  # what one <pauses> adds to that estimate
-ESTIMATE_SLACK = 0.5  # stop before paying only if the estimate runs this many seconds past the gap
+ESTIMATE_SLACK = 0.5  # stop early only if the estimate runs this many seconds past the gap
 SPEED_MARGIN = 1.03  # a faster take must be 3% faster than the exact ratio, since takes vary in length
 GUARD = 0.2  # seconds of quiet a cue leaves before the next one starts
 EDGE = 0.03  # seconds of quiet kept before and after the speech, so no sound is clipped
@@ -324,7 +324,7 @@ def expand(cue: dict, n: int, at: float, say: dict) -> list[dict]:
 
 
 def load_session(path: Path) -> dict:
-    """Read session.json, expand it into timed lines and check everything before the first paid request."""
+    """Read session.json, expand it into timed lines and check everything before the first request."""
     session = json.loads(path.read_text(encoding="utf-8-sig"))  # -sig: Notepad can add a BOM
     check_voice(session["voice"], "voice")
     if not isinstance(session["language"], str) or not re.match(r"^[a-z]{2}-[A-Z]{2}$", session["language"]):
@@ -450,7 +450,7 @@ def level(samples: array) -> array:
 
 def voice_phrase(client: TimbreClient | None, manifest: dict, clips: Path, text: str, session: dict,
                  speed: float | None) -> tuple[Path, int, TimbreClient | None]:
-    """The clip for this text at this speed. Returns (file, billable characters, client)."""
+    """The clip for this text at this speed. Returns (file, characters, client)."""
     entry = {"text": text, "voice": session["voice"], "language": session["language"], "speed": speed,
              "rate": RATE}  # a new RATE, voice, language or speed is a new clip
     name = hashlib.sha1(json.dumps(entry, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10] + ".wav"
@@ -472,29 +472,29 @@ def fit_phrases(session: dict, out: Path) -> tuple[dict, int]:
     slots: dict[str, float] = {}
     for line in session["lines"]:
         slots[line["text"]] = min(slots.get(line["text"], 1e9), line["slot"])
-    phrases, billable, client = {}, 0, None
+    phrases, char_count, client = {}, 0, None
     try:
         for text, slot in slots.items():
             # A tag like <exhales> is a sound with a gap after it, so a tagged line is never cut short.
             short = len(text.split()) <= SHORT_WORDS and not TAG_RE.search(text)
             path, chars, client = voice_phrase(client, manifest, clips, text, session, base)
-            billable += chars
+            char_count += chars
             samples, speed = level(trim(read_samples(path), short)), base
             room = slot - GUARD
             if len(samples) / RATE > room and (base or 1.0) < SPEEDS[-1]:
                 need = (base or 1.0) * len(samples) / RATE / room * SPEED_MARGIN
                 faster = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
                 new_path, chars, client = voice_phrase(client, manifest, clips, text, session, faster)
-                billable += chars  # the faster take is billed too
+                char_count += chars  # the faster take is a second request
                 new = level(trim(read_samples(new_path), short))
                 # Every take varies a little, so a slightly faster one isn't always shorter: keep the shorter.
                 if len(new) < len(samples):
                     path, samples, speed = new_path, new, faster
             phrases[text] = {"samples": samples, "speed": speed or 1.0, "file": f"clips/{path.name}"}
-    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+    finally:  # keep what was voiced, so a re-run after an error doesn't repeat work
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    return phrases, billable
+    return phrases, char_count
 
 
 # ---------------------------------------------------------------------------
@@ -546,7 +546,7 @@ def main() -> None:
     args = parser.parse_args()
 
     session = load_session(args.session)
-    phrases, billable = fit_phrases(session, args.out)
+    phrases, char_count = fit_phrases(session, args.out)
     sheet = build(session, phrases, args.out)
     for c in sheet:
         flag = f"  runs {c['overruns_by']:.1f}s into the next line" if c["overruns_by"] else ""
@@ -561,7 +561,7 @@ def main() -> None:
     overruns = sum(1 for c in sheet if c["overruns_by"])
     length = clock(json.loads((args.out / "cues.json").read_text(encoding="utf-8"))["length"])
     print(f"Saved session.wav ({length}), cues.json and cues.vtt to {shown}. {len(sheet)} lines from "
-          f"{len(phrases)} different phrases, {overruns} overrun(s). Billable characters: {billable}")
+          f"{len(phrases)} different phrases, {overruns} overrun(s). Characters: {char_count}")
 
 
 if __name__ == "__main__":

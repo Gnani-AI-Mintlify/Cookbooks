@@ -1,11 +1,11 @@
-"""Test spot_churn_risk.py for free, against a pretend Timbre and Prisma Batch service. No credits, no network.
+"""Test spot_churn_risk.py against a pretend Timbre and Prisma Batch service. No network.
 
     python dry_run.py spot_churn_risk.py spot --no-llm --poll 0 --out out/test
     python dry_run.py spot_churn_risk.py make-sample --out out/test_calls
 
 For spot, the pretend Prisma Batch service checks each recording can be read, says the job is
 finished straight away, and "hears" the words saved in sample_transcripts.json, one line for each
-piece of speech in the recording. So the free test runs the real rules: splitting the two sides,
+piece of speech in the recording. So the test run uses the real rules: splitting the two sides,
 putting the lines back in order, and checking every quote. A recording that isn't one of the five
 sample calls is heard as a fixed Hindi sentence ("this is a sample dry-run transcript").
 
@@ -16,7 +16,7 @@ Evon (the AI that picks the level and the quote) is not pretended. Add --no-llm,
 saved in sample_evon_answers.json are replayed instead.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the last
-line printed says how many characters and seconds a real run would bill.
+line printed says how many characters and seconds a real run would use.
 """
 
 from __future__ import annotations
@@ -145,7 +145,7 @@ def main() -> None:
         out.mkdir(exist_ok=True)
         (out / "dry_run_requests.json").write_text(json.dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8")
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters, {SECONDS[0]:.1f} s of audio for Prisma")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters, {SECONDS[0]:.1f} s of audio for Prisma")
 
 
 if __name__ == "__main__":

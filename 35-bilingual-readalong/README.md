@@ -9,7 +9,6 @@ Turn a children's picture book into Hindi and English audio with Gnani's Timbre 
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹1.04 to voice the sample story (579 characters). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed. You type the story into a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), and Indian English, page by page. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A web browser, to watch the words light up in the preview page. Every computer has one. |
@@ -28,9 +27,8 @@ Turn a children's picture book into Hindi and English audio with Gnani's Timbre 
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Children's content](#childrens-content)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
-15. [FAQ](#faq)
+13. [Next steps](#next-steps)
+14. [FAQ](#faq)
 
 ## What this does, in plain words
 
@@ -80,7 +78,7 @@ All the words come from **your story file**. You write every page in each langua
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_readalong.py](make_readalong.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [story.json](story.json) | **The story:** "मीरा की पतंग" (Meera's Kite), four short pages in Hindi and English, the storyteller's voice and the reading speed. The story is made up for this cookbook. | **Yes**, to use your own ([how](#write-your-own-story)) |
 | [readalong_template.html](readalong_template.html) | The look of the preview page: big text, a yellow highlight, page and language buttons. | No |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -104,7 +102,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -252,9 +250,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -276,8 +274,8 @@ python3 dry_run.py make_readalong.py --out out/test_book
   p2   hi-IN  2 sentence(s)  11 words   6.0s  एक दिन तेज़ हवा चली। पतंग ऊपर, और ऊपर उड़ गई
   ...
   p4   en-IN  3 sentence(s)  16 words  10.3s  Her little brother Sonu brought a long stick
-Saved 4 page(s) in 2 language(s), timings.json and readalong.html to out\test_book (62 s of audio). Billable characters: 579
-[dry run] 20 request(s), 579 billable characters
+Saved 4 page(s) in 2 language(s), timings.json and readalong.html to out\test_book (62 s of audio). Characters: 579
+[dry run] 20 request(s), 579 characters
 ```
 
 On a Mac the folder is shown as `out/test_book`, with `/` instead of `\`. The page audio in `out/test_book` is just beeps, because nothing was really sent, and the words in the preview light up evenly through each beep. That's expected. A real run is a little shorter, because the real voice is quicker than the pretend one. The text at the end of each line is cut short so it fits on one line.
@@ -298,7 +296,7 @@ python make_readalong.py
 python3 make_readalong.py
 ```
 
-This takes about 15 seconds and costs about ₹1.04. **You should see:**
+This takes about 15 seconds. **You should see:**
 
 ```text
   p1   hi-IN  2 sentence(s)  15 words   6.0s  मीरा के पास एक लाल पतंग थी। वह हर शाम छत पर
@@ -309,23 +307,23 @@ This takes about 15 seconds and costs about ₹1.04. **You should see:**
   p3   en-IN  3 sentence(s)  15 words   7.5s  Then the string broke. The kite got stuck in
   p4   hi-IN  3 sentence(s)  16 words   8.4s  उसका छोटा भाई सोनू एक लंबी डंडी लाया। दोनों
   p4   en-IN  3 sentence(s)  16 words   8.9s  Her little brother Sonu brought a long stick
-Saved 4 page(s) in 2 language(s), timings.json and readalong.html to out\book (56 s of audio). Billable characters: 579
+Saved 4 page(s) in 2 language(s), timings.json and readalong.html to out\book (56 s of audio). Characters: 579
 ```
 
 Each line shows the page's `id` from [story.json](story.json), the language, how many sentences (each voiced on its own) and words it has, the length of its audio, and the start of its text.
 
-The story is read at normal speed. For a child who is just starting to read, try `0.8` ([how](#change-the-voice-or-speed)). The English pages are about as long as the Hindi ones, so a child switching languages hears the same pace. If you run it again without changing the story, it costs nothing: every sentence already voiced is kept and reused.
+The story is read at normal speed. For a child who is just starting to read, try `0.8` ([how](#change-the-voice-or-speed)). The English pages are about as long as the Hindi ones, so a child switching languages hears the same pace. If you run it again without changing the story, every sentence already voiced is kept and reused.
 
 ### Step 6: Read along in your browser
 
-Open the `out` folder inside this folder, then the `book` folder. If you only did the free test in Step 4, open `test_book` instead: it has the same files, with beeps in place of the voice. You'll find:
+Open the `out` folder inside this folder, then the `book` folder. If you only did the test run in Step 4, open `test_book` instead: it has the same files, with beeps in place of the voice. You'll find:
 
 | File | What it is | How to open it |
 |---|---|---|
 | **readalong.html** | The preview page. | Double-click it. It opens in your web browser. Press **Play** and watch the words light up. Use **हिंदी** and **English** to switch languages, the arrows to turn pages, and tap any word to hear just that word. |
 | **hi-IN** and **en-IN** (folders) | One WAV file per page, like `page_01.wav`. | Double-click to play. |
 | **timings.json** | When every sentence and word starts and ends. Give it to your app developer with the two audio folders. | Any text editor. It looks best in VS Code. |
-| **sentences** (folder) | Each sentence as its own clip, and a list of what was voiced. The program keeps these so a re-run doesn't pay again. | You don't need to open it. |
+| **sentences** (folder) | Each sentence as its own clip, and a list of what was voiced. The program keeps these so a re-run doesn't repeat work. | You don't need to open it. |
 
 This is the first sentence of page 1 in `timings.json` (times are in seconds from the start of the page's audio):
 
@@ -419,9 +417,9 @@ Copy this into a new file, then replace each part in capitals.
 
 To add a page, copy one whole `{ ... }` page block, put a comma after the previous block's `}`, and change the values. **Keep the punctuation exactly like the example:** quotes around every value, a comma between fields and between page blocks, and no comma after the last one. **A missing comma is the most common mistake.**
 
-#### Check your story for free
+#### Check your story first
 
-Save your story as, say, `my_story.json` in this folder. Then test it, the same way as in [Step 4](#step-4-test-it-for-free):
+Save your story as, say, `my_story.json` in this folder. Then test it, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -435,7 +433,7 @@ python dry_run.py make_readalong.py --story my_story.json --out out/test_my_stor
 python3 dry_run.py make_readalong.py --story my_story.json --out out/test_my_story
 ```
 
-The last line tells you how many characters a real run would bill. Open `out/test_my_story/readalong.html` to check every page and both languages look right.
+The last line tells you how many characters a real run would use. Open `out/test_my_story/readalong.html` to check every page and both languages look right.
 
 #### Try a one-page test first
 
@@ -453,7 +451,7 @@ python make_readalong.py --story my_story.json --pages p1 --languages hi-IN --ou
 python3 make_readalong.py --story my_story.json --pages p1 --languages hi-IN --out out/my_story
 ```
 
-If it sounds right, run the whole book into the same `--out` folder. Page 1 isn't paid for twice.
+If it sounds right, run the whole book into the same `--out` folder. Page 1 isn't sent again.
 
 #### Run your own story
 
@@ -491,7 +489,7 @@ This cookbook uses 13 of Timbre 3's 34 voices: 7 female (Shivani, Lakshmi, Kalpa
 
 You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). For young children, pick a warm voice and try one page at `0.8` before you voice a whole book.
 
-`speed` can be `0.8`, `1.0` or `1.2`; Timbre 3 has nothing in between. For children just starting to read, use `0.8`. For confident readers, leave it out. A new speed voices every sentence again, so it is paid for again.
+`speed` can be `0.8`, `1.0` or `1.2`; Timbre 3 has nothing in between. For children just starting to read, use `0.8`. For confident readers, leave it out. A new speed voices every sentence again, so it is sent again.
 
 ### Add feelings with audio tags
 
@@ -507,7 +505,7 @@ Put a tag just before the words it belongs to, like `<sigh> मीरा उद�
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Tips for a read-along book
 
@@ -539,7 +537,7 @@ To play just one word when the child taps it, set `audio.currentTime = w.start`,
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -550,27 +548,27 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Set GNANI_API_KEY in your environment or in a .env file.` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
-| `Error: Missing field 'id' in an input file.` | A setting or page field is missing from your story. Nothing was charged. | Add the field named in the message. The story needs `title`, `languages`, `voices` and `pages`, and every page needs an `id`. See [the settings](#the-settings-at-the-top). |
+| `Error: Missing field 'id' in an input file.` | A setting or page field is missing from your story. | Add the field named in the message. The story needs `title`, `languages`, `voices` and `pages`, and every page needs an `id`. See [the settings](#the-settings-at-the-top). |
 | `Error: Expecting ',' delimiter: line 23 column 7` | Your story has a missing or extra comma, or a missing quote. The message gives the line number. | Compare that line with [the template](#a-blank-template-to-start-from): a comma between fields and between page blocks, none after the last one. |
 | `Error: 'utf-8' codec can't decode byte` | The file was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
 | `Error: File not found: my_story.json` | The program can't find your story file. | Check the file is in this folder and the name after `--story` matches it exactly. |
-| `Error: 'Shivanii' (voices, en-IN) is not a voice this cookbook uses.` | A voice name is misspelled. Nothing was charged. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: 'Shivanii' (voices, en-IN) is not a voice this cookbook uses.` | A voice name is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: "voices" in story.json has no voice for en-IN.` | A language in `languages` has no voice. | Add a line like `"en-IN": "Shivani"` inside `voices`. |
 | `Error: "title" in story.json has no title in en-IN.` | The title is missing in one language. | Add it inside `title`. |
 | `Error: 'hindi' in "languages" is not a language code.` | Languages must be written as codes. | Write `"hi-IN"`, `"en-IN"`, `"mr-IN"` and so on. |
 | `Error: "languages" in story.json lists the same language twice.` | A language appears twice. | Remove the second one. |
-| `Error: Page p3 has no en-IN text. Every page needs text in every language listed in "languages".` | A page is missing one of its languages, or its text is empty. Nothing was charged. | Write that page in every language listed in `languages`. |
-| `Error: story.json has no pages.` | The `pages` list is empty. Nothing was charged. | Add at least one page block inside `[` and `]`. See [the template](#a-blank-template-to-start-from). |
-| `Error: Unknown audio tag(s) ['sad']` | A tag is misspelled or not supported. Nothing was charged. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
+| `Error: Page p3 has no en-IN text. Every page needs text in every language listed in "languages".` | A page is missing one of its languages, or its text is empty. | Write that page in every language listed in `languages`. |
+| `Error: story.json has no pages.` | The `pages` list is empty. | Add at least one page block inside `[` and `]`. See [the template](#a-blank-template-to-start-from). |
+| `Error: Unknown audio tag(s) ['sad']` | A tag is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: Page p3 (hi-IN) has a sentence with only a tag in it: '<laugh>'.` | A tag is after the last full stop of a page, so it has no words of its own. | Put the tag just before the words it belongs to: `<laugh> मीरा हँस पड़ी।` |
 | `Error: Page p1 (hi-IN) has a sentence of 450 characters.` | A sentence is too long for one request, usually because a full stop is missing. | Split it into shorter sentences, each ending with `.` `!` `?` `।` or `॥`. |
 | `Error: "speed" in story.json must be 0.8, 1.0 or 1.2` | `speed` is another number or in quotes. | Use one of the three, without quotes, or remove the line. |
-| `Error: Two pages have the id 'p3'.` | Two pages share an `id`. Nothing was charged. | Give every page a different `id`. |
+| `Error: Two pages have the id 'p3'.` | Two pages share an `id`. | Give every page a different `id`. |
 | `Error: --pages p9 is not in story.json. Choose from: p1, p2, p3, p4.` or the same for `--languages` | The page or language after `--pages` or `--languages` isn't in your story. | Use one the message lists, separated by commas, like `--pages p1,p2`. |
 | `Error: File not found: ...readalong_template.html` | The preview's template was moved or deleted. | Put [readalong_template.html](readalong_template.html) back in this folder. |
 | `Error: readalong_template.html has no /*READALONG_DATA*/null line, so the story can't be put in it.` | The preview template was edited and lost the line the story goes into. | Put back the line `/*READALONG_DATA*/null` where it was, or get a fresh [readalong_template.html](readalong_template.html). |
 | `Error: Timbre sent audio in an unexpected format. Expected 16-bit mono WAV.` | The code was changed to ask for a different audio format. | Keep `AudioConfig` at its defaults (16-bit mono WAV); change only `sample_rate`. |
-| `Error: p1_1.wav is 48000 Hz but the page is 24000 Hz. Delete ...sentences and run again.` | The sample rate was changed after some sentences were already voiced. | Delete the `sentences` folder inside your `--out` folder and run again. Those sentences are voiced again and paid for again. |
+| `Error: p1_1.wav is 48000 Hz but the page is 24000 Hz. Delete ...sentences and run again.` | The sample rate was changed after some sentences were already voiced. | Delete the `sentences` folder inside your `--out` folder and run again. Those sentences are voiced again. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | The preview opens but nothing plays | The audio folders aren't next to `readalong.html`. | Keep `readalong.html`, `hi-IN/` and `en-IN/` in the same folder. |
@@ -591,7 +589,7 @@ flowchart LR
   H --> I
 ```
 
-Everything is checked before anything is spent. Each page is cut into sentences at `.` `!` `?` `।` and `॥`, and every sentence is voiced on its own, so its start and end can be measured.
+Everything is checked before anything is sent. Each page is cut into sentences at `.` `!` `?` `।` and `॥`, and every sentence is voiced on its own, so its start and end can be measured.
 
 ## For developers: how the code works
 
@@ -600,9 +598,9 @@ Everything is in one file, [make_readalong.py](make_readalong.py). The main piec
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the sentence's text, runs `make_readalong.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `AUDIO`, `LEAD`, `GAP`, `TAIL`, `EDGE` | 24 kHz WAV, and the silences added locally around and between sentences (free, because they aren't sent to Timbre). |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the sentence's text, runs `make_readalong.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `AUDIO`, `LEAD`, `GAP`, `TAIL`, `EDGE` | 24 kHz WAV, and the silences added locally around and between sentences (they aren't sent to Timbre). |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `load_story()` | Reads `story.json` and checks languages, voices, titles, speed, page ids, every page's text and every sentence. |
 | `sentences_of()`, `display_words()` | Splits a page at `.` `!` `?` `।` `॥`, and gives the words a child sees (no tags). |
 | `quiet_windows()`, `speech_bounds()`, `pauses_in()` | Energy in 10 ms windows, relative to the clip's own peak: where the speech starts and ends, and the silences of 0.1 s or more inside it. |
@@ -629,7 +627,7 @@ Everything is in one file, [make_readalong.py](make_readalong.py). The main piec
 }
 ```
 
-Page text is keyed by language code, so adding a language is one more key per page plus an entry in `languages`, `voices` and `title`. Validation runs over the whole book before `TimbreClient()` is created, so a typo on page 30 costs nothing.
+Page text is keyed by language code, so adding a language is one more key per page plus an entry in `languages`, `voices` and `title`. Validation runs over the whole book before `TimbreClient()` is created, so a typo on page 30 is caught first.
 
 ### One request per sentence
 
@@ -655,7 +653,7 @@ response = requests.post(
 open("sentence.wav", "wb").write(response.content)  # 16-bit mono WAV
 ```
 
-The audio comes back with no timestamps. Voicing a page as one request would give only the page's length. Voicing each sentence separately gives a measured start and end for every sentence, at the same character cost (only the spaces between sentences are saved). Each clip is trimmed to its speech with `EDGE` (40 ms) of quiet kept on each side, then joined with fixed silences:
+The audio comes back with no timestamps. Voicing a page as one request would give only the page's length. Voicing each sentence separately gives a measured start and end for every sentence, with the same number of characters (only the spaces between sentences are saved). Each clip is trimmed to its speech with `EDGE` (40 ms) of quiet kept on each side, then joined with fixed silences:
 
 ```python
 first, last = speech_bounds(samples, rate)
@@ -688,7 +686,7 @@ if near:
 
 ### Clips made once
 
-`out/<book>/sentences/manifest.json` records the text, voice, language and speed behind every sentence clip. A re-run only voices sentences that changed, and a sentence that appears on two pages (a refrain the child hears again and again) is copied instead of voiced again. Timings are always recomputed, so changing `GAP` or the weights is free. Page WAVs are 24 kHz, 16-bit mono; the sample rate is the `AUDIO` line in the script.
+`out/<book>/sentences/manifest.json` records the text, voice, language and speed behind every sentence clip. A re-run only voices sentences that changed, and a sentence that appears on two pages (a refrain the child hears again and again) is copied instead of voiced again. Timings are always recomputed, so changing `GAP` or the weights needs no new audio. Page WAVs are 24 kHz, 16-bit mono; the sample rate is the `AUDIO` line in the script.
 
 ### Command-line options
 
@@ -709,12 +707,6 @@ Defaults are found next to the script, so it runs from any folder.
 - **Use stories you have the rights to.** The sample story is made up for this cookbook. For a published book, ask the publisher first.
 - **No child's voice or data is involved.** The program only voices your text, and the app plays files on the device. The storyteller is a Timbre 3 voice, not a real person.
 
-## Cost
-
-Gnani Timbre 3 text-to-speech costs ₹18 per 10,000 characters (₹0.0018 per character), and tags count as characters (angle brackets included). The sample story, four pages in Hindi and English, is 579 characters, so it costs about ₹1.04 and makes 56 seconds of audio. You pay once per book, not each time a child reads it. Running again with nothing changed costs nothing, and after a fix only the changed sentences are paid for. A typical 16-page picture book with two or three short sentences a page comes to roughly 2,300 characters in two languages, about ₹4.14. [Step 4](#step-4-test-it-for-free) tells you the exact count for your own story before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
-
 > **Last tested:** 2 Dec 2026 with `timbre-v3.0`, Python 3.14. The story is made up, and the storyteller is a Timbre 3 voice.
 
 ## Next steps
@@ -727,7 +719,6 @@ Other Timbre cookbooks that build on this one:
 
 ## FAQ
 
-- **How much does it cost?** The 579-character sample costs about ₹1.04: Gnani Timbre 3 charges ₹18 per 10,000 characters, and tags count as characters.
 - **Do I need to code?** No. You write the story in `story.json` with a text editor and paste the commands.
 - **Which languages work?** Hindi in Hindi script with Indian English is tested. Other Timbre 3 languages, like Marathi or Tamil, should work but are not tested.
 - **How are the words timed?** Timbre 3 returns no timestamps, so each sentence is voiced on its own and measured. Sentence times are exact; word times are a close estimate by word length.
@@ -884,7 +875,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1002,7 +993,7 @@ def display_words(sentence: str) -> list[str]:
 
 
 def load_story(path: Path, only_languages: list[str] | None, only_pages: list[str] | None) -> dict:
-    """Read story.json and check everything before the first paid request."""
+    """Read story.json and check everything before the first request."""
     story = json.loads(path.read_text(encoding="utf-8"))
     languages = story["languages"]
     if not isinstance(languages, list) or not languages:
@@ -1166,13 +1157,13 @@ def write_wav(path: Path, samples: array, rate: int) -> None:
 
 def voice_sentence(client: TimbreClient, manifest: dict, path: Path, text: str, voice: str,
                    language: str, speed: float | None) -> int:
-    """Voice one sentence into one clip. Returns billable characters: 0 if this text was already voiced."""
+    """Voice one sentence into one clip. Returns characters: 0 if this text was already voiced."""
     entry = {"text": text, "voice": voice, "language": language, "speed": speed}
     key = f"{path.parent.name}/{path.name}"
     old = manifest.get(key, {})
     if {k: old.get(k) for k in entry} == entry and path.exists():
         return 0
-    for name, other in manifest.items():  # the same sentence on another page: reuse it, don't pay again
+    for name, other in manifest.items():  # the same sentence on another page: reuse it, don't repeat work
         if name != key and {k: other.get(k) for k in entry} == entry and (path.parent.parent / name).exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes((path.parent.parent / name).read_bytes())
@@ -1187,10 +1178,10 @@ def voice_sentence(client: TimbreClient, manifest: dict, path: Path, text: str, 
 def make_page(page: dict, number: int, language: str, story: dict, client: TimbreClient, manifest: dict,
               out: Path) -> tuple[dict, int]:
     """Voice a page's sentences, join them into one WAV, and work out the highlight timings."""
-    billable, joined, rate, sentences = 0, array("h"), None, []
+    char_count, joined, rate, sentences = 0, array("h"), None, []
     for n, sentence in enumerate(sentences_of(page[language]), start=1):
         path = out / "sentences" / language / f"{page['id']}_{n}.wav"
-        billable += voice_sentence(client, manifest, path, sentence, story["voices"][language], language,
+        char_count += voice_sentence(client, manifest, path, sentence, story["voices"][language], language,
                                    story.get("speed"))
         samples, clip_rate = read_samples(path.read_bytes())
         if rate is None:
@@ -1216,7 +1207,7 @@ def make_page(page: dict, number: int, language: str, story: dict, client: Timbr
     write_wav(out / audio, joined, rate)
     result = {"audio": audio, "seconds": round(len(joined) / rate, 2),
               "text": " ".join(s["text"] for s in sentences), "sentences": sentences}
-    return result, billable
+    return result, char_count
 
 
 def write_page_html(path: Path, template: Path, book: dict) -> None:
@@ -1255,7 +1246,7 @@ def main() -> None:
             "note": "Times are seconds from the start of each page's audio. Sentence times are measured "
                     "from the audio; word times are estimated inside each sentence.",
             "pages": []}
-    billable, total = 0, 0.0
+    char_count, total = 0, 0.0
     try:
         for page in story["render_pages"]:
             number = story["pages"].index(page) + 1
@@ -1263,13 +1254,13 @@ def main() -> None:
             for lang in languages:
                 result, chars = make_page(page, number, lang, story, client, manifest, out)
                 entry[lang] = result
-                billable += chars
+                char_count += chars
                 total += result["seconds"]
                 n_words = sum(len(s["words"]) for s in result["sentences"])
                 print(f"  {page['id']:<4} {lang:<6} {len(result['sentences'])} sentence(s) {n_words:>3} words "
                       f"{result['seconds']:>5.1f}s  {result['text'][:44]}")
             book["pages"].append(entry)
-    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+    finally:  # keep what was voiced, so a re-run after an error doesn't repeat work
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -1282,7 +1273,7 @@ def main() -> None:
     if shown.startswith(".."):
         shown = str(out)
     print(f"Saved {len(book['pages'])} page(s) in {len(languages)} language(s), timings.json and readalong.html "
-          f"to {shown} ({total:.0f} s of audio). Billable characters: {billable}")
+          f"to {shown} ({total:.0f} s of audio). Characters: {char_count}")
 
 
 if __name__ == "__main__":

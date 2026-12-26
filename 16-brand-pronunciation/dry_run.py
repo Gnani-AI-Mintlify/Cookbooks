@@ -1,4 +1,4 @@
-"""Test brand_lexicon.py for free, against a pretend Timbre service. No credits, no network.
+"""Test brand_lexicon.py against a pretend Timbre service. No network.
 
     python dry_run.py brand_lexicon.py audition --no-suggest --out out/test_audition
     python dry_run.py brand_lexicon.py render --out out/test_render
@@ -12,7 +12,7 @@ entries with no spelling yet are skipped instead of sent to Evon. The test never
 the lexicon files: only the apply step does that, and apply sends nothing to Gnani.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -93,7 +93,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

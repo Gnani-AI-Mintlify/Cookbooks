@@ -2,14 +2,13 @@
 
 > **Reading this in VS Code, Notepad or TextEdit?** You're looking at the raw text, full of symbols like `#`, `**`, `|` and `` ``` ``. In **VS Code**, press **Ctrl + Shift + V** (Mac: **Cmd + Shift + V**) to see the formatted page, with real headings, bold text, tables and clickable links. On GitHub the page is formatted automatically.
 
-Turn a story written as plain text into one narrated audiobook file, with a different voice for each character, using Gnani's Timbre 3 text-to-speech. The sample costs about ₹1.
+Turn a story written as plain text into one narrated audiobook file, with a different voice for each character, using Gnani's Timbre 3 text-to-speech. 
 
 > **Hear the result first:** open [sample.mp3](sample.mp3). It is the 52-second story this cookbook makes from the text in [sample_chapter.txt](sample_chapter.txt).
 
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹1 to run the sample (604 characters) |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). English works too. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 
@@ -25,9 +24,8 @@ Turn a story written as plain text into one narrated audiobook file, with a diff
 8. [If something goes wrong](#if-something-goes-wrong)
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
-11. [Cost](#cost)
-12. [Next steps](#next-steps)
-13. [Common questions](#common-questions)
+11. [Next steps](#next-steps)
+12. [Common questions](#common-questions)
 
 ## What this does, in plain words
 
@@ -72,7 +70,7 @@ Other Indian languages, such as Bengali (`bn-IN`) for Tagore, Tamil (`ta-IN`) or
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_audiobook.py](make_audiobook.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [sample_chapter.txt](sample_chapter.txt) | **The story.** A short Hindi story about a grandmother and a king. | Only to narrate your own story ([how](#use-your-own-story)) |
 | [cast.json](cast.json) | **The cast list:** which voice reads which character, and the language. | Only to change voices or language ([how](#change-the-voices-and-the-language)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -96,7 +94,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -244,9 +242,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you the **billable characters**: how many letters, spaces and tags a real run would charge you for.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you the **characters**: how many letters, spaces and tags a real run would use.
 
 **Windows:**
 
@@ -267,8 +265,8 @@ python3 dry_run.py make_audiobook.py --out out/test_beep.wav
   NARRATOR   उस शाम हवा ठंडी थी। <pauses> दूर कहीं मंदिर की घंट
   ...
   MEERA      <whispers> फिर क्या हुआ, दादी?
-Saved out\test_beep.wav (55.4s). Billable characters: 604
-[dry run] 10 request(s), 604 billable characters
+Saved out\test_beep.wav (55.4s). Characters: 604
+[dry run] 10 request(s), 604 characters
 ```
 
 On a Mac the file is shown as `out/test_beep.wav`, with `/` instead of `\`. `out/test_beep.wav` is just a beep, because nothing was really sent. That's expected. The length is close to a real run but not exact.
@@ -289,14 +287,14 @@ python make_audiobook.py
 python3 make_audiobook.py
 ```
 
-This takes about a minute and costs about ₹1. **You should see** one line per paragraph as it's spoken, then a summary:
+This takes about a minute. **You should see** one line per paragraph as it's spoken, then a summary:
 
 ```text
   NARRATOR   गाँव के किनारे एक पुराना बरगद का पेड़ था, और उसके
   NARRATOR   उस शाम हवा ठंडी थी। <pauses> दूर कहीं मंदिर की घंट
   MEERA      <giggle> दादी, आज कौन सी कहानी सुनाओगी?
   ...
-Saved C:\...\01-audiobook-public-domain\out\chapter_01.wav (51.7s). Billable characters: 604
+Saved C:\...\01-audiobook-public-domain\out\chapter_01.wav (51.7s). Characters: 604
 ```
 
 The `Saved` line shows the full path to this folder on your computer (on a Mac, with `/` instead of `\`).
@@ -332,7 +330,7 @@ Open [sample_chapter.txt](sample_chapter.txt) in any text editor (Notepad, TextE
 
 #### The pauses between paragraphs
 
-All pauses are added on your computer, so they're free:
+All pauses are added on your computer:
 
 | Where | Pause |
 |---|---|
@@ -392,7 +390,7 @@ python3 make_audiobook.py --chapter my_story.txt --out out/my_story.wav
 
 Your audiobook is saved as `out/my_story.wav`.
 
-To test your story for free first, put `dry_run.py` before `make_audiobook.py`, the same way as in [Step 4](#step-4-test-it-for-free):
+To test your story first, put `dry_run.py` before `make_audiobook.py`, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -408,7 +406,7 @@ python3 dry_run.py make_audiobook.py --chapter my_story.txt --out out/test_my_st
 
 #### Try a two-line test first
 
-Before a whole chapter in a new language or with new voices, make a tiny story with just two lines, run it for real (it costs a few paise), and listen. If it sounds right, write the rest.
+Before a whole chapter in a new language or with new voices, make a tiny story with just two lines, run it for real, and listen. If it sounds right, write the rest.
 
 ### Change the voices and the language
 
@@ -464,7 +462,7 @@ Put a tag in angle brackets where the voice should change: `DADI: <whispers> आ
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Audio tag tips for audiobooks
 
@@ -486,7 +484,7 @@ ffmpeg -i out/chapter_01.wav -b:a 128k out/chapter_01.mp3
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -503,14 +501,14 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Unknown audio tag(s) ['wisper']` | A tag in your story is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `Error: MEERA is not in cast.json. Speaker names in the script and cast file must match exactly, in CAPITALS.` | A speaker in the story is missing from the cast list. | Add them to [cast.json](cast.json), with the same spelling in CAPITALS. |
 | `Error: Line has no SPEAKER: prefix` | A line in the story doesn't start with `NAME:`. Common causes: a lowercase name (`Meera:`), a space in the name (`OLD MAN:`), a space before the colon (`MEERA :`), a name with nothing after the colon, or one paragraph broken over two lines. | See [the rules for every line](#the-rules-for-every-line). Join a broken paragraph back into one line, or put `#` in front if it's a note. |
-| `Error: 'Lakshmi ' (MEERA in cast.json) is not a voice this cookbook uses` | A voice name in [cast.json](cast.json) is misspelled. Nothing was charged. | Use a name from the [voice list](#the-13-voices), exactly as written. |
+| `Error: 'Lakshmi ' (MEERA in cast.json) is not a voice this cookbook uses` | A voice name in [cast.json](cast.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: Missing field 'language' in an input file` (or `'voices'`) | [cast.json](cast.json) is missing one of its two settings. | Put back `"language"` and `"voices"`, exactly as in [the example](#change-the-voices-and-the-language). |
 | `Error: Expecting ',' delimiter` or `Error: Expecting property name enclosed in double quotes` | [cast.json](cast.json) has a missing or extra comma, or a missing quote. | Compare it with [the example](#change-the-voices-and-the-language): a comma after every line in `voices` except the last, and quotes around every name. |
 | `Error: 'utf-8' codec can't decode byte` | The story was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
 | `Error: File not found: my_story.txt` | The program can't find your story file. | Check the file is in this folder and the name after `--chapter` matches it exactly. |
 | `The chapter has no lines to narrate.` | The story has only notes, blank lines or `***`. | Add at least one `SPEAKER: ...` line. |
 | `Retrying (1 of 3): the API sent back empty audio` (or `the API returned 429` or `503`) | A temporary hiccup at Gnani's end, or too many requests at once. | Nothing. The program tries again by itself. |
-| `Error: The API returned 503 on all 4 tries for: ...` (or `sent back empty audio on all 4 tries`) | The hiccup lasted through every retry. Lines finished before it were billed; the file wasn't saved. | Wait a minute and run the same command again. |
+| `Error: The API returned 503 on all 4 tries for: ...` (or `sent back empty audio on all 4 tries`) | The hiccup lasted through every retry. The file wasn't saved. | Wait a minute and run the same command again. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | The voice sounds wrong or reads Hindi words like English | The story is Hindi typed in English letters, or `language` doesn't match the story. | Write Hindi in Hindi script and check `language` in [cast.json](cast.json). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 
@@ -528,9 +526,9 @@ flowchart LR
 Reading it left to right:
 
 1. **The story and the cast list** are the two files you give it.
-2. **Check every line.** Before spending anything, the program makes sure every speaker has a voice and every tag is on the allowed list. If anything is wrong, it stops here and tells you what to fix.
+2. **Check every line.** Before anything is sent, the program makes sure every speaker has a voice and every tag is on the allowed list. If anything is wrong, it stops here and tells you what to fix.
 3. **Send each paragraph to Timbre 3.** Each paragraph goes to Gnani's service on its own, with that character's voice, and comes back as a short audio clip. Very long paragraphs are split at the end of a sentence first.
-4. **Join the clips.** The clips are joined in order with short silences: shorter when the same person keeps talking, longer when the speaker changes, longest at a `***` scene break. These pauses are added on your computer, so they're free.
+4. **Join the clips.** The clips are joined in order with short silences: shorter when the same person keeps talking, longer when the speaker changes, longest at a `***` scene break. These pauses are added on your computer.
 5. **The finished file** lands in the `out` folder.
 
 ## For developers: how the code works
@@ -552,16 +550,16 @@ The main pieces:
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and temporary 429/5xx errors (4 tries, waiting 2, 4 and 6 s) and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the paragraph, runs `make_audiobook.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the paragraph, runs `make_audiobook.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `split_long()` | Splits paragraphs over 800 characters at sentence ends. |
 | `parse_chapter()` | Reads the story file into speaker lines and scene breaks. Files are read as `utf-8-sig`, so a file saved with a BOM (Windows PowerShell adds one) works too. |
 | `read_wav()`, `silence()`, `write_wav()`, `seconds()` | Small WAV helpers built on Python's `wave` module, for joining clips. |
 | `main()` | Validates every voice, speaker and tag, then synthesises, stitches and saves. |
 
-### Check every tag before you spend credits
+### Check every tag before sending anything
 
-The API strips unknown tags silently. A typo like `<wisper>` still costs characters and comes back in a neutral voice, so the script checks the whole chapter first.
+The API strips unknown tags silently. A typo like `<wisper>` still goes through and comes back in a neutral voice, so the script checks the whole chapter first.
 
 ```python
 def check_tags(text: str) -> None:
@@ -606,7 +604,7 @@ audio = client.synthesize(
 
 ### Stitch the chapter
 
-Clips are joined with Python's built-in `wave` module. Silence added locally is free, while a `<pauses>` tag is billed, so use tags only for pauses inside a sentence.
+Clips are joined with Python's built-in `wave` module. Use `<pauses>` tags only for pauses inside a sentence.
 
 ```python
 GAP_MS = {"same_speaker": 400, "speaker_change": 700, "scene": 1800}
@@ -622,12 +620,6 @@ GAP_MS = {"same_speaker": 400, "speaker_change": 700, "scene": 1800}
 
 Defaults are found next to the script, so it runs from any folder.
 
-## Cost
-
-Gnani's Timbre 3 text-to-speech costs ₹18 per 10,000 characters, and tags count as characters (angle brackets included). The sample story is 604 characters, so it costs about ₹1. A 10,000-character chapter costs about ₹18. [Step 4](#step-4-test-it-for-free) tells you the exact count for your own story before you spend anything. The pauses between paragraphs are added on your computer, so they're free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
-
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
 ## Next steps
@@ -641,8 +633,7 @@ Other Timbre cookbooks that build on this one:
 
 - **Do I need to know how to code?** No. You copy and paste the commands in [Steps 1 to 6](#run-it-step-by-step); it takes about 15 minutes the first time.
 - **Does it work on a Mac?** Yes. Every step has a Mac box; install Python 3.10 or newer from python.org first, because the Mac's built-in Python is too old.
-- **How much does a Timbre 3 audiobook cost?** ₹18 per 10,000 characters, tags included, so the 604-character sample costs about ₹1. The pauses between paragraphs are free.
-- **Can I test it without paying?** Yes. [Step 4](#step-4-test-it-for-free) runs everything against a pretend service and prints the characters a real run would bill.
+- **Can I test it first?** Yes. [Step 4](#step-4-do-a-test-run) runs everything against a pretend service and prints the characters a real run would use.
 - **Which voices and tags can I use?** This cookbook uses [13 of Timbre 3's 34 voices](#the-13-voices) (6 male, 7 female) and [13 audio tags](#add-feelings-with-audio-tags), such as `<whispers>`, `<giggle>` and `<pauses>`.
 - **Can I narrate Premchand or Tagore?** Yes, in the original language: in India a book is public domain 60 years after the author's death. A modern translation may still be under copyright ([more](#choose-a-story-youre-allowed-to-use)).
 
@@ -795,7 +786,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -853,7 +844,7 @@ class TimbreClient:
 # Settings. Voices and language are in cast.json; everything else you'd tune is here.
 MAX_CHARS = 800  # this script's own choice, not a Timbre limit: long paragraphs split at sentence ends
 AUDIO = AudioConfig(sample_rate=44100)  # the output format: WAV, 16-bit linear PCM, mono
-GAP_MS = {"same_speaker": 400, "speaker_change": 700, "scene": 1800}  # silence added between clips (free)
+GAP_MS = {"same_speaker": 400, "speaker_change": 700, "scene": 1800}  # silence added between clips
 
 # --- timbre-tags:start ---
 ALLOWED_TAGS = {
@@ -976,9 +967,9 @@ def main() -> None:
     language, voices = cast["language"], cast["voices"]
     items = parse_chapter(args.chapter)
 
-    # Validate the whole chapter before spending any credits.
+    # Validate the whole chapter before sending any requests.
     for speaker, voice in voices.items():
-        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are billed
+        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are sent
             raise ValueError(f"'{voice}' ({speaker} in {args.cast.name}) is not a voice this cookbook uses. "
                              f"Choose one of: {', '.join(VOICES)}.")
     for kind, speaker, text in items:
@@ -988,7 +979,7 @@ def main() -> None:
             check_tags(text)
 
     client = TimbreClient()  # reads GNANI_API_KEY from the environment
-    params, frames, billable, previous = None, [], 0, None
+    params, frames, char_count, previous = None, [], 0, None
 
     for kind, speaker, text in items:
         if kind == "scene":
@@ -1004,7 +995,7 @@ def main() -> None:
                 language=language,
                 audio_config=AUDIO,
             )
-            billable += len(chunk)  # tags count toward billable characters
+            char_count += len(chunk)  # tags count toward characters
             p, f = read_wav(audio)
             if params is None:
                 params = p
@@ -1020,7 +1011,7 @@ def main() -> None:
     audio_frames = b"".join(frames)
     write_wav(args.out, params, audio_frames)
     print(
-        f"Saved {args.out} ({seconds(params, audio_frames):.1f}s). Billable characters: {billable}")
+        f"Saved {args.out} ({seconds(params, audio_frames):.1f}s). Characters: {char_count}")
 
 
 if __name__ == "__main__":

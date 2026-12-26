@@ -9,7 +9,6 @@ Turn a list of English news stories into a three-minute Hindi radio bulletin, re
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹4.34 at most for one fresh bulletin (₹4.05 for the voices, under ₹0.29 for the rewriting). Later hours cost less, because most unchanged stories are reused. |
 | **Difficulty** | Intermediate. One command does everything, but you should read the scripts before they go on air. |
 | **Language of the sample** | The stories go in as **English**. The bulletin comes out in **Hindi**, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 
@@ -26,8 +25,7 @@ Turn a list of English news stories into a three-minute Hindi radio bulletin, re
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Before it airs](#before-it-airs)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -57,7 +55,7 @@ A news agency (a "wire") sends radio stations a steady stream of short stories. 
 | **A running order** (`running_order_1800.json`) | Which stories made it, and which were held for the next hour. |
 | **The scripts** (`scripts.json`) | Evon's Hindi for every story, so an editor can read and fix it before air. |
 
-Stories that carry over from the last hour are reused, not paid for again, unless a new story changes how long they must be or which reporter reads them. That saved store of earlier work is called a **cache**.
+Stories that carry over from the last hour are reused, not sent again, unless a new story changes how long they must be or which reporter reads them. That saved store of earlier work is called a **cache**.
 
 ## Which languages does this work with?
 
@@ -83,9 +81,9 @@ Stories that carry over from the last hour are reused, not paid for again, unles
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_bulletin.py](make_bulletin.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani voice service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani voice service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [wire_feed.json](wire_feed.json) | **The sample wire feed:** nine made-up English stories for a made-up station, Nagar Radio. | Only to use your own stories ([how](#use-your-own-wire-feed)) |
-| [sample_scripts.json](sample_scripts.json) | **Evon's Hindi scripts from the live run**, so the free test can run without Evon. | No |
+| [sample_scripts.json](sample_scripts.json) | **Evon's Hindi scripts from the live run**, so the test run can run without Evon. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the finished bulletin sounds like, so you know what to expect. | No |
@@ -107,7 +105,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **Your key also needs Evon access**, for the rewriting step. The same key is used for both.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **Your key also needs Evon access**, for the rewriting step. The same key is used for both.
 
 ### 3. A terminal open in this folder
 
@@ -255,9 +253,9 @@ No quotes and no spaces. **Leave the Evon lines** (`LLM_BASE_URL` and `LLM_MODEL
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's voice service. It uses Evon's saved scripts from [sample_scripts.json](sample_scripts.json), so Evon isn't called either. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's voice service. It uses Evon's saved scripts from [sample_scripts.json](sample_scripts.json), so Evon isn't called either. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -283,13 +281,13 @@ python3 dry_run.py make_bulletin.py --scripts sample_scripts.json --time 18:00 -
   11 close                  Avinash    6.3s  ये थे अब तक के समाचार। अगला बुलेटि
   7 stories on air, held: guwahati-ferry, chennai-beach-cleanup
   180.00s / 180s  gaps 1.20s  back-time pad 5.76s  fits
-Saved bulletin_1800.wav and its cue sheet to out\test_bulletin. Billable characters: 2043 (retakes: 0). Evon: 0 calls, 0 tokens
-[dry run] 11 request(s), 2043 billable characters
+Saved bulletin_1800.wav and its cue sheet to out\test_bulletin. Characters: 2043 (retakes: 0). Evon: 0 calls, 0 tokens
+[dry run] 11 request(s), 2043 characters
 ```
 
 `out/test_bulletin/bulletin_1800.wav` is just beeps, because nothing was really sent. That's expected.
 
-The test counts 2,043 characters, not 2,250. With saved scripts, the program can't add a fill story it has no script for, so the real run in Step 5 can cost a little more.
+The test counts 2,043 characters, not 2,250. With saved scripts, the program can't add a fill story it has no script for, so the real run in Step 5 can use a few more characters.
 
 ### Step 5: Make the bulletin for real
 
@@ -309,7 +307,7 @@ python3 make_bulletin.py --time 18:00
 
 `--time 18:00` names the bulletin's hour (6 pm). It is used in the opening line ("शाम के छह बजे") and in the file names. Write it as `HH:00` in 24-hour time, like `09:00` or `21:00`.
 
-It takes about 40 seconds and costs about ₹4. You'll see one line per piece as it is voiced. A `+` line is a fill story added to use spare time. **You should see** something like this real output:
+It takes about 40 seconds. You'll see one line per piece as it is voiced. A `+` line is a fill story added to use spare time. **You should see** something like this real output:
 
 ```text
    1 open                   Avinash   16.6s  नमस्कार, शाम के छह बजे हैं, आप सुन
@@ -321,7 +319,7 @@ It takes about 40 seconds and costs about ₹4. You'll see one line per piece as
      filled 15.8s with guwahati-ferry
   8 stories on air, held: chennai-beach-cleanup
   180.00s / 180s  gaps 1.00s  back-time pad 0.40s  fits
-Saved bulletin_1800.wav and its cue sheet to out/bulletin. Billable characters: 2250 (retakes: 0). Evon: 12 calls, 5341 tokens
+Saved bulletin_1800.wav and its cue sheet to out/bulletin. Characters: 2250 (retakes: 0). Evon: 12 calls, 5341 tokens
 ```
 
 **How to read the last three lines:**
@@ -334,7 +332,7 @@ Saved bulletin_1800.wav and its cue sheet to out/bulletin. Billable characters: 
 | `back-time pad 0.40s` | The extra silence just before the close, so the close ends exactly on time. |
 | `fits` | It ended on time. |
 
-The live test ran in two passes on the same day. The first rendered the 11 planned pieces (2,043 characters) and left 15 s of pad, because the sample feed then had no held story. The second added two stories to the feed, reused the 11 cached pieces, and paid only for the fill story (207 characters). The output above combines the two.
+The live test ran in two passes on the same day. The first rendered the 11 planned pieces (2,043 characters) and left 15 s of pad, because the sample feed then had no held story. The second added two stories to the feed, reused the 11 cached pieces, and made only the fill story (207 characters). The output above combines the two.
 
 ### Step 6: Check and fix the scripts
 
@@ -556,7 +554,7 @@ python make_bulletin.py --feed my_feed.json --time 18:00
 python3 make_bulletin.py --feed my_feed.json --time 18:00
 ```
 
-**Test your own feed cheaply first.** For your own feed, Evon has to write new scripts, so this test isn't completely free: Evon uses your real key from `.env` (a few paise), but the voices are still pretended and free. It needs [Step 3](#step-3-add-your-api-key) done.
+**Test your own feed first.** For your own feed, Evon has to write new scripts, so this test isn't fully pretended: Evon uses your real key from `.env`, but the voices are still pretended. It needs [Step 3](#step-3-add-your-api-key) done.
 
 **Windows:**
 
@@ -570,7 +568,7 @@ python dry_run.py make_bulletin.py --feed my_feed.json --time 18:00 --out out/te
 python3 dry_run.py make_bulletin.py --feed my_feed.json --time 18:00 --out out/test_my_feed
 ```
 
-A full real run of a fresh feed costs about ₹4.34 at most.
+
 
 ### Change the voices
 
@@ -578,7 +576,7 @@ Set `anchor` and `reporters` in your feed to any of these.
 
 #### The 13 voices
 
-Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops when it reaches that voice and shows you the list. Pieces already voiced are saved, so you don't pay for them again when you run it next.
+Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops when it reaches that voice and shows you the list. Pieces already voiced are saved, so nothing is sent twice when you run it next.
 
 | Voice | | Voice | |
 |---|---|---|---|
@@ -598,7 +596,7 @@ An **audio tag** is a word in angle brackets, like `<slow>`, that changes how th
 
 - **Keep tags out of the stories.** An anchor who sighs at a price fall or sounds excited about a win is giving an opinion. This program tells Evon to write no tags at all.
 - **The one `<pauses>` in the open** separates the station name from the headlines. It adds about half a second and makes the switch to news audible.
-- **Let gaps be silence added by the program, not tags.** Silence is free, it's exact, and the fit step can flex it.
+- **Let gaps be silence added by the program, not tags.** Silence is exact, and the fit step can flex it.
 - **`<slow>` is the one tag worth adding by hand,** on a figure people must catch, like a helpline number or an exam date. Add it in `scripts.json` and run it again. Only that piece is voiced again.
 
 **Only these 13 tags work:**
@@ -611,11 +609,11 @@ An **audio tag** is a word in angle brackets, like `<slow>`, that changes how th
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is voiced**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is voiced**.
 
 ## If something goes wrong
 
-The program checks every piece before it sends anything for voicing, so most mistakes cost nothing. Find the message you see:
+The program checks every piece before it sends anything for voicing, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -667,7 +665,7 @@ Reading it left to right:
 2. **Running order.** Before anything is sent, the program picks stories by priority until the slot is full, and gives each one a target length.
 3. **Evon rewrites each story as spoken Hindi**, close to the target length. Stories already rewritten in an earlier hour are reused.
 4. **scripts.json** keeps Evon's Hindi, so an editor can read and fix it.
-5. **Timbre 3 voices anchor and reporters.** Each piece is voiced once and saved. A piece already voiced in an earlier hour is reused for free.
+5. **Timbre 3 voices anchor and reporters.** Each piece is voiced once and saved. A piece already voiced in an earlier hour is reused.
 6. **Fits 180 s?** The program adds up the lengths.
 7. **Short:** it asks Evon for the next held story, written to fit the spare time, and adds it before the close.
 8. **Over:** it re-reads the longest piece a little faster. After 3 tries, it drops the least important story. The three headline stories are never dropped.
@@ -683,8 +681,8 @@ Everything is in one file, [make_bulletin.py](make_bulletin.py). The main pieces
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API (a plain web request per clip), shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (shorter for a faster retake), runs `make_bulletin.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It does not fake Evon, so pass `--scripts sample_scripts.json`. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (shorter for a faster retake), runs `make_bulletin.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. It does not fake Evon, so pass `--scripts sample_scripts.json`. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | Timing plan constants, `SHAPES` | Seconds per character, open and close length, gap limits, safety margin, retake limit, story shapes. |
 | `spoken_time()` | Says the hour the way a Hindi presenter does. |
 | `plan_running_order()` | Picks stories by priority and gives each part a character target. |
@@ -795,7 +793,7 @@ lead = script["lead"] + (f" {place} से ये रिपोर्ट।" if s
 
 The open says the time the way a presenter does ("शाम के छह बजे"). It carries the bulletin's only audio tag, a `<pauses>` between the station name and "मुख्य समाचार". Every piece goes through `check_tags()` before the first request.
 
-Each piece is a separate request, saved in `out/bulletin/audio/` under a hash of its text, voice and speed. Re-running an hour, or carrying a story into the next hour, reuses the file and bills nothing.
+Each piece is a separate request, saved in `out/bulletin/audio/` under a hash of its text, voice and speed. Re-running an hour, or carrying a story into the next hour, reuses the file.
 
 ### Step 6: Fit the slot to the frame
 
@@ -834,26 +832,6 @@ Defaults are found next to the script, so it runs from any folder.
 - **Reporter names.** Sign-offs use the station and the place, not a person's name, so a synthetic voice is never passed off as a real journalist.
 - **Wire rights.** Rewriting and broadcasting agency copy needs a licence that covers audio use. Check your wire contract.
 - **Keep keys safe.** Keep keys in `.env` or a secret manager and never share or upload them.
-
-## Cost
-
-You pay for Timbre characters (the voices) and Evon tokens (the rewriting) on each run, but only for what changed:
-
-| | Fresh run (sample feed) | Typical next hour |
-|---|---|---|
-| Timbre 3 | 2,250 characters | Open and close (about 280) plus new stories only |
-| Evon | 12 calls, about 5,300 tokens (about 670 per story, retries included) | New stories only |
-
-Gnani charges ₹18 per 10,000 Timbre characters, and tags count as characters. 24 fresh bulletins a day would be about 54,000 characters. In practice most stories run for several hours, so a station that changes three of eight stories an hour pays roughly a third of that. A fresh sample run is about ₹4.34 at most (₹4.05 Timbre, under ₹0.29 Evon), and 54,000 characters is ₹97.20 a day. [Step 4](#step-4-test-it-for-free) gives you a free Timbre count for the planned stories of the sample feed.
-
-| Service | What it does | Price | Limit |
-|---|---|---|---|
-| Timbre (`timbre-v3.0`) | Text to speech (the voices) | ₹18 per 10,000 characters (₹1.80 per 1,000) | 60 requests a minute |
-| Evon (`evon-v3.5`) | AI writing (the rewriting) | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input | 1 request a second, 60 a minute |
-
-A **token** is roughly a short word or part of a word.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0` and `evon-v3.5`, Python 3.14.
 
@@ -1016,7 +994,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1191,7 +1169,7 @@ def fits_as_fill(story: dict, scripts: dict) -> dict | None:
 
 def reuse_scripts(stories: list[dict], scripts: dict) -> dict[str, dict]:
     """A new story in the feed changes the length target of every other story. Their saved scripts are kept when all
-    the stories together still come within 5% of the target, so Evon isn't paid to write them again."""
+    the stories together still come within 5% of the target, so Evon isn't asked to write them again."""
     def size(script: dict) -> int:
         return len(script["lead"]) + len(script["voicer"])
 
@@ -1398,11 +1376,11 @@ def main() -> None:
 
     # 3. Render every piece once at normal speed.
     client = TimbreClient()
-    billable, retakes, params = 0, 0, None
+    char_count, retakes, params = 0, 0, None
 
     def render(piece: dict, speed: float | None = None) -> None:
         """Render one piece, or reuse it from out/audio if the same text was voiced in an earlier hour."""
-        nonlocal billable, params
+        nonlocal char_count, params
         raw = json.dumps([piece["text"], piece["voice"], feed["language"], speed or 1.0, MODEL, AUDIO], ensure_ascii=False)
         cached = args.out / "audio" / f"{hashlib.sha256(raw.encode()).hexdigest()[:16]}.wav"
         if cached.exists():
@@ -1410,7 +1388,7 @@ def main() -> None:
         else:
             audio = client.synthesize(piece["text"], voice=piece["voice"], model=MODEL, language=feed["language"],
                                       speed=speed, audio_config=AUDIO, output_file=cached)
-            billable += len(piece["text"])
+            char_count += len(piece["text"])
             piece["cached"] = False
         p, frames = read_wav(audio)
         params = params or p
@@ -1508,7 +1486,7 @@ def main() -> None:
 
     print(f"  {len(stories)} stories on air, held: {', '.join(s['id'] for s in held) or 'none'}")
     print(f"  {at / rate:.2f}s / {slot:.0f}s  gaps {gap_frames / rate:.2f}s  back-time pad {pad:.2f}s  {status}")
-    print(f"Saved bulletin_{stamp}.wav and its cue sheet to {args.out}. Billable characters: {billable}"
+    print(f"Saved bulletin_{stamp}.wav and its cue sheet to {args.out}. Characters: {char_count}"
           f" (retakes: {retakes}). Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 

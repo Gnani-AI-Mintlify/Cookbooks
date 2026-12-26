@@ -9,7 +9,6 @@ Turn a cricket scoring app's ball-by-ball feed into live spoken Hindi commentary
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1.90 to run the sample: ₹1.76 for 976 characters of speech, and under ₹0.16 for Evon. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. The sample runs as it is, with nothing to change. For your own match you write the match and its ball-by-ball feed in two settings files. No coding. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing extra |
@@ -28,9 +27,8 @@ Turn a cricket scoring app's ball-by-ball feed into live spoken Hindi commentary
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Before it airs](#before-it-airs)
-13. [Cost of Gnani Timbre 3 and Evon](#cost-of-gnani-timbre-3-and-evon)
-14. [Next steps](#next-steps)
-15. [FAQ](#faq)
+13. [Next steps](#next-steps)
+14. [FAQ](#faq)
 
 ## What this does, in plain words
 
@@ -70,10 +68,10 @@ It is built for a sports app that streams district T20 matches with no TV commen
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [commentate_match.py](commentate_match.py) | **The program itself.** You run this. It also holds the Hindi number words for the score. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [match.json](match.json) | **The match:** teams, target, starting score, voices, players' spoken names, the fixed lines and the checks for Evon. The sample is the last two overs of a made-up T20 final in Indore. | **Yes**, for your own match ([how](#write-your-own-match)) |
 | [balls.json](balls.json) | **The ball-by-ball feed:** the 12 deliveries (11 legal balls and one wide) of the last two overs. | **Yes**, for your own match ([how](#write-the-ball-by-ball-feed)) |
-| [sample_evon_lines.json](sample_evon_lines.json) | The lines Evon wrote for the sample's big moments on a real run, saved so you can replay them for free. | No |
+| [sample_evon_lines.json](sample_evon_lines.json) | The lines Evon wrote for the sample's big moments on a real run, saved so you can replay them. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -95,9 +93,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access** (an **LLM** is the kind of AI that writes text), so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access** (an **LLM** is the kind of AI that writes text), so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -246,13 +244,13 @@ GNANI_API_KEY=vach_abc123yourkeyhere
 3. **Leave `LLM_API_KEY` empty.** Evon uses the same Gnani key.
 4. **Save the file and close the editor.**
 
-No key yet? The free test in Step 4 sends nothing, so you can leave the key empty for now. You need your real key only for Step 5.
+No key yet? The test run in Step 4 sends nothing, so you can leave the key empty for now. You need your real key only for Step 5.
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill. The `--no-llm` option means Evon isn't asked either: the program replays the lines Evon wrote on a real run, saved in [sample_evon_lines.json](sample_evon_lines.json).
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use. The `--no-llm` option means Evon isn't asked either: the program replays the lines Evon wrote on a real run, saved in [sample_evon_lines.json](sample_evon_lines.json).
 
 **Windows:**
 
@@ -279,13 +277,13 @@ Malwa T20 League final, Holkar ground, Indore: target 171, 150/6 with 12 balls l
   20.5    saved   5.8s   0.1s  <excited> दिनेश पटेल ने इमरान क़ुरैशी की गेंद पर चौका जड़ा, मैच जीत लिया!
           scorer  8.3s         इंदौर टाइगर्स का स्कोर एक सौ बहत्तर रन, सात विकेट। <excited> इंदौर टाइगर्स ने तीन विकेट से मैच जीत लिया!
 Slowest ball: 19.4, 0.1 s from delivery to audio. Every ball was ready and spoken within the 30 s gap.
-Saved commentary.wav (92 s), commentary.json, evon_lines.json and 16 clips to out\test. Billable characters: 976. Evon: 0 call(s), 0 tokens.
-[dry run] 16 request(s), 976 billable characters
+Saved commentary.wav (92 s), commentary.json, evon_lines.json and 16 clips to out\test. Characters: 976. Evon: 0 call(s), 0 tokens.
+[dry run] 16 request(s), 976 characters
 ```
 
 (On a Mac the folder is shown as `out/test`.) The audio files in `out/test` are just beeps, and the second time on each line (how long the ball took to get ready) is near zero, because nothing goes over the internet. **That's expected.** `saved` means the line came from [sample_evon_lines.json](sample_evon_lines.json); `fixed` means it came from your fixed lines in [match.json](match.json).
 
-> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon, and Evon is billed.
+> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon.
 
 ### Step 5: Run the sample match for real
 
@@ -303,7 +301,7 @@ python commentate_match.py
 python3 commentate_match.py
 ```
 
-This needs your real key in `.env` and credit on your Gnani account. It takes about 20 seconds and costs about ₹1.90. **You should see** (shortened with `...`):
+This needs your real key in `.env`. It takes about 20 seconds. **You should see** (shortened with `...`):
 
 ```text
 Malwa T20 League final, Holkar ground, Indore: target 171, 150/6 with 12 balls left. Commentator Harshad, scorer Shivani.
@@ -320,7 +318,7 @@ Malwa T20 League final, Holkar ground, Indore: target 171, 150/6 with 12 balls l
   20.5    evon    4.6s   2.2s  <excited> दिनेश पटेल ने इमरान क़ुरैशी की गेंद पर चौका जड़ा, मैच जीत लिया!
           scorer  7.3s         इंदौर टाइगर्स का स्कोर एक सौ बहत्तर रन, सात विकेट। <excited> इंदौर टाइगर्स ने तीन विकेट से मैच जीत लिया!
 Slowest ball: 19.4, 2.5 s from delivery to audio. Every ball was ready and spoken within the 30 s gap.
-Saved commentary.wav (82 s), commentary.json, evon_lines.json and 16 clips to out. Billable characters: 976. Evon: 5 call(s), 2802 tokens.
+Saved commentary.wav (82 s), commentary.json, evon_lines.json and 16 clips to out. Characters: 976. Evon: 5 call(s), 2802 tokens.
 ```
 
 **How to read a ball line** (it starts with the ball's `id` from the feed, like `19.4`):
@@ -336,7 +334,7 @@ Three of the four big moments got an Evon line, and the four at 19.2 fell back t
 
 ### Step 6: Listen to your result
 
-Open this cookbook's folder (`37-live-cricket-commentary`) in File Explorer (Mac: Finder). After the real run in [Step 5](#step-5-run-the-sample-match-for-real), the results are in the `out` folder inside it. If you have only done the free test, open `out`, then `test`, instead: it has the same files, but every clip is a beep. You'll find:
+Open this cookbook's folder (`37-live-cricket-commentary`) in File Explorer (Mac: Finder). After the real run in [Step 5](#step-5-run-the-sample-match-for-real), the results are in the `out` folder inside it. If you have only done the test run, open `out`, then `test`, instead: it has the same files, but every clip is a beep. You'll find:
 
 | File | What it is | How to open it |
 |---|---|---|
@@ -349,7 +347,7 @@ Open this cookbook's folder (`37-live-cricket-commentary`) in File Explorer (Mac
 
 ### Step 7 (optional): Run it without Evon
 
-To hear the real voices without paying for Evon, add `--no-llm`. Timbre runs for real, but the big moments use Evon's lines saved in [sample_evon_lines.json](sample_evon_lines.json), and any big moment without a saved line that fits gets your fixed line.
+To hear the real voices without using Evon, add `--no-llm`. Timbre runs for real, but the big moments use Evon's lines saved in [sample_evon_lines.json](sample_evon_lines.json), and any big moment without a saved line that fits gets your fixed line.
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -365,7 +363,7 @@ python commentate_match.py --no-llm
 python3 commentate_match.py --no-llm
 ```
 
-This costs about ₹1.76 (976 characters). For your own match, `--no-llm` speaks only your fixed lines, which is a complete commentary on its own, just with less variety.
+This uses 976 characters. For your own match, `--no-llm` speaks only your fixed lines, which is a complete commentary on its own, just with less variety.
 
 ## Make it your own
 
@@ -410,7 +408,7 @@ Each is a list of words. An Evon line is rejected unless it uses one of the word
 
 #### The players
 
-Every name in the feed, written as the feed writes it, then the name as it should be spoken. A ball with a name that isn't here stops the program before anything is paid for.
+Every name in the feed, written as the feed writes it, then the name as it should be spoken. A ball with a name that isn't here stops the program before anything is sent.
 
 ```json
 "players": {
@@ -466,9 +464,9 @@ The left side is exactly what's in [match.json](match.json). The right side (aft
 
 **Keep the punctuation exactly like the example:** quotes around every piece of text, a comma between items, and no comma after the last item in a list. If you break this, the program stops with a message like `Expecting ',' delimiter: line 12 column 5`, which tells you the line to look at.
 
-The program plays the whole feed through the score before it starts. If the feed goes on after the match is won or lost, it stops and tells you, before anything is paid for.
+The program plays the whole feed through the score before it starts. If the feed goes on after the match is won or lost, it stops and tells you, before anything is sent.
 
-#### Check your match for free
+#### Check your match first
 
 With your files saved as `my_match.json` and `my_balls.json` in this folder:
 
@@ -530,11 +528,11 @@ Evon starts each big-moment line with a tag from `evon_tags`, like `<shouting> �
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<sighs>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<sighs>`, the program stops and tells you **before anything is sent**.
 
 ### Evon tips for live commentary
 
-- **Send only the big moments to Evon.** A dot ball or a single doesn't need fresh words, and a fixed line is ready in about half a second. Evon adds about 2 seconds and a few paise to each ball it writes.
+- **Send only the big moments to Evon.** A dot ball or a single doesn't need fresh words, and a fixed line is ready in about half a second. Evon adds about 2 seconds to each ball it writes.
 - **Keep the score out of Evon's hands.** Evon says "चार" for a four even when told to say no numbers, which is why the number check exists. The scorer's fixed lines say every number.
 - **Ask for words, not characters.** Evon can't count characters, and lines come back over a character limit. The program asks for about one word per 9 characters of `max_line_chars`, and still checks the characters.
 - **Make the fact lists match how commentators talk.** A wicket line can say "कैच" or "पवेलियन" without "आउट". If too many lines fall back to the fixed ones, look at the `note` lines and add the missing words to `facts`.
@@ -591,7 +589,7 @@ open("four.wav", "wb").write(response.content)  # 16-bit mono WAV, 24 kHz
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -636,7 +634,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: File not found: ...` | A file named in the command isn't there. | Check the file name and that it is in this folder. |
 | `Error: Expecting ',' delimiter: line 9 column 3 ...` (or another `Expecting ...` message) | [match.json](match.json) or [balls.json](balls.json) has a punctuation mistake near that line: a missing comma or quote, or an extra comma after the last item. | Compare that line with the examples in [Write your own match](#write-your-own-match). |
 | `Error: Unknown audio tag(s) [...]` | A tag in a fixed line, or in a saved Evon line, is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-timbre-3-audio-tags). |
-| `Error: clips/05_19.4.wav is not 24000 Hz 16-bit mono. Delete out and run again.` | A clip came back in a different format from the one the program asked for (`RATE`, 24 kHz by default), so the clips can't be joined. The clips were already charged. | Run again with a new `--out` folder. If you changed `RATE`, set it back to `24000` or `16000`. |
+| `Error: clips/05_19.4.wav is not 24000 Hz 16-bit mono. Delete out and run again.` | A clip came back in a different format from the one the program asked for (`RATE`, 24 kHz by default), so the clips can't be joined. | Run again with a new `--out` folder. If you changed `RATE`, set it back to `24000` or `16000`. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | Names or lines sound wrong, or are read like English | A spoken name or fixed line is typed in English letters, or `language` doesn't match it. | Write Hindi in Hindi script and check `language` in [match.json](match.json). See [Which languages does this work with?](#which-languages-does-this-work-with) |
@@ -682,8 +680,8 @@ The main pieces:
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text. Runs `commentate_match.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm`. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text. Runs `commentate_match.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Evon is not faked, so use `--no-llm`. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `NUMBERS`, `say_number()` | Hindi number words for 0 to 999, used for every number that is spoken. |
 | `load_match()`, `load_balls()`, `check_feed()` | Read and check both files, fill every fixed line with dummy values to catch unknown `{fields}`, and play the feed through `Score` to catch balls after the result. |
 | `Score`, `kind_of()` | The chase state, and the kind of each ball: `dot`, `runs`, `wide`, `no_ball`, `four`, `six`, `wicket` or `win`. |
@@ -713,7 +711,7 @@ Evon's settings come from `.env`: `LLM_BASE_URL` and `LLM_MODEL` (needed unless 
 
 ### The match and the feed
 
-`match.json` holds everything specific to a match and a language: voices, team and player names as spoken, the fixed lines in lists, `how_out` phrases, and the `facts` words for the checks. `balls.json` is a list of deliveries with `id`, `bowler`, `batter`, `runs`, and optional `extra` and `out`. Feed names map to spoken names through `players`, so the scoring app's English names never reach Timbre. Before any request, `check_feed()` runs the whole feed through `Score`, so a feed that runs past the result costs nothing.
+`match.json` holds everything specific to a match and a language: voices, team and player names as spoken, the fixed lines in lists, `how_out` phrases, and the `facts` words for the checks. `balls.json` is a list of deliveries with `id`, `bowler`, `batter`, `runs`, and optional `extra` and `out`. Feed names map to spoken names through `players`, so the scoring app's English names never reach Timbre. Before any request, `check_feed()` runs the whole feed through `Score`, so a feed that runs past the result stops here.
 
 ### Big moments go to Evon, ordinary balls don't
 
@@ -779,7 +777,7 @@ The outputs are listed in [Step 6](#step-6-listen-to-your-result). Clips are mon
 | `--match` | `match.json` | Teams, voices, players, fixed lines and checks |
 | `--balls` | `balls.json` | The ball-by-ball feed |
 | `--out` | `out` | Where to save the clips and the log |
-| `--llm` / `--no-llm` | `--llm` | `--no-llm` replays `--replay` (and fixed lines for any other big moment) instead of asking Evon (free) |
+| `--llm` / `--no-llm` | `--llm` | `--no-llm` replays `--replay` (and fixed lines for any other big moment) instead of asking Evon |
 | `--replay` | `sample_evon_lines.json` for the sample match, none for your own | The saved Evon lines used by `--no-llm`. A saved line that doesn't fit its ball is replaced by the fixed line. A missing file means fixed lines only |
 
 Defaults are found next to the script, so it runs from any folder.
@@ -789,26 +787,6 @@ Defaults are found next to the script, so it runs from any folder.
 - **Listen to the first matches.** Evon's lines are checked for the key facts, but it can still add a wrong opinion about the match situation. Keep a producer listening at first, and add words to `facts` > `out_words` (or turn Evon off with `--no-llm`) if the same mistake keeps coming up.
 - **Check the feed, not just the voice.** The commentary is only as right as the scorer's tablet. A wrong `runs` value is spoken as fact.
 - **Label it as automated commentary** in your app, and give real names only to players and teams who have agreed to be streamed. The sample players and teams are made up, and the voices are Timbre 3 voices, not real commentators.
-
-## Cost of Gnani Timbre 3 and Evon
-
-You pay for two things in each match:
-
-- **Evon: one request per big moment, sometimes two.** The sample sent 4 big moments and used 5 requests and 2,802 tokens (tokens are the small pieces of text an AI model is billed by), because one moment needed a second try. That is about 560 tokens a request.
-- **Timbre 3: every line spoken.** 976 billable characters for the sample's 12 deliveries (11 legal balls and one wide), the opening line and 3 score updates, about 60 characters per clip. A full 20-over innings is about 125 balls and 25 score updates, so about 9,000 characters (about ₹16).
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | The commentator's and scorer's voices | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Evon (`evon-v3.5`) | Lines for fours, sixes, wickets and the winning ball | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates, the sample is about ₹1.90: ₹1.76 Timbre and under ₹0.16 Evon.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters before you spend anything. Without `--no-llm`, a test run calls Evon for real, and Evon is billed.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 2 Dec 2026 with `evon-v3.5` and `timbre-v3.0`, Python 3.14. The players, teams and match are made up.
 
@@ -824,12 +802,10 @@ Other Gnani cookbooks that build on this one:
 
 - **Can AI do live cricket commentary in Hindi?** Yes. Gnani's Evon writes the lines for fours, sixes, wickets and the win, and Gnani Timbre 3 text-to-speech speaks every ball, usually within 3 seconds of the ball arriving.
 - **Do I need to know how to code?** No. You copy and paste the commands in Steps 1 to 5, and write your match and its ball-by-ball feed in two settings files.
-- **How much does it cost?** The sample's two overs cost about ₹1.90: Gnani Timbre 3 charges ₹18 per 10,000 characters, and Evon under ₹0.16. A full 20-over innings is about 9,000 characters, about ₹16 for the voice plus a few paise per Evon line.
 - **Can the AI say the wrong score?** The score is always said by the scorer voice from fixed Hindi number words, never by the AI. An Evon line with a digit or a Hindi number word in it is rejected. For other languages, add the number words to `NUMBERS` first; until then only digits are caught.
 - **Which Timbre 3 voices are female?** Shivani, Lakshmi, Kalpana, Chetana, Vasudha, Riyaa and Tarika. The sample's scorer is Shivani; the commentator is Harshad, a male voice.
 - **Which languages work?** Hindi in Hindi script is tested. Other Indian languages that Timbre 3 speaks, like Marathi or Tamil, should work but are not tested; see [Which languages does this work with?](#which-languages-does-this-work-with)
 - **How do I call the Timbre 3 API from my own code?** See [Call the Gnani Timbre 3 API from Python](#call-the-gnani-timbre-3-api-from-python).
-- **Is there a free way to try it?** Yes. [Step 4](#step-4-test-it-for-free) runs the whole sample against a pretend service, and nothing is charged.
 
 <details>
 <summary><strong>Full script</strong> (the whole of commentate_match.py, for reading on the web)</summary>
@@ -990,7 +966,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1124,7 +1100,7 @@ def say_number(n: int, language: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The match file and the ball feed, checked before anything is paid for
+# The match file and the ball feed, checked before anything is sent
 # ---------------------------------------------------------------------------
 KINDS = ("dot", "runs", "wide", "no_ball", "four", "six", "wicket", "win")
 EXTRAS = ("wide", "no_ball")
@@ -1171,7 +1147,7 @@ def load_match(path: Path) -> dict:
             raise ValueError(f"{path.name} has no '{key}' line in \"say\".")
     if not isinstance(say.get("how_out"), dict) or not say["how_out"]:
         raise ValueError(f"{path.name} needs \"how_out\" in \"say\", like {{\"caught\": \"...\", \"bowled\": \"...\"}}.")
-    # Fill every line with dummy values now, so a misspelled {name} stops the run before it is paid for.
+    # Fill every line with dummy values now, so a misspelled {name} stops the run before anything is sent.
     for text in [*sum((say[k] for k in SAY_LISTS), []), *(say[k] for k in SAY_LINES), *say["how_out"].values()]:
         text.format(**SAMPLE_FIELDS)
         check_tags(text)
@@ -1244,7 +1220,7 @@ class Score:
 
 
 def check_feed(balls: list[dict], match: dict, path: Path) -> None:
-    """Play the whole feed through the score first, so a feed that runs past the result stops here, for free."""
+    """Play the whole feed through the score first, so a feed that runs past the result stops here."""
     score = Score(match)
     for i, ball in enumerate(balls):
         score.add(ball)
@@ -1492,7 +1468,7 @@ class Commentator:
         self.tts = TimbreClient()
         self.score = Score(match)
         self.usage = {"calls": 0, "tokens": 0}
-        self.billable, self.turn, self.previous = 0, 0, []
+        self.char_count, self.turn, self.previous = 0, 0, []
         self.used = {k: 0 for k in KINDS}
         self.evon_lines: dict[str, str] = {}
 
@@ -1501,7 +1477,7 @@ class Commentator:
         path = self.out / "clips" / f"{name}.wav"
         self.tts.synthesize(text, voice=self.match["voices"][role], model=MODEL, language=self.lang,
                             audio_config=AUDIO, output_file=path)
-        self.billable += len(text)
+        self.char_count += len(text)
         return {"file": f"clips/{path.name}", "role": role, "text": text, "seconds": round(seconds_of(path), 1)}
 
     def fields(self, ball: dict | None = None) -> dict:
@@ -1660,7 +1636,7 @@ def main() -> None:
     parser.add_argument("--balls", type=Path, default=HERE / "balls.json", help="the ball-by-ball feed")
     parser.add_argument("--out", type=Path, default=HERE / "out", help="where to save the clips and the log")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm replays --replay (and fixed lines) instead of asking Evon (free)")
+                        help="--no-llm replays --replay (and fixed lines) instead of asking Evon")
     parser.add_argument("--replay", type=Path, help="saved Evon lines for --no-llm, such as out/evon_lines.json "
                         "(default: the sample's lines for the sample match, none for your own)")
     args = parser.parse_args()
@@ -1703,7 +1679,7 @@ def main() -> None:
           + (f"Too slow for a {gap} s gap: {', '.join(late)}." if late else
              f"Every ball was ready and spoken within the {gap} s gap."))
     print(f"Saved commentary.wav ({total:.0f} s), commentary.json, evon_lines.json and "
-          f"{sum(len(e['clips']) for e in entries)} clips to {args.out}. Billable characters: {caster.billable}. "
+          f"{sum(len(e['clips']) for e in entries)} clips to {args.out}. Characters: {caster.char_count}. "
           f"Evon: {caster.usage['calls']} call(s), {caster.usage['tokens']} tokens.")
 
 

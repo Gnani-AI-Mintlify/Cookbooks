@@ -15,7 +15,7 @@ and keeps the same layout:
 Each .ref.txt (what Prisma should write down) stays as it is. Where it has digits or English
 words, the recording says them the way a person would ("ऑर्डर चार आठ दो एक").
 
-Maintainers only. All of it costs about 4,000 characters of Timbre (about Rs 7). From the repo root:
+Maintainers only. All of it costs about 4,000 characters of Timbre. From the repo root:
 
     python tools/make_timbre_samples.py            # everything
     python tools/make_timbre_samples.py 52 53      # only those cookbooks

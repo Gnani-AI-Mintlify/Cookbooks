@@ -9,7 +9,6 @@ Let shoppers say what they want in a shopping app, in Hindi, English or a mix, a
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹0.29 to run the sample (29 seconds of audio listened to, 702 characters spoken). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you write your products in a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), with English brand names. One shopper searches in English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run: it uses ready-made recordings, **no microphone**. For your own recordings: the free tool ffmpeg to convert them ([how](#use-your-own-recordings)). |
@@ -28,8 +27,7 @@ Let shoppers say what they want in a shopping app, in Hindi, English or a mix, a
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -60,10 +58,10 @@ It is built for a made-up neighbourhood supermarket in Nagpur, Sitabuldi Super B
 | You get | What it is |
 |---|---|
 | **results.json** | For every search: what was heard, the result, the products that fit best with their scores, and whether it was the expected answer. |
-| **The spoken answers** (`replies/`) | One clip per answer. An answer that has been said before is reused, so each product's answer is paid for once. |
+| **The spoken answers** (`replies/`) | One clip per answer. An answer that has been said before is reused, so each product's answer is made once. |
 | **session.wav** | Every search followed by its answer, as the shoppers would hear it. |
 
-The matching happens on your computer with plain rules, so a search is matched in a few milliseconds and costs nothing beyond listening to it.
+The matching happens on your computer with plain rules, so a search is matched in a few milliseconds.
 
 ## Which languages does this work with?
 
@@ -89,7 +87,7 @@ Prisma's live service takes **one language per connection**, so `language_code` 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [search_by_voice.py](search_by_voice.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [catalogue.json](catalogue.json) | **The catalogue:** 24 made-up grocery products with made-up brand names and prices, and the shop's settings. | **Yes**, for your own products ([how](#write-your-own-catalogue)) |
 | [sample_searches.json](sample_searches.json) | **The ten sample searches, word for word**, who says each one, and the answer each one should give. | No |
 | `sample_recordings/` | **The ten sample searches as recordings**, 16 kHz mono like a phone's microphone, with a little room noise. Sunita, Rohit and Arjun are Timbre 3 voices, not real people. | No. Use your own recordings instead ([how](#use-your-own-recordings)) |
@@ -114,7 +112,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -266,9 +264,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It tells you how many characters and seconds of audio a real run would bill.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It tells you how many characters and seconds of audio a real run would use.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -292,13 +290,13 @@ Sitabuldi Super Bazaar, Nagpur: 24 products, 41 keyterms. Listening to 10 search
   q02   334ms  यह ड्राई रन का नमूना ट्रांसक्र -> not found  -                                            wrong
   ...
   q10   287ms  यह ड्राई रन का नमूना ट्रांसक्र -> not found  -                                            right
-Saved results.json, session.wav and the replies to out\test_search. 1/10 searches gave the expected result. Median answer time: 319 ms after the shopper stopped. Billable characters: 82. Audio streamed to Prisma: 29.0 s
-[dry run] 2 request(s), 82 billable characters, 29.0 s of audio streamed to Prisma
+Saved results.json, session.wav and the replies to out\test_search. 1/10 searches gave the expected result. Median answer time: 319 ms after the shopper stopped. Characters: 82. Audio streamed to Prisma: 29.0 s
+[dry run] 2 request(s), 82 characters, 29.0 s of audio streamed to Prisma
 ```
 
 (On a Mac the folder is shown as `out/test_search`.)
 
-In a test run, the pretend Prisma hears the same Hindi placeholder sentence for every search (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"). No product is called that, so **every search comes out `not found`, and nine are marked `wrong`. That's expected.** The tenth is `right` only because that search (a mobile charger) really should find nothing. The answers in `out/test_search` are beeps. What the test does check is your [catalogue.json](catalogue.json), every recording and the output files. `29.0 s` is what a real run would send to Prisma, and `82 billable characters` is the one "not found" answer the pretend run needed. A real run has more answers to say.
+In a test run, the pretend Prisma hears the same Hindi placeholder sentence for every search (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"). No product is called that, so **every search comes out `not found`, and nine are marked `wrong`. That's expected.** The tenth is `right` only because that search (a mobile charger) really should find nothing. The answers in `out/test_search` are beeps. What the test does check is your [catalogue.json](catalogue.json), every recording and the output files. `29.0 s` is what a real run would send to Prisma, and `82 characters` is the one "not found" answer the pretend run needed. A real run has more answers to say.
 
 ### Step 5: Run the sample searches for real
 
@@ -318,7 +316,7 @@ python search_by_voice.py search
 python3 search_by_voice.py search
 ```
 
-This takes under a minute and costs about ₹0.29. **You should see** one line per search, with what Prisma heard and what was found:
+This takes under a minute. **You should see** one line per search, with what Prisma heard and what was found:
 
 ```text
 Sitabuldi Super Bazaar, Nagpur: 24 products, 41 keyterms. Listening to 10 searches in one prisma-v3.0 session:
@@ -332,7 +330,7 @@ Sitabuldi Super Bazaar, Nagpur: 24 products, 41 keyterms. Listening to 10 search
   q08   603ms  ज़ायकेदार मसाला।               -> ask which  masala-zaykedar-garam, masala-zaykedar-chhol right
   q09   635ms  Biskoot King बिस्कूट।          -> found      biscuit-biskootking                          right
   q10   545ms  mobile का charger।             -> not found  -                                            right
-Saved results.json, session.wav and the replies to C:\...\42-voice-product-search\out\search. 10/10 searches gave the expected result. Median answer time: 641 ms after the shopper stopped. Billable characters: 702. Audio streamed to Prisma: 29.0 s
+Saved results.json, session.wav and the replies to C:\...\42-voice-product-search\out\search. 10/10 searches gave the expected result. Median answer time: 641 ms after the shopper stopped. Characters: 702. Audio streamed to Prisma: 29.0 s
 ```
 
 **How to read a search line:**
@@ -357,7 +355,7 @@ Open the `out` folder inside this folder, then the `search` folder. You'll find:
 | **session.wav** | All ten searches, each followed by the app's spoken answer. 90 seconds. | Double-click to play. It should sound like [sample.mp3](sample.mp3). |
 | **replies/** | One clip per answer (`reply_001.wav` …), each about 5 seconds, and `manifest.json`, which remembers which words each clip says. | Double-click any clip to play. |
 | **results.json** | Every search in full: what was heard, the result, the three best-fitting products with their scores, the answer, and how fast it was. | Any text editor. |
-| **heard.json** | Just what Prisma heard, so you can match again for free ([Step 8](#step-8-optional-match-again-for-free)). | Any text editor. |
+| **heard.json** | Just what Prisma heard, so you can match again ([Step 8](#step-8-optional-match-again)). | Any text editor. |
 
 Here is one search from `results.json`:
 
@@ -382,7 +380,7 @@ Here is one search from `results.json`:
 
 ### Step 7 (optional): Compare without keyterms
 
-To see what the keyterms do, run the same searches without them. The `--replies` part reuses the answers from Step 5, so this costs only the listening, about ₹0.16:
+To see what the keyterms do, run the same searches without them. The `--replies` part reuses the answers from Step 5, so this only listens again:
 
 **Windows:**
 
@@ -410,12 +408,12 @@ Sitabuldi Super Bazaar, Nagpur: 24 products, no keyterms. Listening to 10 search
   q08   617ms  जायकेदार मसाला।                -> ask which  masala-zaykedar-garam, masala-zaykedar-chhol right
   q09   666ms  Biscuit King biscuit।          -> found      biscuit-biskootking                          right
   q10   634ms  मोबाइल का चार्जर।              -> not found  -                                            right
-Saved results.json, session.wav and the replies to out\no_keyterms. 10/10 searches gave the expected result. Median answer time: 639 ms after the shopper stopped. Billable characters: 0. Audio streamed to Prisma: 29.0 s
+Saved results.json, session.wav and the replies to out\no_keyterms. 10/10 searches gave the expected result. Median answer time: 639 ms after the shopper stopped. Characters: 0. Audio streamed to Prisma: 29.0 s
 ```
 
 Without keyterms, Prisma wrote six of the nine brands differently from the catalogue: "शुद्धी का" for Shuddhika, "Crunchy", "Fresho", "Glow Mist", "जायकेदार" (without the dot) and "Biscuit King". A plain text search would have found none of those six. The sound-based match found all ten anyway, because it compares how words sound, joins split words ("Glow Mist") and ignores small spelling slips. Keyterms are still worth sending: they keep the scores higher ("शुद्धी का घी" scored 0.72 against 0.82 for "शुद्धिका घी") and keep the brand spelled the way your catalogue and your sales reports spell it. Keyterms made no difference to speed.
 
-### Step 8 (optional): Match again for free
+### Step 8 (optional): Match again
 
 If you change the catalogue, for example to add an alias, you don't need to send the audio again. This matches what Prisma already heard (saved in `out/search/heard.json`) against your new catalogue, and only pays for answers that have changed:
 
@@ -435,7 +433,7 @@ python3 search_by_voice.py search --reuse-heard
 
 ### Step 9 (optional): Make the sample searches again
 
-You only need this if you change [sample_searches.json](sample_searches.json). Timbre 3 speaks every search in the shopper's voice, adds a little quiet before and after, and adds light room noise. It costs about ₹0.04 (205 characters). Save them to a new folder, so the recordings that come with this cookbook in `sample_recordings/` stay as they are.
+You only need this if you change [sample_searches.json](sample_searches.json). Timbre 3 speaks every search in the shopper's voice, adds a little quiet before and after, and adds light room noise. It uses 205 characters. Save them to a new folder, so the recordings that come with this cookbook in `sample_recordings/` stay as they are.
 
 **9a. Make the recordings:**
 
@@ -458,7 +456,7 @@ python3 search_by_voice.py make-sample --out out/sample_recordings
   q02  sunita   2.9s  शुद्धिका घी दिखाइए
   ...
   q10  rohit    2.7s  मोबाइल का चार्जर
-Saved 10 searches to out\sample_recordings. Billable characters: 205
+Saved 10 searches to out\sample_recordings. Characters: 205
 ```
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_recordings is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
@@ -547,9 +545,9 @@ Copy this into [catalogue.json](catalogue.json) (replacing everything), then rep
 
 **Keep the punctuation exactly like the example:** quotes around every piece of text, a comma between items, and no comma after the last item in a list. If you break this, the program stops with a message like `Expecting ',' delimiter: line 12 column 5`, which tells you the line to look at.
 
-#### Check your catalogue for free
+#### Check your catalogue first
 
-Run the free test from [Step 4](#step-4-test-it-for-free) again. It reads and checks every product before anything else, and stops with a clear message if something is wrong.
+Run the test run from [Step 4](#step-4-do-a-test-run) again. It reads and checks every product before anything else, and stops with a clear message if something is wrong.
 
 #### Try a search on your catalogue
 
@@ -567,7 +565,7 @@ python search_by_voice.py search --audio my_searches --out out/my_search
 python3 search_by_voice.py search --audio my_searches --out out/my_search
 ```
 
-Then open `out/my_search/results.json` and look at `heard` and `top` for any search that went wrong. If Prisma wrote a product a way the match didn't expect, add that spelling to the product's `aliases`, and match again for free with `--reuse-heard --out out/my_search` ([Step 8](#step-8-optional-match-again-for-free)).
+Then open `out/my_search/results.json` and look at `heard` and `top` for any search that went wrong. If Prisma wrote a product a way the match didn't expect, add that spelling to the product's `aliases`, and match again with `--reuse-heard --out out/my_search` ([Step 8](#step-8-optional-match-again)).
 
 ### Use your own recordings
 
@@ -646,7 +644,7 @@ The answers use one tag: "माफ़ कीजिए, यह सामान �
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Prisma tips for voice search
 
@@ -662,7 +660,7 @@ If you make a typo like `<wisper>`, the program stops and tells you **before any
 
 - **Record while the shopper holds the microphone button**, at 16 kHz mono, and send the sound to Prisma as it is recorded, in 32-millisecond pieces (1,024 bytes). When they let go, send `{"type": "commit"}`, which tells Prisma the search is over without waiting for silence. `listen()` in [search_by_voice.py](search_by_voice.py) does exactly this with recordings. Your app server should open the connection, so your Gnani key never goes onto shoppers' phones.
 - **Keep one connection open per shopper session**, not one per search. The sample's ten searches went through one connection. A connection lasts up to 15 minutes.
-- **Make the spoken answers ahead of time.** Each product's "found" answer is always the same words, so render them once for your whole catalogue (the 24 sample products are 1,570 characters, about ₹0.28) and play the file from your app. Only "ask which" answers depend on the search.
+- **Make the spoken answers ahead of time.** Each product's "found" answer is always the same words, so render them once for your whole catalogue (the 24 sample products are 1,570 characters) and play the file from your app. Only "ask which" answers depend on the search.
 - **More than about 100 brands?** Prisma takes up to 200 keyterms per connection. Send the brands of the section the shopper is browsing (groceries, personal care), and change them during the session with an `update_settings` message, as the **Hands-free data entry for field agents** cookbook does. This cookbook doesn't do that, and it is not tested here.
 
 The matching itself is plain Python with no add-ons, so you can call it from your server for every search:
@@ -676,7 +674,7 @@ result = find("Fresho toothpaste", cat, keys) # for every search
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -713,11 +711,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: search1.wav must be a 16-bit mono WAV at 16000 Hz. Convert it with ffmpeg first.` | The recording is stereo, or at another quality. | Convert it with the ffmpeg line in [Use your own recordings](#use-your-own-recordings). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A file named `.wav` isn't really a WAV, for example a renamed M4A. | Convert it with ffmpeg ([how](#use-your-own-recordings)). |
 | `Error: ...out\search\heard.json is missing. Run search once without --reuse-heard first.` | There is nothing saved to match again yet. | Run [Step 5](#step-5-run-the-sample-searches-for-real) first, or use the same `--out` as that run. |
-| `Error: sample_recordings is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent or charged. | Add `--out out/sample_recordings` ([Step 9](#step-9-optional-make-the-sample-searches-again)). To replace the sample on purpose, add `--force`. |
-| `Retrying (1 of 3): the API sent back empty audio` or `the API returned 429` | A temporary hiccup at Gnani's end while making an answer, or your key is busy with another program. | Nothing. The program tries again by itself. If all four tries fail, wait a minute and run it again: answers already made are kept and not paid for again. |
+| `Error: sample_recordings is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent. | Add `--out out/sample_recordings` ([Step 9](#step-9-optional-make-the-sample-searches-again)). To replace the sample on purpose, add `--force`. |
+| `Retrying (1 of 3): the API sent back empty audio` or `the API returned 429` | A temporary hiccup at Gnani's end while making an answer, or your key is busy with another program. | Nothing. The program tries again by itself. If all four tries fail, wait a minute and run it again: answers already made are kept and not sent again. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | Every search says `not found` in a real run | Prisma's words don't look like any product, often because `language_code` doesn't match how shoppers speak. | Open `results.json` and read `heard`. See [Which languages does this work with?](#which-languages-does-this-work-with) |
-| A search finds the wrong product, or says `ask which` when it shouldn't | Two products sound alike, or Prisma wrote the product in a way the match didn't expect. | Look at `heard` and `top` in `results.json`. Add Prisma's spelling to the right product's `aliases`, then match again for free ([Step 8](#step-8-optional-match-again-for-free)). |
+| A search finds the wrong product, or says `ask which` when it shouldn't | Two products sound alike, or Prisma wrote the product in a way the match didn't expect. | Look at `heard` and `top` in `results.json`. Add Prisma's spelling to the right product's `aliases`, then match again ([Step 8](#step-8-optional-match-again)). |
 | The answers sound wrong, or read Hindi like English | `name_hi` or `size_hi` is typed in English letters. | Write them in Hindi script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 
 ## How it works, in one picture
@@ -760,8 +758,8 @@ Everything is in one file, [search_by_voice.py](search_by_voice.py). The main pi
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. Its `run()` and key checks are reused for Prisma. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, and `websockets.connect` for a fake Prisma stream with a simple loudness-based VAD that answers every segment with a fixed Hindi sentence. Runs `search_by_voice.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable characters and seconds. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, and `websockets.connect` for a fake Prisma stream with a simple loudness-based VAD that answers every segment with a fixed Hindi sentence. Runs `search_by_voice.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the characters and seconds. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `load_catalogue()`, `build_keyterms()`, `load_searches()` | Read and check both JSON files; build the keyterm list. |
 | `make_sample()` | Voice each sample search with Timbre 3 at 16 kHz, pad it and add Gaussian noise. |
 | `stream_headers()`, `listen()` | One Prisma realtime session for every search, at real-time pace, with timing per search. |
@@ -855,7 +853,7 @@ The program has two commands. Type the command name right after `search_by_voice
 | `--audio` | `sample_recordings` | Folder with one 16 kHz mono WAV per search |
 | `--expected` | `sample_searches.json` | The right answers, to score the sample searches. Searches not in it are not scored |
 | `--out` | `out/search` | Where to save everything |
-| `--replies` | `OUT/replies` | Where to keep the answer clips. Point two runs at one folder to pay for each answer once |
+| `--replies` | `OUT/replies` | Where to keep the answer clips. Point two runs at one folder to make each answer once |
 | `--no-keyterms` | off | Listen without the brand names, to compare |
 | `--reuse-heard` | off | Match the transcripts saved in `OUT/heard.json` again, without sending audio |
 
@@ -873,28 +871,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 A voice search is a recording of a customer's voice, and what people search for can say a lot about them. Tell shoppers that the microphone sends their voice to be turned into text, and only record while they hold the button. The recordings go to Gnani's Prisma service; check that your data agreement with Gnani covers that. Don't keep the recordings once the search is done, and keep `results.json` and any logs on your own systems, under your company's data-protection policy and India's Digital Personal Data Protection Act. The sample shoppers are Timbre 3 voices, and the shop, brands and prices are made up.
-
-## Cost
-
-You pay for two things in each run:
-
-- **Prisma: the length of every search.** The ten sample searches are 29.0 s in all, including the quiet before and after each one.
-- **Timbre 3: every new answer.** The sample's ten answers are 702 billable characters. An answer that is the same as one already made is reused for free, so a product's "found" answer is paid for only once.
-
-Matching happens on your computer and costs nothing.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0`, realtime) | Hearing the searches | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Timbre 3 (`timbre-v3.0`) | Speaking the answers, and voicing the sample searches | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-At these rates, the sample run in [Step 5](#step-5-run-the-sample-searches-for-real) is about ₹0.29: ₹0.16 Prisma and ₹0.13 Timbre. The comparison in [Step 7](#step-7-optional-compare-without-keyterms) is about ₹0.16, and `make-sample` about ₹0.04 (205 characters). An app with 1,000 voice searches a day, about 3 seconds each, sends 50 minutes of audio, about ₹17 a day. If the answers are made ahead of time for the whole catalogue, Timbre adds almost nothing after that.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 3 Dec 2026 with `prisma-v3.0` and `timbre-v3.0`, Python 3.14. The shoppers are Timbre 3 voices, and the shop, brands and prices are made up.
 
@@ -1063,7 +1039,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1153,7 +1129,7 @@ def check_voice(voice: str, where: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# The catalogue and the sample searches, checked before anything is paid for
+# The catalogue and the sample searches, checked before anything is sent
 # ---------------------------------------------------------------------------
 LANGUAGES = ("hi-IN", "en-IN", "mr-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN", "pa-IN", "ta-IN", "te-IN")
 MAX_KEYTERMS = 200  # Prisma takes up to 200
@@ -1287,19 +1263,19 @@ def silence(seconds: float) -> bytes:
 def make_sample(sample_path: Path, catalogue_path: Path, out: Path) -> None:
     cat = load_catalogue(catalogue_path)
     sample = load_searches(sample_path, cat)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     rng, sigma = random.Random(41), 32768 * 10 ** (sample.get("noise_db", -46) / 20)
     for q in sample["searches"]:
         shopper = sample["shoppers"][q["shopper"]]
         clip = array("h", wav_pcm(client.synthesize(q["text"], voice=shopper["voice"], model=MODEL,
                                                     language=shopper.get("language", "hi-IN"), audio_config=AUDIO)))
-        billable += len(q["text"])
+        char_count += len(q["text"])
         # A shopper taps the mic, waits a moment, speaks, and stops: quiet before and after, like a real search.
         clip = array("h", silence(0.4)) + clip + array("h", silence(0.8))
         noisy = array("h", (max(-32768, min(32767, s + int(rng.gauss(0, sigma)))) for s in clip))  # fan, TV
         write_wav(out / f"{q['id']}.wav", noisy.tobytes())
         print(f"  {q['id']}  {q['shopper']:<7} {len(noisy) / RATE:4.1f}s  {q['text']}")
-    print(f"Saved {len(sample['searches'])} searches to {out}. Billable characters: {billable}")
+    print(f"Saved {len(sample['searches'])} searches to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1431,7 +1407,7 @@ async def listen(cat: dict, clips: dict[str, bytes], key: str, keyterms: bool) -
 
 
 # ---------------------------------------------------------------------------
-# search, part 2: fuzzy match across Hindi and English script (free, on your computer)
+# search, part 2: fuzzy match across Hindi and English script (on your computer)
 # ---------------------------------------------------------------------------
 CONSONANTS = {
     "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "n",
@@ -1753,11 +1729,11 @@ def reply_text(found: dict, products: dict) -> str:
 
 def render(texts: dict[str, str], cat: dict, out: Path, client: TimbreClient) -> tuple[dict, int]:
     """One clip per reply. A reply said before (same words, same voice) is reused from manifest.json, so it is
-    paid for once, across every run that shares this folder."""
+    made once, across every run that shares this folder."""
     manifest_path = out / "manifest.json"
     manifest = load_json(manifest_path) if manifest_path.exists() else {}
     voice, language = cat["reply_voice"], cat.get("reply_language", "hi-IN")
-    billable = 0
+    char_count = 0
     for text in dict.fromkeys(texts.values()):
         key = f"{voice}|{language}|{text}"
         name = manifest.get(key)
@@ -1766,10 +1742,10 @@ def render(texts: dict[str, str], cat: dict, out: Path, client: TimbreClient) ->
         name = f"reply_{len(manifest) + 1:03d}.wav"
         client.synthesize(text, voice=voice, model=MODEL, language=language, audio_config=AUDIO, output_file=out / name)
         manifest[key] = name
-        billable += len(text)
+        char_count += len(text)
         # Saved after every clip, so a run stopped half-way never pays for the same reply twice.
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return {qid: out / manifest[f"{voice}|{language}|{text}"] for qid, text in texts.items()}, billable
+    return {qid: out / manifest[f"{voice}|{language}|{text}"] for qid, text in texts.items()}, char_count
 
 
 # ---------------------------------------------------------------------------
@@ -1778,7 +1754,7 @@ def render(texts: dict[str, str], cat: dict, out: Path, client: TimbreClient) ->
 
 def search(catalogue_path: Path, audio_dir: Path, sample_path: Path, out: Path, replies_dir: Path,
            keyterms: bool, reuse_heard: bool) -> None:
-    import websockets  # noqa: F401  (fail here, before anything is spent, if it is not installed)
+    import websockets  # noqa: F401  (fail here, before anything is sent, if it is not installed)
 
     cat = load_catalogue(catalogue_path)
     products = {p["id"]: p for p in cat["products"]}
@@ -1824,7 +1800,7 @@ def search(catalogue_path: Path, audio_dir: Path, sample_path: Path, out: Path, 
         ms = f"{h['answer_ms']}ms" if h.get("answer_ms") is not None else "-"
         print(f"  {qid}  {ms:>6}  {text[:30]:<30} -> {found['result']:<10} {what[:44]:<44} {mark}")
 
-    files, billable = render(texts, cat, replies_dir, client)
+    files, char_count = render(texts, cat, replies_dir, client)
 
     # What the shoppers heard, end to end: search, reply, search, reply. For demos and checking by ear.
     session = b"".join(clips[r["id"]] + silence(0.3) + read_pcm(files[r["id"]]) + silence(0.6) for r in rows)
@@ -1841,7 +1817,7 @@ def search(catalogue_path: Path, audio_dir: Path, sample_path: Path, out: Path, 
     right = f"{summary['right']}/{summary['checked']} searches gave the expected result. " if summary["checked"] else ""
     middle = f"Median answer time: {summary['median_answer_ms']} ms after the shopper stopped. " if times else ""
     print(f"Saved results.json, session.wav and the replies to {out}. {right}{middle}"
-          f"Billable characters: {billable}. Audio streamed to Prisma: {seconds:.1f} s")
+          f"Characters: {char_count}. Audio streamed to Prisma: {seconds:.1f} s")
 
 
 def main() -> None:

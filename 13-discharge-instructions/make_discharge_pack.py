@@ -156,7 +156,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -770,15 +770,15 @@ def cmd_render(args) -> None:
     again = next(line["text"] for line in draft["lines"] if line["id"] == "label_again")
     spoken = [line for line in draft["lines"] if line["kind"] != "label"]
     speech = [to_speech(line, again) for line in spoken]
-    for text in speech:  # check every line before the first paid request
+    for text in speech:  # check every line before the first request
         check_tags(text)
 
     client = TimbreClient()
-    params, frames_all, tracks, billable = None, [], [], 0
+    params, frames_all, tracks, char_count = None, [], [], 0
     for n, (line, text) in enumerate(zip(spoken, speech), start=1):
         audio = client.synthesize(text, voice=draft["voice"], model=MODEL, language=draft["language"],
                                   speed=args.speed, audio_config=AUDIO)
-        billable += len(text)
+        char_count += len(text)
         p, frames = read_wav(audio)
         params = params or p
         path = args.out / "audio" / f"{n:02d}_{line['id']}.wav"
@@ -807,7 +807,7 @@ def cmd_render(args) -> None:
     if not args.audio_url:
         print(f"  QR points at {url}. Host discharge_audio there, or pass --audio-url.")
     print(f"Saved {len(tracks)} tracks, discharge_audio.wav ({manifest['total_seconds']} s), "
-          f"discharge_sheet.html and manifest.json to {args.out}. Billable characters: {billable}")
+          f"discharge_sheet.html and manifest.json to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:

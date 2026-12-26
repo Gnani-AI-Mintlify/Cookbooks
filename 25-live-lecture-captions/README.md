@@ -9,7 +9,6 @@ Show what a teacher is saying as large live text on a projector or TV, with the 
 | | |
 |---|---|
 | **Time needed** | About 25 minutes the first time |
-| **Cost** | About ₹0.49 to caption the sample (88.5 seconds of audio) |
 | **Difficulty** | Intermediate. You run one command, but you also use a web page, a second screen, and settings files for your own classes. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), with English subject words mixed in. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | A web browser. A projector or TV is optional ([how](#4-a-web-browser-and-a-projector-or-tv-if-you-want-one)). **No microphone:** the sample uses a ready-made recording. |
@@ -30,8 +29,7 @@ Show what a teacher is saying as large live text on a projector or TV, with the 
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Accessibility](#accessibility)
 14. [Privacy](#privacy)
-15. [Cost](#cost)
-16. [Next steps](#next-steps)
+15. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -90,7 +88,7 @@ There's **no live microphone** in this cookbook. Instead you use a recording, wh
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [lecture_captions.py](lecture_captions.py) | **The program itself.** You run this. It has three commands: `caption` (show live captions), `keyterms` (read the syllabus) and `make-lecture` (make the sample lecture). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [captions.html](captions.html) | **The captions page** the projector shows. The program serves it to your web browser. | No |
 | [class.json](class.json) | **The settings for one chapter:** the title on the screen, the language, a short English description, and the subject words (keyterms). Made from the syllabus by Evon, then yours to edit. | Yes, for each chapter ([how](#edit-the-chapter-settings)) |
 | [syllabus.md](syllabus.md) | A sample syllabus: a Class 10 science chapter outline, in Hindi with some English terms in brackets. | Only to use your own syllabus ([how](#step-7-optional-turn-your-syllabus-into-keyterms)) |
@@ -117,7 +115,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 Only the `keyterms` step needs **Evon access** (LLM access). The sample already has its keyterms, so you can caption it without Evon. The key stays in the program; the captions page never sees it.
 
@@ -277,11 +275,11 @@ No quotes and no spaces. **Leave the other lines** (the ones starting with `LLM_
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This captions the sample lecture against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.**
+This captions the sample lecture against a pretend version of Gnani's service. **Nothing is sent to Gnani.**
 
 **Windows:**
 
@@ -315,14 +313,14 @@ Streaming sample_lecture.wav (87.5 s at 16000 Hz) to prisma-v3.0 in real time, w
   01:17.0  +0.8s  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
 Saved 8 captions to out\test_captions\captions.jsonl, out\test_captions\lecture.srt, out\test_captions\lecture_notes.md.
 Caption delay after the teacher paused: median 0.8 s, max 0.8 s. Audio streamed to Prisma: 88.5 s in 3 session(s)
-[dry run] 4 request(s), 0 billable characters, 88.5 s of audio streamed to Prisma
+[dry run] 4 request(s), 0 characters, 88.5 s of audio streamed to Prisma
 ```
 
 (On a Mac the paths show with `/` instead of `\`.)
 
 Every caption is the same made-up sentence ("this is a sample dry-run transcript"). That's expected: the pretend service doesn't really listen. The test only checks that everything on your computer is set up right. `88.5 s of audio streamed` tells you what a real run would send.
 
-The `keyterms` step can't be tested for free, because the pretend service can't stand in for Evon.
+The `keyterms` step can't be tested in a test run, because the pretend service can't stand in for Evon.
 
 ### Step 5: Show live captions for real
 
@@ -340,7 +338,7 @@ python lecture_captions.py caption --session-minutes 0.5
 python3 lecture_captions.py caption --session-minutes 0.5
 ```
 
-This costs about ₹0.49. Your web browser opens the captions page at `http://127.0.0.1:8765`. (That address means "this computer"; nothing is on the internet.) The page says "Waiting for the class to start..." for a moment, then captions appear as the lecture plays, in real time, for about 90 seconds. `--session-minutes 0.5` makes the hand-over happen twice in the short sample so you can see it; **in class, leave it out**.
+Your web browser opens the captions page at `http://127.0.0.1:8765`. (That address means "this computer"; nothing is on the internet.) The page says "Waiting for the class to start..." for a moment, then captions appear as the lecture plays, in real time, for about 90 seconds. `--session-minutes 0.5` makes the hand-over happen twice in the short sample so you can see it; **in class, leave it out**.
 
 **You should see** each caption in the terminal too: when it was said, how long after the teacher's pause it appeared, and the words. From a real run:
 
@@ -398,9 +396,9 @@ Open the `out` folder inside this folder. You'll find:
 
 ### Step 7 (optional): Turn your syllabus into keyterms
 
-The sample already has [class.json](class.json), so you only need this for a new chapter. It sends your syllabus to Evon once, and Evon lists the subject words in two forms: in the class language's own script, and in English, because teachers in India switch between them ("अपवर्तनांक, यानी refractive index"). It also writes a one-line English description of the class (the `topic`). It costs about 1,100 Evon tokens, well under ₹0.10.
+The sample already has [class.json](class.json), so you only need this for a new chapter. It sends your syllabus to Evon once, and Evon lists the subject words in two forms: in the class language's own script, and in English, because teachers in India switch between them ("अपवर्तनांक, यानी refractive index"). It also writes a one-line English description of the class (the `topic`). It uses about 1,100 Evon tokens.
 
-**Where to type this:** the same terminal, with `(.venv)` at the start of the line. This step **can't be tested for free**.
+**Where to type this:** the same terminal, with `(.venv)` at the start of the line. This step **can't be tested in a test run**.
 
 **7a. Make the keyterms.** Save the result to a new file, so the sample `class.json` that comes with this cookbook stays as it is:
 
@@ -486,7 +484,7 @@ The folder already has `sample_lecture.wav`, so you only need this if you change
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line.
 
-**8a. Test it for free first.** This writes a beep file to `out/test_lecture.wav`, so your real `sample_lecture.wav` is not touched:
+**8a. Test it first.** This writes a beep file to `out/test_lecture.wav`, so your real `sample_lecture.wav` is not touched:
 
 **Windows:**
 
@@ -507,11 +505,11 @@ python3 dry_run.py lecture_captions.py make-lecture --out out/test_lecture.wav
    15.9s  15.5s  जब प्रकाश की किरण हवा से काँच में जाती है, तो वह अपनी दिशा ब
   ...
    72.8s  13.4s  <excited> घर पर एक मज़ेदार प्रयोग कीजिए! <pauses> पानी से भर
-Saved out\test_lecture.wav (87.8 s, 16 kHz mono, voice Kalpana). Billable characters: 972
-[dry run] 6 request(s), 972 billable characters
+Saved out\test_lecture.wav (87.8 s, 16 kHz mono, voice Kalpana). Characters: 972
+[dry run] 6 request(s), 972 characters
 ```
 
-**8b. Make it for real.** This costs 972 characters, about ₹1.75. Save it under a new name, so the `sample_lecture.wav` that comes with this cookbook stays as it is:
+**8b. Make it for real.** This uses 972 characters. Save it under a new name, so the `sample_lecture.wav` that comes with this cookbook stays as it is:
 
 **Windows:**
 
@@ -532,7 +530,7 @@ From the real run that made the sample (yours names the file you gave `--out`):
    17.0s  14.9s  जब प्रकाश की किरण हवा से काँच में जाती है, तो वह अपनी दिशा ब
   ...
    74.3s  11.8s  <excited> घर पर एक मज़ेदार प्रयोग कीजिए! <pauses> पानी से भर
-Saved sample_lecture.wav (87.5 s, 16 kHz mono, voice Kalpana). Billable characters: 972
+Saved sample_lecture.wav (87.5 s, 16 kHz mono, voice Kalpana). Characters: 972
 ```
 
 > **The program keeps `sample_lecture.wav` safe.** If you leave out `--out`, it stops before it sends anything and says `sample_lecture.wav is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
@@ -597,7 +595,7 @@ You can also write a chapter file by hand, with no Evon at all. Copy this into a
 
 Then caption with it by passing `--context chapter_polynomials.json` to `caption`. **To keep one file per chapter,** save copies like `chapter_11.json` and pass `--context chapter_11.json`.
 
-To test a chapter file for free (with the sample recording):
+To test a chapter file first (with the sample recording):
 
 **Windows:**
 
@@ -654,7 +652,7 @@ If you have another type of file, the free tool [ffmpeg](https://ffmpeg.org/down
 ffmpeg -i my_lecture.m4a -ac 1 -ar 16000 -sample_fmt s16 my_lecture.wav
 ```
 
-To test your recording for free first:
+To test your recording first:
 
 **Windows:**
 
@@ -668,7 +666,7 @@ python dry_run.py lecture_captions.py caption --no-browser --audio my_lecture.wa
 python3 dry_run.py lecture_captions.py caption --no-browser --audio my_lecture.wav --out out/test_my_lecture
 ```
 
-The last line tells you how many seconds of audio a real run would send ([cost](#cost)).
+The last line tells you how many seconds of audio a real run would send.
 
 ### Change how captions are cut
 
@@ -757,7 +755,7 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 #### Audio tags
 
-Put a tag in angle brackets where the way of speaking should change. The effect lasts until the next tag or the end of the paragraph. Tags count as characters you pay for, angle brackets included.
+Put a tag in angle brackets where the way of speaking should change. The effect lasts until the next tag or the end of the paragraph.
 
 **Only these 13 tags work:**
 
@@ -769,7 +767,7 @@ Put a tag in angle brackets where the way of speaking should change. The effect 
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<pause>`, the program stops and tells you **before anything is charged**.
+If you make a typo like `<pause>`, the program stops and tells you **before anything is sent**.
 
 ## Use it in a real classroom
 
@@ -788,7 +786,7 @@ If you make a typo like `<pause>`, the program stops and tells you **before anyt
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -804,7 +802,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: my_lecture.wav must be 16-bit PCM at one of (8000, 16000, 44100, 48000) Hz` | The recording is in a format Prisma can't take live. | Convert it with ffmpeg ([how](#caption-your-own-recording)). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | The recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg ([how](#caption-your-own-recording)). |
 | `Error: Missing field 'X' in an input file. Check that file for a missing or misspelled name.` | A name the program needs is missing from `class.json` (or your `--context` file) or [lecture.json](lecture.json), or is misspelled. | Compare your file with [Edit the chapter settings](#edit-the-chapter-settings) or [Change the sample lecture](#change-the-sample-lecture). |
-| `Error: class.json is the sample that comes with this cookbook, so it was not replaced. ...` (Step 7), or the same for `sample_lecture.wav` (Step 8) | You ran `keyterms` or `make-lecture` without `--out`, and the sample is already there. Nothing was sent or charged. | Add `--out out/class.json` or `--out out/sample_lecture.wav` ([Step 7](#step-7-optional-turn-your-syllabus-into-keyterms), [Step 8](#step-8-optional-make-a-new-sample-lecture)). To replace the sample on purpose, add `--force`. |
+| `Error: class.json is the sample that comes with this cookbook, so it was not replaced. ...` (Step 7), or the same for `sample_lecture.wav` (Step 8) | You ran `keyterms` or `make-lecture` without `--out`, and the sample is already there. Nothing was sent. | Add `--out out/class.json` or `--out out/sample_lecture.wav` ([Step 7](#step-7-optional-turn-your-syllabus-into-keyterms), [Step 8](#step-8-optional-make-a-new-sample-lecture)). To replace the sample on purpose, add `--force`. |
 | `Error: 'topic' is sent as a connection header, so write it in English letters.` | `topic` in `class.json` has Hindi or other non-English letters. | Rewrite `topic` in English. |
 | `Error: --silence-ms must be between 100 and 2000.` (or `--max-speech-s`, `--session-minutes`) | A setting is outside the allowed range. | Use a number in the range the message gives. |
 | Fewer keyterms than you wrote (`with 9 keyterms`) | A term was longer than 4 words or 40 characters, or a repeat, so it was skipped. | Shorten it. |
@@ -862,7 +860,7 @@ Everything is in one file, [lecture_captions.py](lecture_captions.py). The main 
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the text, and `websockets.connect` for a fake Prisma realtime stream with a simple loudness-based VAD that answers each segment with a fixed Hindi transcript. Runs `lecture_captions.py` unchanged (including the session hand-over), logs every request to `out/dry_run_requests.json` and prints the billable characters and streamed seconds. Evon is not faked, so `keyterms` can't be dry-run. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the text, and `websockets.connect` for a fake Prisma realtime stream with a simple loudness-based VAD that answers each segment with a fixed Hindi transcript. Runs `lecture_captions.py` unchanged (including the session hand-over), logs every request to `out/dry_run_requests.json` and prints the characters and streamed seconds. Evon is not faked, so `keyterms` can't be dry-run. |
 | `KEYTERMS_SYSTEM`, `ask_evon()`, `clean_terms()`, `make_keyterms()` | The `keyterms` command: ask Evon for two term lists and a topic, clean them, and update `class.json`. |
 | `CLASSROOM`, `make_lecture()` | The `make-lecture` command: voice the paragraphs at 16 kHz and add fan noise. |
 | `gnani_key()`, `read_mono()`, `all_keyterms()`, `stream_headers()` | Check the key, read the recording as mono, and build the Prisma connection settings. |
@@ -982,24 +980,6 @@ Live captions help, but they don't replace a sign language interpreter for a stu
 ## Privacy
 
 The captions page can only be opened on this computer (`127.0.0.1`) unless you pass `--host 0.0.0.0`. Then anyone on the same Wi-Fi can open it, so use it only on the school's own network. Captions include whatever the microphone hears, students' names included. Tell the class the lecture is being captioned, follow your institution's recording policy, and decide how long `out/` is kept.
-
-## Cost
-
-You pay for three things:
-
-- **Prisma: the audio listened to, per lecture.** One microphone is one stream, so a 40-minute period is about 40 minutes of audio, however many connections it takes. The sample sent 88.5 seconds. At ₹20 per hour of audio, the sample cost about ₹0.49 and a 40-minute period about ₹13.33.
-- **Evon: once per chapter.** Building keyterms from the sample syllabus took 1 request and 1,132 tokens (small pieces of words). A school year of 15 chapters is about 15 requests.
-- **Timbre 3: once, for the test lecture.** `make-lecture` used 972 characters. You don't need it for real classes.
-
-[Step 4](#step-4-test-it-for-free) is free, and tells you how many seconds a real run would send.
-
-| Service | What it's used for here | Price |
-|---|---|---|
-| **Prisma realtime** (`prisma-v3.0`) | The live captions | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | Keyterms from the syllabus, once per chapter | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| **Timbre 3** (`timbre-v3.0`) | Only for making the sample lecture | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Nov 2026 with `prisma-v3.0` (realtime), `evon-v3.5` and `timbre-v3.0`, Python 3.14. Tested on a recorded lecture played in real time, not on a live classroom microphone.
 
@@ -1174,7 +1154,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1399,15 +1379,15 @@ def make_lecture(lecture_path: Path, out: Path, noise_db: float) -> None:
     paragraphs, voice, language = lecture["paragraphs"], lecture["voice"], lecture["language"]
     for text in paragraphs:
         check_tags(text)
-    if voice not in VOICES:  # check before the first paid request, not halfway through
+    if voice not in VOICES:  # check before the first request, not halfway through
         raise ValueError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     rate = CLASSROOM["sample_rate"]
-    track, billable = array("h", bytes(2 * rate)), 0  # one second before the teacher starts
+    track, char_count = array("h", bytes(2 * rate)), 0  # one second before the teacher starts
     for text in paragraphs:
         audio = client.synthesize(text, voice=voice, model=MODEL, language=language, audio_config=CLASSROOM)
-        billable += len(text)
+        char_count += len(text)
         with wave.open(io.BytesIO(audio)) as w:
             if w.getframerate() != rate or w.getsampwidth() != 2:
                 raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -1426,7 +1406,7 @@ def make_lecture(lecture_path: Path, out: Path, noise_db: float) -> None:
         w.setframerate(rate)
         w.writeframes(track.tobytes())
     print(f"Saved {out} ({len(track) / rate:.1f} s, {rate // 1000} kHz mono, voice {voice}). "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------

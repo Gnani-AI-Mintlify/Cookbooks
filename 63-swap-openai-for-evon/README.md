@@ -9,7 +9,6 @@ Move an app that uses OpenAI to Evon, a model you can try as an OpenAI alternati
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹0.09 for the 12 sample questions (4,751 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner to run the comparison. Changing your own app takes someone who can edit its code. |
 | **Language of the sample** | Hindi, Hinglish (Hindi typed in English letters), Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati, Malayalam, Punjabi, Odia and English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. To fill the OpenAI column: answers saved from your own app, or your own OpenAI key |
@@ -29,7 +28,7 @@ Move an app that uses OpenAI to Evon, a model you can try as an OpenAI alternati
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
+14. [Limits](#limits)
 15. [Next steps](#next-steps)
 
 ## What this does, in plain words
@@ -132,11 +131,11 @@ Each language should be written in its own script (Hindi as `रिफंड क
 | [compare_answers.py](compare_answers.py) | **The comparison program.** You run this. | No |
 | [app_before.py](app_before.py) | The small app, using OpenAI. It needs your own OpenAI key to run. | No. Read it. |
 | [app_after.py](app_after.py) | The same app, using Evon. | No. Copy its changes into your app. |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the comparison with the internet switched off, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the comparison with the internet switched off, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [prompts.csv](prompts.csv) | **The questions:** 12 made-up ones. | **Yes**, to use your own ([how](#write-your-own-questions)) |
 | [system_prompt.txt](system_prompt.txt) | **The instructions** the app gives the model. | **Yes**, to use your app's own ([how](#write-your-own-questions)) |
 | [old_answers_template.csv](old_answers_template.csv) | An empty sheet for your current app's answers. | **Copy it** and fill it in ([Step 7](#step-7-optional-fill-the-openai-column)) |
-| [sample_evon_answers.json](sample_evon_answers.json) | Evon's answers from a real run, saved so you can replay them for free. | No |
+| [sample_evon_answers.json](sample_evon_answers.json) | Evon's answers from a real run, saved so you can replay them. | No |
 | [sample_comparison.md](sample_comparison.md) | The side-by-side report from that run. OpenAI is marked "not run". | No |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -158,9 +157,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -308,9 +307,9 @@ No quotes and no spaces. **Leave the two `OPENAI_` lines empty** for now. **Save
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole comparison with the internet switched off. Instead of asking Evon, it uses the answers saved in [sample_evon_answers.json](sample_evon_answers.json). **Nothing is sent and nothing is charged.** You don't need a key for this step.
+This runs the whole comparison with the internet switched off. Instead of asking Evon, it uses the answers saved in [sample_evon_answers.json](sample_evon_answers.json). **Nothing is sent to Gnani.** You don't need a key for this step.
 
 **Windows:**
 
@@ -339,7 +338,7 @@ python3 dry_run.py compare_answers.py --no-llm --out out/test_compare
   P12  English    Evon: right script, expected words found, 0.3 s  |  OpenAI: not run
 The OpenAI column says 'not run'. Add your app's answers with --old, or ask OpenAI with --openai.
 Saved comparison.md and comparison.csv to out\test_compare. Evon: 0 call(s), 0 input + 0 output tokens.
-[dry run] Internet switched off, nothing sent, nothing charged.
+[dry run] Internet switched off, nothing sent.
 ```
 
 (On a Mac the folder is shown as `out/test_compare`.) `0 call(s)` means Evon was not asked. The answers and times are real ones from an earlier run.
@@ -384,7 +383,7 @@ python compare_answers.py
 python3 compare_answers.py
 ```
 
-This takes about 15 seconds and costs about ₹0.09. **You should see:**
+This takes about 15 seconds. **You should see:**
 
 ```text
 12 questions. Asking Evon 12.
@@ -422,7 +421,7 @@ Open the `out` folder inside this folder. You'll find:
 |---|---|---|
 | `comparison.md` | **Start here.** Both answers to every question. | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac, to see it formatted). |
 | `comparison.csv` | The same, with `better` and `notes` columns to fill in. | Double-click to open it in Excel or Numbers. |
-| `evon_answers.json` | Evon's answers with their token counts. The program reads this so it doesn't pay twice. | You don't need to open it. |
+| `evon_answers.json` | Evon's answers with their token counts. The program reads this so it doesn't repeat work. | You don't need to open it. |
 
 The top of the sample report, formatted, looks like this:
 
@@ -440,7 +439,7 @@ The top of the sample report, formatted, looks like this:
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
-> **Running it again is free.** Questions already answered in the `out` folder are not sent again unless you change the question, the instructions or a setting. To ask again anyway, add `--fresh`.
+> **Running it again is quick.** Questions already answered in the `out` folder are not sent again unless you change the question, the instructions or a setting. To ask again anyway, add `--fresh`.
 
 ### Step 7 (optional): Fill the OpenAI column
 
@@ -546,7 +545,7 @@ Then copy your app's own instructions (its "system prompt") into a text file cal
 
 > **Save both files as UTF-8.** In Excel, choose **File > Save As** and pick **CSV UTF-8 (Comma delimited)**. A plain "CSV" loses Hindi and other Indian scripts. Notepad and VS Code use UTF-8 by default. **In TextEdit (Mac), first choose Format > Make Plain Text.**
 
-#### Check your files for free
+#### Check your files first
 
 **Windows:**
 
@@ -587,7 +586,7 @@ If you also have your app's answers, add `--old my_old_answers.csv`.
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -607,10 +606,10 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Evon returned 400. ...` or `OpenAI returned 400. ...` | The request was refused. The rest of the line says why. | Fix what it names. If it names `temperature`, add `--temperature off`. |
 | `Error: Error code: 401 ...` (or another number) | You ran one of the two small apps and the request was refused. | See the lines above for the same number. |
 | `Retrying (1 of 3): Evon is busy (...). Trying again in 5s.` | The service was busy or slow. | Nothing. The program tries again by itself. |
-| `Error: Evon is busy (...) on all 4 tries. ...` | It stayed busy, or your internet is off. | Check your connection, wait a minute and run the same command. Finished answers are not paid for again. |
+| `Error: Evon is busy (...) on all 4 tries. ...` | It stayed busy, or your internet is off. | Check your connection, wait a minute and run the same command. Finished answers are not sent again. |
 | `Error: Evon says your quota is used up. ...` (or `OpenAI says`) | Evon: the day's 100,000 tokens are gone. OpenAI: your account has no credit left. | Evon: run the same command after midnight, Indian time. OpenAI: check your billing page. |
 | `CUT SHORT OR EMPTY` next to an answer | It reached the length limit. | Add `--max-tokens 600`. In your own app, check that `reasoning_effort="none"` is there. |
-| `Error: add --no-llm to a free test. ...` | You ran `dry_run.py` without `--no-llm`. | Add `--no-llm`, as in [Step 4](#step-4-test-it-for-free). |
+| `Error: add --no-llm to a test run. ...` | You ran `dry_run.py` without `--no-llm`. | Add `--no-llm`, as in [Step 4](#step-4-do-a-test-run). |
 | `Error: sample_evon_answers.json has no saved answer for ...` | You used `--no-llm` with new or changed questions, instructions or settings. Everything else passed. | For a real run, leave out `--no-llm`. |
 | `Error: --no-llm sends nothing, so it can't be used with --openai. ...` | The two options contradict each other. | Use `--old` with saved answers, or leave out `--no-llm`. |
 | `Error: Use --old or --openai, not both: ...` | There is only one column for your current app. | Pick one. |
@@ -695,7 +694,7 @@ with open("prompts.csv", encoding="utf-8-sig") as questions, \
 
 `right_script()` looks up each letter's Unicode name (`DEVANAGARI LETTER KA`) and asks whether more than half belong to the expected script, so "आपका refund 5 दिन में" still counts as Hindi. Vowel signs are counted too. `has_words()` turns Indian digits into 0-9 first, and a number has to stand alone: `5` doesn't match `15` or `50`.
 
-### Never pay twice
+### Never ask twice
 
 Each answer is saved with a hash of the instructions, the question and the settings, after every request. A second run sends only what changed. `--fresh` ignores the saved answers. `--no-llm` reads the same format from `--replay`, so `out/evon_answers.json` from your own run can be replayed too.
 
@@ -711,7 +710,7 @@ Each answer is saved with a hash of the instructions, the question and the setti
 | `--temperature` | `0.2` | 0 to 2, for both sides. `off` leaves it out |
 | `--out` | `out` | Where results are saved |
 | `--fresh` | off | Ask again, even for questions already answered in `--out` |
-| `--no-llm` | off | Replay saved Evon answers instead of asking (free) |
+| `--no-llm` | off | Replay saved Evon answers instead of asking |
 | `--replay` | `sample_evon_answers.json` | The saved answers for `--no-llm` |
 
 The input defaults are found next to the script, so it runs from any folder.
@@ -720,19 +719,9 @@ The input defaults are found next to the script, so it runs from any folder.
 
 Your questions and instructions are sent to Gnani, and with `--openai` to OpenAI as well. **Remove names, phone numbers and ticket numbers from real customer questions first.** The files in `out/` hold the full text: keep them on your own systems and delete them when you're done. Naya Safar, its rules and its helpline number are made up.
 
-## Cost
+## Limits
 
-You pay Gnani for one thing: Evon's **tokens**, the small pieces of text an AI model is billed by. The 12 sample questions used 12 requests, 4,161 input tokens and 590 output tokens.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Evon (`evon-v3.5`) | Answering the questions | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates the sample is about ₹0.09: ₹0.06 input and ₹0.03 output. That is about ₹7.60 per 1,000 questions of this size. The instructions are sent with every question, so shorter instructions cost less. If you use `--openai`, OpenAI bills you separately at its own prices.
-
-**Watch the daily limit.** Free and Pay-as-you-go keys get 100,000 Evon tokens a day, which is about 250 questions of this size. See [LLM limits](https://docs.gnani.ai/api/LLM/limits).
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
+Free and Pay-as-you-go keys get 100,000 Evon tokens a day, which is about 250 questions of this size. See [LLM limits](https://docs.gnani.ai/api/LLM/limits).
 
 > **Last tested:** 22 Dec 2026 with `evon-v3.5`, `openai` 3.45.0 and Python 3.14. OpenAI was not run: `app_before.py` and `--openai` were tried only against a stand-in server on the same computer, not with a real OpenAI key.
 
@@ -890,7 +879,7 @@ def evon_side() -> dict:
         raise ValueError("Set GNANI_API_KEY in your environment or in a .env file.")
     if not key.startswith("vach_") or any(c.isspace() for c in key):
         raise ValueError("GNANI_API_KEY should start with vach_ and have no spaces or extra characters.")
-    # Evon thinks before it answers unless told not to. Thinking is billed and counts towards the answer's limit.
+    # Evon thinks before it answers unless told not to. Thinking counts towards the answer's limit.
     return {"name": "Evon", "model": EVON_MODEL, "key": key, "base_url": EVON_URL,
             "extra": {"reasoning_effort": "none"}}
 
@@ -956,7 +945,7 @@ def ask_all(side: dict | None, path: Path, saved: dict, system: str, prompts: li
             continue
         saved[p["id"]] = {"key": p["key"], **ask(side, system, p["prompt"], settings)}
         usage.update(calls=1, input=saved[p["id"]]["input_tokens"], output=saved[p["id"]]["output_tokens"])
-        write_json(path, saved)  # so a stopped run doesn't pay twice
+        write_json(path, saved)  # so a stopped run doesn't repeat work
     write_json(path, {p["id"]: saved[p["id"]] for p in prompts})
     return usage
 
@@ -1086,7 +1075,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--fresh", action="store_true", help="ask again, even for questions already answered in --out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm uses the Evon answers saved in --replay instead of asking Evon (free)")
+                        help="--no-llm uses the Evon answers saved in --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -1121,7 +1110,7 @@ def main() -> None:
         ids = ", ".join(todo[:5]) + (" and more" if len(todo) > 5 else "")
         raise ValueError(f"{args.replay.name} has no saved answer for {ids}. Your files passed every other check: "
                          f"a real run (without --no-llm) sends {len(todo)} Evon request(s).")
-    # Check both keys before the first paid request.
+    # Check both keys before the first request.
     evon_to = evon_side() if todo else None
     openai_to = openai_side() if args.openai else None
     if openai_to:

@@ -154,7 +154,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1044,7 +1044,7 @@ def load_agents(path: Path, scenario: dict, only: str = "") -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Paid work is saved at once, so a stopped run or a rerun doesn't pay for it again
+# Finished work is saved at once, so a stopped run or a rerun doesn't repeat work
 # ---------------------------------------------------------------------------
 
 class Saved:
@@ -1052,10 +1052,10 @@ class Saved:
 
     def __init__(self, out: Path, again: bool):
         self.folder, self.again, self.used = out / "saved", again, 0
-        self.spent = Counter()  # what this run paid for
+        self.spent = Counter()  # what this run used
 
     def path(self, kind: str, parts: list, ending: str) -> Path:
-        # A free test never counts as a real run.
+        # A test run never counts as a real run.
         text = json.dumps([bool(os.getenv("TIMBRE_DRY_RUN")), kind, *parts], ensure_ascii=False, sort_keys=True)
         return self.folder / f"{kind}_{hashlib.sha256(text.encode()).hexdigest()[:20]}{ending}"
 
@@ -1101,7 +1101,7 @@ def wav_bytes(pcm: bytes) -> bytes:
 
 
 def read_wav(path: Path) -> bytes:
-    """The sound of a recording, checked before anything is paid for."""
+    """The sound of a recording, checked before anything is sent."""
     if not path.exists():
         raise ValueError(f"{path} is missing. Run make-sample first, or check --audio.")
     try:
@@ -1595,8 +1595,8 @@ def finish(practice: Practice, answer: dict, play) -> dict:
 
 def spent_line(saved: Saved) -> str:
     s = saved.spent
-    again = f" {saved.used} saved answer(s) used again, free." if saved.used else ""
-    return (f"Billable characters: {s['characters']}. Prisma audio: {s['seconds']:.1f} s. "
+    again = f" {saved.used} saved answer(s) used again." if saved.used else ""
+    return (f"Characters: {s['characters']}. Prisma audio: {s['seconds']:.1f} s. "
             f"Evon: {s['evon calls']} call(s), {s['evon input']} input + {s['evon output']} output tokens.{again}")
 
 
@@ -1701,15 +1701,15 @@ def make_sample(args) -> None:
     keep_sample(args.out, HERE / "sample_agents", args.force)
     rules = load_rules(args.rules)
     scenario = load_scenario(args.scenario, rules)
-    agents, client, billable = load_agents(args.agents, scenario), TimbreClient(), 0
+    agents, client, char_count = load_agents(args.agents, scenario), TimbreClient(), 0
     for agent in agents:
         for n, text in enumerate(agent["turns"], start=1):
             sound = client.synthesize(text, voice=agent["voice"], language=scenario["language"], audio_config=AUDIO)
-            billable += len(text)
+            char_count += len(text)
             path = args.out / agent["id"] / f"turn_{n}.wav"
             write_file(path, sound)
             print(f"  {agent['id']:<6} turn {n}  {seconds_of(read_wav(path)):4.1f}s  {shown(text)}")
-    print(f"Saved {len(agents)} agents to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(agents)} agents to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:
@@ -1726,14 +1726,14 @@ def main() -> None:
     p.add_argument("--audio", type=Path, default=HERE / "sample_agents", help="folder with AGENT/turn_N.wav")
     p.add_argument("--only", default="", help="run only this sample agent")
     p.add_argument("--out", type=Path, default=HERE / "out")
-    p.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True, help="--no-llm replays --replay instead of asking Evon (free)")
+    p.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True, help="--no-llm replays --replay instead of asking Evon")
     p.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     s = sub.add_parser("score", help="mark a saved practice again")
     s.add_argument("session", type=Path, help="the session.json of a practice")
     for command in (m, p):
         command.add_argument("--agents", type=Path, default=HERE / "sample_agents.json")
     for command in (p, s):
-        command.add_argument("--again", action="store_true", help="pay again instead of using answers saved in --out")
+        command.add_argument("--again", action="store_true", help="ask again instead of using answers saved in --out")
     for command in (m, p, s):
         command.add_argument("--rules", type=Path, default=HERE / "disclosures.json")
         command.add_argument("--scenario", type=Path, default=HERE / "scenario.json")

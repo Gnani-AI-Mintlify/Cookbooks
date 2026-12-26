@@ -151,7 +151,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -259,7 +259,7 @@ NUMBER_RE = re.compile(r"[0-9]+")  # 0-9 only: a Hindi digit like ३ counts as 
 
 
 # ---------------------------------------------------------------------------
-# Read and check the settings and the catalogue, before anything is paid for
+# Read and check the settings and the catalogue, before anything is sent
 # ---------------------------------------------------------------------------
 
 def load_store(path: Path) -> dict:
@@ -521,7 +521,7 @@ def speak(client: TimbreClient, text: str, voice: str, language: str, path: Path
 
 
 def seconds_of(path: Path) -> float | None:
-    """Length of a clip in seconds. None if it isn't real audio (a free test of Ogg output)."""
+    """Length of a clip in seconds. None if it isn't real audio (a test run of Ogg output)."""
     data = path.read_bytes()
     if data[:4] == b"RIFF":  # WAV: the client has already fixed the header, so the frame count is right
         import io
@@ -601,7 +601,7 @@ def voice_catalogue(args) -> None:
           f"{len(removed)} removed. Evon: {len(need) if llm else 0} product(s) to translate.")
 
     client = TimbreClient()
-    billable, made, reused, report, review = 0, 0, 0, [], []
+    char_count, made, reused, report, review = 0, 0, 0, [], []
     for product in products:
         sku, key = product["sku"], source_key(product)
         texts = {source: {"name": product["name"], "description": product["description"]}}
@@ -634,7 +634,7 @@ def voice_catalogue(args) -> None:
             else:
                 check_tags(text, f"{sku} {language}")
                 speak(client, text, voice, language, path)
-                billable += len(text)
+                char_count += len(text)
                 made += 1
                 clip_status = "new" if not old else "changed"
             secs = seconds_of(path)
@@ -650,7 +650,7 @@ def voice_catalogue(args) -> None:
                            "text": text})
             line.append(f"{language} {show(secs)}")
         manifest[sku] = {"source": key, "clips": clips}
-        save_json(manifest_path, manifest)  # after every product, so Ctrl+C or a busy API loses nothing paid for
+        save_json(manifest_path, manifest)  # after every product, so Ctrl+C or a busy API loses nothing already made
         if status[sku] == "unchanged" and any(r["sku"] == sku and r["status"] != "unchanged" for r in report):
             status[sku] = "changed"  # e.g. a translation corrected by hand in translations.json
         print(f"  {sku:<8} {status[sku]:<9} {'  '.join(line)}  {product['name']}")
@@ -671,7 +671,7 @@ def voice_catalogue(args) -> None:
         for item in review:
             print(f"  {item}")
     print(f"Saved catalogue_audio.json, translations.json and report.csv to {out}. Made {made} clips, "
-          f"reused {reused}, removed {len(removed)} product(s). Billable characters: {billable}. "
+          f"reused {reused}, removed {len(removed)} product(s). Characters: {char_count}. "
           f"Evon: {usage['calls']} call(s), {usage['tokens']} tokens.")
 
 
@@ -683,7 +683,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out",
                         help="where the audio goes. Use the same folder every time, so unchanged products are reused")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm uses the translations saved in --replay instead of asking Evon (free)")
+                        help="--no-llm uses the translations saved in --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_translations.json")
     voice_catalogue(parser.parse_args())
 

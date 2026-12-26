@@ -94,7 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--manager-language", default="hi-IN", choices=gnani.LANGUAGES, help="language of the spoken digest (default hi-IN)")
     p.add_argument("--voice", default="Avinash", choices=gnani.ALL_VOICES, help="digest voice (default Avinash)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre")
     return p
 
 

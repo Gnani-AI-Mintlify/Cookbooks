@@ -155,7 +155,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -254,19 +254,19 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
         if line["speaker"] not in speakers:
             raise ValueError(f"Line speaker {line['speaker']!r} is not in 'speakers'.")
     for who in speakers.values():
-        if who["voice"] not in VOICES:  # check before the first paid request, not halfway through
+        if who["voice"] not in VOICES:  # check before the first request, not halfway through
             raise ValueError(f"'{who['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     language = call["language"]  # Timbre and Prisma both get this one language code
     rate = PHONE["sample_rate"]
     tracks = {name: array("h") for name in speakers}
-    position, billable = int(0.5 * rate), 0
+    position, char_count = int(0.5 * rate), 0
     for line in call["lines"]:
         who = speakers[line["speaker"]]
         audio = client.synthesize(line["text"], voice=who["voice"], model=MODEL, language=language,
                                   audio_config=PHONE)
-        billable += len(line["text"])
+        char_count += len(line["text"])
         with wave.open(io.BytesIO(audio)) as w:
             if w.getframerate() != rate or w.getsampwidth() != 2:
                 raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -294,7 +294,7 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
         w.writeframes(stereo.tobytes())
     labels = [who["label"] for who in speakers.values()]
     print(f"Saved {out} ({end / rate:.1f} s, {rate // 1000} kHz stereo: left {labels[0]}, right {labels[1]}). "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -531,7 +531,7 @@ def serve(board: CaptionBoard, labels: list[str], port: int, status: dict) -> Th
 
 
 def keep_earlier(out: Path, names: list[str]) -> None:
-    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    """Results already in this folder may be worth keeping, and you may have edited them. Move them to a folder of their own."""
     old = [out / n for n in names if (out / n).exists()]
     if not old:
         return
@@ -588,7 +588,7 @@ def caption(audio: Path, context_path: Path | None, labels: list[str], out: Path
         board.changed.notify_all()
     try:
         seconds = asyncio.run(caption_call(sides, rate, headers, board, silence_ms))
-    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep the captions already paid for
+    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep the captions already made
         if board.items:
             jsonl, notes = write_outputs(board, out, audio, cut_short=True)
             print(f"The call was cut short. Saved the {len(board.items)} captions heard so far to {jsonl} and {notes.name}.")

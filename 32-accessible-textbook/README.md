@@ -9,7 +9,6 @@ Turn a textbook chapter into audio a blind student can move through by heading, 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹2.40 to voice the sample chapter (1,324 characters). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you type the chapter in Markdown, a simple text format, with maths between `$` signs. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. To listen on a phone: a free player that opens playlists, such as VLC. |
@@ -28,8 +27,7 @@ Turn a textbook chapter into audio a blind student can move through by heading, 
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Accessibility](#accessibility)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -47,10 +45,10 @@ A **talking book** fixes this. It is not one long recording: every heading, para
 
 | Step | What happens | Which Gnani service does it |
 |---|---|---|
-| 1. **Prepare** | Turns the chapter into exactly the words the student will hear. Tables are read row by row with each column's name, maths is said in words, pictures are read from their description. Saved in `spoken.json`, for a teacher to read and correct. | None. This step is free and nothing is sent. |
+| 1. **Prepare** | Turns the chapter into exactly the words the student will hear. Tables are read row by row with each column's name, maths is said in words, pictures are read from their description. Saved in `spoken.json`, for a teacher to read and correct. | None. Nothing is sent. |
 | 2. **Render** | Voices every line of `spoken.json` and builds the talking book around the clips. | **Timbre 3**, Gnani's text-to-speech service (it turns written text into speech) |
 
-**Maths is read by fixed rules, not guessed.** The program knows how Hindi-medium teachers say fractions, powers, roots and units, so `$1\ \text{Pa} = 1\ \text{N/m}^2$` always becomes "1 पास्कल बराबर 1 न्यूटन प्रति वर्ग मीटर", and every number stays exactly as printed. If the chapter has a symbol the program doesn't know, it stops and tells you, before anything is charged.
+**Maths is read by fixed rules, not guessed.** The program knows how Hindi-medium teachers say fractions, powers, roots and units, so `$1\ \text{Pa} = 1\ \text{N/m}^2$` always becomes "1 पास्कल बराबर 1 न्यूटन प्रति वर्ग मीटर", and every number stays exactly as printed. If the chapter has a symbol the program doesn't know, it stops and tells you, before anything is sent.
 
 **You get:**
 
@@ -72,7 +70,7 @@ The words come from two places: **your chapter**, and **the program's fixed word
 |---|---|---|---|
 | `--language hi-IN` (the default) | Hindi | **Hindi, in Hindi script**, with maths between `$` signs | **Recommended.** This is what the sample uses and what was tested. |
 | `--language en-IN` | Indian English | **English** | The English words are built in ("equals", "square metre", "Row 1") but have **not been tested** with a real run. Listen to a short test first. |
-| Anything else, like `ta-IN` | None yet | | The program stops with `Language ta-IN has no fixed words yet.` before anything is charged. You can add them ([how](#add-another-language)). **Not tested.** |
+| Anything else, like `ta-IN` | None yet | | The program stops with `Language ta-IN has no fixed words yet.` before anything is sent. You can add them ([how](#add-another-language)). **Not tested.** |
 
 **Why is the sample in Hindi?** Hindi-medium schools have the fewest accessible textbooks, and Timbre 3 is built for Indian languages. So the sample is a short, made-up Class 8 science chapter on force and pressure, with a formula, a worked example, a picture and a table.
 
@@ -85,7 +83,7 @@ The words come from two places: **your chapter**, and **the program's fixed word
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_talking_book.py](make_talking_book.py) | **The program itself.** You run this. It also holds the fixed words, including how maths is said, in Hindi and English. | No, unless you want to add a symbol, a unit or a language ([how](#how-to-write-maths)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [chapter.md](chapter.md) | **The chapter:** a short Class 8 science chapter in Hindi, "बल और दाब" (force and pressure), with headings, a formula, a worked example, a picture description, a table and a list. | **Yes**, to use your own ([how](#write-your-own-chapter)) |
 | [ncc_template.html](ncc_template.html) | The look of the navigation page: large text, high contrast, a dark mode and a clear focus outline. | No |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -109,7 +107,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -257,13 +255,13 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-**4a. Prepare the spoken text.** This step never sends anything, so it is always free. The test goes into `out/test_book`, so it doesn't mix with the real run.
+**4a. Prepare the spoken text.** This step never sends anything. The test goes into `out/test_book`, so it doesn't mix with the real run.
 
 **Windows:**
 
@@ -290,7 +288,7 @@ Chapter chapter.md: 14 blocks.
   b12  table      सारणी 8.1: एक ही ईंट, अलग-अलग फलक नीचे। इसमें 4 स्तंभ और 3 पंक
   b13  heading 3  याद रखें
   b14  list       बल जितना ज़्यादा, दाब उतना ज़्यादा। जिस क्षेत्रफल पर बल लगे, व
-Saved spoken.json to out\test_book: 14 clips to make, 4 with maths, about 1324 billable characters.
+Saved spoken.json to out\test_book: 14 clips to make, 4 with maths, about 1324 characters.
 Next: read out\test_book\spoken.json, then run render.
 ```
 
@@ -320,8 +318,8 @@ python3 dry_run.py make_talking_book.py render --spoken out/test_book/spoken.jso
   12  table      32.7s  सारणी 8.1: एक ही ईंट, अलग-अलग फलक नीचे। इसमें 4 स्तंभ और 3
   13  heading     1.4s  याद रखें
   14  list        7.8s  बल जितना ज़्यादा, दाब उतना ज़्यादा। जिस क्षेत्रफल पर बल लग
-Saved 14 clips, 5 section playlists, chapter.m3u8, ncc.html and navigation.json to out\test_book (1.9 min). Billable characters: 1324
-[dry run] 14 request(s), 1324 billable characters
+Saved 14 clips, 5 section playlists, chapter.m3u8, ncc.html and navigation.json to out\test_book (1.9 min). Characters: 1324
+[dry run] 14 request(s), 1324 characters
 ```
 
 The clips in `out/test_book/audio` are just beeps, as long as the real speech would roughly be. **That's expected.** The playlists and `ncc.html` are real, so you can already open `ncc.html` and move around it.
@@ -330,7 +328,7 @@ The clips in `out/test_book/audio` are just beeps, as long as the real speech wo
 
 **Where to type this:** in the same terminal window as Steps 1 to 4. Check the line still starts with `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-**5a. Prepare** (free):
+**5a. Prepare**:
 
 **Windows:**
 
@@ -362,7 +360,7 @@ python make_talking_book.py render
 python3 make_talking_book.py render
 ```
 
-This takes about 30 seconds and costs about ₹2.40. **You should see:**
+This takes about 30 seconds. **You should see:**
 
 ```text
   01  heading     3.7s  अध्याय 8: बल और दाब
@@ -379,7 +377,7 @@ This takes about 30 seconds and costs about ₹2.40. **You should see:**
   12  table      49.9s  सारणी 8.1: एक ही ईंट, अलग-अलग फलक नीचे। इसमें 4 स्तंभ और 3
   13  heading     2.7s  याद रखें
   14  list        8.4s  बल जितना ज़्यादा, दाब उतना ज़्यादा। जिस क्षेत्रफल पर बल लग
-Saved 14 clips, 5 section playlists, chapter.m3u8, ncc.html and navigation.json to out\book (2.5 min). Billable characters: 1324
+Saved 14 clips, 5 section playlists, chapter.m3u8, ncc.html and navigation.json to out\book (2.5 min). Characters: 1324
 ```
 
 **How to read a line:** `11  equation  8.9s  पी बराबर ...` is clip number 11, an equation, 8.9 seconds long (including half a second of silence at the end), followed by the start of what is said.
@@ -417,7 +415,7 @@ Here is part of `sections/03_8-2.m3u8`. A player shows the words after the comma
 
 ### Step 7 (optional): Fix a line and voice only that line
 
-Open `out/book/spoken.json`, change one `"text"` (for example `"याद रखें"` to `"याद रखिए"`), save, and run [Step 5c](#step-5-run-the-sample-chapter-for-real) again. Only the clip you changed is sent to Gnani. The others are reused from `out/book/audio`. Running render again with nothing changed costs 0 characters.
+Open `out/book/spoken.json`, change one `"text"` (for example `"याद रखें"` to `"याद रखिए"`), save, and run [Step 5c](#step-5-run-the-sample-chapter-for-real) again. Only the clip you changed is sent to Gnani. The others are reused from `out/book/audio`. Running render again with nothing changed uses 0 characters.
 
 ## Make it your own
 
@@ -481,7 +479,7 @@ The rules:
 - **A fraction, root or power with more than one item inside, or a fraction or root with something right beside it,** is read with a clear start and end ("भिन्न शुरू ... भिन्न ख़त्म"), so the student knows exactly where it stops. That is how `\frac{1}{2}mv^2` and `\frac{1}{2mv^2}` sound different.
 - **Numbers are kept as digits.** Timbre says "0.08" as "शून्य दशमलव शून्य आठ".
 - **Capital and small letters sound the same** (`m` and `M` are both "एम"). If both appear in one formula, say which is which in the sentence around it.
-- **Symbols the program doesn't know yet** (like `<` or `\beta`) stop prepare with a message naming the symbol, before anything is charged. Add them to `"maths"` in `WORDS` near the top of [make_talking_book.py](make_talking_book.py): for example `"<": "से कम"`. Units go in `"units"` the same way, like `"lbs": "पाउंड"`.
+- **Symbols the program doesn't know yet** (like `<` or `\beta`) stop prepare with a message naming the symbol, before anything is sent. Add them to `"maths"` in `WORDS` near the top of [make_talking_book.py](make_talking_book.py): for example `"<": "से कम"`. Units go in `"units"` the same way, like `"lbs": "पाउंड"`.
 
 #### A blank template to start from
 
@@ -509,9 +507,9 @@ $$YOUR EQUATION$$
 
 **Keep the table's shape exactly like the example:** a `|` at the start and end of every row, the same number of cells in every row, and the `|---|---|` line under the header row. If you break this, the program stops with a message that names the line to look at.
 
-#### Check your chapter for free
+#### Check your chapter first
 
-Prepare never sends anything, so it is always free. Run it on your chapter, with the test going into its own folder:
+Prepare never sends anything. Run it on your chapter, with the test going into its own folder:
 
 **Windows:**
 
@@ -525,7 +523,7 @@ python make_talking_book.py prepare --chapter my_chapter.md --out out/my_book
 python3 make_talking_book.py prepare --chapter my_chapter.md --out out/my_book
 ```
 
-This checks every heading, table, picture, symbol and tag, and prints the billable characters. Then check the audio side for free:
+This checks every heading, table, picture, symbol and tag, and prints the characters. Then check the audio side:
 
 **Windows:**
 
@@ -611,7 +609,7 @@ The program already puts `<slow>` in front of every equation. You can add tags i
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<slw>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included. A textbook rarely needs more than `<slow>` and `<pauses>`.
+If you make a typo like `<slw>`, the program stops and tells you **before anything is sent**. A textbook rarely needs more than `<slow>` and `<pauses>`.
 
 ### Add another language
 
@@ -643,7 +641,7 @@ new Audio(clip.file).play();
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -693,7 +691,7 @@ Reading it left to right:
 1. **chapter.md** is the chapter you typed.
 2. **Split into headings, paragraphs, tables, equations, pictures.** Each becomes one part, in reading order, with the printed page it starts on.
 3. **Tables row by row, maths in words, by fixed rules.** Each table value is read after its column's name, each piece of maths in the words a teacher uses, each picture from its description.
-4. **spoken.json, a teacher reads it.** Every word the student will hear, in one file to check and correct. Nothing has been sent or charged yet.
+4. **spoken.json, a teacher reads it.** Every word the student will hear, in one file to check and correct. Nothing has been sent yet.
 5. **Timbre 3, one clip per part.** Only new or changed text is sent.
 6. **Playlist per heading, chapter.m3u8.** Each heading's playlist covers everything under it, down to the next heading of the same level.
 7. **ncc.html, navigation.json.** A page a screen reader can move around by heading, and the same structure for apps.
@@ -705,8 +703,8 @@ Everything is in one file, [make_talking_book.py](make_talking_book.py). The mai
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text. Runs `make_talking_book.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text. Runs `make_talking_book.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `WORDS` | Per language: the fixed words (table, row, page, labels) and the maths vocabulary. |
 | `MathsReader`, `say_maths()` | A small recursive reader for school LaTeX: numbers, letters, operators, `\frac`, `\sqrt`, `^`, `_`, brackets, Greek letters and `\text{}` units. |
 | `parse_chapter()` | Markdown into blocks: heading, paragraph, list, table (with caption), equation, figure, and page markers. |
@@ -747,7 +745,7 @@ elif unit and n_text in ("2", "3"):  # m^2 is "square metre": the power goes on 
 
 - **Deterministic on purpose.** A language model can make maths sound natural, but it can also write 250 as "दो सौ पचास", drop a number, or carry words in from the sentence around it. For a student who writes the equation down from what they hear, the same reading every time matters more.
 - **Fractions and roots with more than one term** use `frac_long` and `sqrt_long` ("भिन्न शुरू ... भिन्न ख़त्म"), following the start/end markers that maths-speech standards such as MathSpeak use. Simple ones stay short ("एफ़ बटा ए").
-- **Anything unknown raises `ValueError`** with the line number and the symbol, at prepare time, so nothing is paid for a book that would read a symbol out wrong.
+- **Anything unknown raises `ValueError`** with the line number and the symbol, at prepare time, so nothing is sent for a book that would read a symbol out wrong.
 - Timbre reads digits itself: "0.08" comes out as "शून्य दशमलव शून्य आठ", "250" as "दो सौ पचास", and the section number "8.1" as "आठ दशमलव एक".
 
 ### Tables
@@ -775,7 +773,7 @@ for path, (audio, entry) in moved.items():
     manifest[path.name] = entry
 ```
 
-The manifest is written in a `finally`, so a run that stops halfway keeps what it has already paid for.
+The manifest is written in a `finally`, so a run that stops halfway keeps what is already done.
 
 You get:
 
@@ -789,7 +787,7 @@ You get:
 
 The program has two commands. Type the command name right after `make_talking_book.py`.
 
-`prepare`: turn the chapter into `spoken.json`. Free; nothing is sent.
+`prepare`: turn the chapter into `spoken.json`. Nothing is sent.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -817,12 +815,6 @@ Defaults are found next to the script, so it runs from any folder.
 - **Copyright:** check with your school or organisation before converting a published textbook. Indian copyright law has an exception for making accessible copies for people with disabilities, but how it applies to you is a question for them, not this guide.
 - The sample voice is a Timbre 3 voice, and the sample chapter is made up.
 
-## Cost
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). The sample chapter is 1,324 characters, so it costs about ₹2.40 and makes 2.5 minutes of audio. Prepare is always free. Rendering again with nothing changed costs nothing, and after a fix only the changed clips are paid for. A longer chapter scales with its text: if your chapter comes to 30,000 characters, that is about ₹54. Tables cost more per line than they look, because every value is read with its column's name. [Step 4](#step-4-test-it-for-free) tells you the exact count for your own chapter before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
-
 > **Last tested:** 30 Nov 2026 with `timbre-v3.0`, Python 3.14. The sample chapter is made up, not from a published textbook.
 
 ## Next steps
@@ -843,7 +835,7 @@ Two steps, so a teacher reads every spoken line before anything is voiced:
     python3 make_talking_book.py prepare --chapter chapter.md --out out/book
     python3 make_talking_book.py render  --spoken out/book/spoken.json --voice Shivani
 
-prepare is free: it turns tables into row-by-row speech and maths into words, by fixed rules.
+prepare sends nothing: it turns tables into row-by-row speech and maths into words, by fixed rules.
 render voices the checked text with Timbre 3: one clip per heading, paragraph, table, equation and
 picture, a playlist per heading, and a navigation page (ncc.html) in the spirit of a DAISY talking book.
 """
@@ -990,7 +982,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1046,7 +1038,7 @@ class TimbreClient:
 
 AUDIO = AudioConfig(sample_rate=24000)  # speech only; small enough to copy a whole book to a phone
 MAX_CHARS = 800  # longer blocks are split at sentence ends and joined back into one clip
-TAIL_MS = {"heading": 800, "other": 500}  # silence after each clip, added locally, so it costs nothing
+TAIL_MS = {"heading": 800, "other": 500}  # silence after each clip, added locally
 
 # --- timbre-tags:start ---
 ALLOWED_TAGS = {
@@ -1483,7 +1475,7 @@ def with_page(block: dict, words: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# prepare: the chapter into spoken.json, for a teacher to read (free, nothing is sent)
+# prepare: the chapter into spoken.json, for a teacher to read (nothing is sent)
 # ---------------------------------------------------------------------------
 
 def prepare(args) -> None:
@@ -1516,7 +1508,7 @@ def prepare(args) -> None:
     path.write_text(text, encoding="utf-8")
     chars = sum(len(with_page(b, words)) for b in out_blocks)
     print(f"Saved spoken.json to {args.out}: {len(out_blocks)} clips to make, {maths_count} with maths, "
-          f"about {chars} billable characters.")
+          f"about {chars} characters.")
     print(f"Next: read {args.out / 'spoken.json'}, then run render.")
 
 
@@ -1582,20 +1574,20 @@ def clip_entry(block: dict, voice: str, language: str, speed: float | None) -> d
 
 def render_clip(client: TimbreClient, manifest: dict, path: Path, block: dict, voice: str,
                 language: str, speed: float | None) -> int:
-    """Voice one block into one clip. Returns billable characters: 0 if this text was already voiced."""
+    """Voice one block into one clip. Returns characters: 0 if this text was already voiced."""
     entry = clip_entry(block, voice, language, speed)
     old = manifest.get(path.name, {})
     if {k: old.get(k) for k in entry} == entry and path.exists():
         return 0
-    for name, other in manifest.items():  # a paragraph added above shifts the numbers: reuse, don't pay again
+    for name, other in manifest.items():  # a paragraph added above shifts the numbers: reuse, don't repeat work
         if name != path.name and {k: other.get(k) for k in entry} == entry and (path.parent / name).exists():
             path.write_bytes((path.parent / name).read_bytes())
             manifest[path.name] = entry
             return 0
-    params, frames, billable = None, [], 0
+    params, frames, char_count = None, [], 0
     for chunk in split_long(entry["text"]):
         audio = client.synthesize(chunk, voice=voice, model=MODEL, language=language, speed=speed, audio_config=AUDIO)
-        billable += len(chunk)
+        char_count += len(chunk)
         p, f = read_wav(audio)
         params = params or p
         frames.append(f)
@@ -1603,12 +1595,12 @@ def render_clip(client: TimbreClient, manifest: dict, path: Path, block: dict, v
     frames.append(b"\x00" * int(params.framerate * ms / 1000) * params.sampwidth * params.nchannels)
     write_wav(path, params, b"".join(frames))
     manifest[path.name] = entry
-    return billable
+    return char_count
 
 
 def reuse_moved_clips(manifest: dict, wanted: dict[Path, dict]) -> None:
     """A paragraph added above shifts every number after it. Copy each clip that only moved to its new place,
-    reading them all before any is overwritten, so only the new paragraph is paid for."""
+    reading them all before any is overwritten, so only changed paragraph are sent."""
     fields = ("text", "voice", "language", "speed")
     have = {json.dumps({k: old.get(k) for k in fields}): name for name, old in manifest.items()}
     moved = {}
@@ -1627,7 +1619,7 @@ def reuse_moved_clips(manifest: dict, wanted: dict[Path, dict]) -> None:
 # ---------------------------------------------------------------------------
 
 def load_spoken(path: Path) -> dict:
-    """Read spoken.json and check every block before the first paid request."""
+    """Read spoken.json and check every block before the first request."""
     spoken = json.loads(path.read_text(encoding="utf-8"))
     words_for(spoken["language"])
     blocks = spoken["blocks"]
@@ -1703,12 +1695,12 @@ def render(args) -> None:
     audio_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = audio_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    clips, billable, cursor = [], 0, 0.0
+    clips, char_count, cursor = [], 0, 0.0
     paths = [audio_dir / f"{n:03d}_{block['kind']}.wav" for n, block in enumerate(blocks, start=1)]
     try:
         reuse_moved_clips(manifest, {p: clip_entry(b, args.voice, language, args.speed) for p, b in zip(paths, blocks)})
         for n, (path, block) in enumerate(zip(paths, blocks), start=1):
-            billable += render_clip(client, manifest, path, block, args.voice, language, args.speed)
+            char_count += render_clip(client, manifest, path, block, args.voice, language, args.speed)
             secs = seconds_of(path)
             clip = {"id": block["id"], "kind": block["kind"], "file": f"audio/{path.name}", "start": round(cursor, 2),
                     "seconds": round(secs, 2), "display": TAG_RE.sub("", block["text"]).strip(),
@@ -1716,7 +1708,7 @@ def render(args) -> None:
             clips.append(clip)
             cursor += secs
             print(f"  {n:02d}  {block['kind']:<9} {secs:5.1f}s  {clip['display'][:58]}")
-    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+    finally:  # keep what was voiced, so a re-run after an error doesn't repeat work
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # A heading's part runs until the next heading at the same or a higher level, so 8.2 includes example 8.1.
@@ -1746,7 +1738,7 @@ def render(args) -> None:
         (out / "sections" / name).write_text(text, encoding="utf-8")
     write_ncc(out / "ncc.html", args.template, spoken, clips, sections, words, cursor)
     print(f"Saved {len(clips)} clips, {len(sections)} section playlists, chapter.m3u8, ncc.html and "
-          f"navigation.json to {out} ({cursor / 60:.1f} min). Billable characters: {billable}")
+          f"navigation.json to {out} ({cursor / 60:.1f} min). Characters: {char_count}")
 
 
 def write_ncc(path: Path, template: Path, spoken: dict, clips: list[dict], sections: list[dict],
@@ -1775,7 +1767,7 @@ def write_ncc(path: Path, template: Path, spoken: dict, clips: list[dict], secti
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("prepare", help="turn the chapter into spoken.json for a teacher to read (free)")
+    p = sub.add_parser("prepare", help="turn the chapter into spoken.json for a teacher to read")
     p.add_argument("--chapter", type=Path, default=HERE / "chapter.md")
     p.add_argument("--language", default="hi-IN", help="language of the chapter: hi-IN or en-IN")
     p.add_argument("--out", type=Path, default=HERE / "out/book")

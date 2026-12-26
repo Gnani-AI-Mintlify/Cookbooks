@@ -9,7 +9,6 @@ Start reading text aloud while it is still arriving, so a listener hears the fir
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹2.02 for the comparison test (1,121 characters), and about ₹0.50 each time you press Play in the browser (279 characters) |
 | **Difficulty** | Intermediate. You run a small server and open it in a web browser. No coding needed. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | A web browser. It was tested in Chrome and Edge. |
@@ -27,8 +26,7 @@ Start reading text aloud while it is still arriving, so a listener hears the fir
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Use it in your app](#use-it-in-your-app)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -72,7 +70,7 @@ In the real test, listeners heard the first sentence about **1.2 seconds** after
 |---|---|---|---|
 | **Hindi, in Hindi script** | `घबराइए मत।` | Nothing (Hindi, `hi-IN`, is the default) | **Recommended.** This is what the sample uses and what was tested. |
 | **Hindi with short English abbreviations** | `UPI से पैसे गलत खाते में चले गए?` | Nothing | Works. The sample leaves `UPI` and `NPCI` in English letters, and this was tested. |
-| **English** | `Don't panic. Call your bank first.` | `--language en-IN` (Indian English) | Should work, but **not tested** with this cookbook. Try it with the free test first, then one short real reading. |
+| **English** | `Don't panic. Call your bank first.` | `--language en-IN` (Indian English) | Should work, but **not tested** with this cookbook. Try it with the test run first, then one short real reading. |
 | **Hindi, typed in English letters** ("Hinglish" typing) | `Ghabraiye mat.` | Nothing | **Not recommended, and not tested.** Words may be read like English and sound wrong. Retype the text in Hindi script instead (tip below). |
 
 > **Tip: typing in Hindi script without a Hindi keyboard.** Use [Google Input Tools](https://www.google.com/inputtools/try/) or the Hindi keyboard built into Windows, Mac or your phone. You type `ghabraiye` in English letters and it turns into `घबराइए` as you go. Paste the result into your text file.
@@ -84,7 +82,7 @@ Other Indian languages, such as Tamil (`--language ta-IN`), are written the same
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [narration_server.py](narration_server.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [passage_hi.txt](passage_hi.txt) | **The text it reads aloud.** A short Hindi answer about a UPI payment sent to the wrong account. | Only to read your own text ([how](#use-your-own-text)) |
 | [player.html](player.html) | **The player page** the server shows in your browser. | No |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -108,7 +106,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -260,9 +258,9 @@ No quotes and no spaces. **Save the file and close the editor.** The key stays o
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the comparison test against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill. `--words-per-sec 200` makes the pretend text arrive very fast, so the test takes a second instead of half a minute.
+This runs the comparison test against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use. `--words-per-sec 200` makes the pretend text arrive very fast, so the test takes a second instead of half a minute.
 
 **Windows:**
 
@@ -284,8 +282,8 @@ Text arrives at 200 words a second (58 words). Voice Kalpana, hi-IN.
   REST, per sentence       first audio  0.10 s   all audio in  0.64 s   stalls 0 (0.00 s)   22.3 s of speech
   SSE, per sentence        first audio  0.09 s   all audio in  0.52 s   stalls 0 (0.00 s)   22.3 s of speech
   WebSocket, per sentence  first audio  0.12 s   all audio in  0.73 s   stalls 0 (0.00 s)   22.3 s of speech
-Saved latency.md, latency.json and 4 narration WAVs to out\test_bench. Billable characters: 1121
-[dry run] 19 request(s), 1121 billable characters
+Saved latency.md, latency.json and 4 narration WAVs to out\test_bench. Characters: 1121
+[dry run] 19 request(s), 1121 characters
 ```
 
 Your times will be a little different each run, and they are not real, because nothing was really sent. The audio files in `out/test_bench` are just beeps. That's expected. The character count (1121) is exact.
@@ -306,7 +304,7 @@ python narration_server.py bench
 python3 narration_server.py bench
 ```
 
-This takes about a minute and costs about ₹2, because the text arrives at a natural 8 words a second and is read four times. **You should see** something like this real output from 23 Nov 2026:
+This takes about a minute, because the text arrives at a natural 8 words a second and is read four times. **You should see** something like this real output from 23 Nov 2026:
 
 ```text
   Retrying (1 of 3): the API returned 429. Sending the same request again in 2s, so this line takes a little longer.
@@ -316,7 +314,7 @@ Text arrives at 8 words a second (58 words). Voice Kalpana, hi-IN.
   REST, per sentence       first audio  1.72 s   all audio in  8.61 s   stalls 0 (0.00 s)   21.7 s of speech
   SSE, per sentence        first audio  1.22 s   all audio in 19.70 s   stalls 3 (6.91 s)   22.5 s of speech
   WebSocket, per sentence  first audio  1.17 s   all audio in  9.73 s   stalls 1 (0.23 s)   24.0 s of speech
-Saved latency.md, latency.json and 4 narration WAVs to C:\...\14-narration-server\out\bench. Billable characters: 1121
+Saved latency.md, latency.json and 4 narration WAVs to C:\...\14-narration-server\out\bench. Characters: 1121
 ```
 
 **How to read it:**
@@ -330,7 +328,7 @@ Saved latency.md, latency.json and 4 narration WAVs to C:\...\14-narration-serve
 
 The `Retrying` lines mean the service asked the program to slow down (`429`). Timbre allows **one active request per API key**, and another program was using the same key at that moment. The program waits and tries again by itself. That is also why the SSE row shows 6.9 s of stalls: that time was spent waiting to retry, not SSE itself. You may not see any `Retrying` lines at all.
 
-**To re-run just one way,** add `--modes` (this one costs about ₹0.50):
+**To re-run just one way,** add `--modes`:
 
 **Windows:**
 
@@ -349,7 +347,7 @@ python3 narration_server.py bench --modes sse --out out/bench_sse
 ```text
 Text arrives at 8 words a second (58 words). Voice Kalpana, hi-IN.
   SSE, per sentence        first audio  1.29 s   all audio in  8.40 s   stalls 1 (0.24 s)   23.1 s of speech
-Saved latency.md, latency.json and 1 narration WAVs to C:\...\14-narration-server\out\bench_sse. Billable characters: 279
+Saved latency.md, latency.json and 1 narration WAVs to C:\...\14-narration-server\out\bench_sse. Characters: 279
 ```
 
 **Your results** are in the `out` folder inside this folder, then the `bench` folder:
@@ -364,7 +362,7 @@ Saved latency.md, latency.json and 1 narration WAVs to C:\...\14-narration-serve
 
 **Where to type this:** the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-**Want to try the player for free first?** Use the **6a** commands. You hear beeps instead of a voice, and nothing is charged. When you're happy, stop it ([Step 7](#step-7-stop-the-server)) and use **6b** for the real voice.
+**Want to try the player first?** Use the **6a** commands. You hear beeps instead of a voice. When you're happy, stop it ([Step 7](#step-7-stop-the-server)) and use **6b** for the real voice.
 
 **6a. Free test of the player** (optional):
 
@@ -405,10 +403,10 @@ The server is now running and waiting. **Leave this window open.**
 1. **Open your web browser** and go to [http://127.0.0.1:8014](http://127.0.0.1:8014). (`127.0.0.1` means "this computer". Only your own computer can open it.)
 2. You'll see the **Narration player** page. Leave the two drop-down menus as they are, or pick a different way to reach Timbre under **To Timbre**.
 3. **Press Play.** The words appear as they "arrive", and the voice starts after the first sentence. Each sentence is highlighted as it is spoken.
-4. The boxes below show how soon you heard the first audio, how many stalls there were, and how many characters were billed.
-5. **Press Stop** to stop early. The server then stops sending sentences to Timbre, so you don't pay for audio nobody hears.
+4. The boxes below show how soon you heard the first audio, how many stalls there were, and how many characters were used.
+5. **Press Stop** to stop early. The server then stops sending sentences to Timbre.
 
-Each press of Play is one full reading (about 279 characters, about ₹0.50). Each time, the terminal prints one line. **You should see** something like this real one:
+Each press of Play is one full reading (about 279 characters). Each time, the terminal prints one line. **You should see** something like this real one:
 
 ```text
   WebSocket to browser WebSocket, per sentence  first audio 1.21 s, 6 request(s), 279 characters
@@ -420,7 +418,7 @@ Only one reading can play at a time. If you press Play in a second tab while one
 
 ### Step 7: Stop the server
 
-**Click the terminal window and press Ctrl + C** (hold the Ctrl key and press C). This is the same on Windows and Mac. You'll see a line starting `Stopped. Billable characters:` with the total for this session. The player page stops working until you start the server again with [Step 6](#step-6-start-the-browser-player).
+**Click the terminal window and press Ctrl + C** (hold the Ctrl key and press C). This is the same on Windows and Mac. You'll see a line starting `Stopped. Characters:` with the total for this session. The player page stops working until you start the server again with [Step 6](#step-6-start-the-browser-player).
 
 ## Make it your own
 
@@ -460,7 +458,7 @@ That's 6 sentences, so the per-sentence ways send 6 requests per reading.
 
 To keep the sample and use a new file instead, save your text as, say, `my_text.txt` in this folder.
 
-**To test it for free first:**
+**To test it first:**
 
 **Windows:**
 
@@ -558,18 +556,18 @@ Put a tag in angle brackets where the voice should change: `<slow> याद र
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Audio tag tips for streamed narration
 
 - **A tag lasts only until the end of its sentence.** Each sentence is its own request, so a `<slow>` at the start of the paragraph no longer slows the rest. Put the tag in the sentence it belongs to. The sample's `<slow>` covers only the last sentence, the safety reminder.
 - **Put a tag after the full stop, not before it.** `दीजिए। <pauses> तीस दिन` sends `<pauses>` with the next sentence, where it gives a beat before the new point. Before the `।` it would end the earlier sentence with a pause instead.
-- **A sentence that is only a tag is not sent alone.** The splitter waits for spoken words first, because a request with only `<pauses>` would bill characters for silence.
+- **A sentence that is only a tag is not sent alone.** The splitter waits for spoken words first, because a request with only `<pauses>` would send no words to speak.
 - **Keep tags out of what the reader sees.** The player hides words like `<pauses>`. Do the same if you show captions.
 
 ## If something goes wrong
 
-The program checks your text before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your text before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -625,9 +623,9 @@ Everything is in one file, [narration_server.py](narration_server.py), plus the 
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` (REST and SSE) and the WebSocket connection for fakes that return a beep as long as the text, runs `narration_server.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Works with `bench` and `serve`. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` (REST and SSE) and the WebSocket connection for fakes that return a beep as long as the text, runs `narration_server.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Works with `bench` and `serve`. |
 | `SSE_URL`, `WS_URL`, `AUDIO`, `MODES` | The streaming endpoints, the raw 24 kHz PCM format, and the four modes. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `feed_sentences()` | Releases the text word by word in a thread and queues each finished sentence. |
 | `Upstream` | Sends one sentence to Timbre over REST, SSE or WebSocket and yields raw PCM chunks. |
 | `narrate()` | Runs one narration, records when audio arrives and counts stalls. |
@@ -646,7 +644,7 @@ if spoken and (SENTENCE_END.search(word) or (len(sentence) >= SOFT_SPLIT_CHARS a
     sentences.put(sentence)
 ```
 
-The first sentence decides how soon the listener hears anything. The sample starts with a short question (`UPI से पैसे गलत खाते में चले गए?`, 8 words), so it is ready after 1.0 s. If you write the text, or prompt the LLM that writes it, a short first sentence is the cheapest speed-up there is.
+The first sentence decides how soon the listener hears anything. The sample starts with a short question (`UPI से पैसे गलत खाते में चले गए?`, 8 words), so it is ready after 1.0 s. If you write the text, or prompt the LLM that writes it, a short first sentence is the easiest speed-up there is.
 
 ### Step 2: Send each sentence to Timbre three ways
 
@@ -722,7 +720,7 @@ node.start(at);
 nextTime = at + audio.duration;
 ```
 
-When the listener presses Stop or closes the tab, the server stops sending sentences to Timbre, so you don't pay for audio nobody hears.
+When the listener presses Stop or closes the tab, the server stops sending sentences to Timbre.
 
 ### Command-line options
 
@@ -746,22 +744,8 @@ Defaults are found next to the script, so it runs from any folder.
 
 - **Feed it real text.** Replace `feed_sentences()` with your source: an LLM's streamed reply (Evon, Gnani's AI writing model, streams over SSE too), a live commentary feed, or a chat message. Keep the rule of putting each finished sentence on the queue.
 - **One narration at a time per key.** A second request while one is running gets `429 RATE_LIMITED`. The server holds a lock and tells a second listener to wait. For many listeners at once, render popular text ahead of time (like the **Listen-to-article for publishers** cookbook does), or ask Gnani about limits for your key.
-- **Keep the server on `127.0.0.1`** until you add your own login. Anyone who can reach `/sse` or `/ws` can spend your credits.
+- **Keep the server on `127.0.0.1`** until you add your own login. Anyone who can reach `/sse` or `/ws` can use your account.
 - **SSE or WebSocket to the browser?** Use SSE when the page only listens and you want the simplest thing that passes proxies. Use WebSocket when you also want to send text or controls back, or when bandwidth matters.
-
-## Cost
-
-You pay Timbre characters for every sentence you narrate, once per play. Tags count, angle brackets included. The sample text is 279 to 284 characters per narration (the per-sentence modes drop the spaces between sentences). `bench` narrates it four times, 1,121 characters, and each Play in the browser is one narration. At ₹18 per 10,000 characters, one narration is about ₹0.50 and the bench about ₹2.02.
-
-| Service | What it does | Price | Limit |
-|---|---|---|---|
-| Timbre (`timbre-v3.0`) | Text to speech, over REST, SSE or WebSocket | ₹18 per 10,000 characters (₹1.80 per 1,000) | 60 requests a minute, one active request per key |
-
-Building this cookbook used about 2,570 Timbre characters in all. That includes the 1,121-character bench, the 279-character SSE rerun, one 279-character browser play, about 850 characters from two bench runs cut short by `429` from other programs on the same key, and a few short probes. When a listener presses Stop, the server sends no more sentences; the terminal line counts only the sentences already sent.
-
-For a read-aloud button on a 1,000-character answer, expect about 1,000 characters per listen (₹1.80). If the same text is played often, cache the audio the first time and serve the file after that. [Step 4](#step-4-test-it-for-free) gives you the exact count for your own text, free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14, aiohttp 3.14.5 and websockets 17.4.
 
@@ -930,7 +914,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1147,7 +1131,7 @@ def narrate(text: str, upstream: Upstream, words_per_sec: float, on_event, cance
     upstream.open()  # the WebSocket connects while the first sentence is still arriving
 
     stats = {"mode": upstream.mode, "first_audio": None, "stalls": 0, "stall_seconds": 0.0,
-             "billable": 0, "sentences": [], "audio_seconds": 0.0}
+             "char_count": 0, "sentences": [], "audio_seconds": 0.0}
     play_end = 0.0  # when the listener would hear the last byte so far, if playback started at first audio
     carry = b""  # chunks can split a 16-bit sample in half; keep the odd byte for the next chunk
 
@@ -1193,7 +1177,7 @@ def narrate(text: str, upstream: Upstream, words_per_sec: float, on_event, cance
                 print(f"  Retrying ({attempt} of {TRIES - 1}): the API sent back empty audio.")
             if not got and not cancel.is_set():
                 raise TimbreError(f"No audio on all {TRIES} tries for: {sentence[:40]!r}. Try again in a minute.")
-            stats["billable"] += len(sentence)
+            stats["char_count"] += len(sentence)
             stats["sentences"].append({"text": sentence, "ready": ready, "done": clock(),
                                        "seconds": round(got / BYTES_PER_SECOND, 2)})
     finally:
@@ -1216,7 +1200,7 @@ def write_wav(path: Path, pcm: bytes) -> None:
 
 def bench(args, client: TimbreClient, text: str) -> None:
     """Narrate the same text once per mode and compare when the first audio arrives."""
-    results, billable = [], 0
+    results, char_count = [], 0
     print(f"Text arrives at {args.words_per_sec:g} words a second ({len(text.split())} words). "
           f"Voice {args.voice}, {args.language}.")
     for mode in args.modes:
@@ -1224,7 +1208,7 @@ def bench(args, client: TimbreClient, text: str) -> None:
         stats = narrate(text, Upstream(mode, client, args.voice, args.language), args.words_per_sec,
                         lambda kind, data: pcm.append(data) if kind == "audio" else None)
         write_wav(args.out / f"narration_{mode}.wav", b"".join(pcm))
-        billable += stats["billable"]
+        char_count += stats["char_count"]
         results.append(stats)
         print(f"  {MODES[mode]:<24} first audio {stats['first_audio']:5.2f} s   all audio in {stats['last_audio']:5.2f} s"
               f"   stalls {stats['stalls']} ({stats['stall_seconds']:.2f} s)   {stats['audio_seconds']:4.1f} s of speech")
@@ -1239,7 +1223,7 @@ def bench(args, client: TimbreClient, text: str) -> None:
     (args.out / "latency.json").write_text(json.dumps(
         {"voice": args.voice, "language": args.language, "words_per_sec": args.words_per_sec, "runs": results},
         ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Saved latency.md, latency.json and {len(results)} narration WAVs to {args.out}. Billable characters: {billable}")
+    print(f"Saved latency.md, latency.json and {len(results)} narration WAVs to {args.out}. Characters: {char_count}")
 
 
 def serve(args, client: TimbreClient, text: str) -> None:
@@ -1249,7 +1233,7 @@ def serve(args, client: TimbreClient, text: str) -> None:
     from aiohttp import WSMsgType, web
 
     busy = asyncio.Lock()  # Timbre allows one active request per key, so one narration at a time
-    total = {"billable": 0}
+    total = {"char_count": 0}
 
     async def run_narration(mode: str, label: str, send) -> None:
         loop, events, cancel = asyncio.get_running_loop(), asyncio.Queue(), threading.Event()
@@ -1275,12 +1259,12 @@ def serve(args, client: TimbreClient, text: str) -> None:
         finally:
             cancel.set()  # if the browser left, stop sending text to Timbre
             stats = await job
-            if stats:  # count what was billed, even for a narration the listener stopped
-                total["billable"] += stats["billable"]
+            if stats:  # count what was used, even for a narration the listener stopped
+                total["char_count"] += stats["char_count"]
                 ended = "" if finished else ", stopped by the browser"
                 first = f"{stats['first_audio']:.2f} s" if stats["first_audio"] is not None else "none"
                 print(f"  {label:<20} {MODES[mode]:<24} first audio {first}, "
-                      f"{len(stats['sentences'])} request(s), {stats['billable']} characters{ended}", flush=True)
+                      f"{len(stats['sentences'])} request(s), {stats['char_count']} characters{ended}", flush=True)
             elif finished:
                 print(f"  {label:<20} Error: {data}", flush=True)
 
@@ -1341,7 +1325,7 @@ def serve(args, client: TimbreClient, text: str) -> None:
     app.add_routes([web.get("/", page), web.get("/sse", sse), web.get("/ws", websocket)])
     print(f"Open http://{args.host}:{args.port} and press Play. Ctrl+C to stop.", flush=True)
     web.run_app(app, host=args.host, port=args.port, access_log=None, print=None)
-    print(f"Stopped. Billable characters: {total['billable']}")
+    print(f"Stopped. Characters: {total['char_count']}")
 
 
 def main() -> None:

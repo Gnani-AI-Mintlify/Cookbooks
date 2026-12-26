@@ -148,7 +148,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -516,7 +516,7 @@ def index(args) -> None:
     context.setdefault("format", "codemix")
     chat_name = context.get("chat") or export.name
 
-    # Check everything before sending anything, so a mistake costs nothing.
+    # Check everything before sending anything, so mistakes are caught early.
     notes = sorted(p for p in export.iterdir() if p.suffix.lower() in AUDIO_TYPES)
     if not notes:
         raise ValueError(f"No voice notes in {export}. Export the chat with media, unzip it and point --export at it.")
@@ -556,7 +556,7 @@ def index(args) -> None:
                 (path.name, sha1, chat_name, info.get("sender", ""), sent_at, round(seconds, 1), language, text,
                  datetime.now().isoformat(" ", "seconds"))).lastrowid
             save_fts(db, note_id)
-            db.commit()  # Prisma is paid for now: if Evon fails next, the next run asks only Evon
+            db.commit()  # Prisma is done now: if Evon fails next, the next run asks only Evon
         if llm and text:
             extra = enrich(llm, usage, LANGUAGES.get(language, "an Indian language"), names, chat_name, text)
             keywords = extra.get("keywords") or []
@@ -565,7 +565,7 @@ def index(args) -> None:
                         ", ".join(keywords) if isinstance(keywords, list) else str(keywords),
                         str(extra.get("roman", "")).strip(), note_id))
         save_fts(db, note_id)
-        db.commit()  # one note at a time, so a stopped run keeps what it paid for
+        db.commit()  # one note at a time, so a stopped run keeps what is already done
         new += 1
         print(f"  {info.get('sender', '?')[:16]:<16} {language or '?':<6} {seconds:5.1f} s  {how:<5}  {text[:48]}")
 

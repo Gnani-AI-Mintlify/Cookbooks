@@ -151,7 +151,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -210,7 +210,7 @@ AUDIO = AudioConfig(sample_rate=RATE)
 TARGET_LUFS = -16.0  # what Apple Podcasts asks for; Spotify and YouTube turn louder files down anyway
 PEAK_CEILING_DB = -1.0  # keep peaks below -1 dBFS so the MP3 encoder doesn't clip them
 MP3_KBPS = 96  # plenty for mono speech
-# Gaps are added locally as silence, which costs nothing. A <pauses> tag would be billed.
+# Gaps are added locally as silence.
 GAP_MS = {"line": 400, "chapter": 900, "chime": 350}
 LANGUAGE_NAMES = {"hi-IN": "Hindi", "ta-IN": "Tamil", "te-IN": "Telugu", "kn-IN": "Kannada", "ml-IN": "Malayalam",
                   "bn-IN": "Bengali", "mr-IN": "Marathi", "gu-IN": "Gujarati", "pa-IN": "Punjabi", "en-IN": "English"}
@@ -508,7 +508,7 @@ def main() -> None:
     missing = [f for f in ("show", "slug", "author", "language", "hosts", "intro", "outro", "intro_chapter", "outro_chapter", "feed")
                if f not in show]
     missing += [f"feed > {f}" for f in ("audio_base_url", "chapters_base_url") if f not in show.get("feed", {})]
-    if missing:  # checked now: some are only used at the end, after every line is paid for
+    if missing:  # checked now: some are only used at the end, after every line is made
         raise ValueError(f"{args.show.name} is missing: {', '.join(missing)}.")
     for host, voice in show["hosts"].items():
         if voice not in VOICES:
@@ -527,7 +527,7 @@ def main() -> None:
                 raise ValueError(f"{item['speaker']} is not in {args.show.name}. Host names in the script and show file must match exactly, in CAPITALS.")
             check_tags(item["text"])
 
-    # 1. Show notes first: if the LLM fails, no Timbre characters have been spent yet.
+    # 1. Show notes first: if the LLM fails, no voices have been made yet.
     args.out.mkdir(parents=True, exist_ok=True)
     usage = {"calls": 0, "tokens": 0}
     notes_path = args.out / "notes.json"
@@ -553,7 +553,7 @@ def main() -> None:
     cache_dir = args.out.parent / "show_clips"  # intro and outro audio, shared by every episode
     samples: list[float] = []
     chapters: list[dict] = []
-    billable, previous, any_line = 0, None, False
+    char_count, previous, any_line = 0, None, False
 
     def gap(ms: int) -> None:
         samples.extend([0.0] * int(RATE * ms / 1000))
@@ -587,7 +587,7 @@ def main() -> None:
         else:
             audio = client.synthesize(text, voice=voice, model=MODEL, language=show["language"],
                                       audio_config=AUDIO, output_file=cached)
-            billable += len(text)
+            char_count += len(text)
             note = f"{len(text)} characters"
         clip = to_floats(audio)
         print(f"  {len(samples) / RATE:>6.1f}s {item['speaker']:<7} {len(clip) / RATE:>4.1f}s  {text[:40]}  ({note})")
@@ -625,7 +625,7 @@ def main() -> None:
     if usage["calls"]:
         print(f"  Evon: {usage['calls']} call(s), {usage['tokens']} tokens")
     print(f"Saved {mp3.name} ({clock(total)}, {len(chapters)} chapters), {chapters_file.name}, show_notes.md "
-          f"and rss_item.xml to {args.out}. Billable characters: {billable}")
+          f"and rss_item.xml to {args.out}. Characters: {char_count}")
 
 
 if __name__ == "__main__":

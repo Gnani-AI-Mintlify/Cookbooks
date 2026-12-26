@@ -52,7 +52,6 @@ HERE = Path(__file__).resolve().parent
 TRIES = 4  # one Evon request plus up to 3 retries when it is busy
 LAST_EVON = [float("-inf")]  # when the last Evon request started
 MAX_TOKENS = 4000  # the most Evon may write for one request, thinking included
-INPUT_RATE, OUTPUT_RATE = 14, 55  # rupees per 1 million Evon tokens, from app.gnani.ai
 
 # Words a draft reply may not contain, because they can read as a promise. Checked in the reply
 # and in its English version. Parts of words are enough: "refund" also catches "refunded".
@@ -591,7 +590,7 @@ def main() -> None:
     parser.add_argument("--only", nargs="+", metavar="ID", help="ask Evon about these complaints only")
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm replays --replay instead of asking Evon (free)")
+                        help="--no-llm replays --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_triage.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
@@ -642,7 +641,7 @@ def main() -> None:
         if llm and item["id"] in ask:
             saved[item["id"]] = ask_about(llm, usage, item, mask(item["text"]), rules, frames)
             saved[item["id"]]["asked_with"] = question_id(item, rules, frames)
-            # Saved after every complaint, so a stopped run keeps what was already paid for. Written to a new file
+            # Saved after every complaint, so a stopped run keeps what was already made. Written to a new file
             # that is then swapped in, so stopping halfway can't break the saved answers.
             new = saved_path.with_name("evon_triage.json.new")
             new.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -654,9 +653,8 @@ def main() -> None:
     keep_edited(args.out / "review_pack.md", write_pack, results, rules, data["bank"], today)
     keep_edited(args.out / "triage.csv", write_csv, results)
     (args.out / "triage.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-    cost = (usage["input"] * INPUT_RATE + usage["output"] * OUTPUT_RATE) / 1_000_000
     print(f"Saved review_pack.md, triage.csv and triage.json to {args.out}. Evon: {usage['calls']} call(s), "
-          f"{usage['input']} tokens in, {usage['output']} out, about ₹{cost:.2f}. Nothing was sent to any customer.")
+          f"{usage['input']} tokens in, {usage['output']} out. Nothing was sent to any customer.")
 
 
 def run(main) -> None:

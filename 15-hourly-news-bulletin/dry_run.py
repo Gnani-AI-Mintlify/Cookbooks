@@ -1,4 +1,4 @@
-"""Test make_bulletin.py for free, against a pretend Timbre service. No credits, no network.
+"""Test make_bulletin.py against a pretend Timbre service. No network.
 
     python dry_run.py make_bulletin.py --scripts sample_scripts.json --time 18:00 --out out/test_bulletin
 
@@ -9,11 +9,11 @@ to the slot and the output files. Real timings differ a little.
 
 Evon (the AI writing model) is not pretended. Pass --scripts sample_scripts.json, as above,
 so the program uses Evon's saved Hindi scripts instead of calling Evon. For your own feed,
-leave out --scripts: your real key from .env is used for Evon only (a few paise), and the
-voices are still pretended and free.
+leave out --scripts: your real key from .env is used for Evon only, and the
+voices are still pretended.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

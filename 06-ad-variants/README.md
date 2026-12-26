@@ -9,7 +9,6 @@ Turn one short ad script into five spoken versions, from warm to urgent, each ch
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹1.54 to run the sample (855 characters) |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). English should work too, but was not tested. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 
@@ -26,8 +25,7 @@ Turn one short ad script into five spoken versions, from warm to urgent, each ch
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Before it airs](#before-it-airs)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -65,7 +63,7 @@ It sends each part to Gnani's text-to-speech service (called **Timbre 3**) in fi
 | What you write | Example | Set `language` in [ad.json](ad.json) to | What to expect |
 |---|---|---|---|
 | **Hindi, in Hindi script** | `"cta": "आज ही लाइए। सुनहरी चाय, हर घूँट में घर।"` | `hi-IN` | **Recommended.** This is what the sample uses and what was tested. |
-| **English** | `"cta": "Get yours today. Sunehri Chai, home in every sip."` | `en-IN` (Indian English) | Should work, but **not tested** with this cookbook. Run the [free test](#step-4-test-it-for-free), then one real run, and listen. |
+| **English** | `"cta": "Get yours today. Sunehri Chai, home in every sip."` | `en-IN` (Indian English) | Should work, but **not tested** with this cookbook. Run the [test run](#step-4-do-a-test-run), then one real run, and listen. |
 | **Hindi, typed in English letters** ("Hinglish" typing) | `"cta": "Aaj hi laiye."` | `hi-IN` | **Not recommended, and not tested.** Words may be read like English and sound wrong. Retype it in Hindi script instead (tip below). |
 | **Hindi with a brand name or English word** | `"सुनहरी चाय"` instead of `"Sunehri Chai"` | `hi-IN` | Write the brand name in Hindi script too, like the sample does, so the whole line is read in one smooth voice. |
 
@@ -78,7 +76,7 @@ Other Indian languages, such as Tamil (`ta-IN`), Bengali (`bn-IN`) or Marathi (`
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [ad_variants.py](ad_variants.py) | **The program itself.** You run this. It also holds the five deliveries. | No, unless you want a new delivery ([how](#add-your-own-delivery)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [ad.json](ad.json) | **The ad:** a 15-second Hindi ad for a Diwali offer from a made-up tea brand, plus the voice, language and slot length. | Yes, to make your own ad ([how](#write-your-own-ad)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -101,7 +99,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -249,9 +247,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Where to type this:** in the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -274,8 +272,8 @@ python3 dry_run.py ad_variants.py --out out/test_ad_variants
   energetic        14.7s / 15s  speed 1.0   fits
   calm_premium     14.5s / 15s  speed 1.0   fits
   ...
-Saved 5 variants to out\test_ad_variants. Billable characters: 855
-[dry run] 15 request(s), 855 billable characters
+Saved 5 variants to out\test_ad_variants. Characters: 855
+[dry run] 15 request(s), 855 characters
 ```
 
 The files in `out/test_ad_variants` are just beeps, because nothing was really sent. That's expected. The lengths are a guess, so the real run can show different speeds and a slightly different character count. (On a Mac the folder is shown with `/` instead of `\`.)
@@ -296,7 +294,7 @@ python ad_variants.py
 python3 ad_variants.py
 ```
 
-This takes about a minute and costs about ₹1.54. **You should see** one line per version as it's made:
+This takes about a minute. **You should see** one line per version as it's made:
 
 ```text
   warm             13.2s / 15s  speed 1.0   fits
@@ -304,10 +302,10 @@ This takes about a minute and costs about ₹1.54. **You should see** one line p
   calm_premium     14.2s / 15s  speed 1.0   fits
   conversational   14.1s / 15s  speed 1.0   fits
   urgent_offer     12.1s / 15s  speed 1.2   fits
-Saved 5 variants to out/ad_variants. Billable characters: 855
+Saved 5 variants to out/ad_variants. Characters: 855
 ```
 
-Each line shows the version, its length against the slot, the speed it was spoken at (`1.0` is normal), and its status. A version that comes out too long is made once more, faster, and that second take is billed too.
+Each line shows the version, its length against the slot, the speed it was spoken at (`1.0` is normal), and its status. A version that comes out too long is made once more, faster.
 
 ### Step 6: Listen to your result
 
@@ -405,7 +403,7 @@ python3 ad_variants.py --ad my_ad.json --out out/my_ad
 
 Your versions and `summary.csv` are saved in `out/my_ad`.
 
-To test your ad for free first, put `dry_run.py` before `ad_variants.py`, the same way as in [Step 4](#step-4-test-it-for-free):
+To test your ad first, put `dry_run.py` before `ad_variants.py`, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -473,7 +471,7 @@ To add one, copy a line, give it a new name, and change the tags and speed. Then
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 Each part of the ad is sent separately, so a tag only affects its own part. An `<excited>` body never spills into a calm call to action.
 
@@ -493,7 +491,7 @@ ffmpeg -i out/ad_variants/sunehri_chai_diwali_warm.wav -b:a 128k out/ad_variants
 ```
 ## If something goes wrong
 
-The program checks your file before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your file before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -532,11 +530,11 @@ flowchart LR
 Reading it left to right:
 
 1. **ad.json** holds your script in three parts, the voice and the slot length.
-2. **Add each delivery's tags and speed.** For each delivery, the program puts that delivery's tag in front of each part, and checks every tag before spending anything.
+2. **Add each delivery's tags and speed.** For each delivery, the program puts that delivery's tag in front of each part, and checks every tag before anything is sent.
 3. **Send each part to Timbre 3.** The hook, body and call to action go to Gnani's service as three separate requests, so a tag never spills into the next part.
-4. **Join the three parts with a short gap** of 0.35 seconds. This gap is added on your computer, so it's free.
+4. **Join the three parts with a short gap** of 0.35 seconds. This gap is added on your computer.
 5. **Fits the slot?** The program measures the joined version against `slot_seconds`.
-6. **Make it once more, a little faster.** If it's too long, the whole version is made again at the next faster speed (`1.0` or `1.2`). This second take is billed too.
+6. **Make it once more, a little faster.** If it's too long, the whole version is made again at the next faster speed (`1.0` or `1.2`).
 7. **One WAV per delivery** lands in the `out/ad_variants` folder.
 8. **summary.csv** lists every version with its length, speed and status.
 
@@ -547,9 +545,9 @@ Everything is in one file, [ad_variants.py](ad_variants.py). The main pieces:
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. `SPEEDS` (0.8, 1.0 and 1.2, the only speeds Timbre 3 supports) is set here. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (shorter at a faster speed), runs `ad_variants.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text (shorter at a faster speed), runs `ad_variants.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
 | `AUDIO`, `PART_GAP_MS`, `PARTS` | The output format (44.1 kHz WAV), the 350 ms gap between parts, and the three part names. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `read_wav()`, `silence()`, `seconds()`, `write_wav()` | Small helpers to read a clip, make silence, measure length and save a WAV. |
 | `DELIVERIES` | The five deliveries: a tag per part plus a speed. |
 | `main()` | Checks tags, renders each delivery, retakes it faster if it overruns, and writes the WAVs and `summary.csv`. |
@@ -623,18 +621,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Before it airs
 
 Ad claims such as "free with every pack" need sign-off from the brand and should follow ASCI guidelines in India (ASCI is the Advertising Standards Council of India). If the ad uses a synthetic voice in a context where listeners could mistake it for a real person, follow your platform's disclosure rules.
-
-## Cost
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). Each version costs the script's length plus its tags, and a faster retake is billed again. The sample run was 855 characters, so it costs about ₹1.54. Five versions of a 15 second spot come to roughly 850 to 1,050 characters, depending on how many need a retake: about ₹1.53 to ₹1.89. [Step 4](#step-4-test-it-for-free) gives you a close count before you spend anything.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Speaks each part of each version | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-The 0.35 second gaps between parts are added on your computer, so they're free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
@@ -796,7 +782,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -932,16 +918,16 @@ def main() -> None:
             check_tags(f"{DELIVERIES[name][part]} {ad['script'][part]}")
 
     client = TimbreClient()
-    billable = 0
+    char_count = 0
 
     def render(name: str, speed: float):
-        nonlocal billable
+        nonlocal char_count
         params, frames = None, []
         for part in PARTS:
             text = f"{DELIVERIES[name][part]} {ad['script'][part]}".strip()
             audio = client.synthesize(text, voice=ad["voice"], model=MODEL, language=ad["language"],
                                       speed=speed, audio_config=AUDIO)
-            billable += len(text)
+            char_count += len(text)
             p, f = read_wav(audio)
             if params is None:
                 params = p
@@ -970,7 +956,7 @@ def main() -> None:
         writer = csv.DictWriter(f, fieldnames=list(summary[0]))
         writer.writeheader()
         writer.writerows(summary)
-    print(f"Saved {len(summary)} variants to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(summary)} variants to {args.out}. Characters: {char_count}")
 
 
 if __name__ == "__main__":

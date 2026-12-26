@@ -1,6 +1,6 @@
 """Online payment soundbox: speak each UPI payment as one whole sentence with Timbre 3, the moment it arrives.
 
-Announce the sample payments (about 340 billable characters):
+Announce the sample payments (about 340 characters):
     python3 announce_payment.py --payments payments.json --out out/online
 Announce one amount:
     python3 announce_payment.py --amount 1250.50
@@ -148,7 +148,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -388,7 +388,7 @@ class Speaker:
         self.index_path = self.dir / "index.json"
         self.index = json.loads(self.index_path.read_text(encoding="utf-8")) if self.index_path.exists() else {}
         self.client = TimbreClient()
-        self.billable, self.waits = 0, []
+        self.char_count, self.waits = 0, []
 
     def path_for(self, text: str) -> Path:
         key = f"{self.shop['voice']}|{self.shop['language']}|{text}"
@@ -404,7 +404,7 @@ class Speaker:
         self.client.synthesize(text, voice=self.shop["voice"], language=self.shop["language"],
                                model=MODEL, audio_config=AUDIO, output_file=path)
         self.waits.append(time.monotonic() - start)  # how long the shop waits before the speaker can talk
-        self.billable += len(text)
+        self.char_count += len(text)
         write_wav(path, tidy(read_wav(path)))
         self.index[path.name] = text
         self.save()
@@ -473,7 +473,7 @@ def main() -> None:
     average = sum(speaker.waits) / len(speaker.waits) if speaker.waits else 0.0
     print(f"Announced {len(payments)} payment(s): {counts['live']} live, {counts['cached']} cached, "
           f"{counts['fallback']} fallback. Average wait for a live one: {average:.2f} s. "
-          f"Saved to {args.out / 'announcements'}. Billable characters: {speaker.billable}")
+          f"Saved to {args.out / 'announcements'}. Characters: {speaker.char_count}")
 
 
 if __name__ == "__main__":

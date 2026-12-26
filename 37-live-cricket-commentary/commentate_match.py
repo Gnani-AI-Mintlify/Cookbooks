@@ -153,7 +153,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -287,7 +287,7 @@ def say_number(n: int, language: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The match file and the ball feed, checked before anything is paid for
+# The match file and the ball feed, checked before anything is sent
 # ---------------------------------------------------------------------------
 KINDS = ("dot", "runs", "wide", "no_ball", "four", "six", "wicket", "win")
 EXTRAS = ("wide", "no_ball")
@@ -334,7 +334,7 @@ def load_match(path: Path) -> dict:
             raise ValueError(f"{path.name} has no '{key}' line in \"say\".")
     if not isinstance(say.get("how_out"), dict) or not say["how_out"]:
         raise ValueError(f"{path.name} needs \"how_out\" in \"say\", like {{\"caught\": \"...\", \"bowled\": \"...\"}}.")
-    # Fill every line with dummy values now, so a misspelled {name} stops the run before it is paid for.
+    # Fill every line with dummy values now, so a misspelled {name} stops the run before anything is sent.
     for text in [*sum((say[k] for k in SAY_LISTS), []), *(say[k] for k in SAY_LINES), *say["how_out"].values()]:
         text.format(**SAMPLE_FIELDS)
         check_tags(text)
@@ -407,7 +407,7 @@ class Score:
 
 
 def check_feed(balls: list[dict], match: dict, path: Path) -> None:
-    """Play the whole feed through the score first, so a feed that runs past the result stops here, for free."""
+    """Play the whole feed through the score first, so a feed that runs past the result stops here."""
     score = Score(match)
     for i, ball in enumerate(balls):
         score.add(ball)
@@ -655,7 +655,7 @@ class Commentator:
         self.tts = TimbreClient()
         self.score = Score(match)
         self.usage = {"calls": 0, "tokens": 0}
-        self.billable, self.turn, self.previous = 0, 0, []
+        self.char_count, self.turn, self.previous = 0, 0, []
         self.used = {k: 0 for k in KINDS}
         self.evon_lines: dict[str, str] = {}
 
@@ -664,7 +664,7 @@ class Commentator:
         path = self.out / "clips" / f"{name}.wav"
         self.tts.synthesize(text, voice=self.match["voices"][role], model=MODEL, language=self.lang,
                             audio_config=AUDIO, output_file=path)
-        self.billable += len(text)
+        self.char_count += len(text)
         return {"file": f"clips/{path.name}", "role": role, "text": text, "seconds": round(seconds_of(path), 1)}
 
     def fields(self, ball: dict | None = None) -> dict:
@@ -823,7 +823,7 @@ def main() -> None:
     parser.add_argument("--balls", type=Path, default=HERE / "balls.json", help="the ball-by-ball feed")
     parser.add_argument("--out", type=Path, default=HERE / "out", help="where to save the clips and the log")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm replays --replay (and fixed lines) instead of asking Evon (free)")
+                        help="--no-llm replays --replay (and fixed lines) instead of asking Evon")
     parser.add_argument("--replay", type=Path, help="saved Evon lines for --no-llm, such as out/evon_lines.json "
                         "(default: the sample's lines for the sample match, none for your own)")
     args = parser.parse_args()
@@ -866,7 +866,7 @@ def main() -> None:
           + (f"Too slow for a {gap} s gap: {', '.join(late)}." if late else
              f"Every ball was ready and spoken within the {gap} s gap."))
     print(f"Saved commentary.wav ({total:.0f} s), commentary.json, evon_lines.json and "
-          f"{sum(len(e['clips']) for e in entries)} clips to {args.out}. Billable characters: {caster.billable}. "
+          f"{sum(len(e['clips']) for e in entries)} clips to {args.out}. Characters: {caster.char_count}. "
           f"Evon: {caster.usage['calls']} call(s), {caster.usage['tokens']} tokens.")
 
 

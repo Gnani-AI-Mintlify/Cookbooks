@@ -13,7 +13,6 @@ Build a metro route finder that works by voice: a rider asks in Hindi, Kannada, 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹3.50 to answer the four sample riders. The tests in [Step 4](#step-4-test-it-for-free) are free. |
 | **Difficulty** | Intermediate. No coding, but three Gnani services work together. |
 | **Languages of the sample** | Hindi, Kannada and Tamil. English works too. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A Gnani key with **LLM access** ([why](#2-a-gnani-api-key)). No microphone or other account. |
@@ -33,9 +32,8 @@ Build a metro route finder that works by voice: a rider asks in Hindi, Kannada, 
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Licence of the data](#licence-of-the-data)
-16. [Next steps](#next-steps)
+14. [Licence of the data](#licence-of-the-data)
+15. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -134,15 +132,15 @@ The language of the rider's first sentence is used until the end.
 | [find_route.py](find_route.py) | **The program itself.** You run this. | No |
 | `delhi_metro/` | **The timetable:** two lines of the Delhi Metro, unofficial, with the names in four languages. | **Yes**, to use another city ([how](#use-another-citys-timetable)) |
 | [ABOUT_THIS_DATA.md](delhi_metro/ABOUT_THIS_DATA.md) | Where the Delhi timetable comes from, its **own licence** (ODbL), what was changed, and how it compares with Delhi Metro. | Keep it with the data |
-| `sample_city/` | **A made-up city** with buses, a night bus and holidays. Its stops and times are not real. The free checks use it. | No |
+| `sample_city/` | **A made-up city** with buses, a night bus and holidays. Its stops and times are not real. The checks use it. | No |
 | [spoken_lines.json](spoken_lines.json) | **Every sentence the voice says**, and its voices. | Only to change the wording ([how](#change-what-the-voice-says)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs everything against a pretend Gnani service on your computer, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
-| [check_routes.py](check_routes.py) | **Free checks** of the routes and of what riders say ([Step 4c](#step-4-test-it-for-free)). Only for the two timetables in this folder. | No |
-| [rider_phrases.txt](rider_phrases.txt), [delhi_phrases.txt](delhi_phrases.txt) | 289 things riders say, each with the right answer. Used by the free checks. | Only to add your own |
-| [delhi_talks.json](delhi_talks.json) | 60 conversations about days and times, each with the right trip. Used by the free checks. | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs everything against a pretend Gnani service on your computer, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
+| [check_routes.py](check_routes.py) | **Checks** of the routes and of what riders say ([Step 4c](#step-4-do-a-test-run)). Only for the two timetables in this folder. | No |
+| [rider_phrases.txt](rider_phrases.txt), [delhi_phrases.txt](delhi_phrases.txt) | 289 things riders say, each with the right answer. Used by the checks. | Only to add your own |
+| [delhi_talks.json](delhi_talks.json) | 60 conversations about days and times, each with the right trip. Used by the checks. | No |
 | [sample_riders.json](sample_riders.json) | What the four riders say, and when they ask. | Only to change the riders |
 | `sample_riders/` | **The riders' 7 recordings.** They are Timbre 3 voices, not real people. | No. Use your own instead ([how](#use-your-own-recordings)) |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and Evon noted on real runs, saved so the free test can replay it. | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and Evon noted on real runs, saved so the test run can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -164,9 +162,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -314,7 +312,7 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **4a. Find a route by typing.** This uses no internet and no key.
 
@@ -342,7 +340,7 @@ trip  2026-12-28
 
 Leave out `--at` to ask for right now. Leave out `--language` to see the answer in all four languages. For the made-up city with buses, add `--timetable sample_city` and use its stops, such as `"Hill Gate" "Tech Park"`.
 
-**4b. Test the four riders.** This runs the program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** The `--no-llm` option means Evon isn't asked: the program replays what Evon noted on real runs, saved in [sample_evon_turns.json](sample_evon_turns.json). The checks and the route search run for real.
+**4b. Test the four riders.** This runs the program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** The `--no-llm` option means Evon isn't asked: the program replays what Evon noted on real runs, saved in [sample_evon_turns.json](sample_evon_turns.json). The checks and the route search run for real.
 
 **Windows:**
 
@@ -363,9 +361,9 @@ python3 dry_run.py find_route.py ask --no-llm --out out/test
   rider  ஆமாம்
   bot    சேவா தீர்த் நிறுத்தத்தில் யெல்லோ லைன் மெட்ரோ ஏறுங்கள். அது சமய்பூர் பாத்லி நோக்கிப் போகும். சுமார் நான்கு நிமிடத்துக்கு ஒரு முறை வரும். கால அட்டவணைப்படி நீங்கள் சுமார் மாலை ஐந்து மணி நாற்பது நிமிடத்துக்குள் சாந்தினி சௌக் சேருவீர்கள். இந்தத் தகவல் அதிகாரப்பூர்வமற்ற கால அட்டவணையிலிருந்து வந்தது. அதன் தேதி டிசம்பர் ஏழு, இரண்டாயிரத்து இருபத்தி ஆறு. கிளம்பும் முன் டெல்லி மெட்ரோவிடம் கேளுங்கள்.
   -> trip, 51 s
-Saved 4 conversations to out\test. Billable characters: 1876. Prisma audio: 16.3 s. Evon: 0 calls, 0 input and 0 output tokens.
+Saved 4 conversations to out\test. Characters: 1876. Prisma audio: 16.3 s. Evon: 0 calls, 0 input and 0 output tokens.
 Timetable: Contains information from the India Metro (reclaim.city) Delhi timetable, unofficial, made available under the Open Database License (ODbL). Stations: OpenStreetMap contributors.
-[dry run] 17 request(s), 1876 billable characters
+[dry run] 17 request(s), 1876 characters
 ```
 
 The sound files in `out/test` are only beeps. On a Mac, the folder name shows `/` instead of `\`.
@@ -408,7 +406,7 @@ python find_route.py ask
 python3 find_route.py ask
 ```
 
-This takes about half a minute when the service isn't busy, and costs about ₹3.50. The sample riders ask at fixed times on 28 and 29 December 2026, so the answers are the same on any day.
+This takes about half a minute when the service isn't busy. The sample riders ask at fixed times on 28 and 29 December 2026, so the answers are the same on any day.
 
 **You should see**, for each rider:
 
@@ -455,7 +453,7 @@ Rider mala_tamil, Mon 28 Dec 2026 17:20:
 ...
 ```
 
-The last lines show what was used, as in [Step 4b](#step-4-test-it-for-free). If the program stops half way, run the same command again: it doesn't pay again for sentences already saved in `out/clips`.
+The last lines show what was used, as in [Step 4b](#step-4-do-a-test-run). If the program stops half way, run the same command again: it doesn't make sentences already saved in `out/clips`.
 
 **Look at John's answer.** He picks "the first one" of two stations and still gets the **last** metro. It leaves at 23:00, and the voice says "be there by 22:50".
 
@@ -491,7 +489,7 @@ One turn in `conversations.json`:
 
 ### Step 7 (optional): Make the sample riders again
 
-You only need this if you change [sample_riders.json](sample_riders.json). It has Timbre 3 speak the riders' lines (212 characters, about ₹0.38).
+You only need this if you change [sample_riders.json](sample_riders.json). It has Timbre 3 speak the riders' lines (212 characters).
 
 **7a. Make the recordings** in a new folder, so the ones that come with this cookbook stay as they are:
 
@@ -507,7 +505,7 @@ python find_route.py make-sample --out out/sample_riders
 python3 find_route.py make-sample --out out/sample_riders
 ```
 
-**You should see** one line for each turn, ending `Saved 7 rider turns to ... Billable characters: 212`.
+**You should see** one line for each turn, ending `Saved 7 rider turns to ... Characters: 212`.
 
 **7b. Answer the new recordings:**
 
@@ -612,7 +610,7 @@ It stops at the first thing that is missing. When it is happy, it lists which se
 
 ### Change what the voice says
 
-Edit [spoken_lines.json](spoken_lines.json), then run [Step 4c](#step-4-test-it-for-free). Keep these rules:
+Edit [spoken_lines.json](spoken_lines.json), then run [Step 4c](#step-4-do-a-test-run). Keep these rules:
 
 - **Keep the words in `{curly brackets}`.** The program fills them in, and stops if one is lost.
 - **Keep "I am an AI assistant" in every greeting.** The program stops without it.
@@ -621,7 +619,7 @@ Edit [spoken_lines.json](spoken_lines.json), then run [Step 4c](#step-4-test-it-
 
 **The voices.** Write the name exactly as shown: Avinash, Shubham, Prakash, Devansh, Yashraj and Harshad are male, and Shivani, Lakshmi, Kalpana, Vasudha, Chetana, Riyaa and Tarika are female. The Hindi sentences are written for a woman (`नहीं बता सकती`), so change those verbs if you pick a male voice.
 
-**Audio tags.** `<pauses>` adds a short silence, and `<slow>` slows down what follows. The full list is `<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`. Tags count as characters you pay for.
+**Audio tags.** `<pauses>` adds a short silence, and `<slow>` slows down what follows. The full list is `<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`.
 
 ### Use your own recordings
 
@@ -639,7 +637,7 @@ Edit [spoken_lines.json](spoken_lines.json), then run [Step 4c](#step-4-test-it-
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -652,13 +650,13 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Prisma returned 401: ...` or `403` | Prisma did not accept the key. | Check the key in `.env`, or copy a fresh one from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-llm.` | The two Evon lines are missing from `.env`. | Copy them from [.env.example](.env.example) into `.env`: `LLM_BASE_URL=https://api.vachana.ai/v1` and `LLM_MODEL=evon-v3.5`. |
-| `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key can't use Evon yet. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai), or use `--no-llm` ([Step 4b](#step-4-test-it-for-free)). |
+| `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key can't use Evon yet. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai), or use `--no-llm` ([Step 4b](#step-4-do-a-test-run)). |
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Error: Evon is busy (RateLimitError) on all 4 tries. Try again in a minute.` | Evon was busy and the program gave up after four tries. | Wait a minute and run it again. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
-| `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Or use `--no-llm` for the sample riders ([Step 4b](#step-4-test-it-for-free)). |
+| `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Or use `--no-llm` for the sample riders ([Step 4b](#step-4-do-a-test-run)). |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
-| `Error: Could not reach the Timbre API: ...` | The internet connection dropped. | Run the same command again. Sentences already saved are not paid for again. |
+| `Error: Could not reach the Timbre API: ...` | The internet connection dropped. | Run the same command again. Sentences already saved are not sent again. |
 | `Error: Could not reach Prisma ... on all 4 tries.` or `Prisma returned 429 on all 4 tries. ...` | The connection dropped, or Prisma was busy. | Wait a minute and run it again. |
 | `Error: No stop called '...'. The stops are: ...` | The typed name isn't in the timetable. | Copy a name from the list in the message. |
 | `Error: '...' could be: ... Type the full name.` | Two stops fit what you typed. | Type one of the names shown. |
@@ -694,7 +692,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: ...turn_1.wav is missing. Run make-sample first.` | A rider has no recording in the `--audio` folder. | Run [Step 7](#step-7-optional-make-the-sample-riders-again), or add the recording ([how](#use-your-own-recordings)). |
 | `Error: ... must be a 16-bit mono WAV at 24000 Hz. ...` or `is not a WAV file this program can read. ...` | The recording is in another format. | Convert it with ffmpeg ([how](#use-your-own-recordings)). |
 | `Error: ... Each turn must be 0.3 to 30 seconds.` | A recording is too short or too long. | Trim it, or split it at a pause. |
-| `Error: sample_riders is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/sample_riders`. |
+| `Error: sample_riders is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. | Add `--out out/sample_riders`. |
 | `Error: ... has no saved notes for ...` | You used `--no-llm` with a rider that has none. | Run without `--no-llm`. |
 | `Retrying (1 of 3): ...` | A service was busy for a moment. | Nothing. The program tries again by itself. |
 | `Error: a check failed: ...` | [check_routes.py](check_routes.py) found a wrong answer. | Undo your last change, or fix what the message names. It only fits the two timetables in this folder. |
@@ -769,7 +767,7 @@ if f" {span}" not in f" {heard}":  # it may leave out a Kannada or Tamil ending
 
 ### Say times without a model
 
-`time_words()` turns seconds into words in each language. The free check says each of the 1,440 minutes of the day in all four languages, reads it back with `read_time()`, and must get the same minute.
+`time_words()` turns seconds into words in each language. The check says each of the 1,440 minutes of the day in all four languages, reads it back with `read_time()`, and must get the same minute.
 
 ### Test against a second route finder
 
@@ -777,7 +775,7 @@ if f" {span}" not in f" {heard}":  # it may leave out a Kannada or Tamil ending
 
 ### Commands and options
 
-`route "FROM" "TO"`: find a route with typed names. `check`: check the files. Both are free.
+`route "FROM" "TO"`: find a route with typed names. `check`: check the files.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -816,31 +814,6 @@ Where someone goes, and when, is personal.
 
 The riders in this cookbook and the city in `sample_city/` are made up.
 
-## Cost
-
-The four sample riders in [Step 5](#step-5-answer-the-sample-riders-for-real):
-
-| Service | Used | Cost |
-|---|---|---|
-| **Timbre 3** | 1,876 characters | ₹3.38 |
-| **Prisma** | 16.3 seconds of audio | ₹0.09 |
-| **Evon** | 4 requests, about 1,790 input and 160 output tokens (a token is a small piece of text an AI model is billed by) | ₹0.03 |
-| **Total** | | **about ₹3.50** |
-
-The characters and seconds are for the four riders in the sample, counted as in a first run. On the day of the test, some sentences were already saved in `out/clips` and weren't paid for again.
-
-`make-sample` uses 212 more Timbre characters (₹0.38). You don't need it for the sample riders.
-
-The rates this cookbook uses:
-
-| Service | What it does | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma REST** (`prisma-v3.0`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget. Most of the cost is the long spoken answer, so shorter sentences in [spoken_lines.json](spoken_lines.json) cost less.
-
 > **Last tested:** 25 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. Tested on recordings made with Timbre 3 voices and an unofficial timetable, not with real riders. The Hindi, Kannada and Tamil were not reviewed by native speakers.
 
 ## Licence of the data
@@ -861,15 +834,15 @@ Other cookbooks that build on this one:
 ```python find_route.py
 """Bus and metro route finder by voice: a rider asks in Hindi, Kannada, Tamil or English, the timetable answers.
 
-Find a route with typed stop names (free, no key):
+Find a route with typed stop names (no key):
     python3 find_route.py route "Hauz Khas" "Terminal 3" --at "2026-12-28 08:02"
-Check your timetable files (free, no key):
+Check your timetable files (no key):
     python3 find_route.py check
 Make the sample riders once (Timbre 3 voices made-up riders):
     python3 find_route.py make-sample
 Answer the riders: Prisma hears, Evon notes the stops, fixed code finds the route, Timbre 3 speaks:
     python3 find_route.py ask
-Make a small city folder from a GTFS zip you downloaded (free, no key):
+Make a small city folder from a GTFS zip you downloaded (no key):
     python3 find_route.py extract my_feed.zip --routes RED,BLUE --out my_city
 """
 
@@ -1020,7 +993,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -2147,7 +2120,7 @@ def load_json(path: Path) -> dict:
 
 
 def load_lines(path: Path) -> dict:
-    """The sentences, checked before anything is paid for: none missing, and no fact left out of one."""
+    """The sentences, checked before anything is sent: none missing, and no fact left out of one."""
     lines = load_json(path)
     for code in LANGUAGES:
         lang = lines["languages"].get(code)
@@ -3030,14 +3003,14 @@ def cmd_make_sample(args) -> None:
         check_voice(rider["voice"], rider["id"])
         for text in rider["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for rider in riders:
         for n, text in enumerate(rider["turns"], start=1):
             path = turn_file(args.out, rider, n)
             client.synthesize(text, voice=rider["voice"], language=rider["language"], audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             print(f"  {rider['id']:<14} turn {n}  {seconds(read_wav(path)):4.1f}s  {text}")
-    print(f"Saved {sum(len(r['turns']) for r in riders)} rider turns to {args.out}. Billable characters: {billable}")
+    print(f"Saved {sum(len(r['turns']) for r in riders)} rider turns to {args.out}. Characters: {char_count}")
 
 
 def save_json(path: Path, value) -> None:
@@ -3057,7 +3030,7 @@ def cmd_ask(args) -> None:
             path = turn_file(args.audio, rider, n)
             if not path.exists():
                 raise ValueError(f"{path} is missing. Run make-sample first.")
-            audio[rider["id"], n] = read_wav(path)  # every file is opened before the first paid request
+            audio[rider["id"], n] = read_wav(path)  # every file is opened before the first request
             if not 0.3 <= seconds(audio[rider["id"], n]) <= 30:
                 raise ValueError(f"{path} is {seconds(audio[rider['id'], n]):.1f} s. Each turn must be 0.3 to 30 seconds.")
     replay = {} if args.llm else load_json(args.replay)
@@ -3066,20 +3039,20 @@ def cmd_ask(args) -> None:
     client = TimbreClient()
     llm = make_llm() if args.llm else None
 
-    paid = args.out / "clips" / "clips.json"  # the text of every clip, so a second run doesn't pay for it again
+    paid = args.out / "clips" / "clips.json"  # the text of every clip, so a second run doesn't repeat work
     clips: dict[str, str] = load_json(paid) if paid.is_file() and not os.getenv("TIMBRE_DRY_RUN") else {}
     log, turns = [], {}
-    usage, heard_seconds, billable = {"calls": 0, "input": 0, "output": 0}, 0.0, 0
+    usage, heard_seconds, char_count = {"calls": 0, "input": 0, "output": 0}, 0.0, 0
     gap = bytes(int(0.5 * RATE) * 2)
 
     def say(text: str, code: str) -> bytes:
-        nonlocal billable
+        nonlocal char_count
         voice = lines["languages"][code]["voice"]
         key = f"{voice}|{code}|{text}"
         path = args.out / "clips" / clips.get(key, f"{len(clips) + 1:03d}.wav")
         if key not in clips or not path.is_file():
             client.synthesize(text, voice=voice, language=code, audio_config=AUDIO, output_file=path)
-            billable += len(text)
+            char_count += len(text)
             clips[key] = path.name
             save_json(paid, clips)
         return read_wav(path)
@@ -3125,7 +3098,7 @@ def cmd_ask(args) -> None:
                 break
         write_wav(args.out / f"{rider['id']}.wav", sound)
         print(f"  -> {entry['outcome']}, {seconds(sound):.0f} s")
-    print(f"Saved {len(riders)} conversations to {args.out}. Billable characters: {billable}. "
+    print(f"Saved {len(riders)} conversations to {args.out}. Characters: {char_count}. "
           f"Prisma audio: {heard_seconds:.1f} s. "
           f"Evon: {usage['calls']} calls, {usage['input']} input and {usage['output']} output tokens.")
     print(f"Timetable: {city.credit}")
@@ -3141,14 +3114,14 @@ def main() -> None:
     files.add_argument("--timetable", type=Path, default=HERE / "delhi_metro", help="a folder of GTFS files, or a GTFS zip")
     files.add_argument("--names", type=Path, help="names of the stops (default: city_names.json in the timetable's folder)")
     files.add_argument("--lines", type=Path, default=HERE / "spoken_lines.json")
-    r = sub.add_parser("route", parents=[files], help="find a route with typed stop names (free)")
+    r = sub.add_parser("route", parents=[files], help="find a route with typed stop names")
     r.add_argument("start", help="where the trip starts, in quotes")
     r.add_argument("goal", help="where it ends, in quotes")
     r.add_argument("--at", help='India time, such as "2026-12-28 08:02" (default: now)')
     r.add_argument("--trip", choices=("next", "first", "last"), default="next")
     r.add_argument("--language", action="append", choices=LANGUAGES, help="show the answer in this language only")
-    sub.add_parser("check", parents=[files], help="check the timetable, the names and the sentences (free)")
-    x = sub.add_parser("extract", help="copy chosen lines from a downloaded GTFS zip into a small folder (free)")
+    sub.add_parser("check", parents=[files], help="check the timetable, the names and the sentences")
+    x = sub.add_parser("extract", help="copy chosen lines from a downloaded GTFS zip into a small folder")
     x.add_argument("feed", type=Path, help="the GTFS zip or folder you downloaded")
     x.add_argument("--routes", default="", help="route ids from routes.txt, with commas between them")
     x.add_argument("--out", type=Path, default=Path("my_city"))
@@ -3161,7 +3134,7 @@ def main() -> None:
     a.add_argument("--audio", type=Path, default=HERE / "sample_riders", help="folder with RIDER_ID/turn_N.wav for every turn")
     a.add_argument("--out", type=Path, default=HERE / "out")
     a.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the notes saved in --replay instead of asking Evon (free)")
+                   help="--no-llm replays the notes saved in --replay instead of asking Evon")
     a.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
     {"route": cmd_route, "check": cmd_check, "extract": cmd_extract, "make-sample": cmd_make_sample, "ask": cmd_ask}[args.command](args)

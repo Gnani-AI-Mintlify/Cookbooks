@@ -1,4 +1,4 @@
-"""Test make_credit_memo.py for free, with the internet switched off. No credits, no network.
+"""Test make_credit_memo.py, with the internet switched off. No network.
 
     python dry_run.py make_credit_memo.py --no-llm --out out/test
 
@@ -7,7 +7,7 @@ answers saved in sample_evon_turns.json are replayed instead. Everything after E
 real program: the check against the notes, the amounts, the missing fields and the memos.
 
 If you forget --no-llm, the tester stops before anything is sent. It also blocks every
-connection while the program runs, so a test can never cost anything.
+connection while the program runs, so a test can never send anything.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from pathlib import Path
 
 
 def blocked(*_, **__):
-    raise OSError("The free test tried to use the internet, so it was stopped. Nothing was sent.")
+    raise OSError("The test run tried to use the internet, so it was stopped. Nothing was sent.")
 
 
 def main() -> None:
@@ -28,7 +28,7 @@ def main() -> None:
         raise SystemExit(__doc__)
     script = Path(sys.argv[1]).resolve()
     if "--no-llm" not in sys.argv and not {"-h", "--help"} & set(sys.argv):
-        raise SystemExit("Error: Add --no-llm to a free test. Evon is not pretended, so without it the real Evon would be asked.")
+        raise SystemExit("Error: Add --no-llm to a test run. Evon is not pretended, so without it the real Evon would be asked.")
     os.environ["TIMBRE_DRY_RUN"] = "1"  # the same marker the other cookbooks' testers set
     socket.socket.connect = blocked
     socket.create_connection = blocked
@@ -36,7 +36,7 @@ def main() -> None:
     sys.argv = [str(script), *sys.argv[2:]]
     sys.path.insert(0, str(script.parent))
     runpy.run_path(str(script), run_name="__main__")
-    print("[dry run] 0 request(s) sent, nothing charged")
+    print("[dry run] 0 request(s) sent")
 
 
 if __name__ == "__main__":

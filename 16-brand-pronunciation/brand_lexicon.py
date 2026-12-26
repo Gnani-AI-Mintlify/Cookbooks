@@ -150,7 +150,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -397,10 +397,10 @@ def clip_names(entries: list[dict]) -> dict[str, str]:
 def audition(args) -> None:
     llm, usage = None, {"calls": 0, "tokens": 0}
     tts = TimbreClient()
-    billable = 0
+    char_count = 0
     template = (HERE / "audition_template.html").read_text(encoding="utf-8")
     lexicons = {language: load_lexicon(args.lexicon, language) for language in args.languages}
-    for language, lexicon in lexicons.items():  # check every language before the first paid request
+    for language, lexicon in lexicons.items():  # check every language before the first request
         check_voice(args.voice or lexicon["audition_voice"], f"audition voice for {language}")
         if "{term}" not in lexicon["carrier"]:
             raise ValueError(f"The carrier sentence in {language}.json needs a {{term}} placeholder.")
@@ -440,7 +440,7 @@ def audition(args) -> None:
                 if cache["clips"].get(path.name) != f"{voice}|{text}" or not path.exists():
                     tts.synthesize(text, voice=voice, model=MODEL, language=language,
                                    audio_config=AUDITION_AUDIO, output_file=path)
-                    billable += len(text)
+                    char_count += len(text)
                     cache["clips"][path.name] = f"{voice}|{text}"
                     cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
                 clips[kind] = path.name
@@ -455,7 +455,7 @@ def audition(args) -> None:
         data = json.dumps(page, ensure_ascii=False).replace("</", "<\\/")
         (out / "index.html").write_text(template.replace("__AUDITION_DATA__", data), encoding="utf-8")
     evon = f" Evon: {usage['calls']} calls, {usage['tokens']} tokens." if usage["calls"] else ""
-    print(f"Saved audition pages to {args.out}/LANG/index.html. Billable characters: {billable}.{evon}")
+    print(f"Saved audition pages to {args.out}/LANG/index.html. Characters: {char_count}.{evon}")
 
 
 # --- apply: write the reviewer's decisions into the lexicon as a new version ---
@@ -511,7 +511,7 @@ def render(args) -> None:
     lines = json.loads(args.script.read_text(encoding="utf-8"))["lines"]
     lexicons = {lang: load_lexicon(args.lexicon, lang) for lang in sorted({line["language"] for line in lines})}
     plans, seen = [], set()
-    for line in lines:  # check everything before the first paid request
+    for line in lines:  # check everything before the first request
         check_tags(line["text"])
         check_voice(line["voice"], line["key"])
         name = (line["language"], line["key"].lower())  # the file name; Windows and Mac ignore capitals
@@ -529,12 +529,12 @@ def render(args) -> None:
                          "Audition and approve them, or run without --strict.")
 
     tts = TimbreClient()
-    manifest, billable = [], 0
+    manifest, char_count = [], 0
     for line, spoken, used, pending, unreviewed in plans:
         path = args.out / line["language"] / f"{line['key']}.wav"
         tts.synthesize(spoken, voice=line["voice"], model=MODEL, language=line["language"],
                        audio_config=RENDER_AUDIO, output_file=path)
-        billable += len(spoken)
+        char_count += len(spoken)
         status = "ok" if not (pending or unreviewed) else "check: " + ", ".join(
             pending + [f"{t} not in lexicon" for t in unreviewed])
         manifest.append({"key": line["key"], "language": line["language"], "voice": line["voice"],
@@ -549,7 +549,7 @@ def render(args) -> None:
     manifest = {"model": MODEL, "lexicon_versions": versions, "lines": manifest}
     (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved {len(plans)} lines and manifest.json to {args.out}, {len(flagged)} to check. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 def main() -> None:

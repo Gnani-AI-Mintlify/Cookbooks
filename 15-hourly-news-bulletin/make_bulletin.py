@@ -146,7 +146,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -321,7 +321,7 @@ def fits_as_fill(story: dict, scripts: dict) -> dict | None:
 
 def reuse_scripts(stories: list[dict], scripts: dict) -> dict[str, dict]:
     """A new story in the feed changes the length target of every other story. Their saved scripts are kept when all
-    the stories together still come within 5% of the target, so Evon isn't paid to write them again."""
+    the stories together still come within 5% of the target, so Evon isn't asked to write them again."""
     def size(script: dict) -> int:
         return len(script["lead"]) + len(script["voicer"])
 
@@ -528,11 +528,11 @@ def main() -> None:
 
     # 3. Render every piece once at normal speed.
     client = TimbreClient()
-    billable, retakes, params = 0, 0, None
+    char_count, retakes, params = 0, 0, None
 
     def render(piece: dict, speed: float | None = None) -> None:
         """Render one piece, or reuse it from out/audio if the same text was voiced in an earlier hour."""
-        nonlocal billable, params
+        nonlocal char_count, params
         raw = json.dumps([piece["text"], piece["voice"], feed["language"], speed or 1.0, MODEL, AUDIO], ensure_ascii=False)
         cached = args.out / "audio" / f"{hashlib.sha256(raw.encode()).hexdigest()[:16]}.wav"
         if cached.exists():
@@ -540,7 +540,7 @@ def main() -> None:
         else:
             audio = client.synthesize(piece["text"], voice=piece["voice"], model=MODEL, language=feed["language"],
                                       speed=speed, audio_config=AUDIO, output_file=cached)
-            billable += len(piece["text"])
+            char_count += len(piece["text"])
             piece["cached"] = False
         p, frames = read_wav(audio)
         params = params or p
@@ -638,7 +638,7 @@ def main() -> None:
 
     print(f"  {len(stories)} stories on air, held: {', '.join(s['id'] for s in held) or 'none'}")
     print(f"  {at / rate:.2f}s / {slot:.0f}s  gaps {gap_frames / rate:.2f}s  back-time pad {pad:.2f}s  {status}")
-    print(f"Saved bulletin_{stamp}.wav and its cue sheet to {args.out}. Billable characters: {billable}"
+    print(f"Saved bulletin_{stamp}.wav and its cue sheet to {args.out}. Characters: {char_count}"
           f" (retakes: {retakes}). Evon: {usage['calls']} calls, {usage['tokens']} tokens")
 
 

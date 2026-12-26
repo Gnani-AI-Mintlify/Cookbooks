@@ -9,7 +9,6 @@ Check how well every child in a class reads a passage aloud, and get a report th
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1.35 to assess the sample class of three (80 seconds of recordings, 494 characters spoken) |
 | **Difficulty** | Intermediate. No coding, but you work with recordings and a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Nothing for the sample: three sample recordings are included. For your own class, **one recording per child**, made on a phone or tablet ([how](#record-the-children)). |
@@ -27,8 +26,7 @@ Check how well every child in a class reads a passage aloud, and get a report th
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Privacy](#privacy)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -74,7 +72,7 @@ The scoring is plain rules, not an AI model, so **the same recording always gets
 | Passage written in | Example | Set `language` in [class.json](class.json) to | What to expect |
 |---|---|---|---|
 | **Hindi, in Hindi script** | `आज सुबह से बादल छाए थे।` | `hi-IN` | **Recommended.** This is what the sample uses and what was tested. |
-| **Another Indian language, in its own script** | Marathi, Tamil, Bengali and so on | `mr-IN`, `ta-IN`, `bn-IN` ... | **Not tested.** The scoring should work, but the spelling folding was made for Hindi. The practice clips need sentences in your language: add `practice_lines` to class.json ([how](#practice-sentences-in-other-languages)), or add `--no-audio` to skip the clips ([how](#step-8-optional-score-again-for-free)). |
+| **Another Indian language, in its own script** | Marathi, Tamil, Bengali and so on | `mr-IN`, `ta-IN`, `bn-IN` ... | **Not tested.** The scoring should work, but the spelling folding was made for Hindi. The practice clips need sentences in your language: add `practice_lines` to class.json ([how](#practice-sentences-in-other-languages)), or add `--no-audio` to skip the clips ([how](#step-8-optional-score-again)). |
 | **English** | `The sky was full of clouds.` | `en-IN` | **Not tested.** English practice sentences are built in. Capital letters don't matter: "The" and "the" count as the same word. |
 | **Hindi, typed in English letters** | `Aaj subah se baadal chhaaye the.` | `hi-IN` | **Won't work well, and not tested.** Prisma writes Hindi speech in Hindi script, so almost nothing would match and nearly every word would be marked wrong. Retype the passage in Hindi script (tip below). |
 
@@ -87,7 +85,7 @@ The scoring is plain rules, not an AI model, so **the same recording always gets
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [reading_fluency.py](reading_fluency.py) | **The program itself.** You run this. It has two commands: `assess` (score the class) and `make-sample` (make pretend recordings). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [class.json](class.json) | **The class:** school name, the passage, the teacher's voice, the target score and the list of children with their recordings. | Yes, for your own class ([how](#describe-your-class-and-passage)) |
 | [sample_script.json](sample_script.json) | What the three pretend sample children read, with planted mistakes. Only used to make the sample recordings. | No |
 | [report_template.html](report_template.html) | The design of the report page. The program fills it with your results. | No |
@@ -113,7 +111,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and speech-to-text, and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices and speech-to-text, through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -265,9 +263,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It tells you how many characters and seconds of audio a real run would bill.
+This runs the program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It tells you how many characters and seconds of audio a real run would use.
 
 **4a. Test making the sample recordings.** The test recordings go into `out/test_readings`, so the real ones in `sample_readings/` are not touched:
 
@@ -289,8 +287,8 @@ python3 dry_run.py reading_fluency.py make-sample --out-dir out/test_readings
   s01  आरव       22.0s  none: a fluent reading
   s02  प्रिया    27.4s  skips 'ज़ोर से', reads 'बनाई' as 'बनाया', repeats 'नाव'
   s03  कबीर      40.5s  skips the sentence 'आँगन में पानी भर गया', skips 'एक' and 'धीरे धीरे', reads 'हँसने लगा' as 'हँसा', hesitates often
-Saved 3 sample readings. Billable characters: 951
-[dry run] 3 request(s), 951 billable characters
+Saved 3 sample readings. Characters: 951
+[dry run] 3 request(s), 951 characters
 ```
 
 **4b. Test the assessment itself:**
@@ -315,8 +313,8 @@ Passage 'बारिश का दिन': 55 words. Listening with prisma-v3.0
       heard: यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
   ...
 Model reading and 3 practice clips in out\test (Kalpana).
-Saved report.html, report.csv and results.json to out\test. Prisma audio: 80.0 s. Billable characters: 587
-[dry run] 8 request(s), 587 billable characters
+Saved report.html, report.csv and results.json to out\test. Prisma audio: 80.0 s. Characters: 587
+[dry run] 8 request(s), 587 characters
 ```
 
 **The scores of 0 are expected.** In a test run, the pretend Prisma hears the same placeholder sentence for every child (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"), so every child seems to have missed almost every word. That also makes the practice clips longer, so the test shows 587 characters where a real run of the sample used 494. The audio files in `out/test` are just beeps. On a Mac, the folder names show `/` instead of `\`.
@@ -339,7 +337,7 @@ python reading_fluency.py assess
 python3 reading_fluency.py assess
 ```
 
-This takes about a minute and costs about ₹1.35. The program sends each recording to Prisma, scores it, then has Timbre 3 read the model passage and each child's practice clip.
+This takes about a minute. The program sends each recording to Prisma, scores it, then has Timbre 3 read the model passage and each child's practice clip.
 
 **You should see** two lines per child, the first with their score and the second with what Prisma heard:
 
@@ -352,7 +350,7 @@ Passage 'बारिश का दिन': 55 words. Listening with prisma-v3.0
   s03  कबीर      34.0s  WCPM  79  correct 45/55  skipped 9  misread 1  extra 0  needs support
       heard: आज सुबह से बादल छाए थे। मीना ने खिड़की से... बाहर देखा, तभी ज़ोर से बारिश होने लगी। मीना ने। कागज़ की नाव बनाई। ...
 Model reading and 3 practice clips in out (Kalpana).
-Saved report.html, report.csv and results.json to out. Prisma audio: 80.0 s. Billable characters: 494
+Saved report.html, report.csv and results.json to out. Prisma audio: 80.0 s. Characters: 494
 ```
 
 **How to read a score line:**
@@ -380,8 +378,8 @@ Open the `out` folder inside this folder. You'll find:
 | **results.json** | Everything in the report, word by word, for an app or a dashboard. | Any text editor. |
 | **model_reading.wav** | The passage read slowly by the teacher's voice. Play it to the class before they read. | Double-click it. |
 | **practice** (folder) | One practice clip per child, like `s01.wav`: their missed words read slowly, or praise if they read the whole story without a mistake. If a child stopped early, it has the next words of the story. | Double-click any file. |
-| **transcripts.json** | What Prisma heard for each child, kept so you can score again for free ([Step 8](#step-8-optional-score-again-for-free)). | Any text editor. |
-| **audio_manifest.json** | A note of the text and voice each clip was made from, so unchanged clips are not paid for twice. | You don't need to open it. |
+| **transcripts.json** | What Prisma heard for each child, kept so you can score again ([Step 8](#step-8-optional-score-again)). | Any text editor. |
+| **audio_manifest.json** | A note of the text and voice each clip was made from, so unchanged clips are not sent again. | You don't need to open it. |
 
 You can also open the report from the terminal:
 
@@ -399,9 +397,9 @@ open out/report.html
 
 ### Step 7 (optional): Make the sample recordings again
 
-You only need this if you change [sample_script.json](sample_script.json). With real recordings of real children, you never need this step. Test it for free first with [Step 4a](#step-4-test-it-for-free).
+You only need this if you change [sample_script.json](sample_script.json). With real recordings of real children, you never need this step. Test it first with [Step 4a](#step-4-do-a-test-run).
 
-It has Timbre 3 read the passage as each pretend child, with their planted mistakes, and saves the recordings into `sample_readings/`, **replacing the ones there**. It costs 951 characters (about ₹1.71).
+It has Timbre 3 read the passage as each pretend child, with their planted mistakes, and saves the recordings into `sample_readings/`, **replacing the ones there**. It uses 951 characters.
 
 **Where to type this:** the same terminal, with the line starting `(.venv)`.
 
@@ -417,7 +415,7 @@ python reading_fluency.py make-sample
 python3 reading_fluency.py make-sample
 ```
 
-**You should see** one line per child, like the test in [Step 4a](#step-4-test-it-for-free), ending `Saved 3 sample readings. Billable characters: 951`.
+**You should see** one line per child, like the test in [Step 4a](#step-4-do-a-test-run), ending `Saved 3 sample readings. Characters: 951`.
 
 To make just one child again, name them:
 
@@ -433,7 +431,7 @@ python reading_fluency.py make-sample --students s03
 python3 reading_fluency.py make-sample --students s03
 ```
 
-### Step 8 (optional): Score again for free
+### Step 8 (optional): Score again
 
 If you change the target score in [class.json](class.json), you can score the class again **without sending the recordings to Prisma again**:
 
@@ -449,7 +447,7 @@ python reading_fluency.py assess --reuse-transcripts
 python3 reading_fluency.py assess --reuse-transcripts
 ```
 
-This reuses `out/transcripts.json`. Practice clips whose text has not changed are not made again, so they are not paid for again either.
+This reuses `out/transcripts.json`. Practice clips whose text has not changed are not made again, so they are not sent again either.
 
 If you only want the scores, and **no model reading or practice clips**, add `--no-audio`:
 
@@ -564,7 +562,7 @@ Have a speaker of the language check your sentences. If you leave `practice_line
 
 #### Run your own class
 
-**Test it for free first.** This checks your file and recordings with the pretend service:
+**Test it first.** This checks your file and recordings with the pretend service:
 
 **Windows:**
 
@@ -661,7 +659,7 @@ Tags only go in [sample_script.json](sample_script.json), never in the passage. 
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-`<pauses>` adds about half a second of silence. Tags count as characters you pay for, angle brackets included. If you make a typo, the program stops and tells you **before anything is charged**.
+`<pauses>` adds about half a second of silence. If you make a typo, the program stops and tells you **before anything is sent**.
 
 ### Prisma tips for reading checks
 
@@ -672,7 +670,7 @@ Tags only go in [sample_script.json](sample_script.json), never in the passage. 
 
 ## If something goes wrong
 
-The program checks your files before it sends anything to Timbre, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything to Timbre, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -682,7 +680,7 @@ The program checks your files before it sends anything to Timbre, so most mistak
 | `No module named 'dotenv'` or `No module named 'requests'` | The add-ons aren't installed, or `(.venv)` isn't active. | Run [Step 1b](#step-1-make-a-private-python-space), then [Step 2](#step-2-install-the-add-ons) again. |
 | `Error: Set GNANI_API_KEY in your environment or in a .env file.` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
-| `Error: No practice sentences for mr-IN.` | The class is in a language without built-in practice sentences. Nothing was charged. | Add `practice_lines` to your class file ([how](#practice-sentences-in-other-languages)), or add `--no-audio`. |
+| `Error: No practice sentences for mr-IN.` | The class is in a language without built-in practice sentences. | Add `practice_lines` to your class file ([how](#practice-sentences-in-other-languages)), or add `--no-audio`. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Prisma returned 401: ...` or `403` | Prisma did not accept the key. | Check the key in `.env`, or copy a fresh one from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Prisma returned 429 on 3 tries. Try again in a minute.` | Prisma was busy and the program gave up after three tries. | Wait a minute and run it again. |
@@ -701,7 +699,7 @@ The program checks your files before it sends anything to Timbre, so most mistak
 | `Error: Missing field 's04' in an input file.` (during `make-sample`) | A child in [class.json](class.json) has no entry in [sample_script.json](sample_script.json). | Use `--students s01 s02 s03` to make only the sample children, or add an entry for that child. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
-| Every child scores 0 in the free test | The pretend Prisma hears the same sentence for every child. | Nothing to fix. That's expected in [Step 4](#step-4-test-it-for-free). |
+| Every child scores 0 in the test run | The pretend Prisma hears the same sentence for every child. | Nothing to fix. That's expected in [Step 4](#step-4-do-a-test-run). |
 | Nearly every word is marked misread in a real run | The passage is in a different script from what Prisma writes, or `language` doesn't match the readings. | Write the passage in its own script and check `language`. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 
 ## How it works, in one picture
@@ -737,14 +735,14 @@ Everything is in one file, [reading_fluency.py](reading_fluency.py). The main pi
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi transcript. Runs `reading_fluency.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi transcript. Runs `reading_fluency.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `load_class()` | Reads and checks `class.json`: required fields, the teacher voice, no tags in the passage, unique student ids. |
 | `read_recording()`, `reading_span()`, `split_for_prisma()` | Read a 16 kHz recording, find where the reading starts and ends, and cut long readings into pieces under 30 s. |
 | `transcribe()` | Sends one piece to Prisma's REST endpoint with no hints, and retries on a busy or temporary error. |
 | `words()`, `spelling_key()`, `close_enough()`, `sounds_near()`, `align()` | Make the passage and transcript comparable, then label every word with a word-level edit distance. |
 | `score()` | Counts correct, skipped, misread and extra words, and works out WCPM, accuracy and the band. |
-| `model_reading_text()`, `PRACTICE_LINES`, `practice_text()`, `render_if_changed()` | Build the spoken texts (practice sentences from `practice_lines` in class.json, or the built-in Hindi and English ones) and only pay for clips whose text changed. |
+| `model_reading_text()`, `PRACTICE_LINES`, `practice_text()`, `render_if_changed()` | Build the spoken texts (practice sentences from `practice_lines` in class.json, or the built-in Hindi and English ones) and only make clips whose text changed. |
 | `write_report()` | Writes `report.csv`, `results.json` and `report.html` (from `report_template.html`). |
 | `make_sample()`, `assess()`, `main()` | The two commands and the command-line options. |
 
@@ -850,24 +848,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 These are recordings of children. Get consent from parents or guardians and follow your school's or state's data rules. Keep recordings and reports on school devices or your own storage, use first names or roll numbers in `class.json`, and delete recordings once the scores are recorded unless you need them to track progress. Prisma receives each recording to transcribe it, and Timbre receives only the passage, the child's first name and their missed words.
-
-## Cost
-
-You pay for two things:
-
-- **Prisma: the audio it listens to, per child, per check.** The sample class sent 80.0 s for three children, about 27 s each. A class of 40 reading for a minute each is about 40 minutes of audio. At ₹20 per hour of audio, the sample class cost about ₹0.44 and a class of 40 about ₹13.33.
-- **Timbre 3: the model reading once, and a practice clip per child.** Gnani charges ₹18 per 10,000 characters. The model reading cost 282 billable characters and is reused for every child and every class that reads the passage. The practice clips were 47 to 88 characters each, 212 for the sample class. Together that is 494 characters, about ₹0.89. `make-sample` used 951 characters, and you don't need it with real recordings.
-
-`--reuse-transcripts` scores again for free, and unchanged clips are never made again. [Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything.
-
-The rates this cookbook uses:
-
-| Service | What it does | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma REST** (`prisma-v3.0`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Nov 2026 with `prisma-v3.0` and `timbre-v3.0`, Python 3.14. The sample children are Timbre 3 voices reading with planted mistakes, not real children.
 
@@ -1037,7 +1017,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1405,7 +1385,7 @@ def practice_text(name: str, missed: list[str], language: str, custom: dict | No
 
 def render_if_changed(client: TimbreClient, manifest: dict, key: str, text: str, path: Path,
                       voice: str, language: str) -> int:
-    """Render only new or changed text, so re-running a report doesn't pay twice."""
+    """Render only new or changed text, so re-running a report doesn't repeat work."""
     entry = {"text": text, "voice": voice, "language": language}  # a new voice needs a new clip too
     if manifest.get(key) == entry and path.exists():
         return 0
@@ -1460,14 +1440,14 @@ def make_sample(cls_path: Path, script_path: Path, noise_db: float, only: list[s
             raise ValueError(f"'{item['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
         if item["speed"] not in SPEEDS:
             raise ValueError(f"Speed {item['speed']} is not supported. Use {', '.join(map(str, SPEEDS))}.")
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     rng, sigma = random.Random(50), 32768 * 10 ** (noise_db / 20)
     students = [s for s in cls["students"] if not only or s["id"] in only]
     for student in students:
         item = readings[student["id"]]
         audio = client.synthesize(item["text"], voice=item["voice"], model=MODEL, language=cls["language"],
                                   speed=item["speed"], audio_config=REC_AUDIO)
-        billable += len(item["text"])
+        char_count += len(item["text"])
         with wave.open(io.BytesIO(audio)) as w:
             clip = array("h", w.readframes(w.getnframes()))
         # A second of classroom quiet before the child starts and after they stop, plus light background noise.
@@ -1478,7 +1458,7 @@ def make_sample(cls_path: Path, script_path: Path, noise_db: float, only: list[s
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(wav_bytes(noisy))
         print(f"  {student['id']}  {student['name']:<8} {len(noisy) / REC_RATE:5.1f}s  {item['planted']}")
-    print(f"Saved {len(students)} sample readings. Billable characters: {billable}")
+    print(f"Saved {len(students)} sample readings. Characters: {char_count}")
 
 
 def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
@@ -1490,10 +1470,10 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
     language, target = cls["language"], cls["target_wcpm"]
     model_text = model_reading_text(cls["passage"])
     practice = {}  # filled after scoring; tags checked before any Timbre request
-    if speak:  # check the practice sentences exist now, before any paid Prisma request
+    if speak:  # check the practice sentences exist now, before any Prisma request
         practice_text("", [], language, cls.get("practice_lines"))
     recordings = {}
-    for student in cls["students"]:  # every file is opened before the first paid request
+    for student in cls["students"]:  # every file is opened before the first request
         rec_path = Path(student["recording"])
         rec_path = rec_path if rec_path.is_absolute() else cls_path.parent / rec_path
         read_recording(rec_path)
@@ -1538,23 +1518,23 @@ def assess(cls_path: Path, out: Path, speak: bool, reuse: bool) -> None:
             print(f"      listen again, nearly the same word: {near_misses(result)}")
     cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    billable = 0
+    char_count = 0
     if speak:
         for text in [model_text, *practice.values()]:
             check_tags(text)
         client = TimbreClient(timeout=(5, 60))
         manifest_path = out / "audio_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-        billable += render_if_changed(client, manifest, "model_reading", model_text, out / "model_reading.wav",
+        char_count += render_if_changed(client, manifest, "model_reading", model_text, out / "model_reading.wav",
                                       cls["teacher_voice"], language)
         for sid, text in practice.items():
-            billable += render_if_changed(client, manifest, sid, text, out / "practice" / f"{sid}.wav",
+            char_count += render_if_changed(client, manifest, sid, text, out / "practice" / f"{sid}.wav",
                                           cls["teacher_voice"], language)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Model reading and {len(practice)} practice clips in {out} ({cls['teacher_voice']}).")
     write_report(cls, rows, out)
     print(f"Saved report.html, report.csv and results.json to {out}. "
-          f"Prisma audio: {prisma_seconds:.1f} s. Billable characters: {billable}")
+          f"Prisma audio: {prisma_seconds:.1f} s. Characters: {char_count}")
 
 
 def main() -> None:

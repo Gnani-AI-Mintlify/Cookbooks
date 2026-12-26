@@ -1,4 +1,4 @@
-"""Test how explain_policy.py reads clauses and checks answers, on small made-up policies. Free: no key, nothing sent.
+"""Test how explain_policy.py reads clauses and checks answers, on small made-up policies. No key, nothing sent.
 
     python dry_run.py test_wording.py
 

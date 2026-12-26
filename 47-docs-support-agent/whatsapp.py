@@ -10,7 +10,7 @@ Without WhatsApp credentials it runs on the sample webhook and voice note in sam
 and writes the exact messages it would send. With credentials in .env it can send them (--send)
 or run as your live webhook (--serve).
 
-    python whatsapp.py --dry-run                 # free preview with the sample Tamil voice note
+    python whatsapp.py --dry-run                 # preview with the sample Tamil voice note
     python whatsapp.py                           # real run on the sample
     python whatsapp.py --serve --send            # live webhook on http://localhost:8795/webhook
 """
@@ -197,7 +197,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=8795, help="webhook port (default 8795)")
     p.add_argument("--send", action="store_true", help="send the replies through WhatsApp (needs WHATSAPP_* in .env)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre")
     return p
 
 

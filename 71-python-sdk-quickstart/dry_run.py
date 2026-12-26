@@ -1,4 +1,4 @@
-"""Test quickstart.py for free, against a pretend Gnani service. No credits, no network.
+"""Test quickstart.py against a pretend Gnani service. No network.
 
     python dry_run.py quickstart.py
 
@@ -7,7 +7,7 @@ in sample_run.json from a real run) and sends back sample.mp3 as the voice. That
 that the add-ons are installed, the program runs and your computer plays the file it saves.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the last line
-printed says how many characters a real run would bill.
+printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def fake_chat(self, **request):
 
 
 def blocked(*args, **kwargs):
-    raise OSError("the free test tried to use the internet, which is switched off")
+    raise OSError("the test run tried to use the internet, which is switched off")
 
 
 def main() -> None:
@@ -73,7 +73,7 @@ def main() -> None:
     (HERE / "out").mkdir(exist_ok=True)
     (HERE / "out" / "dry_run_requests.json").write_text(json.dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8")
     chars = sum(len(r["body"]["text"]) for r in LOG if "/tts/" in r["url"])
-    print(f"[dry run] {len(LOG)} pretend requests, {chars} billable characters. Nothing sent, nothing charged.")
+    print(f"[dry run] {len(LOG)} pretend requests, {chars} characters. Nothing sent.")
 
 
 if __name__ == "__main__":

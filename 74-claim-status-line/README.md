@@ -11,7 +11,6 @@ Build an insurance claim status voice bot: a caller says the claim number in Hin
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹3.02 to answer the two sample calls. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but three Gnani services work together. |
 | **Language of the sample** | Hindi and Indian English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A Gnani key with **LLM access** ([why](#2-a-gnani-api-key)). No microphone, phone line or other account. |
@@ -31,8 +30,7 @@ Build an insurance claim status voice bot: a caller says the claim number in Hin
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -117,11 +115,11 @@ The bot doesn't quote claim deadlines to callers. Which one applies depends on t
 | [answer_claim_calls.py](answer_claim_calls.py) | **The program itself.** You run this. | No |
 | [claims.json](claims.json) | **The claims:** six made-up ones, one for each status. | **Yes**, to use your own ([how](#fill-in-your-claims)) |
 | [phone_lines.json](phone_lines.json) | **Every sentence the bot says**, in Hindi and English, and its voice. | **Yes**, at least the company name ([how](#change-what-the-bot-says)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs both calls against a pretend Gnani service on your computer, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
-| [check_replies.py](check_replies.py) | **Free checks of the bot's replies:** when it ends a call, what it says about money, and what it keeps secret ([Step 4c](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs both calls against a pretend Gnani service on your computer, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
+| [check_replies.py](check_replies.py) | **Checks of the bot's replies:** when it ends a call, what it says about money, and what it keeps secret ([Step 4c](#step-4-do-a-test-run)). | No |
 | `sample_callers/` | **The callers' 11 recordings.** Meena and Arjun are Timbre 3 voices, not real people. | No. Use your own recordings instead ([how](#use-your-own-recordings)) |
 | [sample_callers.json](sample_callers.json) | What Meena and Arjun say. | Only to change the sample callers |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and Evon noted on a real run, saved so the free test can replay it. | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and Evon noted on a real run, saved so the test run can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -143,9 +141,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -293,7 +291,7 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **4a. Try the digit rules.** This shows which digits the program finds in a sentence. It uses no internet and no key.
 
@@ -320,7 +318,7 @@ python3 answer_claim_calls.py digits "six one nine four, double five, two eight"
 
 Hindi works too: try `"चार पाँच आठ दो, डबल सात, एक तीन"`.
 
-**4b. Test both calls.** This runs the program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** The `--no-llm` option means Evon isn't asked: the program replays what Evon noted on a real run, saved in [sample_evon_turns.json](sample_evon_turns.json). The checks, the lookup and the sentences run for real.
+**4b. Test both calls.** This runs the program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** The `--no-llm` option means Evon isn't asked: the program replays what Evon noted on a real run, saved in [sample_evon_turns.json](sample_evon_turns.json). The checks, the lookup and the sentences run for real.
 
 **Windows:**
 
@@ -342,8 +340,8 @@ python3 dry_run.py answer_claim_calls.py answer --no-llm --out out/test
     evon  {"caller_wants": "goodbye", "digits": ""}
   bot     Thank you for calling. Goodbye.
   -> answered, 113 s
-Saved 2 calls to out\test. Billable characters: 1498. Prisma audio: 38.6 s. Evon: 0 calls, 0 input and 0 output tokens.
-[dry run] 24 request(s), 1498 billable characters
+Saved 2 calls to out\test. Characters: 1498. Prisma audio: 38.6 s. Evon: 0 calls, 0 input and 0 output tokens.
+[dry run] 24 request(s), 1498 characters
 ```
 
 The sound files in `out/test` are only beeps. On a Mac, the folder name shows `/` instead of `\`.
@@ -366,7 +364,7 @@ python3 dry_run.py check_replies.py
 
 ```text
 All 1388 checks passed.
-[dry run] 0 request(s), 0 billable characters
+[dry run] 0 request(s), 0 characters
 ```
 
 ### Step 5: Answer the sample calls for real
@@ -387,7 +385,7 @@ python3 answer_claim_calls.py answer
 
 The bot says the year only for dates that are not in the current year. **From 1 January 2027 your run also says "twenty twenty six"**, so it is a little longer than the one below. To get the same sentences, add `--today 2026-12-24`.
 
-This takes about 32 seconds and costs about ₹3.02.
+This takes about 32 seconds.
 
 **You should see**, for each turn:
 
@@ -441,7 +439,7 @@ Call arjun_english:
     evon  {"caller_wants": "goodbye", "digits": ""}
   bot     Thank you for calling. Goodbye.
   -> answered, 101 s
-Saved 2 calls to out. Billable characters: 1498. Prisma audio: 38.6 s. Evon: 11 calls, 6197 input and 476 output tokens.
+Saved 2 calls to out. Characters: 1498. Prisma audio: 38.6 s. Evon: 11 calls, 6197 input and 476 output tokens.
 ```
 
 **Look at Arjun's second turn.** He says "No, the last digit is 3 not 8". Evon notes the whole corrected number, the program checks that the changed digit is one he just said, and the new number is read back before anything else happens.
@@ -478,7 +476,7 @@ One turn in `calls.json`:
 
 ### Step 7 (optional): Make the sample callers again
 
-You only need this if you change [sample_callers.json](sample_callers.json). It has Timbre 3 speak the callers' lines (440 characters, about ₹0.79).
+You only need this if you change [sample_callers.json](sample_callers.json). It has Timbre 3 speak the callers' lines (440 characters).
 
 **7a. Make the recordings** in a new folder, so the ones that come with this cookbook stay as they are:
 
@@ -494,7 +492,7 @@ python answer_claim_calls.py make-sample --out out/sample_callers
 python3 answer_claim_calls.py make-sample --out out/sample_callers
 ```
 
-**You should see** one line per caller turn, ending `Saved 11 caller turns to ... Billable characters: 440`.
+**You should see** one line per caller turn, ending `Saved 11 caller turns to ... Characters: 440`.
 
 **7b. Answer the new recordings:**
 
@@ -544,7 +542,7 @@ Export your claims into [claims.json](claims.json). One claim looks like this:
 
 ### Change what the bot says
 
-Edit the sentences in [phone_lines.json](phone_lines.json), then run [Step 4c](#step-4-test-it-for-free). Keep these four rules:
+Edit the sentences in [phone_lines.json](phone_lines.json), then run [Step 4c](#step-4-do-a-test-run). Keep these four rules:
 
 - **Keep the words in `{curly brackets}`.** The program fills them in. It stops if a sentence loses an amount, a document, the claim number or the helpline.
 - **Keep "I am an AI assistant" (`मैं एक एआई असिस्टेंट हूँ`) in every greeting.** The program stops without it. If you don't record calls, take out the sentence about recording.
@@ -555,7 +553,7 @@ Edit the sentences in [phone_lines.json](phone_lines.json), then run [Step 4c](#
 
 **`anything_else`** is added after every answer. Keep it a question, because a plain "no" after it ends the call.
 
-**Audio tags.** `<pauses>` adds a short silence, and `<slow>` slows down what follows. The full list is `<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`. A claims line rarely needs more than those first two. Tags count as characters you pay for.
+**Audio tags.** `<pauses>` adds a short silence, and `<slow>` slows down what follows. The full list is `<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`. A claims line rarely needs more than those first two.
 
 ### Use your own recordings
 
@@ -572,11 +570,11 @@ Edit the sentences in [phone_lines.json](phone_lines.json), then run [Step 4c](#
 - **Ask your security team about the second check.** Four digits of a mobile number are easy to look up for someone who knows the policyholder. A one-time code sent to the registered number is stronger.
 - **Replace `claims.json`** with a lookup in your claims system, inside `Call.lookup`. Keep the rule that both numbers must match.
 
-This was tested on recorded caller turns made with Timbre 3 voices, **not** on a phone line, with real callers or with background noise. In the sample calls, Prisma wrote every claim number as digits. Digits written out as words, a request for a person, a failed check, a confused caller and the other four statuses were checked only with typed text ([Step 4c](#step-4-test-it-for-free)), without calling the three services.
+This was tested on recorded caller turns made with Timbre 3 voices, **not** on a phone line, with real callers or with background noise. In the sample calls, Prisma wrote every claim number as digits. Digits written out as words, a request for a person, a failed check, a confused caller and the other four statuses were checked only with typed text ([Step 4c](#step-4-do-a-test-run)), without calling the three services.
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -589,11 +587,11 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Prisma returned 401: ...` or `403` | Prisma did not accept the key. | Check the key in `.env`, or copy a fresh one from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-llm.` | The two Evon lines are missing from `.env`. | Copy them from [.env.example](.env.example) into `.env`: `LLM_BASE_URL=https://api.vachana.ai/v1` and `LLM_MODEL=evon-v3.5`. |
-| `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key can't use Evon yet. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai), or use `--no-llm` ([Step 4b](#step-4-test-it-for-free)). |
+| `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key can't use Evon yet. | Ask Gnani to turn on LLM access for your key at [app.gnani.ai](https://app.gnani.ai), or use `--no-llm` ([Step 4b](#step-4-do-a-test-run)). |
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
 | `Error: Evon is busy (RateLimitError) on all 4 tries. Try again in a minute.` | Evon was busy and the program gave up after four tries. | Wait a minute and run it again. |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
-| `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Or use `--no-llm` for the sample calls ([Step 4b](#step-4-test-it-for-free)). |
+| `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Or use `--no-llm` for the sample calls ([Step 4b](#step-4-do-a-test-run)). |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | `Error: ... greeting in phone_lines.json must tell the caller they are talking to an AI, ...` | A greeting doesn't say it is an AI, or says it isn't. | Put back "I am an AI assistant" or `मैं एक एआई असिस्टेंट हूँ`. |
 | `Error: The ... line '...' in phone_lines.json sounds like a promise (...)` | A sentence says what will happen to a claim or its money. | Say what has happened instead. |
@@ -622,10 +620,10 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: ... must start with { and end with }, ...` | The file holds a bare list or a single value. | Compare it with the file that came with this cookbook. |
 | `... is not a date like 2026-12-24` | The date after `--today` is written another way. | Use `YYYY-MM-DD`. |
 | Hindi looks like `à¤¹` in a file made with `>` (Windows) | PowerShell reads the program's text in an old format. | Run `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first, in the same window. The files in `out/` are not affected. |
-| `Error: sample_callers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/sample_callers`. |
+| `Error: sample_callers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. | Add `--out out/sample_callers`. |
 | `Error: sample_evon_turns.json has no saved notes for ...` | You used `--no-llm` with a call that has none. | Run without `--no-llm`. |
 | `Retrying (1 of 3): ...` | A service was busy for a moment. | Nothing. The program tries again by itself. |
-| The bot keeps asking for the number again | Prisma heard fewer or more than eight digits, or a digit Evon noted wasn't said. | Say one digit at a time. Check the `caller` line, and try the words with the `digits` command ([Step 4a](#step-4-test-it-for-free)). |
+| The bot keeps asking for the number again | Prisma heard fewer or more than eight digits, or a digit Evon noted wasn't said. | Say one digit at a time. Check the `caller` line, and try the words with the `digits` command ([Step 4a](#step-4-do-a-test-run)). |
 
 ## How it works, in one picture
 
@@ -707,7 +705,7 @@ Evon can note a "yes" or a "thank you" as something else, so `said_yes(text)` an
 
 `Call.will_it_be_paid()` gives the decision for the statuses in `FINAL`, and "I can't say" for the others. If you add a status, decide which group it belongs to. [check_replies.py](check_replies.py) asks this question for every status in both languages.
 
-### Fail before paying
+### Fail before sending
 
 `load_lines` and `load_claims` check each greeting, look for promises and lost `{amount}` marks, and build the status sentence of every claim in every language before the first request.
 
@@ -750,29 +748,6 @@ A claim can reveal an illness or an accident, so treat every call as sensitive.
 
 The people, the insurer, and the claim and mobile numbers in this cookbook are made up. The Bima Bharosa number is real.
 
-## Cost
-
-The two sample calls, from the run in [Step 5](#step-5-answer-the-sample-calls-for-real):
-
-| Service | Used | Cost |
-|---|---|---|
-| **Timbre 3** | 1,498 characters. The greeting is made once and used in both calls. | ₹2.70 |
-| **Prisma** | 38.6 seconds of audio | ₹0.21 |
-| **Evon** | 11 requests, 6,197 input and 476 output tokens (a token is a small piece of text an AI model is billed by) | ₹0.11 |
-| **Total** | | **about ₹3.02** |
-
-`make-sample` uses 440 more Timbre characters (₹0.79). You don't need it for the sample calls.
-
-The rates this cookbook uses:
-
-| Service | What it does | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma REST** (`prisma-v3.0`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget. On a real line, save the greetings and other fixed sentences as sound files and pay for them once.
-
 > **Last tested:** 24 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. Tested on recorded caller turns made with Timbre 3 voices, not on a live phone line.
 
 ## Next steps
@@ -789,7 +764,7 @@ Other cookbooks that build on this one:
 ```python answer_claim_calls.py
 """Insurance claim status voice bot: hears the claim number in Hindi or English, checks the caller, says the status.
 
-See which digits the program finds in a sentence (free, no key):
+See which digits the program finds in a sentence (no key):
     python3 answer_claim_calls.py digits "six one nine four, double five, two eight"
 Make the sample callers once (Timbre 3 voices two made-up callers):
     python3 answer_claim_calls.py make-sample
@@ -940,7 +915,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1160,7 +1135,7 @@ def date_words(value: str, code: str, today: dt.date) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The claims and the sentences: read and checked before anything is paid for
+# The claims and the sentences: read and checked before anything is sent
 # ---------------------------------------------------------------------------
 LINES = ("greeting", "ask_number", "read_back", "ask_check", "no_match", "not_heard", "ask_more", "no_promise",
          "complaint", "anything_else", "person", "goodbye")
@@ -1714,14 +1689,14 @@ def cmd_make_sample(args) -> None:
         check_voice(call["voice"], call["id"])
         for text in call["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         for n, text in enumerate(call["turns"], start=1):
             client.synthesize(text, voice=call["voice"], language=call["language"], audio_config=AUDIO,
                               output_file=turn_file(args.out, call, n))
-            billable += len(text)
+            char_count += len(text)
             print(f"  {call['id']:<14} turn {n}  {seconds(read_wav(turn_file(args.out, call, n))):4.1f}s  {text}")
-    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {args.out}. Billable characters: {billable}")
+    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {args.out}. Characters: {char_count}")
 
 
 def save_json(path: Path, value) -> None:
@@ -1753,7 +1728,7 @@ def cmd_answer(args) -> None:
             path = turn_file(args.audio, call, n)
             if not path.exists():
                 raise ValueError(f"{path} is missing. Run make-sample first.")
-            audio[call["id"], n] = read_wav(path)  # every file is opened before the first paid request
+            audio[call["id"], n] = read_wav(path)  # every file is opened before the first request
             if not 0.3 <= seconds(audio[call["id"], n]) <= 30:
                 raise ValueError(f"{path} is {seconds(audio[call['id'], n]):.1f} s. Each turn must be 0.3 to 30 seconds.")
     replay = {} if args.llm else load_json(args.replay)
@@ -1764,20 +1739,20 @@ def cmd_answer(args) -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
     keep_earlier(args.out, ["calls.json", "turns.json", *(f"{c['id']}.wav" for c in calls)])
-    spoken: dict[tuple, bytes] = {}  # the greeting is the same in every call, so it is paid for once
+    spoken: dict[tuple, bytes] = {}  # the greeting is the same in every call, so it is made once
     log, turns, everything = [], {}, b""
-    usage, heard_seconds, billable = {"calls": 0, "input": 0, "output": 0}, 0.0, 0
+    usage, heard_seconds, char_count = {"calls": 0, "input": 0, "output": 0}, 0.0, 0
     gap = bytes(int(0.5 * RATE) * 2)
 
     def say(text: str, code: str) -> bytes:
-        nonlocal billable
+        nonlocal char_count
         check_tags(text)
         if (text, code) not in spoken:
             path = args.out / "clips" / f"{len(spoken) + 1:02d}.wav"
             client.synthesize(text, voice=lines["languages"][code]["voice"], language=code, audio_config=AUDIO,
                               output_file=path)
             spoken[text, code] = read_wav(path)
-            billable += len(text)
+            char_count += len(text)
         return spoken[text, code]
 
     for sample in calls:
@@ -1816,7 +1791,7 @@ def cmd_answer(args) -> None:
         write_wav(args.out / f"{sample['id']}.wav", sound)
         everything += sound + gap * 2
         print(f"  -> {entry['outcome']}, {seconds(sound):.0f} s")
-    print(f"Saved {len(calls)} calls to {args.out}. Billable characters: {billable}. "
+    print(f"Saved {len(calls)} calls to {args.out}. Characters: {char_count}. "
           f"Prisma audio: {heard_seconds:.1f} s. "
           f"Evon: {usage['calls']} calls, {usage['input']} input and {usage['output']} output tokens.")
 
@@ -1834,7 +1809,7 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    d = sub.add_parser("digits", help="show the digits the program finds in a sentence (free)")
+    d = sub.add_parser("digits", help="show the digits the program finds in a sentence")
     d.add_argument("text", help="the sentence, in quotes")
     m = sub.add_parser("make-sample", help="voice the sample callers with Timbre 3")
     m.add_argument("--calls", type=Path, default=HERE / "sample_callers.json")
@@ -1848,7 +1823,7 @@ def main() -> None:
     a.add_argument("--lines", type=Path, default=HERE / "phone_lines.json")
     a.add_argument("--out", type=Path, default=HERE / "out")
     a.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the notes saved in --replay instead of asking Evon (free)")
+                   help="--no-llm replays the notes saved in --replay instead of asking Evon")
     a.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     a.add_argument("--today", type=a_date, default=dt.date.today(),
                    help="pretend it is another day, such as 2026-12-24 (dates in another year are said with the year)")

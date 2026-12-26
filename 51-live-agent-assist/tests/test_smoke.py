@@ -1,7 +1,7 @@
 """Smoke test for this cookbook. Runs the sample end to end, the way CI and coding agents do.
 
-    python tests/test_smoke.py           # free: preview mode, nothing sent to Gnani
-    python tests/test_smoke.py --live    # real run with your key from .env (costs a few paise)
+    python tests/test_smoke.py           # preview mode, nothing sent to Gnani
+    python tests/test_smoke.py --live    # real run with your key from .env
 
 Works with pytest too:  pytest tests/
 """

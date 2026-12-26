@@ -207,7 +207,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--greeting", default="नमस्ते, मैं मीरा हूँ, सुरक्षा स्टोर की AI असिस्टेंट। मैं आपकी क्या मदद कर सकती हूँ?",
                    help="first thing the agent says (keep the AI disclosure)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, the LLM and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, the LLM and Timbre")
     return p
 
 

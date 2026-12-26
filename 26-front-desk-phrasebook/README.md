@@ -9,7 +9,6 @@ Answer a visitor out loud in their own language when nobody at the desk speaks i
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹2 to run the sample, almost all of it for making the 15 reply clips once (1,105 characters) |
 | **Difficulty** | Intermediate. The sample runs with one command, but your own phrasebook needs replies written and checked in every language. |
 | **Language of the sample** | Hindi, Tamil and Bengali, each written in its own script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the sample. Optional: Evon access on your key for the best matching ([why](#2-a-gnani-api-key)), and speakers to hear replies as they are chosen ([Step 7](#step-7-optional-play-replies-on-the-speaker)). |
@@ -29,8 +28,7 @@ Answer a visitor out loud in their own language when nobody at the desk speaks i
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -95,7 +93,7 @@ There's no live microphone in this cookbook. Instead you use short recordings of
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [front_desk_phrasebook.py](front_desk_phrasebook.py) | **The program itself.** You run this. It has three commands: `listen` (answer visitors), `build` (make the reply clips and desk page) and `make-sample` (make test visitors). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [phrasebook.json](phrasebook.json) | **The phrasebook** for a made-up hospital front desk in Bengaluru: the languages and voices, four replies in Hindi, Tamil and Bengali, the "please wait" reply, and the words for the sample visitors. | Yes, for your own desk ([how](#write-your-own-phrasebook)) |
 | `sample_visitors/` | **Four sample visitor recordings:** asking about reports in Tamil, a ward in Bengali, registration in Hindi, and parking in Hindi (which the phrasebook doesn't cover). | No |
 | [desk_template.html](desk_template.html) | The design of the desk page. The program fills it in and saves it as `out/desk.html`. | No |
@@ -120,9 +118,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-**Your key also needs Evon access (LLM access) for the best matching.** Without it, the program can match by keywords instead (`--no-llm`), which is free but cruder, and doesn't write the English line for staff. **It can miss an emergency** said in words that are not in the list, so use it for testing, not at a real desk.
+**Your key also needs Evon access (LLM access) for the best matching.** Without it, the program can match by keywords instead (`--no-llm`), which is cruder and doesn't write the English line for staff. **It can miss an emergency** said in words that are not in the list, so use it for testing, not at a real desk.
 
 ### 3. A terminal open in this folder
 
@@ -274,9 +272,9 @@ No quotes and no spaces. **Leave the other lines (the ones starting with `LLM_`)
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters and seconds a real run would use.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters and seconds a real run would use.
 
 **Windows:**
 
@@ -292,7 +290,7 @@ python3 dry_run.py front_desk_phrasebook.py listen --no-llm --out out/test_desk
 
 | Part of the command | Why it's there |
 |---|---|
-| `--no-llm` | Skips Evon and matches by keywords instead. The free test can only pretend to be Timbre 3 and Prisma, not Evon, so without this the Evon part would be real and would cost a little. |
+| `--no-llm` | Skips Evon and matches by keywords instead. The test run can only pretend to be Timbre 3 and Prisma, not Evon, so without this the Evon part would be real. |
 | `--out out/test_desk` | Keeps the test files apart from your real ones. |
 
 **You should see** each reply clip being made, then each visitor, then a summary:
@@ -310,8 +308,8 @@ Listening to 4 visitors with prisma-v3.0 (indic-auto):
   ...
   ta_reports.wav   hi-IN  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
                    -> no_match   hi-IN  check: no keyterm matched | 
-Saved desk.html, desk_log.csv, visits.json and conversation.wav to out\test_desk. 0/4 answered from the phrasebook, the rest handed to staff. Billable characters: 1105. Audio sent to Prisma: 11.0 s. Evon: 0 calls, 0 tokens
-[dry run] 19 request(s), 1105 billable characters
+Saved desk.html, desk_log.csv, visits.json and conversation.wav to out\test_desk. 0/4 answered from the phrasebook, the rest handed to staff. Characters: 1105. Audio sent to Prisma: 11.0 s. Evon: 0 calls, 0 tokens
+[dry run] 19 request(s), 1105 characters
 ```
 
 **Every visitor "says" the same made-up Hindi sentence** ("this is a sample dry-run transcript"), so every visit is handed to staff. That's expected: the pretend service doesn't really listen, and the reply clips are just beeps. The test only checks that everything on your computer is set up right. On a Mac, the folder names show `/` instead of `\`.
@@ -332,7 +330,7 @@ python front_desk_phrasebook.py listen
 python3 front_desk_phrasebook.py listen
 ```
 
-This takes about a minute the first time and costs about ₹2, because it makes all 15 reply clips first (each reply in Hindi, Tamil and Bengali). Then it hears each visitor.
+This takes about a minute the first time, because it makes all 15 reply clips first (each reply in Hindi, Tamil and Bengali). Then it hears each visitor.
 
 **You should see** the reply clips, then for each visitor: the file name, the language Prisma heard and what they said, and underneath, the reply chosen, the language it is played in, `ok` or what to check, and what they asked in English. From a real run:
 
@@ -352,7 +350,7 @@ Listening to 4 visitors with prisma-v3.0 (indic-auto):
                    -> register   hi-IN  ok     | brother, I need to see the doctor, where will the slip be made?
   ta_reports.wav   ta-IN  எக்ஸ்ரே ரிப்போர்ட் எங்கே வாங்கணும்?
                    -> reports    ta-IN  ok     | Where do I collect test, blood, X-ray or scan reports?
-Saved desk.html, desk_log.csv, visits.json and conversation.wav to out. 3/4 answered from the phrasebook, the rest handed to staff. Billable characters: 1105. Audio sent to Prisma: 11.0 s. Evon: 4 calls, 1297 tokens
+Saved desk.html, desk_log.csv, visits.json and conversation.wav to out. 3/4 answered from the phrasebook, the rest handed to staff. Characters: 1105. Audio sent to Prisma: 11.0 s. Evon: 4 calls, 1297 tokens
 ```
 
 The reply clips were made on the first real `listen` run, and a second run reused them for the visitors, so this output combines the two.
@@ -361,9 +359,9 @@ The reply clips were made on the first real `listen` run, and a second run reuse
 |---|---|
 | **Three visitors got an answer** in their own language | Prisma named the language of all four, and Evon matched three questions to a reply. |
 | **The parking visitor heard "please wait"** in Hindi | The phrasebook has no parking reply. Staff can see "where to park the car" on the desk page. |
-| **Run it again:** `Reply clips: 0 rendered, 15 already up to date` | The clips are kept, so they are never paid for twice. |
+| **Run it again:** `Reply clips: 0 rendered, 15 already up to date` | The clips are kept, so they are never made again. |
 
-**If your key has no Evon access,** run this instead. Replies are then matched by keywords: free and offline, but cruder, and without the English line for staff.
+**If your key has no Evon access,** run this instead. Replies are then matched by keywords: offline, but cruder, and without the English line for staff.
 
 **Windows:**
 
@@ -424,11 +422,11 @@ Each reply finishes playing before the next visitor is heard. The program uses t
 | **Mac** | `afplay`, which every Mac has | No |
 | **Linux or Raspberry Pi** | `aplay`, which most have | If it isn't there, the program prints `(no audio player found, ...)` and carries on. Install `aplay`, or play `out/conversation.wav` afterwards. |
 
-In the free test (`dry_run.py`), nothing is played.
+In the test run (`dry_run.py`), nothing is played.
 
 ### Step 8 (optional): Make the reply clips and desk page only
 
-After you change [phrasebook.json](phrasebook.json), you can make the new clips and the desk page without hearing any visitors. **Test it for free first:**
+After you change [phrasebook.json](phrasebook.json), you can make the new clips and the desk page without hearing any visitors. **Test it first:**
 
 **Windows:**
 
@@ -446,8 +444,8 @@ python3 dry_run.py front_desk_phrasebook.py build --out out/test_build
 
 ```text
 Reply clips: 15 rendered, 0 already up to date, in out\test_build\clips
-Saved out\test_build\desk.html. Billable characters: 1105
-[dry run] 15 request(s), 1105 billable characters
+Saved out\test_build\desk.html. Characters: 1105
+[dry run] 15 request(s), 1105 characters
 ```
 
 **Then run it for real:**
@@ -464,13 +462,13 @@ python front_desk_phrasebook.py build
 python3 front_desk_phrasebook.py build
 ```
 
-**Only new or changed replies are sent**, so fixing one Tamil sentence costs one Tamil sentence. `listen` does this step first anyway, so you only need `build` to get the desk page ready before the first visitor. It ends with a line starting `Saved` that names the desk page and the characters used (0 when nothing changed).
+**Only new or changed replies are sent**, so fixing one Tamil sentence makes only that one again. `listen` does this step first anyway, so you only need `build` to get the desk page ready before the first visitor. It ends with a line starting `Saved` that names the desk page and the characters used (0 when nothing changed).
 
 ### Step 9 (optional): Make new sample visitors
 
 The folder already has the four sample visitors, so you only need this if you change `sample_visitors` in [phrasebook.json](phrasebook.json). Each visitor is spoken in a different voice from the desk's, so the conversation is easy to follow by ear.
 
-**9a. Test it for free.** This writes beep files to `out/test_visitors`, so your real `sample_visitors` folder is not touched:
+**9a. Test it first.** This writes beep files to `out/test_visitors`, so your real `sample_visitors` folder is not touched:
 
 **Windows:**
 
@@ -491,11 +489,11 @@ python3 dry_run.py front_desk_phrasebook.py make-sample --out out/test_visitors
   bn_ward.wav       4.0s  আমার বাবা এখানে ভর্তি আছেন, ওনার ওয়ার্ডটা কোথায়?
   hi_register.wav   3.5s  भैया, डॉक्टर को दिखाना है, पर्ची कहाँ बनेगी?
   hi_parking.wav    3.0s  गाड़ी पार्क करनी है, पार्किंग किधर है?
-Saved 4 visitor clips to out\test_visitors. Billable characters: 167
-[dry run] 4 request(s), 167 billable characters
+Saved 4 visitor clips to out\test_visitors. Characters: 167
+[dry run] 4 request(s), 167 characters
 ```
 
-**9b. Make them for real.** This costs 167 characters (under ₹1). Save them to a new folder, so the sample visitors that come with this cookbook stay as they are:
+**9b. Make them for real.** This uses 167 characters. Save them to a new folder, so the sample visitors that come with this cookbook stay as they are:
 
 **Windows:**
 
@@ -516,7 +514,7 @@ From the real run that made the sample (yours names the folder you gave `--out`)
   bn_ward.wav       3.3s  আমার বাবা এখানে ভর্তি আছেন, ওনার ওয়ার্ডটা কোথায়?
   hi_register.wav   3.9s  भैया, डॉक्टर को दिखाना है, पर्ची कहाँ बनेगी?
   hi_parking.wav    2.4s  गाड़ी पार्क करनी है, पार्किंग किधर है?
-Saved 4 visitor clips to sample_visitors. Billable characters: 167
+Saved 4 visitor clips to sample_visitors. Characters: 167
 ```
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_visitors is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
@@ -627,7 +625,7 @@ To add another reply, copy everything from the `{` before `"id"` to the matching
 
 #### Run your own phrasebook
 
-To keep the sample and use a new file, save it as, say, `my_desk.json` in this folder and add `--phrasebook my_desk.json` to every command. **Test it for free first:**
+To keep the sample and use a new file, save it as, say, `my_desk.json` in this folder and add `--phrasebook my_desk.json` to every command. **Test it first:**
 
 **Windows:**
 
@@ -699,7 +697,7 @@ Put a tag in angle brackets where the voice should change: `<slow> रिपो�
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-`<pauses>` adds about half a second of silence. Tags count as characters you pay for, angle brackets included. If you make a typo like `<pause>`, the program stops and tells you **before anything is charged**. At a front desk you will mostly use `<slow>` and `<pauses>` ([tips](#tips-for-a-front-desk-phrasebook)).
+`<pauses>` adds about half a second of silence. If you make a typo like `<pause>`, the program stops and tells you **before anything is sent**. At a front desk you will mostly use `<slow>` and `<pauses>` ([tips](#tips-for-a-front-desk-phrasebook)).
 
 ### Use your own visitor recordings
 
@@ -762,7 +760,7 @@ This was tested on recorded visitor clips, **not** on a live desk microphone or 
 
 ## If something goes wrong
 
-The program checks your phrasebook and recordings before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your phrasebook and recordings before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -776,8 +774,8 @@ The program checks your phrasebook and recordings before it sends anything, so m
 | `Error: File not found: ...` | A file name in your command is misspelled. | Check the spelling, and that the file is in this folder. |
 | `Expecting ',' delimiter`, `Expecting property name enclosed in double quotes` or another `Expecting ...` message | Your phrasebook has a missing or extra comma, quote or bracket. | Compare it with the [blank template](#a-blank-template-to-start-from). A comma goes between replies, but not after the last one. |
 | `(no audio player found, so ... was not played; install aplay or open the file yourself)` (Linux) | `--play` couldn't find `aplay` on this computer. Everything else works. | Install `aplay` (on Raspberry Pi OS and Ubuntu it comes in the `alsa-utils` package), or play `out/conversation.wav` ([Step 7](#step-7-optional-play-replies-on-the-speaker)). |
-| `--play` plays nothing in the free test | `dry_run.py` makes beeps, not real replies, so nothing is played. | Nothing to fix. Run without `dry_run.py` to hear the replies. |
-| `Error: sample_visitors is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample visitors are already there. Nothing was sent or charged. | Add `--out out/my_visitors` ([how](#step-9-optional-make-new-sample-visitors)). To replace the sample on purpose, add `--force`. |
+| `--play` plays nothing in the test run | `dry_run.py` makes beeps, not real replies, so nothing is played. | Nothing to fix. Run without `dry_run.py` to hear the replies. |
+| `Error: sample_visitors is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample visitors are already there. Nothing was sent. | Add `--out out/my_visitors` ([how](#step-9-optional-make-new-sample-visitors)). To replace the sample on purpose, add `--force`. |
 | `Error: Missing field 'X' in an input file. Check that file for a missing or misspelled name.` | A name the program needs is missing from [phrasebook.json](phrasebook.json) or your own phrasebook, or is misspelled. For `'sample_visitors'`, you ran `make-sample` with a phrasebook that has none. | Compare your file with [Write your own phrasebook](#write-your-own-phrasebook). |
 | `Error: Phrase 'reports' has no reply in bn-IN.` | A reply is missing one of the desk's languages. | Add the missing language to that reply's `reply`, or remove the language from `languages`. |
 | `Error: Phrase id 'reports' is used twice.` | Two replies have the same `id`. | Give each reply a different `id`. |
@@ -802,7 +800,7 @@ The program checks your phrasebook and recordings before it sends anything, so m
 | `Error from the LLM (Evon or the model in LLM_BASE_URL): ...` | Evon, or the AI service in `LLM_BASE_URL`, refused the request. The rest of the line says why. | Check `GNANI_API_KEY`, or `LLM_API_KEY` and `LLM_BASE_URL`, in `.env`. Or add `--no-llm`. |
 | `check: no phrase fits` | No reply answers what the visitor asked, so they heard "please wait". | If the question comes up often, add a reply for it. |
 | `check: unsure, maybe reports` | Evon thought a reply might fit but wasn't sure, so the visitor heard "please wait". | Staff can play the suggested reply from the desk page. |
-| `check: no keyterm matched` (`--no-llm`) | None of the replies' keyterms were heard. In the free test this is expected for every visitor. | Add the words visitors use to `keyterms`, or use Evon. |
+| `check: no keyterm matched` (`--no-llm`) | None of the replies' keyterms were heard. In the test run this is expected for every visitor. | Add the words visitors use to `keyterms`, or use Evon. |
 | `check: spoke te-IN, not in phrasebook` | The visitor spoke a language the desk has no replies in, so they heard the fallback language. | Add that language to `languages` and every reply ([how](#which-languages-does-this-work-with)). |
 | `check: nothing heard` | Prisma heard no words in the recording. | Listen to it; it may be silent or too quiet. |
 | `ALERT: emergency, CALL A NURSE NOW` | The visitor described an emergency. The reply played at once, and the row is red on the desk page. **The program has not called anyone.** | Call a nurse, and go to the visitor. |
@@ -845,7 +843,7 @@ Everything is in one file, [front_desk_phrasebook.py](front_desk_phrasebook.py).
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the line, Prisma requests get a fixed Hindi transcript. Runs `front_desk_phrasebook.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm` with it. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the line, Prisma requests get a fixed Hindi transcript. Runs `front_desk_phrasebook.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Evon is not faked, so use `--no-llm` with it. |
 | `load_phrasebook()`, `replies()` | Check every voice, language, id, tag and keyterm before anything is sent, and list every reply the desk can say. |
 | `build_clips()`, `write_desk_page()` | Make new or changed reply clips only, and fill [desk_template.html](desk_template.html) into `out/desk.html`. |
 | `make_sample()` | The `make-sample` command: voice the sample visitors. |
@@ -865,7 +863,7 @@ The script refuses to start if any entry is missing a language, so a visitor nev
 
 ### Step 2: Render every reply once
 
-`build` voices every reply in every language (15 clips for the sample) into `out/clips/`, named `<phrase>.<language>.wav`, and records the text and voice of each in `out/clips/manifest.json`. On the next run only replies with new words or a new voice are sent, so fixing one Tamil sentence costs one Tamil sentence. `listen` runs the same step first, so you can skip `build` if you like.
+`build` voices every reply in every language (15 clips for the sample) into `out/clips/`, named `<phrase>.<language>.wav`, and records the text and voice of each in `out/clips/manifest.json`. On the next run only replies with new words or a new voice are sent, so fixing one Tamil sentence makes only that one again. `listen` runs the same step first, so you can skip `build` if you like.
 
 It also writes `out/desk.html`, a page for the desk tablet: one row per reply, one player per language, with the text under each. Staff can tap a reply themselves, for example to say "please wait" in Bengali before the visitor has finished. The page is drawn from `desk_template.html` and works offline, straight from the folder.
 
@@ -902,7 +900,7 @@ if reply.get("sure") is not True:
 
 If Evon isn't sure, the visitor hears the `no_match` reply and staff see what Evon thought it might be. A wrong direction in a hospital is worse than a short wait. An `emergency` match still plays at once, and is marked `ALERT` and in red on the desk page, even if Evon isn't sure or the visitor's language isn't in the phrasebook. The program calls nobody: the status tells staff to.
 
-`--no-llm` matches by keyterms instead: free and offline, but cruder, and without the English gloss. It only knows the words in `keyterms`, so **it can miss an emergency** ("मेरी माँ गिर गई हैं"), and it raises the alert for "इमरजेंसी नहीं है" too. Add the words your visitors use, and keep a person near the desk.
+`--no-llm` matches by keyterms instead: offline, but cruder, and without the English gloss. It only knows the words in `keyterms`, so **it can miss an emergency** ("मेरी माँ गिर गई हैं"), and it raises the alert for "इमरजेंसी नहीं है" too. Add the words your visitors use, and keep a person near the desk.
 
 ### Step 6: Answer, log and show staff
 
@@ -924,7 +922,7 @@ For each visitor the script picks `<phrase>.<language>.wav`, plays it with `--pl
 | `--phrasebook` | `phrasebook.json` | The phrasebook |
 | `--audio` | `sample_visitors` | A visitor's WAV, or a folder of them (16-bit mono, up to 30 s each) |
 | `--out` | `out` | Where to save the clips, desk page, log and conversation |
-| `--llm` / `--no-llm` | `--llm` | `--no-llm` matches by keyterms instead of Evon (free, cruder, no English gloss) |
+| `--llm` / `--no-llm` | `--llm` | `--no-llm` matches by keyterms instead of Evon (cruder, no English gloss) |
 | `--play` | off | Play each reply on this computer's speaker, waiting for it to finish (Windows, Mac and Linux) |
 
 `build` options:
@@ -947,26 +945,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 A hospital desk hears patients' names and conditions. Keep `out/` and the recordings on the desk computer, delete visitor recordings once the day's log is checked, and put up a sign saying that questions at the desk are recorded to answer them in your language. The sample visitors here are made up and voiced by Timbre 3.
-
-## Cost
-
-You pay for three things:
-
-- **Timbre 3: once per phrasebook.** The sample's 15 reply clips cost 1,105 characters (about ₹2), once, and every visitor after that costs nothing on the Timbre side. A 30-phrase book in four languages is about 7,500 characters (about ₹13.50), once. `make-sample` used 167 characters (about ₹0.30), and you don't need it at a real desk.
-- **Prisma: the audio of each visitor.** The four sample visitors were 11.0 seconds in all, about 3 seconds each. At ₹20 per hour of audio, that is about ₹0.06 for the four visitors.
-- **Evon: one short request per visitor.** The sample used 4 requests and about 1,300 tokens (small pieces of words), about 320 per visitor, which is well under ₹0.10. It grows a little with the number of replies in the phrasebook. `--no-llm` skips Evon.
-
-The rates this cookbook uses:
-
-| Service | What it does | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma REST** (`prisma-v3.0`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-[Step 4](#step-4-test-it-for-free) is free, and tells you how many characters and seconds a real run would use.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Nov 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. Tested on recorded visitor clips, not on a live desk microphone.
 
@@ -1136,7 +1114,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1289,11 +1267,11 @@ def seconds_of(path: Path) -> float:
 # ---------------------------------------------------------------------------
 
 def build_clips(book: dict, out: Path, client: TimbreClient) -> int:
-    """Render new or changed replies only, so editing one phrase costs one phrase."""
+    """Render new or changed replies only, so editing one phrase makes only that one again."""
     clips = out / "clips"
     manifest_path = clips / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    billable, rendered = 0, 0
+    char_count, rendered = 0, 0
     for phrase_id, code, text in replies(book):
         name = clip_name(phrase_id, code)
         entry = {"text": text, "voice": book["languages"][code]["voice"]}  # a new voice needs a new clip too
@@ -1302,14 +1280,14 @@ def build_clips(book: dict, out: Path, client: TimbreClient) -> int:
         client.synthesize(text, voice=entry["voice"], model=MODEL, language=code,
                           audio_config=AUDIO, output_file=clips / name)
         manifest[name] = entry
-        billable += len(text)
+        char_count += len(text)
         rendered += 1
         print(f"  {phrase_id:<10} {code:<6} {seconds_of(clips / name):4.1f}s  {text}")
     clips.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     total = sum(1 for _ in replies(book))
     print(f"Reply clips: {rendered} rendered, {total - rendered} already up to date, in {clips}")
-    return billable
+    return char_count
 
 
 def write_desk_page(book: dict, out: Path, visits: list[dict]) -> Path:
@@ -1345,13 +1323,13 @@ def make_sample(book: dict, out: Path) -> None:
         check_tags(v["text"])
         if v["voice"] not in VOICES:
             raise ValueError(f"'{v['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for v in visitors:
         client.synthesize(v["text"], voice=v["voice"], model=MODEL, language=v["language"],
                           audio_config=AUDIO, output_file=out / v["file"])
-        billable += len(v["text"])
+        char_count += len(v["text"])
         print(f"  {v['file']:<16} {seconds_of(out / v['file']):4.1f}s  {v['text']}")
-    print(f"Saved {len(visitors)} visitor clips to {out}. Billable characters: {billable}")
+    print(f"Saved {len(visitors)} visitor clips to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1580,7 +1558,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     files = sorted(audio.glob("*.wav")) if audio.is_dir() else [audio]
     if not files:
         raise ValueError(f"No WAV files in {audio}. Run make-sample first, or record a visitor.")
-    for path in files:  # every file is opened before the first paid request
+    for path in files:  # every file is opened before the first request
         check_recording(path)
     llm, usage = None, {"calls": 0, "tokens": 0}
     if use_llm:
@@ -1595,7 +1573,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
         llm = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=llm_key)
 
     client = TimbreClient()
-    billable = build_clips(book, out, client)  # replies are pre-rendered: a visitor never waits on Timbre
+    char_count = build_clips(book, out, client)  # replies are pre-rendered: a visitor never waits on Timbre
     replies_by_id = {p["id"]: p for p in book["phrases"]} | {NO_MATCH: book["no_match"]}
     visits, seconds, conversation, failed = [], 0.0, b"", 0
     if not (log_path := out / "desk_log.csv").exists():
@@ -1657,7 +1635,7 @@ def listen(book_path: Path, audio: Path, out: Path, use_llm: bool, do_play: bool
     saved = "desk_log.csv, visits.json and conversation.wav" if conversation else "desk_log.csv and visits.json"
     print(f"Saved {page.name}, {saved} to {out}. "
           f"{answered}/{len(visits)} answered from the phrasebook, the rest handed to staff. "
-          f"Billable characters: {billable}. Audio sent to Prisma: {seconds:.1f} s. "
+          f"Characters: {char_count}. Audio sent to Prisma: {seconds:.1f} s. "
           f"Evon: {usage['calls']} calls, {usage['tokens']} tokens")
     if failed:
         raise ValueError(f"{failed} of {len(visits)} visitors could not be answered and were handed to staff. "
@@ -1680,15 +1658,15 @@ def main() -> None:
                     help="a visitor's WAV, or a folder of them (16-bit mono, up to 30 s each)")
     li.add_argument("--out", type=Path, default=HERE / "out")
     li.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                    help="--no-llm matches by keyterms instead of Evon (free, cruder, no English gloss)")
+                    help="--no-llm matches by keyterms instead of Evon (cruder, no English gloss)")
     li.add_argument("--play", action="store_true", help="play each reply on this computer's speaker")
     args = parser.parse_args()
 
     if args.mode == "build":
         book = load_phrasebook(args.phrasebook)
-        billable = build_clips(book, args.out, TimbreClient())
+        char_count = build_clips(book, args.out, TimbreClient())
         page = write_desk_page(book, args.out, [])
-        print(f"Saved {page}. Billable characters: {billable}")
+        print(f"Saved {page}. Characters: {char_count}")
     elif args.mode == "make-sample":
         keep_sample(args.out, HERE / "sample_visitors", args.force)
         make_sample(load_phrasebook(args.phrasebook), args.out)

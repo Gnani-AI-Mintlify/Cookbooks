@@ -1,4 +1,4 @@
-"""Test voice_note_archive.py (and make_sample_export.py) for free, against a pretend Gnani service. No credits, no network.
+"""Test voice_note_archive.py (and make_sample_export.py) against a pretend Gnani service. No network.
 
     python dry_run.py voice_note_archive.py index --no-llm --poll 0 --db out/test_archive.db
     python dry_run.py voice_note_archive.py search payment --db out/test_archive.db
@@ -146,7 +146,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

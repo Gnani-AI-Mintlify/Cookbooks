@@ -1,4 +1,4 @@
-"""Test make_soundbox.py for free, against a pretend Timbre service. No credits, no network.
+"""Test make_soundbox.py against a pretend Timbre service. No network.
 
     python dry_run.py make_soundbox.py prerender --out out/test_soundbox
     python dry_run.py make_soundbox.py announce --out out/test_soundbox
@@ -6,10 +6,10 @@
 Instead of a voice, the pretend service sends back a quiet beep whose length grows with
 the text (about 0.08 s per character, like a real voice). That is enough to check the
 shop file, the phrases, the clips, the manifest and every announcement. Real clip
-lengths differ a little. announce never sends anything, so it is free even without this tester.
+lengths differ a little. announce never sends anything, so it doesn't need this tester.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r["body"].get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

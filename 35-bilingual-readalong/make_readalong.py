@@ -144,7 +144,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -262,7 +262,7 @@ def display_words(sentence: str) -> list[str]:
 
 
 def load_story(path: Path, only_languages: list[str] | None, only_pages: list[str] | None) -> dict:
-    """Read story.json and check everything before the first paid request."""
+    """Read story.json and check everything before the first request."""
     story = json.loads(path.read_text(encoding="utf-8"))
     languages = story["languages"]
     if not isinstance(languages, list) or not languages:
@@ -426,13 +426,13 @@ def write_wav(path: Path, samples: array, rate: int) -> None:
 
 def voice_sentence(client: TimbreClient, manifest: dict, path: Path, text: str, voice: str,
                    language: str, speed: float | None) -> int:
-    """Voice one sentence into one clip. Returns billable characters: 0 if this text was already voiced."""
+    """Voice one sentence into one clip. Returns characters: 0 if this text was already voiced."""
     entry = {"text": text, "voice": voice, "language": language, "speed": speed}
     key = f"{path.parent.name}/{path.name}"
     old = manifest.get(key, {})
     if {k: old.get(k) for k in entry} == entry and path.exists():
         return 0
-    for name, other in manifest.items():  # the same sentence on another page: reuse it, don't pay again
+    for name, other in manifest.items():  # the same sentence on another page: reuse it, don't repeat work
         if name != key and {k: other.get(k) for k in entry} == entry and (path.parent.parent / name).exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes((path.parent.parent / name).read_bytes())
@@ -447,10 +447,10 @@ def voice_sentence(client: TimbreClient, manifest: dict, path: Path, text: str, 
 def make_page(page: dict, number: int, language: str, story: dict, client: TimbreClient, manifest: dict,
               out: Path) -> tuple[dict, int]:
     """Voice a page's sentences, join them into one WAV, and work out the highlight timings."""
-    billable, joined, rate, sentences = 0, array("h"), None, []
+    char_count, joined, rate, sentences = 0, array("h"), None, []
     for n, sentence in enumerate(sentences_of(page[language]), start=1):
         path = out / "sentences" / language / f"{page['id']}_{n}.wav"
-        billable += voice_sentence(client, manifest, path, sentence, story["voices"][language], language,
+        char_count += voice_sentence(client, manifest, path, sentence, story["voices"][language], language,
                                    story.get("speed"))
         samples, clip_rate = read_samples(path.read_bytes())
         if rate is None:
@@ -476,7 +476,7 @@ def make_page(page: dict, number: int, language: str, story: dict, client: Timbr
     write_wav(out / audio, joined, rate)
     result = {"audio": audio, "seconds": round(len(joined) / rate, 2),
               "text": " ".join(s["text"] for s in sentences), "sentences": sentences}
-    return result, billable
+    return result, char_count
 
 
 def write_page_html(path: Path, template: Path, book: dict) -> None:
@@ -515,7 +515,7 @@ def main() -> None:
             "note": "Times are seconds from the start of each page's audio. Sentence times are measured "
                     "from the audio; word times are estimated inside each sentence.",
             "pages": []}
-    billable, total = 0, 0.0
+    char_count, total = 0, 0.0
     try:
         for page in story["render_pages"]:
             number = story["pages"].index(page) + 1
@@ -523,13 +523,13 @@ def main() -> None:
             for lang in languages:
                 result, chars = make_page(page, number, lang, story, client, manifest, out)
                 entry[lang] = result
-                billable += chars
+                char_count += chars
                 total += result["seconds"]
                 n_words = sum(len(s["words"]) for s in result["sentences"])
                 print(f"  {page['id']:<4} {lang:<6} {len(result['sentences'])} sentence(s) {n_words:>3} words "
                       f"{result['seconds']:>5.1f}s  {result['text'][:44]}")
             book["pages"].append(entry)
-    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+    finally:  # keep what was voiced, so a re-run after an error doesn't repeat work
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -542,7 +542,7 @@ def main() -> None:
     if shown.startswith(".."):
         shown = str(out)
     print(f"Saved {len(book['pages'])} page(s) in {len(languages)} language(s), timings.json and readalong.html "
-          f"to {shown} ({total:.0f} s of audio). Billable characters: {billable}")
+          f"to {shown} ({total:.0f} s of audio). Characters: {char_count}")
 
 
 if __name__ == "__main__":

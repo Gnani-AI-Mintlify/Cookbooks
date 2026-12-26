@@ -1,4 +1,4 @@
-"""Check the bot's replies for free: which charger it picks, how it words old news, and what it does in an emergency.
+"""Check the bot's replies: which charger it picks, how it words old news, and what it does in an emergency.
 
     python dry_run.py check_replies.py
 

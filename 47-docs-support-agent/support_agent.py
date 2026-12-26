@@ -122,7 +122,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--voice", default="Kalpana", choices=gnani.ALL_VOICES, help="Timbre voice (default Kalpana)")
     p.add_argument("--min-score", type=float, default=1.5, help="search score below which it says it doesn't know (default 1.5)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre")
     return p
 
 

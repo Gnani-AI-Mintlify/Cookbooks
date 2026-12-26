@@ -1,10 +1,10 @@
-"""Test the Make scenario for free: run_scenario.py carries it out against a pretend Gnani on this computer.
+"""Test the Make scenario: run_scenario.py carries it out against a pretend Gnani on this computer.
 
     python dry_run.py
 
 The pretend speech-to-text service (Prisma) does not listen. It knows the sample notes and answers with their words
 from sample_notes.json. The pretend writing model (Evon) gives every note the same summary. Nothing is sent to Gnani,
-Google, Slack or Make, and nothing is charged. This file needs Python only, with no add-ons.
+Google, Slack or Make. This file needs Python only, with no add-ons.
 """
 
 from __future__ import annotations
@@ -209,7 +209,7 @@ def test_runs(scenario: dict, gnani: Gnani, show: bool = True) -> tuple[int, lis
     check(all(re.fullmatch(r"note\.(ogg|m4a|wav)", n) for n in gnani.sent_as), "a real file name, or an .opus ending, was sent to Prisma.")
     check(len(runner.slack) == len(files), "each note should give one Slack message.")
     first_credits, runner.credits = runner.credits, 0
-    check(send(runner, *samples) == rows and not runner.asked and len(runner.slack) == len(files), "the same email again was paid for, saved or posted twice.")
+    check(send(runner, *samples) == rows and not runner.asked and len(runner.slack) == len(files), "the same email again was sent, saved or posted twice.")
     say(f"Sent all {len(files)} again: no new rows, no new requests.")
 
     # What a failed Prisma request says, and whether a later try repairs the same row
@@ -241,7 +241,7 @@ def test_runs(scenario: dict, gnani: Gnani, show: bool = True) -> tuple[int, lis
     check("0 bytes" in row["summary"] and not runner.asked, "an empty file was sent to Prisma, or got the wrong advice.")
     say(f"Prisma refusing, busy, down or unreachable in {len(cases) + 2} ways: the row says what to do, and a new try repairs it.")
 
-    # Evon fails: the paid words stay, and are never paid for again
+    # Evon fails: the paid words stay, and are never sent again
     for failure, advice in [((403, {}), "LLM access"), ((402, {}), "out of credit"), ((429, {}), "Wait a while"), ((500, {}), "no usable answer"),
                             ((200, {"choices": [{"message": {"content": '{"summary": "cut of'}}]}), "no usable answer"), ((200, "<h1>x"), "no usable answer")]:
         gnani.evon = failure
@@ -355,7 +355,7 @@ def main() -> None:
         requests += more
     finally:
         gnani.server.shutdown()
-    print(f"[dry run] {requests} request(s) went to the pretend Gnani on this computer. Nothing was charged.")
+    print(f"[dry run] {requests} request(s) went to the pretend Gnani on this computer.")
 
 
 if __name__ == "__main__":

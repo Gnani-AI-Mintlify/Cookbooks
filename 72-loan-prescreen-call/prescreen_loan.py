@@ -1,6 +1,6 @@
 """Loan eligibility voice bot: asks about work, income and loans in Hindi, checks example rules, says the result.
 
-Check the rules only (free, no key):
+Check the rules only (no key):
     python3 prescreen_loan.py check --work salaried --work-months 36 --income 55000 --emi 3500 --loan 250000 --loan-months 36
 Make the sample callers' recordings once (Timbre 3 voices two made-up callers):
     python3 prescreen_loan.py make-sample
@@ -153,7 +153,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -954,7 +954,7 @@ def eligibility_calculator(rules: dict, facts: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# The script: every sentence the caller can hear, checked before anything is paid for
+# The script: every sentence the caller can hear, checked before anything is sent
 # ---------------------------------------------------------------------------
 QUESTIONS = ("work", "work_months", "work_and_months", "income", "income_period", "emi", "loan", "loan_months", "loan_and_months")
 SENTENCES = {"read_back": ("work", "work_time", "income", "emi", "loan", "loan_time"), "income_month": ("month",),
@@ -1419,14 +1419,14 @@ def shown(text: str) -> str:
 
 
 def make_sample(path: Path, out: Path) -> None:
-    client, billable, count = TimbreClient(), 0, 0
+    client, char_count, count = TimbreClient(), 0, 0
     for caller in load_callers(path):
         for n, text in enumerate(caller["turns"], start=1):
             wav = out / caller["id"] / f"turn_{n}.wav"
             client.synthesize(text, voice=caller["voice"], language="hi-IN", audio_config=AUDIO, output_file=wav)
-            billable, count = billable + len(text), count + 1
+            char_count, count = char_count + len(text), count + 1
             print(f"  {caller['id']:<10} turn {n}  {seconds_of(read_wav(wav)):4.1f}s  {shown(text)}")
-    print(f"Saved {count} recordings to {out}. Billable characters: {billable}")
+    print(f"Saved {count} recordings to {out}. Characters: {char_count}")
 
 
 RESULTS = {"may_qualify": "may qualify for a full application", "person": "a person will look at this",
@@ -1561,7 +1561,7 @@ def take_calls(args) -> None:
     usage, spent = {"calls": 0, "input": 0, "output": 0}, {"characters": 0, "seconds": 0.0}
     if rules["example_only"]:
         print(f"Note: {args.rules.name} holds made-up example rules, not any lender's policy.")
-    made: dict[str, bytes] = {}  # sentences already spoken in this run are used again, not paid for again
+    made: dict[str, bytes] = {}  # sentences already spoken in this run are used again, not sent again
     done, failed = 0, []
 
     def speak(line: str) -> bytes:
@@ -1631,7 +1631,7 @@ def take_calls(args) -> None:
                 failed += [c["id"] for c in callers[i + 1:]]
                 break
     where = f" to {args.out}"
-    print(f"Saved {done} call(s){where if done else ''}. Billable characters: {spent['characters']}. Prisma audio: {spent['seconds']:.1f} s. "
+    print(f"Saved {done} call(s){where if done else ''}. Characters: {spent['characters']}. Prisma audio: {spent['seconds']:.1f} s. "
           f"Evon: {usage['calls']} call(s), {usage['input'] + usage['output']} tokens ({usage['output']} of them output).")
     if failed:
         raise ValueError(f"{len(failed)} call(s) not finished: {', '.join(failed)}. The reason is next to 'failed' above. "
@@ -1657,7 +1657,7 @@ def check(args) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    k = sub.add_parser("check", help="try the rules on typed numbers (free, no key)")
+    k = sub.add_parser("check", help="try the rules on typed numbers (no key)")
     k.add_argument("--work", choices=WORK, required=True)
     k.add_argument("--work-months", type=int, required=True, help="months in this work")
     k.add_argument("--income", type=int, required=True, help="rupees a month")
@@ -1677,7 +1677,7 @@ def main() -> None:
     c.add_argument("--only", default="", help="take just this caller's call")
     c.add_argument("--text", action="store_true", help="use the callers' words as text: no Prisma, no Timbre")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays --replay instead of asking Evon (free)")
+                   help="--no-llm replays --replay instead of asking Evon")
     c.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     c.add_argument("--out", type=Path, default=HERE / "out")
     args = parser.parse_args()

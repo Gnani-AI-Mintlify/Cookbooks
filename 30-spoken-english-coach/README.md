@@ -9,7 +9,6 @@ Give learners a patient partner who listens to their spoken English, says their 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹2.10 for the sample lesson. The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you write a lesson in a settings file. |
 | **Language of the sample** | English (Indian English) for the lesson, with tips in Hindi, written in Hindi script (देवनागरी). See [Which languages does this use?](#which-languages-does-this-use) |
 | **What else you need** | Nothing for the first run. To coach a real learner later: a microphone (a phone or a laptop's built-in one is enough). |
@@ -28,8 +27,7 @@ Give learners a patient partner who listens to their spoken English, says their 
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -93,11 +91,11 @@ This cookbook uses two languages on purpose:
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [coach_english.py](coach_english.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [lesson.json](lesson.json) | **The lesson:** the coach's voice, the learner, the coach's fixed sentences, and for each turn the question, grammar point, Hindi tip and practice words. The sample is week 3 of a made-up hotel front-office course in Indore. | Yes, for your own lessons ([how](#write-your-own-lesson)) |
 | [sample_learner.json](sample_learner.json) | What the pretend learner Ravi says, with planted mistakes. Only used to make the sample recordings. | No |
 | `sample_learner/` | **Ravi's recordings:** for each turn, `t1_answer.wav` (his answer) and `t1_repeat.wav` (him repeating the practice words). Ravi is a Timbre 3 voice, not a real person. | No. Use your own recordings instead ([how](#use-your-own-recordings)) |
-| [sample_evon_turns.json](sample_evon_turns.json) | How Evon corrected Ravi on a real run, saved so you can replay it for free. | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | How Evon corrected Ravi on a real run, saved so you can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -119,9 +117,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -273,9 +271,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -300,8 +298,8 @@ python3 dry_run.py coach_english.py make-sample --out out/test_learner
   t1  repeat  3.4s  Feel. Feel. Leave. Leave.
   ...
   t3  repeat  3.0s  Wait. West. Welcome.
-Saved 6 learner clips to out\test_learner. Billable characters: 259
-[dry run] 6 request(s), 259 billable characters
+Saved 6 learner clips to out\test_learner. Characters: 259
+[dry run] 6 request(s), 259 characters
 ```
 
 (On a Mac the folder is shown as `out/test_learner`.)
@@ -333,13 +331,13 @@ Lesson for Ravi (L07), coach Chetana, 3 turns:
        repeat    3.4s  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
        check           0/0 clear, not checked: Fill, Feel, Live, Leave
   ...
-Saved report.md, report.json, evon_turns.json and session.wav (112 s) to out\test. Billable characters: 801. Prisma audio: 36.3 s. Evon: 0 call(s), 0 tokens.
-[dry run] 22 request(s), 801 billable characters
+Saved report.md, report.json, evon_turns.json and session.wav (112 s) to out\test. Characters: 801. Prisma audio: 36.3 s. Evon: 0 call(s), 0 tokens.
+[dry run] 22 request(s), 801 characters
 ```
 
 In a test run, the pretend Prisma hears the same Hindi placeholder sentence for everything (`यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।`, "this is a dry run sample transcript"). So no practice word can be checked, and **every check says `not checked`. That's expected.** The audio files in `out/test` are just beeps.
 
-> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon, and Evon is billed.
+> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon.
 
 ### Step 5: Run the sample lesson for real
 
@@ -359,7 +357,7 @@ python coach_english.py coach
 python3 coach_english.py coach
 ```
 
-This takes about 30 seconds and costs about ₹2.10. For each turn **you should see** the coach's question, what Prisma heard from the learner, Evon's better sentence, the coach's reply and tip, the practice words (and what Prisma heard from the coach's own reading of them), what the learner repeated, and the check:
+This takes about 30 seconds. For each turn **you should see** the coach's question, what Prisma heard from the learner, Evon's better sentence, the coach's reply and tip, the practice words (and what Prisma heard from the coach's own reading of them), what the learner repeated, and the check:
 
 ```text
 Lesson for Ravi (L07), coach Chetana, 3 turns:
@@ -387,7 +385,7 @@ Lesson for Ravi (L07), coach Chetana, 3 turns:
        drill     2.4s  Wait. West. Welcome.  (Prisma heard: Wait West welcome)
        repeat    3.8s  Wait West, welcome
        check           3/3 clear
-Saved report.md, report.json, evon_turns.json and session.wav (116 s) to out. Billable characters: 993. Prisma audio: 40.3 s. Evon: 3 call(s), 1698 tokens.
+Saved report.md, report.json, evon_turns.json and session.wav (116 s) to out. Characters: 993. Prisma audio: 40.3 s. Evon: 3 call(s), 1698 tokens.
 ```
 
 **How to read a check line:**
@@ -410,7 +408,7 @@ Open the `out` folder inside this folder. You'll find:
 | **report.md** | One page for the learner or teacher: what they said, the better sentence, the tip, and the drill with the words to practise in bold. | Any text editor. It looks best in VS Code (press **Ctrl + Shift + V**, or **Cmd + Shift + V** on a Mac, to see it formatted). |
 | **report.json** | The same, with every transcript and word result, for an app. | Any text editor. |
 | **coach** (folder) | Every coach clip, like `t1_question.wav`, `t1_reply.wav`, `t1_tip.wav`, `t1_model.wav` (the practice words) and `listen.wav`. | Double-click any clip. |
-| **coach/manifest.json** | A note of which text each coach clip was made from, so unchanged clips are not paid for again. | You don't need to open it. |
+| **coach/manifest.json** | A note of which text each coach clip was made from, so unchanged clips are not sent again. | You don't need to open it. |
 | **evon_turns.json** | How Evon corrected this learner, in the same form as [sample_evon_turns.json](sample_evon_turns.json). | Any text editor. |
 
 The first turn of `out/report.md` from the run above:
@@ -432,7 +430,7 @@ The first turn of `out/report.md` from the run above:
 
 ### Step 7 (optional): Make the sample learner again
 
-You only need this if you change [sample_learner.json](sample_learner.json). It has Timbre 3 speak Ravi's answers and repeats, and costs about ₹0.47 (259 characters). Save them to a new folder, so the recordings that come with this cookbook in `sample_learner/` stay as they are.
+You only need this if you change [sample_learner.json](sample_learner.json). It has Timbre 3 speak Ravi's answers and repeats and uses 259 characters. Save them to a new folder, so the recordings that come with this cookbook in `sample_learner/` stay as they are.
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -450,7 +448,7 @@ python coach_english.py make-sample --out out/sample_learner
 python3 coach_english.py make-sample --out out/sample_learner
 ```
 
-**You should see** one line per clip, like the test in [Step 4](#step-4-test-it-for-free), ending `Saved 6 learner clips to ... Billable characters: 259`.
+**You should see** one line per clip, like the test in [Step 4](#step-4-do-a-test-run), ending `Saved 6 learner clips to ... Characters: 259`.
 
 If you leave out `--out`, the program stops before it sends anything and says `sample_learner is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
 
@@ -470,7 +468,7 @@ python3 coach_english.py coach --audio out/sample_learner
 
 ### Step 8 (optional): Run it without Evon
 
-To hear the real coach without paying for Evon, add `--no-llm`. Prisma and Timbre run for real, but Evon's corrections are replayed from [sample_evon_turns.json](sample_evon_turns.json).
+To hear the real coach without using Evon, add `--no-llm`. Prisma and Timbre run for real, but Evon's corrections are replayed from [sample_evon_turns.json](sample_evon_turns.json).
 
 **Where to type this:** the same terminal, line starting `(.venv)`.
 
@@ -587,7 +585,7 @@ Copy this into [lesson.json](lesson.json) (replacing everything), then replace e
 
 **Keep the punctuation exactly like the example:** quotes around every piece of text, a comma between items, and no comma after the last item in a list. If you break this, the program stops with a message like `Expecting ',' delimiter: line 12 column 5`, which tells you the line to look at.
 
-#### Check your lesson for free
+#### Check your lesson first
 
 You need the learner's recordings first ([how](#use-your-own-recordings)). Then, with them in a folder called `my_learner` in this folder, run:
 
@@ -642,7 +640,7 @@ Put a tag in angle brackets where the voice should change, like `<excited> Well 
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<exited>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<exited>`, the program stops and tells you **before anything is sent**.
 
 ### Use your own recordings
 
@@ -680,7 +678,7 @@ python coach_english.py coach --audio my_learner
 python3 coach_english.py coach --audio my_learner
 ```
 
-To check everything for free first, see [Check your lesson for free](#check-your-lesson-for-free).
+To check everything first, see [Check your lesson first](#check-your-lesson-first).
 
 ### Change the sample learner
 
@@ -726,7 +724,7 @@ To check everything for free first, see [Check your lesson for free](#check-your
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -749,9 +747,9 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: ...t1_answer.wav is missing. Run make-sample first.` | A recording for a turn is not in the recordings folder. | Add it, named after the turn. See [Use your own recordings](#use-your-own-recordings). |
 | `Error: t1_answer.wav must be 16-bit mono WAV.` | A recording is stereo or in another WAV format. | Convert it with ffmpeg, as shown in [Use your own recordings](#use-your-own-recordings). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A recording isn't a real WAV file, for example an MP3 or M4A renamed to `.wav`. | Convert it with ffmpeg, as shown in [Use your own recordings](#use-your-own-recordings). |
-| `Error: sample_learner is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent or charged. | Add `--out out/sample_learner` ([Step 7](#step-7-optional-make-the-sample-learner-again)). To replace the sample on purpose, add `--force`. |
+| `Error: sample_learner is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`, and the sample recordings are already there. Nothing was sent. | Add `--out out/sample_learner` ([Step 7](#step-7-optional-make-the-sample-learner-again)). To replace the sample on purpose, add `--force`. |
 | `Error: t1_answer.wav is 34 s; one request takes up to 30 s. Keep each turn shorter.` | A recording is too long. | Record a shorter answer. |
-| `Error: sample_evon_turns.json has no saved correction for t4.` | You used `--no-llm` with a turn that has no saved correction. In a free check of your own lesson, this means everything else passed ([Check your lesson for free](#check-your-lesson-for-free)). | For a real run, leave out `--no-llm`, so Evon corrects it. |
+| `Error: sample_evon_turns.json has no saved correction for t4.` | You used `--no-llm` with a turn that has no saved correction. In a check of your own lesson, this means everything else passed ([Check your lesson first](#check-your-lesson-first)). | For a real run, leave out `--no-llm`, so Evon corrects it. |
 | `Error: lesson.json needs a 'tips_language' field.` | A required field is missing from [lesson.json](lesson.json). | Add the field it names. See [The settings at the top](#the-settings-at-the-top). |
 | `Error: lesson.json has no 'well_said' sentence in "say".` | One of the coach's four fixed sentences is missing. | Add it under `say` in [lesson.json](lesson.json). See [The coach's sentences](#the-coachs-sentences-say). |
 | `Error: Drill t1 must be a list of single words, such as ["fill", "feel"].` | A drill is empty, or has a phrase in it. | Use single words, each in quotes, separated by commas. |
@@ -803,8 +801,8 @@ Everything is in one file, [coach_english.py](coach_english.py). The main pieces
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi placeholder transcript. Runs `coach_english.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. Evon is not faked, so use `--no-llm`. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get a fixed Hindi placeholder transcript. Runs `coach_english.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. Evon is not faked, so use `--no-llm`. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `load_lesson()`, `drill_text()` | Read and check `lesson.json`, and turn a drill list into "Fill. Feel. Live. Leave." |
 | `read_wav()`, `write_wav()`, `resample()` | Read and write recordings, and convert 16 kHz learner clips so they join the 24 kHz coach clips in one file. |
 | `transcribe()` | Sends one clip to Prisma in `verbatim` format with no context, about one request per second. |
@@ -820,7 +818,7 @@ Everything is in one file, [coach_english.py](coach_english.py). The main pieces
 
 ### Make a test learner with Timbre 3
 
-`make-sample` voices Ravi (the `Shubham` voice) from `sample_learner.json` into `<out>/<turn>_answer.wav` and `<turn>_repeat.wav` (the shipped `sample_learner/` is only replaced with `--force`), at 16 kHz with a little silence around each clip, the way a phone app records (259 billable characters). The mistakes are planted, as listed in [Change the sample learner](#change-the-sample-learner).
+`make-sample` voices Ravi (the `Shubham` voice) from `sample_learner.json` into `<out>/<turn>_answer.wav` and `<turn>_repeat.wav` (the shipped `sample_learner/` is only replaced with `--force`), at 16 kHz with a little silence around each clip, the way a phone app records (259 characters). The mistakes are planted, as listed in [Change the sample learner](#change-the-sample-learner).
 
 ### Hear the answer
 
@@ -880,7 +878,7 @@ You get:
 - `out/report.json`: the same with every transcript and word status, for your app.
 - `out/session.wav`: the whole lesson in order, coach and learner.
 - `out/coach/`: every coach clip, plus `manifest.json` so a re-run renders only changed text.
-- `out/evon_turns.json`: Evon's corrections, which `--no-llm` replays for free.
+- `out/evon_turns.json`: Evon's corrections, which `--no-llm` replays.
 
 ### Commands and options
 
@@ -901,7 +899,7 @@ The program has two commands. Type the command name right after `coach_english.p
 | `--lesson` | `lesson.json` | The lesson file |
 | `--audio` | the lesson's `recordings` folder | Folder with `TURN_answer.wav` and `TURN_repeat.wav` for every turn |
 | `--out` | `out` | Where to save everything |
-| `--llm` / `--no-llm` | `--llm` | `--no-llm` uses the corrections saved in `--replay` instead of asking Evon (free) |
+| `--llm` / `--no-llm` | `--llm` | `--no-llm` uses the corrections saved in `--replay` instead of asking Evon |
 | `--replay` | `sample_evon_turns.json` | The saved corrections used by `--no-llm` |
 
 Defaults are found next to the script, so it runs from any folder.
@@ -909,28 +907,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 A learner's voice and their mistakes are personal data. Get consent before recording, keep `out/` and the recordings on the centre's own systems, and delete raw recordings once the teacher has seen the report. Don't use the scores to rank or screen people for jobs; the check measures understandability on a few words, not overall English. The sample learner is a Timbre 3 voice.
-
-## Cost
-
-You pay for three things in each lesson:
-
-- **Prisma: 2 clips per turn per learner, plus each model reading once.** The sample lesson sent 40.3 s: 30.0 s of learner audio and 10.3 s of model readings. Running it again sends only the 30.0 s of learner audio.
-- **Evon: one request per answer.** 3 requests and 1,698 tokens (tokens are the small pieces of text an AI model is billed by) for the sample lesson, about 570 tokens each.
-- **Timbre 3: the coach's lines.** 993 billable characters on the first run, about 330 per turn. The questions, tips and model readings are kept in `out/coach/manifest.json`, so another learner on the same lesson pays only for replies and drill feedback that differ. Running again with `--no-llm` used 0 characters.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | The coach's voice | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Prisma (`prisma-v3.0`, REST) | Hearing the learner and the model readings | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | Correcting the grammar | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates, the sample lesson is about ₹2.10: ₹1.79 Timbre, ₹0.22 Prisma and under ₹0.09 Evon. `make-sample` used 259 Timbre characters (₹0.47), once, and you don't need it to run the included samples.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything. Without `--no-llm`, a test run calls Evon for real, and Evon is billed.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 24 Nov 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14. The learner is a Timbre 3 voice with planted mistakes, not a real person.
 
@@ -1095,7 +1071,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1538,7 +1514,7 @@ def correct_answer(llm, usage: dict, lesson: dict, question: str, grammar: str, 
 
 
 # ---------------------------------------------------------------------------
-# Timbre: render only new or changed text, so re-running a lesson doesn't pay twice
+# Timbre: render only new or changed text, so re-running a lesson doesn't repeat work
 # ---------------------------------------------------------------------------
 
 def render(client: TimbreClient, manifest: dict, path: Path, text: str, voice: str, language: str) -> int:
@@ -1563,19 +1539,19 @@ def make_sample(sample_path: Path, out: Path) -> None:
     for turn in sample["turns"].values():
         check_tags(turn["answer"])
         check_tags(turn["repeat"])
-    client, billable, count = TimbreClient(), 0, 0
+    client, char_count, count = TimbreClient(), 0, 0
     lead, tail = array("h", bytes(int(0.6 * REC_RATE) * 2)), array("h", bytes(int(0.8 * REC_RATE) * 2))
     for turn_id, turn in sample["turns"].items():
         for part in ("answer", "repeat"):
             audio = client.synthesize(turn[part], voice=sample["voice"], model=MODEL, language=sample["language"],
                                       audio_config=REC_AUDIO, output_file=out / f"{turn_id}_{part}.wav")
-            billable += len(turn[part])
+            char_count += len(turn[part])
             count += 1
             rate, samples = read_wav(out / f"{turn_id}_{part}.wav")
             # Some silence before and after, as a phone app records it when the learner taps the mic.
             write_wav(out / f"{turn_id}_{part}.wav", lead + samples + tail, rate)
             print(f"  {turn_id}  {part:<6} {seconds_of(out / f'{turn_id}_{part}.wav'):4.1f}s  {turn[part]}")
-    print(f"Saved {count} learner clips to {out}. Billable characters: {billable}")
+    print(f"Saved {count} learner clips to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1633,7 +1609,7 @@ def coach(args) -> None:
     coach_dir = args.out / "coach"
     manifest_path = coach_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    billable, prisma_seconds, report, saved = 0, 0.0, [], {}
+    char_count, prisma_seconds, report, saved = 0, 0.0, [], {}
     session, gap = array("h"), array("h", bytes(int(0.6 * RATE) * 2))
 
     def add(path: Path) -> None:
@@ -1646,13 +1622,13 @@ def coach(args) -> None:
         prisma_seconds += seconds_of(path)
         return transcribe(path, lang, client.api_key)
 
-    billable += render(client, manifest, coach_dir / "listen.wav", say["listen"], voice, lang)
+    char_count += render(client, manifest, coach_dir / "listen.wav", say["listen"], voice, lang)
     print(f"Lesson for {name} ({learner['id']}), coach {voice}, {len(lesson['turns'])} turns:")
     for turn in lesson["turns"]:
         tid = turn["id"]
         answer_wav, repeat_wav = audio_dir / f"{tid}_answer.wav", audio_dir / f"{tid}_repeat.wav"
         q_wav = coach_dir / f"{tid}_question.wav"
-        billable += render(client, manifest, q_wav, turn["question"], voice, lang)
+        char_count += render(client, manifest, q_wav, turn["question"], voice, lang)
 
         # 1. The answer: Prisma hears it, Evon corrects it, Timbre replies.
         heard = hear(answer_wav)
@@ -1664,16 +1640,16 @@ def coach(args) -> None:
             spoken = feedback["reply"]
             saved[tid] = feedback
         reply_wav, tip_wav = coach_dir / f"{tid}_reply.wav", coach_dir / f"{tid}_tip.wav"
-        billable += render(client, manifest, reply_wav, spoken, voice, lang)
+        char_count += render(client, manifest, reply_wav, spoken, voice, lang)
         # The Hindi tip is the teacher's approved sentence; Evon only decides whether this learner needs it.
         tip = turn.get("tip_hi", "") if feedback and feedback["missed_point"] else ""
         if tip:
-            billable += render(client, manifest, tip_wav, tip, voice, tips)  # same coach, now in Hindi
+            char_count += render(client, manifest, tip_wav, tip, voice, tips)  # same coach, now in Hindi
 
         # 2. The drill: Timbre reads the words slowly; that reading goes to Prisma too, as the round-trip reference.
         drill = drill_text(turn["drill"])
         model_wav = coach_dir / f"{tid}_model.wav"
-        billable += render(client, manifest, model_wav, f"<slow> {drill}", voice, lang)
+        char_count += render(client, manifest, model_wav, f"<slow> {drill}", voice, lang)
         entry = manifest[model_wav.name]
         if "heard" not in entry:  # the same for every learner: transcribe each model reading once
             entry["heard"] = hear(model_wav)
@@ -1690,7 +1666,7 @@ def coach(args) -> None:
             said = ""  # Prisma couldn't hear any drill word from Timbre either: say nothing about pronunciation
         drill_wav = coach_dir / f"{tid}_drill.wav"
         if said:
-            billable += render(client, manifest, drill_wav, said, voice, lang)
+            char_count += render(client, manifest, drill_wav, said, voice, lang)
 
         print(f"  {tid}  coach    {seconds_of(q_wav):4.1f}s  {turn['question']}")
         print(f"       learner  {seconds_of(answer_wav):4.1f}s  {heard or '(nothing heard)'}")
@@ -1722,7 +1698,7 @@ def coach(args) -> None:
     (args.out / "evon_turns.json").write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_wav(args.out / "session.wav", session, RATE)
     print(f"Saved report.md, report.json, evon_turns.json and session.wav ({len(session) / RATE:.0f} s) to {args.out}. "
-          f"Billable characters: {billable}. Prisma audio: {prisma_seconds:.1f} s. "
+          f"Characters: {char_count}. Prisma audio: {prisma_seconds:.1f} s. "
           f"Evon: {usage['calls']} call(s), {usage['tokens']} tokens.")
 
 
@@ -1739,7 +1715,7 @@ def main() -> None:
                                               "(default: the lesson's recordings folder)")
     c.add_argument("--out", type=Path, default=HERE / "out")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm uses the corrections saved in --replay instead of asking Evon (free)")
+                   help="--no-llm uses the corrections saved in --replay instead of asking Evon")
     c.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
     if args.mode == "make-sample":

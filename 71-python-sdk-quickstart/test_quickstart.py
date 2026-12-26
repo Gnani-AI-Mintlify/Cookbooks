@@ -1,4 +1,4 @@
-"""Free checks that quickstart.py finds the key, hides it and works from any folder. No key, no network.
+"""Checks that quickstart.py finds the key, hides it and works from any folder. No key, no network.
 
     python test_quickstart.py
 """

@@ -11,7 +11,6 @@ A small credit memo AI for lenders: it turns a relationship manager's Hindi-Engl
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹0.29 to run the sample (three visits, 9,914 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi and English mixed, in English letters and in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing |
@@ -30,7 +29,7 @@ A small credit memo AI for lenders: it turns a relationship manager's Hindi-Engl
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
+13. [Limits](#limits)
 14. [Next steps](#next-steps)
 
 ## What this does, in plain words
@@ -86,10 +85,10 @@ The words come from your notes, and the memo keeps them as they were typed. It d
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_credit_memo.py](make_credit_memo.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program with the internet switched off, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program with the internet switched off, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [visit_notes/](visit_notes) | **Three made-up visit notes.** One is complete and two have required fields missing. | **Yes**, to use your own ([how](#use-your-own-notes)) |
 | [memo_fields.json](memo_fields.json) | **The list of memo fields**, and which are required. | Only to change the memo ([how](#change-the-fields)) |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Evon found in the three notes on a real run, saved so you can replay it for free ([details](#what-was-tested)). | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Evon found in the three notes on a real run, saved so you can replay it ([details](#what-was-tested)). | No |
 | [sample_memo.md](sample_memo.md), [sample_memo.json](sample_memo.json) | One finished memo, so you know what to expect. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -111,9 +110,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -261,9 +260,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program with the internet switched off. **Nothing is sent and nothing is charged.** The `--no-llm` option means Evon isn't asked: the program replays what Evon found on a real run, saved in [sample_evon_turns.json](sample_evon_turns.json).
+This runs the whole program with the internet switched off. **Nothing is sent to Gnani.** The `--no-llm` option means Evon isn't asked: the program replays what Evon found on a real run, saved in [sample_evon_turns.json](sample_evon_turns.json).
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -292,7 +291,7 @@ python3 dry_run.py make_credit_memo.py --no-llm --out out/test
   visit_3_deepjyoti_auto.txt     13/17 found
       ...
 Saved 3 memo(s), missing_fields.csv and evon_turns.json to out\test. 11 missing field(s). Evon: 0 call(s), 0 tokens (0 in, 0 out).
-[dry run] 0 request(s) sent, nothing charged
+[dry run] 0 request(s) sent
 ```
 
 (On a Mac the folder is shown as `out/test`.) The memos in `out/test` are real ones, because everything except Evon really runs.
@@ -313,7 +312,7 @@ python make_credit_memo.py
 python3 make_credit_memo.py
 ```
 
-This takes about 20 seconds and costs about ₹0.29. **You should see** the same kind of list as in Step 4, with Evon's calls and tokens at the end:
+This takes about 20 seconds. **You should see** the same kind of list as in Step 4, with Evon's calls and tokens at the end:
 
 ```text
 3 visit note(s), 25 fields, 17 of them required:
@@ -355,7 +354,7 @@ If you changed a memo's `.md` file or `missing_fields.csv` by hand after the las
 
 ### Step 7 (optional): Run it without Evon
 
-`--no-llm` replays saved answers, so it costs nothing. It works for the sample notes, and for any notes you have already run once.
+`--no-llm` replays saved answers. It works for the sample notes, and for any notes you have already run once.
 
 **Windows:**
 
@@ -392,7 +391,7 @@ python make_credit_memo.py --notes my_notes --out out/my_notes
 python3 make_credit_memo.py --notes my_notes --out out/my_notes
 ```
 
-One visit costs about ₹0.06 to ₹0.12.
+
 
 > **Save it as plain text, UTF-8.** Notepad and VS Code do this by default. **In TextEdit (Mac), first choose Format > Make Plain Text**, or the program can't read the file.
 
@@ -489,7 +488,7 @@ The forms also ask for things that belong in documents, not in visit notes, such
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -508,7 +507,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Evon is busy (RateLimitError) on all 4 tries. Try again in a minute.` | Evon was busy and the program gave up after four tries. | Wait a minute and run it again. The memos already made are in `out`. |
 | `Error: Evon's answer could not be used (no JSON in it, twice). Run it again, or pass --no-llm.` | Evon's answer had the wrong shape twice. | Run it again. |
 | `WARNING: Evon found almost nothing in this note, ...` | Evon left nearly every field blank, twice. | Don't use that memo. Run the program again. If it keeps happening, check that the file really holds visit notes. |
-| `Error: Add --no-llm to a free test. ...` | You used `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`, as in [Step 4](#step-4-test-it-for-free). |
+| `Error: Add --no-llm to a test run. ...` | You used `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`, as in [Step 4](#step-4-do-a-test-run). |
 | `Error: Notes not found: ...` | The file or folder after `--notes` doesn't exist. | Check the spelling, and that it is inside this folder. |
 | `Error: No .txt files in ...` | The folder is empty, or the notes are Word or PDF files. | Save each visit as a `.txt` file. |
 | `Error: visit.txt is empty.` | The file has no text in it. | Paste the notes in and save, or delete the file. |
@@ -651,21 +650,9 @@ Defaults are found next to the script, so it runs from any folder.
 
 The people and businesses in the sample are made up. Real visit notes hold personal and financial details, and this program sends the full text of each note to Evon. Get your organisation's approval first, and leave out phone numbers, PAN, Aadhaar and account numbers, which the memo doesn't need. The files in `out` hold the same details, so store and delete them under your organisation's rules.
 
-## Cost
-
-You pay for one thing: **Evon, at least one request per visit note.** The three sample visits took 5 requests and 9,914 tokens (tokens are the small pieces of text an AI model is billed by): 6,338 in and 3,576 out. Two of the five were second requests.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Evon (`evon-v3.5`) | Finds the words for each field | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates the sample is about ₹0.29: ₹0.09 for input and ₹0.20 for output. A visit costs about ₹0.06 with one request, and about ₹0.12 when Evon has to be asked again. So 100 visits cost roughly ₹6 to ₹12.
+## Limits
 
 Free and Pay-as-you-go keys have a limit of 100,000 Evon tokens a day ([limits](https://docs.gnani.ai/api/LLM/limits)). That is about 30 visits like these.
-
-[Step 4](#step-4-test-it-for-free) is free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. All three sample visits were read on the last real run, but two came back blank on the run before it ([what was tested](#what-was-tested)). The visit notes are made up.
 
@@ -687,7 +674,7 @@ Run the sample notes:
     python3 make_credit_memo.py
 Run your own notes (one .txt file, or a folder of them):
     python3 make_credit_memo.py --notes my_notes --out out/my_notes
-Replay the saved Evon answers, free:
+Replay the saved Evon answers:
     python3 make_credit_memo.py --no-llm
 
 Evon only points at words in the notes. Plain Python checks that those words are really there,
@@ -1498,7 +1485,7 @@ def main() -> None:
     parser.add_argument("--fields", type=Path, default=HERE / "memo_fields.json")
     parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm replays --replay instead of asking Evon (free)")
+                        help="--no-llm replays --replay instead of asking Evon")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
     sys.stdout.reconfigure(errors="replace")  # an older Windows terminal can't print every Hindi letter

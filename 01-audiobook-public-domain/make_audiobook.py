@@ -143,7 +143,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -201,7 +201,7 @@ class TimbreClient:
 # Settings. Voices and language are in cast.json; everything else you'd tune is here.
 MAX_CHARS = 800  # this script's own choice, not a Timbre limit: long paragraphs split at sentence ends
 AUDIO = AudioConfig(sample_rate=44100)  # the output format: WAV, 16-bit linear PCM, mono
-GAP_MS = {"same_speaker": 400, "speaker_change": 700, "scene": 1800}  # silence added between clips (free)
+GAP_MS = {"same_speaker": 400, "speaker_change": 700, "scene": 1800}  # silence added between clips
 
 # --- timbre-tags:start ---
 ALLOWED_TAGS = {
@@ -324,9 +324,9 @@ def main() -> None:
     language, voices = cast["language"], cast["voices"]
     items = parse_chapter(args.chapter)
 
-    # Validate the whole chapter before spending any credits.
+    # Validate the whole chapter before sending any requests.
     for speaker, voice in voices.items():
-        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are billed
+        if voice not in VOICES:  # otherwise a typo only shows up at that speaker's first line, after earlier lines are sent
             raise ValueError(f"'{voice}' ({speaker} in {args.cast.name}) is not a voice this cookbook uses. "
                              f"Choose one of: {', '.join(VOICES)}.")
     for kind, speaker, text in items:
@@ -336,7 +336,7 @@ def main() -> None:
             check_tags(text)
 
     client = TimbreClient()  # reads GNANI_API_KEY from the environment
-    params, frames, billable, previous = None, [], 0, None
+    params, frames, char_count, previous = None, [], 0, None
 
     for kind, speaker, text in items:
         if kind == "scene":
@@ -352,7 +352,7 @@ def main() -> None:
                 language=language,
                 audio_config=AUDIO,
             )
-            billable += len(chunk)  # tags count toward billable characters
+            char_count += len(chunk)  # tags count toward characters
             p, f = read_wav(audio)
             if params is None:
                 params = p
@@ -368,7 +368,7 @@ def main() -> None:
     audio_frames = b"".join(frames)
     write_wav(args.out, params, audio_frames)
     print(
-        f"Saved {args.out} ({seconds(params, audio_frames):.1f}s). Billable characters: {billable}")
+        f"Saved {args.out} ({seconds(params, audio_frames):.1f}s). Characters: {char_count}")
 
 
 if __name__ == "__main__":

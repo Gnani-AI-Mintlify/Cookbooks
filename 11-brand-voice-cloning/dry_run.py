@@ -1,4 +1,4 @@
-"""Test brand_voice_campaign.py for free, against a pretend Gnani service. No credits, no network.
+"""Test brand_voice_campaign.py against a pretend Gnani service. No network.
 
     python dry_run.py brand_voice_campaign.py --translations sample_translations.json --out out/test_brand_voice
 
@@ -14,7 +14,7 @@ That is enough to check the consent, the tags, the scripts and the output files.
 writing model) is not pretended, so pass --translations sample_translations.json as shown above.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -113,7 +113,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

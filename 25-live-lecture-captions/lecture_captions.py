@@ -158,7 +158,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -383,15 +383,15 @@ def make_lecture(lecture_path: Path, out: Path, noise_db: float) -> None:
     paragraphs, voice, language = lecture["paragraphs"], lecture["voice"], lecture["language"]
     for text in paragraphs:
         check_tags(text)
-    if voice not in VOICES:  # check before the first paid request, not halfway through
+    if voice not in VOICES:  # check before the first request, not halfway through
         raise ValueError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     rate = CLASSROOM["sample_rate"]
-    track, billable = array("h", bytes(2 * rate)), 0  # one second before the teacher starts
+    track, char_count = array("h", bytes(2 * rate)), 0  # one second before the teacher starts
     for text in paragraphs:
         audio = client.synthesize(text, voice=voice, model=MODEL, language=language, audio_config=CLASSROOM)
-        billable += len(text)
+        char_count += len(text)
         with wave.open(io.BytesIO(audio)) as w:
             if w.getframerate() != rate or w.getsampwidth() != 2:
                 raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -410,7 +410,7 @@ def make_lecture(lecture_path: Path, out: Path, noise_db: float) -> None:
         w.setframerate(rate)
         w.writeframes(track.tobytes())
     print(f"Saved {out} ({len(track) / rate:.1f} s, {rate // 1000} kHz mono, voice {voice}). "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------

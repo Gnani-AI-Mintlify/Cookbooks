@@ -9,10 +9,9 @@ Build an address verification call in Hindi for failed deliveries. A voice bot a
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹3.40 to make the four sample calls (1,698 characters, 55 seconds of audio and about 3,300 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. The sample needs no coding. A real phone line does. |
 | **Language of the sample** | Hindi with some English, as people speak it. See [Which languages does this work with?](#which-languages-does-this-work-with) |
-| **What else you need** | A Gnani key with **LLM access**, so it can use Evon ([why](#2-a-gnani-api-key)). The free test works without it. |
+| **What else you need** | A Gnani key with **LLM access**, so it can use Evon ([why](#2-a-gnani-api-key)). The test run works without it. |
 
 > **These are practice calls. No phone rings.** The customers, addresses and numbers are made up. Before you call real people, read [Before you call a real customer](#before-you-call-a-real-customer).
 
@@ -31,8 +30,7 @@ Build an address verification call in Hindi for failed deliveries. A voice bot a
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -89,13 +87,13 @@ This program has that conversation. It turns "फ्लैट नंबर त�
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [capture_address.py](capture_address.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [deliveries.json](deliveries.json) | **Who to call:** four made-up customers. | **Yes**, for your own list ([how](#use-your-own-deliveries)) |
 | [call_script.json](call_script.json) | **What the bot says**, and its voice. | **Yes**, to use your company's name ([how](#change-what-the-bot-says)) |
 | [sample_customers.json](sample_customers.json) | **What the sample customers say.** | Only to change the test calls ([how](#add-your-own-test-customers)) |
 | `sample_customers/` | **Their recordings**, one file per turn. They are Timbre 3 voices, not real people. | No |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and what Evon answered on a real run, saved so the free test can replay it. | No |
-| [check_phrases.json](check_phrases.json) | 764 things customers may say, for the free test. | Add the ones you hear ([how](#teach-it-new-words)) |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and what Evon answered on a real run, saved so the test run can replay it. | No |
+| [check_phrases.json](check_phrases.json) | 764 things customers may say, for the test run. | Add the ones you hear ([how](#teach-it-new-words)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like. | No |
@@ -117,9 +115,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) works without it.
+**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) works without it.
 
 ### 3. A terminal open in this folder
 
@@ -267,9 +265,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This makes the four sample calls against a pretend version of Gnani's services on your own computer. **Nothing is sent and nothing is charged.**
+This makes the four sample calls against a pretend version of Gnani's services on your own computer. **Nothing is sent to Gnani.**
 
 **Windows:**
 
@@ -313,15 +311,15 @@ Delivery D101:
     state     कर्नाटक
     pin_code  560034
 ...
-Saved 4 call(s) to out\test. Billable characters: 1698. Prisma audio: 55.0 s. Evon: 0 call(s), 0 tokens (0 of them output). Used again, not paid again: 2.
-[dry run] 28 request(s), 1698 billable characters
+Saved 4 call(s) to out\test. Characters: 1698. Prisma audio: 55.0 s. Evon: 0 call(s), 0 tokens (0 of them output). Used again: 2.
+[dry run] 28 request(s), 1698 characters
 ```
 
 (On a Mac the folder is shown as `out/test`.)
 
 Look at Evon's lines above. It spelled the area "कोरामंगला", and it missed the temple both times. The result still has the customer's own "कोरमंगला" and "मंदिर के पीछे", because the fixed rules read those from her words.
 
-**Then test what customers may say, and what can go wrong.** This is free too, and takes about 10 seconds:
+**Then test what customers may say, and what can go wrong.** This takes about 10 seconds:
 
 **Windows:**
 
@@ -353,7 +351,7 @@ ok    'don't call me' is obeyed, and similar words are not mistaken for it: 148 
   ok    no word of an address is lost when Evon finds nothing: 98 of 98
   ok    Evon's real answers, put right by the rules: 12 of 12
   ok    digits read as words: 7 of 7
-  ok    saving, and nothing paid for twice: 20 of 20
+  ok    saving, and nothing sent twice: 20 of 20
   ok    files, keys and old Windows text encoding: 24 of 24
 [dry run] 1164 of 1164 checks passed. Nothing was sent to Gnani.
 ```
@@ -383,7 +381,7 @@ PIN code 560034 does not fit Maharashtra. The bot would ask again.
 
 ### Step 5: Make the sample calls for real
 
-This uses your key and costs about ₹3.40. The recordings are already in this folder, so you don't need to make them. No phone rings.
+This uses your key. The recordings are already in this folder, so you don't need to make them. No phone rings.
 
 **Windows:**
 
@@ -425,12 +423,12 @@ Delivery D104:
   customer  wrong number है भाई, यहाँ कोई रमेश नहीं रहता।
   bot       माफ़ कीजिए, आपको तकलीफ़ हुई। नमस्ते।
   result    wrong number
-Saved 4 call(s) to ...\83-address-landmark-capture\out. Billable characters: 1698. Prisma audio: 55.0 s. Evon: 4 call(s), 3268 tokens (261 of them output). Used again, not paid again: 2.
+Saved 4 call(s) to ...\83-address-landmark-capture\out. Characters: 1698. Prisma audio: 55.0 s. Evon: 4 call(s), 3268 tokens (261 of them output). Used again: 2.
 ```
 
 Evon and Prisma can answer a little differently next time.
 
-**Run it again and D103 and D104 are skipped.** One asked not to be called and the other is a wrong number, so both are in `do_not_call.json`. The other calls cost nothing the second time: answers you have paid for are kept. Add `--fresh` to pay for new ones.
+**Run it again and D103 and D104 are skipped.** One asked not to be called and the other is a wrong number, so both are in `do_not_call.json`. The other calls are quick the second time: saved answers are kept. Add `--fresh` to ask for new ones.
 
 ### Step 6: Look at the results
 
@@ -442,7 +440,7 @@ Everything is in the `out` folder:
 | `D101.wav` | The whole call. A turn with an OTP is silent. |
 | `calls.json` | Every turn, and for each field the words it came from |
 | `do_not_call.json` | Numbers that must not be called again, and why. A number counts by its last ten digits, so `+91` or spaces make no difference. **Don't delete it,** or a `do_not_call_2.json` next to it. |
-| `paid.json`, `evon_turns.json`, `voice/` | Answers already paid for, so a rerun doesn't pay twice |
+| `paid.json`, `evon_turns.json`, `voice/` | Answers already saved, so a rerun doesn't repeat work |
 
 One field in `calls.json`:
 
@@ -507,7 +505,7 @@ Copy [deliveries.json](deliveries.json), name the copy `my_deliveries.json`, and
 
 A line is used only when its turn comes, so write them in the order of the bot's questions.
 
-**2. Try it as text.** This asks Evon (a few paise) but makes no audio:
+**2. Try it as text.** This asks Evon but makes no audio:
 
 **Windows:**
 
@@ -561,7 +559,7 @@ Ask permission before you record anyone else. **Own recordings are the best test
 
 The sentences are in [call_script.json](call_script.json). Put your company's name in `company`. Keep the words in curly brackets, because Python fills them in.
 
-**The program refuses a script that breaks these rules,** before anything is charged:
+**The program refuses a script that breaks these rules,** before anything is sent:
 
 - The greeting must say within two sentences that the caller is an AI.
 - `reason` must say that you never ask for an OTP, money or card details.
@@ -593,7 +591,7 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 ### Add feelings with audio tags
 
-You can put these 13 tags in a sentence, for example `<slow>` before the read-back. The sample uses none, and they are **not tested** here. Any other tag stops the program before anything is charged. Tags count as characters you pay for.
+You can put these 13 tags in a sentence, for example `<slow>` before the read-back. The sample uses none, and they are **not tested** here. Any other tag stops the program before anything is sent.
 
 `<giggle>` `<laugh>` `<sigh>` `<exhales>` `<sniffles>` `<yawns>` `<coughs>` `<clears throat>` `<whispers>` `<shouting>` `<excited>` `<slow>` `<pauses>`
 
@@ -617,7 +615,7 @@ People will say things the word lists don't know. When you find one in `customer
 | `wrong` | Is this "wrong number" in the middle of a call? | `true` or `false` |
 | `parts`, `secret`, `words`, `address` | Flat, floor, lane and place words; what must be hidden; names that must stay whole; whole calls that must be confirmed, or go to a person | Copy a line of that kind from the file and change it |
 
-**2. Run `selftest`** ([Step 4](#step-4-test-it-for-free)). A `FAIL` line shows the phrases the program gets wrong.
+**2. Run `selftest`** ([Step 4](#step-4-do-a-test-run)). A `FAIL` line shows the phrases the program gets wrong.
 
 **3. Add the word** to the matching list in [capture_address.py](capture_address.py): `STOP_RE`, `NO_CALL_RE` and `REMOVE_RE` for "don't call", `NOTHING` for words that say nothing about an address, `YES_CORE` for yes, `POSITIONS` for place words, `CITIES` for cities. Run `selftest` again, to see that nothing else broke.
 
@@ -694,7 +692,7 @@ TRAI is India's telecom regulator. Its rules for business calls are the [TCCCPR 
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -710,7 +708,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-llm.` | The Evon lines are missing from `.env`. | Copy them from [.env.example](.env.example). |
 | `Error: Set LLM_API_KEY in your .env file to your key for ...` | `LLM_BASE_URL` points at another AI provider, and your Gnani key is never sent there. | Put that provider's key in `LLM_API_KEY`, or set `LLM_BASE_URL` back to `https://api.vachana.ai/v1`. |
 | `Retrying (1 of 5): ...` | Too many requests at once, or a short network problem. | Nothing. The program tries again by itself. |
-| `failed  Prisma returned 429 on all 6 tries. ...`, `Evon is busy ... on all 4 tries. ...` or `Could not reach ...` | Too many requests with your key, or no internet. | Wait a minute and run it again. What you paid for is kept. |
+| `failed  Prisma returned 429 on all 6 tries. ...`, `Evon is busy ... on all 4 tries. ...` or `Could not reach ...` | Too many requests with your key, or no internet. | Wait a minute and run it again. What is already done is kept. |
 | `Error: 1 call(s) not finished: ...` | A call stopped. The reason is next to `failed` above. | Fix the reason, then add the `--only` the message shows. After two failed calls in a row the program stops trying. |
 | `skipped   this number is in do_not_call.json: ...` | They asked not to be called, or it was a wrong number. | Nothing, that is right. For another test, use a new `--out` folder. |
 | `Error: Take address out of deliveries.json. ...` | A delivery has a field the program must not know. | Remove it ([why](#use-your-own-deliveries)). |
@@ -733,7 +731,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: ...turn_1.wav is empty (0 bytes). ...` or `Error: ...turn_1.wav is not a WAV file ...` | The recording failed, or has only the name of a WAV file. | Record it again, or convert it with the command under [Add your own test customers](#add-your-own-test-customers). |
 | `Error: turn_1.wav is 42.0 s. Each customer turn must be 0.3 to 30 seconds.` | The recording is too long, or empty. | Cut it, or record it again. |
 | `Error: sample_evon_turns.json has no saved turns for '...'. Run without --no-llm.` | `--no-llm` only knows the sample customers. | Leave out `--no-llm`. |
-| `Error: sample_customers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/my_customers`. |
+| `Error: sample_customers is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. | Add `--out out/my_customers`. |
 | `Error: File not found: ...` | A file name is misspelled, or you are in another folder. | Check the name, and that the terminal is in this folder. |
 | `Error: ... is not saved as UTF-8. ...` | The file was saved in another format. | In your editor choose **Save As**, then the encoding **UTF-8**. |
 | `note ... addresses.csv is open in another program, such as Excel, ...` | Nothing is lost. The line names the file that has the results. | Close Excel before the next run. |
@@ -783,7 +781,7 @@ Everything is in one file, [capture_address.py](capture_address.py). The main pi
 | `call_wish()`, `who_is_it()`, `clear_yes()` | Decisions made from word lists, without a model |
 | `AddressCall` | The state of one call. `hear(text, take_notes)` returns the next line. No network, so it is easy to test. |
 | `ask_evon()`, `transcribe()` | One Evon or Prisma request, with retries |
-| `Results` | Saves after each call, keeps what was paid for, and copes with a locked file |
+| `Results` | Saves after each call, keeps what is already done, and copes with a locked file |
 
 ### Evon points at words, and never writes them
 
@@ -830,7 +828,7 @@ Most of these are real answers from Evon. They are saved in [dry_run.py](dry_run
 | `--text` | off | Use the words as text: no Prisma, no Timbre |
 | `--no-llm` | off | Replay `--replay` instead of asking Evon |
 | `--replay` | `sample_evon_turns.json` | Saved Evon answers |
-| `--fresh` | off | Pay again instead of using saved answers |
+| `--fresh` | off | Ask again instead of using saved answers |
 | `--out` | `out` | Where to save the results, and the do-not-call list |
 
 To use another OpenAI-compatible model, change `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` in `.env`. It must support tool calling. Only Evon was tested.
@@ -845,24 +843,6 @@ To use another OpenAI-compatible model, change `LLM_BASE_URL`, `LLM_MODEL` and `
 - **Look after `out/`.** It holds names, addresses and recordings. Limit who can open it, and delete old calls. Keep `do_not_call.json`.
 
 The courier, the customers and the phone numbers are made up. The voices are Timbre 3 voices, not real people.
-
-## Cost
-
-You pay for three things. These are the numbers from the last real run of the four sample calls:
-
-- **Timbre 3: each sentence the bot says.** 1,698 characters, ₹3.06. A sentence that comes up twice is made and paid for once.
-- **Prisma: the customers' answers.** 55 seconds, ₹0.31.
-- **Evon: one request for each answer with names in it.** 4 requests and 3,268 tokens (small pieces of text an AI model is billed by), ₹0.06.
-
-That is **₹3.42 for four calls.** The full call with a correction is the longest. In a rough count, the second read-back alone is about ₹0.35, because the whole address is said again. `make-sample` used 566 characters (₹1.02), once, and you don't need it to run the included samples. A phone line costs extra.
-
-| Service | What it does here | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Speaks the bot's lines | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma REST** (`prisma-v3.0`) | Hears the customer | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | Sorts names into fields | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 25 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, Python 3.14 on Windows. Tested on four recorded customers with Timbre 3 voices, and 22 more addresses with Evon, three of them spoken. Some word rules changed after that, and were checked with Evon's saved answers. Prisma also listened to every sentence the bot said in the sample calls, and heard the names, numbers and PIN codes correctly. The other phrases were tested as text, with `dry_run.py selftest`. **Not tested:** real customers, a microphone, a phone line, background noise or accents. The Hindi was not checked by a native speaker.
 
@@ -880,7 +860,7 @@ Other Gnani cookbooks that go with this one:
 ```python capture_address.py
 """Address verification call: phones after a failed delivery, takes the address and landmark by voice, checks every word.
 
-Check a spoken PIN code (free, no key):
+Check a spoken PIN code (no key):
     python3 capture_address.py pin "पाँच छह डबल ज़ीरो तीन चार" --place कर्नाटक
 Make the sample customers' recordings once (Timbre 3 voices made-up customers):
     python3 capture_address.py make-sample
@@ -1033,7 +1013,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -3212,14 +3192,14 @@ def shown(text: str) -> str:
 
 
 def make_sample(path: Path, out: Path) -> None:
-    client, billable, count = TimbreClient(), 0, 0
+    client, char_count, count = TimbreClient(), 0, 0
     for name, customer in load_customers(path).items():
         for n, text in enumerate(customer["turns"], start=1):
             wav = out / name / f"turn_{n}.wav"
             client.synthesize(text, voice=customer["voice"], language="hi-IN", audio_config=AUDIO, output_file=wav)
-            billable, count = billable + len(text), count + 1
+            char_count, count = char_count + len(text), count + 1
             print(f"  {name:<4} turn {n}  {seconds_of(read_wav(wav)):4.1f}s  {shown(text)}")
-    print(f"Saved {count} recordings to {out}. Billable characters: {billable}")
+    print(f"Saved {count} recordings to {out}. Characters: {char_count}")
 
 
 def make_calls(args) -> None:
@@ -3247,7 +3227,7 @@ def make_calls(args) -> None:
     if args.fresh:
         results.paid = {}
     usage, spent = {"calls": 0, "input": 0, "output": 0}, {"characters": 0, "seconds": 0.0, "again": 0}
-    kind = "pretend" if os.getenv("TIMBRE_DRY_RUN") else "real"  # the free test's beeps never end up in a real call
+    kind = "pretend" if os.getenv("TIMBRE_DRY_RUN") else "real"  # the test run's beeps never end up in a real call
     done, failed = 0, []
 
     def speak(line: str) -> bytes:
@@ -3352,9 +3332,9 @@ def make_calls(args) -> None:
             if len(failed) > 1 and failed[-2] == deliveries[i - 1]["id"]:  # two in a row: the key or the network, not the customer
                 failed += [x["id"] for x in deliveries[i + 1:]]
                 break
-    print(f"Saved {done} call(s){f' to {args.out}' if done else ''}. Billable characters: {spent['characters']}. Prisma audio: {spent['seconds']:.1f} s. "
+    print(f"Saved {done} call(s){f' to {args.out}' if done else ''}. Characters: {spent['characters']}. Prisma audio: {spent['seconds']:.1f} s. "
           f"Evon: {usage['calls']} call(s), {usage['input'] + usage['output']} tokens ({usage['output']} of them output)."
-          + (f" Used again, not paid again: {spent['again']}." if spent["again"] else ""))
+          + (f" Used again: {spent['again']}." if spent["again"] else ""))
     if failed:
         raise ValueError(f"{len(failed)} call(s) not finished: {', '.join(failed)}. The reason is next to 'failed' above. "
                          f"Finished calls are saved. To make one again, add --only {failed[0]}")
@@ -3389,7 +3369,7 @@ def main() -> None:
     c.add_argument("--only", default="", help="make just this delivery's call")
     c.add_argument("--text", action="store_true", help="use the customers' words as text: no Prisma, no Timbre")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays --replay instead of asking Evon (free)")
+                   help="--no-llm replays --replay instead of asking Evon")
     c.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     c.add_argument("--fresh", action="store_true", help="pay again for answers that an earlier run already saved")
     c.add_argument("--out", type=Path, default=HERE / "out")

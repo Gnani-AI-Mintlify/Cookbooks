@@ -9,7 +9,6 @@ Build a LiveKit Hindi voice agent that answers a hotel's booking calls in Hindi 
 | | |
 |---|---|
 | **Time needed** | About 30 minutes the first time |
-| **Cost** | About ₹3 to answer the two sample calls (1,406 characters, 41 seconds of audio and about 4,900 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Advanced. The sample calls need no coding, but real phone calls need a LiveKit project and a phone number. |
 | **Language of the sample** | Hindi in Hindi script (देवनागरी), and Indian English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A Gnani key with **LLM access** ([why](#2-a-gnani-api-key)) and about 450 MB of free disk space. **No LiveKit account** for the sample calls. |
@@ -28,8 +27,7 @@ Build a LiveKit Hindi voice agent that answers a hotel's booking calls in Hindi 
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -91,11 +89,11 @@ The agent switches language only when the caller says three or more words, becau
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [hotel_agent.py](hotel_agent.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [hotel.json](hotel.json) | **The hotel:** a made-up one in Udaipur, with its rooms, prices, busy dates and sentences. | **Yes**, to use your own ([how](#describe-your-hotel)) |
 | [sample_caller.json](sample_caller.json) | **The two sample callers** and what they say. | Only to change the test calls ([how](#add-your-own-test-calls)) |
 | `sample_caller/` | **The callers' recordings,** three turns each. They are Timbre 3 voices, not real people. | No |
-| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and what Evon decided on a real run, saved so the free test can replay it. | No |
+| [sample_evon_turns.json](sample_evon_turns.json) | What Prisma heard and what Evon decided on a real run, saved so the test run can replay it. | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon and LiveKit settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | [sample.mp3](sample.mp3) | What the result sounds like, so you know what to expect. | No |
@@ -117,9 +115,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+**Your key needs LLM access, so it can use Evon.** If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -267,9 +265,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs both sample calls against a pretend version of Gnani's services on your own computer. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs both sample calls against a pretend version of Gnani's services on your own computer. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -303,8 +301,8 @@ Call english from +91 00000 00002:
 2 booking(s):
   1001  deluxe    2026-12-25  2 night(s)  2 guest(s)  Rs 10,800  Rohan Mehta  +91 00000 00001
   1002  family    2026-12-29  1 night(s)  4 guest(s)  Rs 8,640  Anita Desai  +91 00000 00002
-Saved the calls to out\test. Billable characters: 1406. Prisma audio: 25.3 s. Evon: 4 call(s), 0 tokens.
-[dry run] 14 request(s), 1406 billable characters
+Saved the calls to out\test. Characters: 1406. Prisma audio: 25.3 s. Evon: 4 call(s), 0 tokens.
+[dry run] 14 request(s), 1406 characters
 ```
 
 (On a Mac the folder is shown as `out/test`.)
@@ -327,7 +325,7 @@ python hotel_agent.py call
 python3 hotel_agent.py call
 ```
 
-This takes about a minute and costs about ₹3. **You should see** the calls appear line by line, at the speed of a real call:
+This takes about a minute. **You should see** the calls appear line by line, at the speed of a real call:
 
 ```text
 Call hindi from +91 00000 00001:
@@ -351,7 +349,7 @@ Call english from +91 00000 00002:
 2 booking(s):
   1001  deluxe    2026-12-25  2 night(s)  2 guest(s)  Rs 10,800  Rohan Mehta  +91 00000 00001
   1002  family    2026-12-29  1 night(s)  4 guest(s)  Rs 8,640  Anita Desai  +91 00000 00002
-Saved the calls to ...\66-livekit-hotel-agent\out. Billable characters: 1406. Prisma audio: 40.8 s. Evon: 4 call(s), 4890 tokens.
+Saved the calls to ...\66-livekit-hotel-agent\out. Characters: 1406. Prisma audio: 40.8 s. Evon: 4 call(s), 4890 tokens.
 ```
 
 **How to read it:**
@@ -372,7 +370,7 @@ Open the `out` folder inside this folder. You'll find:
 | File | What it is | How to open it |
 |---|---|---|
 | `hindi.wav`, `english.wav` | The two calls, with the real waits left in. About 70 seconds each. | Double-click to play. |
-| `calls.json` | Every line, step, wait and cost figure | Any text editor |
+| `calls.json` | Every line, step, wait and usage figure | Any text editor |
 | `sample_bookings.sqlite` | The bookings from this run. It starts empty each time you run `call`. | You've already seen what's in it: the `2 booking(s)` list in Step 5 |
 | `evon_turns.json` | What Prisma heard and what Evon decided, in the same layout as `sample_evon_turns.json` | Any text editor |
 
@@ -394,7 +392,7 @@ This is one step in `calls.json`. Evon turned the caller's words into a date and
 
 ### Step 7 (optional): Test the conversation by text
 
-This sends the callers' words to Evon as text, with no hearing and no voice. It is the cheapest way to check a change to your hotel file or test calls. Only Evon is billed: about 2,500 tokens for the Hindi call, which is under ₹0.15.
+This sends the callers' words to Evon as text, with no hearing and no voice. It is the quickest way to check a change to your hotel file or test calls. Only Evon is used: about 2,500 tokens for the Hindi call.
 
 **Windows:**
 
@@ -412,7 +410,7 @@ python3 hotel_agent.py call --text --only hindi --out out/text
 
 ### Step 8 (optional): Make the sample callers again
 
-You only need this if you change what the callers say. It uses 290 Timbre characters, about ₹0.52.
+You only need this if you change what the callers say. It uses 290 Timbre characters.
 
 **Windows:**
 
@@ -497,7 +495,7 @@ The left side is what's in [hotel.json](hotel.json). The right side (after `->`)
 
 **A missing comma is the most common mistake.** Put a comma between rooms, but not after the last one.
 
-Check your changes with [Step 7](#step-7-optional-test-the-conversation-by-text), which costs very little. The program checks the whole file first, so a mistake in it costs nothing. The free test in Step 4 only knows the sample hotel's rooms.
+Check your changes with [Step 7](#step-7-optional-test-the-conversation-by-text). The program checks the whole file first, so a mistake in it is caught early. The test run in Step 4 only knows the sample hotel's rooms.
 
 ### Change what the agent says
 
@@ -551,7 +549,7 @@ Put a tag in angle brackets in `greeting` or in a `say` sentence, where the voic
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Add your own test calls
 
@@ -648,7 +646,7 @@ ffmpeg -i answer.m4a -ac 1 -ar 16000 -c:a pcm_s16le turn_1.wav
 
 ### 1. Talk to it on your own computer
 
-You need a microphone and headphones, but no LiveKit account. Gnani still bills you as usual.
+You need a microphone and headphones, but no LiveKit account.
 
 **Windows:**
 
@@ -740,7 +738,7 @@ On a server you control, run `hotel_agent.py start` in place of `dev`. To host i
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -777,7 +775,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: ...turn_1.wav is missing. Run make-sample first, or pass --text.` | A test call has no recording. | Run `make-sample` for it ([how](#add-your-own-test-calls)), or add `--text`. |
 | `Error: turn_1.wav must be a 16-bit mono WAV at 16000 Hz.` | The recording is in another format. | Convert it with ffmpeg ([how](#add-your-own-test-calls)). |
 | `Error: No call 'tamil' in sample_caller.json. ...` | `--only` has a name that isn't in the file. | Use one of the names the message lists. |
-| `Error: sample_caller is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was sent or charged. | Add `--out out/sample_caller` ([Step 8](#step-8-optional-make-the-sample-callers-again)). |
+| `Error: sample_caller is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was sent. | Add `--out out/sample_caller` ([Step 8](#step-8-optional-make-the-sample-callers-again)). |
 | `Error: No bookings yet: ...` | You ran `bookings` before any `console`, `dev` or `start` call. | The sample calls keep theirs in `out/sample_bookings.sqlite`. Add `--db out/sample_bookings.sqlite` to list those. |
 | The agent keeps asking "Please say yes or no" | It heard a yes with other words it doesn't know, such as a date or a name. | Say just "yes" or "जी हाँ". To accept more words, add them to `YES`, `RIGHT` or `FILLER` in [hotel_agent.py](hotel_agent.py). |
 | The caller spoke during the greeting and got no answer | The greeting can't be talked over, so LiveKit ignores what is said during it. | Say it again after the greeting. A shorter `greeting` helps. |
@@ -815,7 +813,7 @@ Everything is in one file, [hotel_agent.py](hotel_agent.py). The main pieces:
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. Here only `make-sample` uses it. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
 | [dry_run.py](dry_run.py) (separate file) | Starts a local server that speaks the Prisma, Timbre and Evon protocols, and points the program at it. The real LiveKit and Gnani plugin code runs. Logs every request to `out/dry_run_requests.json`. |
-| `load_hotel()`, `check_tags()`, `check_voice()` | Check everything a caller could hear, before any paid request. |
+| `load_hotel()`, `check_tags()`, `check_voice()` | Check everything a caller could hear, before anything is sent. |
 | `Bookings` | Availability, prices, limits and the SQLite table. |
 | `say_offer()`, `say_read_back()`, `say_date()` | Build every sentence that has a fact in it. |
 | `HotelAgent` | The LiveKit `Agent`: greeting, language switch, two tools, and `llm_node()`, which handles the yes. |
@@ -855,7 +853,7 @@ turn_handling={
 }
 ```
 
-Preemptive generation asks the LLM before the turn has ended. It is off because each early guess costs tokens and counts towards Evon's limit of about one request a second. LiveKit's own turn detector supports Hindi and English and is worth trying on LiveKit Cloud. It is not tested here.
+Preemptive generation asks the LLM before the turn has ended. It is off because each early guess uses tokens and counts towards Evon's limit of about one request a second. LiveKit's own turn detector supports Hindi and English and is worth trying on LiveKit Cloud. It is not tested here.
 
 ### Let tools speak, and skip the second LLM call
 
@@ -866,7 +864,7 @@ self.session.say(say_offer(self.books, self.language, day, nights, guests))
 raise StopResponse()  # the sentence above is the reply, so Evon isn't asked for another one
 ```
 
-When the details are wrong (a past date, too many guests), the tool returns a short reason instead, and Evon asks the caller again. A caller who pauses after "नमस्ते" or "Hello" can cost one extra request: Prisma ends the turn early, LiveKit asks Evon, then drops that reply when the caller goes on.
+When the details are wrong (a past date, too many guests), the tool returns a short reason instead, and Evon asks the caller again. A caller who pauses after "नमस्ते" or "Hello" can cause one extra request: Prisma ends the turn early, LiveKit asks Evon, then drops that reply when the caller goes on.
 
 ### Keep the model out of the yes
 
@@ -979,30 +977,6 @@ These points are from the official texts linked in each row, as of 22 Dec 2026. 
 Ask your phone company too: whether its number may be connected to LiveKit's servers, and where the call is carried.
 
 The sample hotel, callers and phone numbers are made up. The callers are Timbre 3 voices, not real people.
-
-## Cost
-
-You pay Gnani for three things on every call:
-
-- **Prisma: the caller's side of the line, silence included.** The two sample calls sent 40.8 seconds. On a real call the line stays open while the agent talks, so expect to pay for the whole length of the call.
-- **Evon: about one request per turn,** except a plain yes, which needs none. The two calls used 4 requests and 4,890 tokens (tokens are the small pieces of text an AI model is billed by). Most of that is the instructions, sent again each time. A reply that was dropped halfway may not be counted here.
-- **Timbre 3: everything the agent says.** The two calls came to 1,406 characters, about 700 per call. The greeting is 446 of them.
-
-The rates:
-
-| Service | What it does here | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Speaks the agent's lines | ₹18 per 10,000 characters (₹1.80 per 1,000). Tags count as characters, angle brackets included. |
-| **Prisma** (`prisma-v3.0`, realtime) | Hears the caller | ₹20 per hour of audio (about ₹0.33 a minute) |
-| **Evon** (`evon-v3.5`) | Picks the next step | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates, the two sample calls are about ₹3: ₹2.53 Timbre, ₹0.23 Prisma and under ₹0.27 Evon. That is about ₹1.50 a call. `make-sample` used 290 characters (₹0.52), once, and you don't need it to run the included samples.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters before you spend anything.
-
-**LiveKit and the phone number are extra.** LiveKit Agents is free, open-source software. LiveKit Cloud and your phone company charge for their parts, so check [LiveKit's pricing](https://livekit.com/pricing) and your provider's.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 22 Dec 2026 with `prisma-v3.0`, `evon-v3.5` and `timbre-v3.0`, `livekit-agents` 1.9.6, `livekit-plugins-gnani` 1.9.6, Python 3.14 on Windows. Tested on recorded calls through LiveKit's `AgentSession`. Changing the date after the read-back was tested live by text. **Not tested:** a microphone, a LiveKit room, LiveKit Cloud or a phone line.
 
@@ -1183,7 +1157,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1840,7 +1814,7 @@ def build_session(hotel: dict, text_only: bool = False) -> AgentSession:
             "turn_detection": "vad",
             "interruption": {"mode": "vad"},
             "endpointing": {"min_delay": 0.6, "max_delay": 3.0},
-            # Off: it asks Evon before the caller has finished, which costs tokens and trips the
+            # Off: it asks Evon before the caller has finished, which uses tokens and trips the
             # one-request-a-second limit. It would also run llm_node, which makes the booking, too early.
             "preemptive_generation": {"enabled": False},
         },
@@ -2103,7 +2077,7 @@ def answer_calls(args) -> None:
     (args.out / "calls.json").write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     show_bookings(books)
     print(f"Saved the calls to {args.out}. "
-          f"Billable characters: {sum(r['timbre_characters'] for r in done)}. "
+          f"Characters: {sum(r['timbre_characters'] for r in done)}. "
           f"Prisma audio: {sum(r['prisma_seconds'] for r in done):.1f} s. "
           f"Evon: {sum(r['evon_requests'] for r in done)} call(s), {sum(r['evon_tokens'] for r in done)} tokens.")
 
@@ -2117,15 +2091,15 @@ def show_bookings(books: Bookings) -> None:
 
 def make_sample(calls_path: Path, out: Path) -> None:
     calls = load_calls(calls_path)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         for n, text in enumerate(call["turns"], start=1):
             path = turn_file(out, call, n)
             client.synthesize(text, voice=call["voice"], language=call["language"],
                               audio_config=AudioConfig(sample_rate=RATE), output_file=path)
-            billable += len(text)
+            char_count += len(text)
             print(f"  {call['id']:<8} turn {n}  {len(read_wav(path)) / 2 / RATE:4.1f}s  {text}")
-    print(f"Saved the callers to {out}. Billable characters: {billable}")
+    print(f"Saved the callers to {out}. Characters: {char_count}")
 
 
 def main() -> None:

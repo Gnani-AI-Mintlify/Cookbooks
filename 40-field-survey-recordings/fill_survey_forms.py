@@ -5,7 +5,7 @@ Make the sample interviews once (Timbre 3 voices the enumerators and the househo
 Fill the questionnaire from every recording not sent before (Prisma Batch with noise clean-up,
 then answers matched to questions on your computer):
     python3 fill_survey_forms.py fill
-Compare the filled answers with the right answers for the sample (free, no network):
+Compare the filled answers with the right answers for the sample (no network):
     python3 fill_survey_forms.py check
 """
 
@@ -156,7 +156,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -702,7 +702,7 @@ def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float, finished, 
     """Upload and start every recording, then poll until each job finishes.
 
     finished(job) runs as each transcript arrives (in job['doc']), so one bad recording never throws away the others.
-    remember(job) keeps the job's id, so a run that stops early collects it next time instead of paying again.
+    remember(job) keeps the job's id, so a run that stops early collects it next time instead of sending it again.
     A job that already has a 'job_id' was started by an earlier run. Returns what went wrong, one line per problem."""
     problems, waiting = [], []
     for job in jobs:
@@ -1053,9 +1053,9 @@ def fill(args) -> None:
     recordings = find_recordings(folder, args.survey.name)
     synced_file = args.out / "synced.json"
     synced = load_json(synced_file) if synced_file.exists() else {}
-    test = "test:" if os.getenv("TIMBRE_DRY_RUN") else ""  # a free test must not make a real run skip the recording
+    test = "test:" if os.getenv("TIMBRE_DRY_RUN") else ""  # a test run must not make a real run skip the recording
     if test and any(not str(saved).startswith("test:") for saved in synced.values()):
-        raise ValueError(f"{args.out} holds real results. Give the free test its own folder, for example --out out/test.")
+        raise ValueError(f"{args.out} holds real results. Give the test run its own folder, for example --out out/test.")
     new = [r for r in recordings if args.again or synced.get(r["id"]) != test + r["sha1"]]
     print(f"{survey.get('survey', args.survey.stem)}: {len(recordings)} recording(s) in {folder.name}, "
           f"{len(new)} not sent before.")
@@ -1076,7 +1076,7 @@ def fill(args) -> None:
             saved = started.get(job["rec"]["id"], {})
             if saved.get("sha1") == job["rec"]["sha1"] and saved.get("settings") == settings:
                 job["job_id"] = saved["job_id"]
-                print(f"  {job['path'].name:<14} already sent: collecting it, not paying again")
+                print(f"  {job['path'].name:<14} already sent: collecting it, not sending it again")
 
         def remember(job: dict) -> None:
             r = job["rec"]
@@ -1085,10 +1085,10 @@ def fill(args) -> None:
                 del started[r["id"]]
             jobs_file.write_text(json.dumps(started, indent=2), encoding="utf-8")
 
-        def finished(job: dict) -> None:  # saved one by one, so a later problem never costs a finished interview
+        def finished(job: dict) -> None:  # saved one by one, so a later problem never loses a finished interview
             nonlocal seconds
             r = job["rec"]
-            if not r["seconds"] and os.getenv("TIMBRE_DRY_RUN"):  # a free test: nothing was heard, so nothing to measure
+            if not r["seconds"] and os.getenv("TIMBRE_DRY_RUN"):  # a test run: nothing was heard, so nothing to measure
                 unmeasured.append(r["id"])
             else:
                 r["seconds"] = r["seconds"] or float(job["doc"].get("duration_seconds") or 0)  # non-WAV: Prisma's measure
@@ -1111,11 +1111,11 @@ def fill(args) -> None:
         args.out.mkdir(parents=True, exist_ok=True)
         print("  Nothing new to send. Add --again to send every recording again.")
     if unmeasured:
-        print(f"  The length of {len(unmeasured)} recording(s) can't be measured in a free test, because only WAV files can be. "
-              "They are not in the total below: a real run costs more than it says.")
+        print(f"  The length of {len(unmeasured)} recording(s) can't be measured in a test run, because only WAV files can be. "
+              "They are not in the total below: a real run uses more than it says.")
     count, to_check = write_tables(survey, args.out) if (args.out / "interviews").exists() else (0, 0)
     print(f"Saved {count} questionnaire(s) to answers.csv, and {to_check} answer(s) to check to review.md, "
-          f"in {args.out}. Prisma audio: {seconds:.1f} s. Billable characters: 0")
+          f"in {args.out}. Prisma audio: {seconds:.1f} s. Characters: 0")
     if problems:
         for problem in problems:
             print(f"  NOT FILLED  {problem}")
@@ -1124,7 +1124,7 @@ def fill(args) -> None:
 
 
 # ---------------------------------------------------------------------------
-# check: the filled answers against the right ones (free)
+# check: the filled answers against the right ones
 # ---------------------------------------------------------------------------
 
 def same(expected, got) -> bool:
@@ -1202,7 +1202,7 @@ def add_noise(track: array, spec: dict | None, rng: random.Random, rate: int) ->
 def make_sample(args) -> None:
     keep_sample(args.out, HERE / "sample_recordings", args.force)
     interviews = load_json(args.sample)["interviews"]
-    for item in interviews:  # check every interview before the first paid request
+    for item in interviews:  # check every interview before the first request
         if set(item["voices"]) != {"enumerator", "respondent"}:
             raise ValueError(f"{item['id']}: 'voices' needs exactly an enumerator and a respondent.")
         for role, voice in item["voices"].items():
@@ -1215,14 +1215,14 @@ def make_sample(args) -> None:
                 raise ValueError(f"{item['id']}: speaker {turn['speaker']!r} must be enumerator or respondent.")
             check_tags(turn["text"])
 
-    client, rate, billable = TimbreClient(), AUDIO["sample_rate"], 0
+    client, rate, char_count = TimbreClient(), AUDIO["sample_rate"], 0
     args.out.mkdir(parents=True, exist_ok=True)
     for item in interviews:
         track = array("h", bytes(int(0.6 * rate) * 2))
         for turn in item["turns"]:
             audio = client.synthesize(turn["text"], voice=item["voices"][turn["speaker"]], model=MODEL,
                                       language=item["language"], audio_config=AUDIO)
-            billable += len(turn["text"])
+            char_count += len(turn["text"])
             with wave.open(io.BytesIO(audio)) as w:
                 if w.getframerate() != rate or w.getsampwidth() != 2:
                     raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -1242,7 +1242,7 @@ def make_sample(args) -> None:
             w.writeframes(track.tobytes())
         where = f", {spec['kind']} noise at {spec['snr_db']} dB" if spec else ""
         print(f"  -> {out.name}  {len(track) / rate:.1f} s, {rate // 1000} kHz mono{where}")
-    print(f"Saved {len(interviews)} interview(s) to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(interviews)} interview(s) to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:
@@ -1262,7 +1262,7 @@ def main() -> None:
     f.add_argument("--poll", type=float, default=10, help="seconds between status checks")
     f.add_argument("--timeout", type=float, default=900, help="give up waiting after this many seconds")
 
-    c = sub.add_parser("check", help="compare the filled answers with the right ones (free)")
+    c = sub.add_parser("check", help="compare the filled answers with the right ones")
     c.add_argument("--answers", type=Path, default=HERE / "out" / "survey" / "interviews")
     c.add_argument("--expected", type=Path, default=HERE / "sample_interviews.json")
 

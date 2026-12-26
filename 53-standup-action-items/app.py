@@ -10,7 +10,7 @@
 "API latency spike ho rahi hai, Thursday tak fix push kar denge" becomes a task for the
 speaker, due Thursday, with a link back to 00:14 in the recording.
 
-    python app.py --dry-run               # free preview with public/sample.wav
+    python app.py --dry-run               # preview with public/sample.wav
     python app.py                         # real run
     python app.py standup.m4a --names "Rahul,Priya,Arjun"
     python app.py --post                  # also post to Slack / Linear / Jira (see .env.example)
@@ -133,7 +133,7 @@ def ask_decisions(llm: gnani.LLM, transcript: str, people: list) -> list[dict]:
                 f"The people are: {names or 'not known'}. If speakers are labelled 'Speaker N', use the name the person says. "
                 "Return JSON: decisions [{text, owner (who decided), ts ([mm:ss] where it was said)}], an empty list if there are none.")},
             {"role": "user", "content": transcript}], max_tokens=600, temperature=0.1)
-    except gnani.GnaniError as exc:  # the rest of the notes are ready and paid for: keep them
+    except gnani.GnaniError as exc:  # the rest of the notes are ready: keep them
         print(f"Note: could not check for decisions again. {exc}")
         return []
     found = reply.get("decisions") if isinstance(reply, dict) else None
@@ -215,12 +215,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--today", help="pretend today is this date, YYYY-MM-DD (for testing)")
     p.add_argument("--post", action="store_true", help="post to Slack, Linear and Jira using the keys in .env")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma and Evon; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma and Evon")
     return p
 
 
 def keep_earlier(out: Path, names: list[str]) -> None:
-    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    """Results already in this folder may be worth keeping, and you may have edited them. Move them to a folder of their own."""
     old = [out / n for n in names if (out / n).exists()]
     if not old:
         return

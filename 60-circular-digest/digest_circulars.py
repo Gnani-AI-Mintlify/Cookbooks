@@ -1,6 +1,6 @@
 """Turn circulars, policies and notices (PDFs or links) into a short digest in the reader's language, with Evon.
 
-See what can be read and what it would cost. No key, nothing sent to Gnani:
+See what can be read and how much a real run would use. No key, nothing sent to Gnani:
     python3 digest_circulars.py check
 Make the digest:
     python3 digest_circulars.py digest sample_circulars --language hi-IN --out out
@@ -57,7 +57,6 @@ MAX_DOC_TOKENS = 50_000  # Evon reads up to 64K tokens per request; this leaves 
 MAX_BYTES = 25_000_000  # stop a wrong link from downloading something huge
 MIN_WEB_CHARS = 300  # a web page always has some menu text, so it needs more
 MIN_CHARS = 80  # less text than this in a whole document means a scan or an empty page
-RUPEES_IN, RUPEES_OUT = 14 / 1e6, 55 / 1e6  # Evon, per token
 MAX_POINTS = 12  # per document, so that a digest stays short
 PROMPT_TOKENS, ANSWER_TOKENS = 900, 1100  # rough size of the instructions and of one answer, for the estimate
 
@@ -812,7 +811,7 @@ def digest(args) -> None:
                 skipped.append({"source": doc["source"], "name": doc["name"], "reason": str(why)})
                 print(f"  SKIPPED  {doc['name']}: {why}.")
                 continue
-            # Saved after every document, so a run that stops halfway doesn't pay for these again.
+            # Saved after every document, so a run that stops halfway doesn't ask for these again.
             saved_path.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         doc["summary"] = saved[key]
         problems = check_facts(doc["summary"], doc["pages"])
@@ -829,8 +828,7 @@ def digest(args) -> None:
     write_html(args.out / "digest.html", done, skipped, args.language)
     write_markdown(args.out / "digest.md", done, skipped, args.language)
     print(f"Saved digest.html and digest.md to {args.out}. {len(done)} summarised, {len(skipped)} skipped, "
-          f"{to_check} to check. Evon: {usage['calls']} call(s), {usage['in']} tokens in, {usage['out']} tokens out "
-          f"(about ₹{usage['in'] * RUPEES_IN + usage['out'] * RUPEES_OUT:.2f}).")
+          f"{to_check} to check. Evon: {usage['calls']} call(s), {usage['in']} tokens in, {usage['out']} tokens out.")
 
 
 def check(args) -> None:
@@ -841,13 +839,13 @@ def check(args) -> None:
         raise ValueError("None of the documents could be read. The reasons are in the SKIPPED lines above.")
     tokens_in, tokens_out = sum(d["tokens"] + PROMPT_TOKENS for d in docs), ANSWER_TOKENS * len(docs)
     print(f"{len(docs)} can be summarised, {len(skipped)} skipped. A digest would use about "
-          f"{tokens_in + tokens_out:,} tokens (about ₹{tokens_in * RUPEES_IN + tokens_out * RUPEES_OUT:.2f}).")
+          f"{tokens_in + tokens_out:,} tokens.")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name, action, text in (("check", check, "read the documents and estimate the cost (free, no key)"),
+    for name, action, text in (("check", check, "read the documents and estimate the usage (no key)"),
                                ("digest", digest, "write the digest with Evon")):
         c = sub.add_parser(name, help=text)
         c.set_defaults(action=action)
@@ -857,7 +855,7 @@ def main() -> None:
     c.add_argument("--out", type=Path, default=HERE / "out")
     c.add_argument("--fresh", action="store_true", help="ask Evon again, even for documents already summarised in --out")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays --replay instead of asking Evon (free)")
+                   help="--no-llm replays --replay instead of asking Evon")
     c.add_argument("--replay", type=Path, default=HERE / "sample_summaries.json")
     args = parser.parse_args()
     args.action(args)

@@ -9,7 +9,6 @@ Turn real customer calls into recordings you can share for training: every turn 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹1.90 for the two sample calls (707 characters spoken, 112 seconds listened to). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you list each call and the names you know in a settings file. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | Nothing for the sample: two made-up calls are included. Your own calls must be **stereo**, with the agent on one side and the customer on the other ([why](#add-your-own-calls)). |
@@ -29,8 +28,7 @@ Turn real customer calls into recordings you can share for training: every turn 
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -82,7 +80,7 @@ Write the made-up names and the known names in **Hindi script** (`राजे�
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [anonymise_calls.py](anonymise_calls.py) | **The program itself.** You run this. It has two commands: `anonymise` (make the shareable copies) and `make-sample` (make pretend calls). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [calls.json](calls.json) | **The calls to anonymise:** each file, the names you know, the new voices, and the made-up names to use. | **Yes**, for your own calls ([how](#list-your-calls)) |
 | [sample_calls.json](sample_calls.json) | The script of the two made-up calls: who says what, in which voice. | Only to make your own pretend calls |
 | `sample_calls/` | **The two sample calls**, stereo, at phone quality. Every person in them is a Timbre 3 voice, not a real person. | No |
@@ -107,7 +105,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -255,9 +253,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** Instead of listening, the pretend Prisma "hears" a short made-up call, one sentence per turn, with a name, a mobile number and an OTP in it, so the free test runs the real rules: finding the turns, replacing the details and re-voicing every turn. It tells you how many characters a real run would bill.
+This runs the program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** Instead of listening, the pretend Prisma "hears" a short made-up call, one sentence per turn, with a name, a mobile number and an OTP in it, so the test run runs the real rules: finding the turns, replacing the details and re-voicing every turn. It tells you how many characters a real run would use.
 
 **4a. Test making the sample calls.** The test calls go into `out/test_calls`, so the real ones in `sample_calls/` are not touched:
 
@@ -278,8 +276,8 @@ python3 dry_run.py anonymise_calls.py make-sample --out out/test_calls
 ```text
   call_01  agent      7.2s  नमस्ते, सिटी फ़र्स्ट बैंक से मैं प्रिया बोल रही हूँ। बताइए, मैं आपकी क्या मदद कर सकती हूँ?
   ...
-Saved 2 stereo call(s) to out\test_calls (left: agent, right: customer). Billable characters: 725
-[dry run] 14 request(s), 725 billable characters
+Saved 2 stereo call(s) to out\test_calls (left: agent, right: customer). Characters: 725
+[dry run] 14 request(s), 725 characters
 ```
 
 **4b. Test anonymising those calls:**
@@ -311,11 +309,11 @@ Call call_01 (stereo, 40.5 s, 8 turns):
   replaced: 3 name, 1 otp, 1 phone
   leak check: 0 of 5 real details heard in the anonymised call -> shareable
   ...
-Saved report.csv and 2 anonymised call(s) to out\test (2 shareable, 0 held back). Details replaced: 10. Billable characters: 523. Audio sent to Prisma: 102.4 s (60.6 s of calls, 41.8 s for the leak check)
-[dry run] 42 request(s), 523 billable characters
+Saved report.csv and 2 anonymised call(s) to out\test (2 shareable, 0 held back). Details replaced: 10. Characters: 523. Audio sent to Prisma: 102.4 s (60.6 s of calls, 41.8 s for the leak check)
+[dry run] 42 request(s), 523 characters
 ```
 
-**The pretend Prisma hears the same made-up call for both sample calls**, so the second call's lines are the same sentences with different fakes. That's expected. In the free test, the re-voiced turns are "heard" as a fixed sentence, so the leak check always passes; the real check happens in [Step 5](#step-5-anonymise-the-sample-calls). The audio files in `out/test` are just beeps. On a Mac, the folder names show `/` instead of `\`.
+**The pretend Prisma hears the same made-up call for both sample calls**, so the second call's lines are the same sentences with different fakes. That's expected. In the test run, the re-voiced turns are "heard" as a fixed sentence, so the leak check always passes; the real check happens in [Step 5](#step-5-anonymise-the-sample-calls). The audio files in `out/test` are just beeps. On a Mac, the folder names show `/` instead of `\`.
 
 ### Step 5: Anonymise the sample calls
 
@@ -335,7 +333,7 @@ python anonymise_calls.py anonymise
 python3 anonymise_calls.py anonymise
 ```
 
-This takes about a minute and costs about ₹1.90.
+This takes about a minute.
 
 **You should see** each turn of the new call, with the time it starts and the made-up details in `[brackets]`, then what was replaced and the leak check. From a real run:
 
@@ -360,7 +358,7 @@ Call call_02 (stereo, 25.2 s, 6 turns):
   00:25 customer  ठीक है, धन्यवाद।
   replaced: 1 account, 3 name
   leak check: 0 of 4 real details heard in the anonymised call -> shareable
-Saved report.csv and 2 anonymised call(s) to out (2 shareable, 0 held back). Details replaced: 9. Billable characters: 707. Audio sent to Prisma: 112.4 s (52.5 s of calls, 59.9 s for the leak check)
+Saved report.csv and 2 anonymised call(s) to out (2 shareable, 0 held back). Details replaced: 9. Characters: 707. Audio sent to Prisma: 112.4 s (52.5 s of calls, 59.9 s for the leak check)
 ```
 
 **Every name, the mobile number, the OTP and the account number were replaced, and none of them could be heard in the new calls.** The fee and the instalment amount were kept, because `keep_amounts` is on. Some things to notice:
@@ -395,7 +393,7 @@ Open the `out` folder inside this folder. You'll find:
 
 ### Step 7 (optional): Make the sample calls again
 
-You only need this if you change [sample_calls.json](sample_calls.json). It has Timbre 3 speak both calls (725 characters, about ₹1.30). Test it for free first with [Step 4a](#step-4-test-it-for-free).
+You only need this if you change [sample_calls.json](sample_calls.json). It has Timbre 3 speak both calls (725 characters). Test it first with [Step 4a](#step-4-do-a-test-run).
 
 **7a. Make the calls.** Save them to a new folder, so the calls that come with this cookbook in `sample_calls/` stay as they are:
 
@@ -411,7 +409,7 @@ python anonymise_calls.py make-sample --out out/sample_calls
 python3 anonymise_calls.py make-sample --out out/sample_calls
 ```
 
-**You should see** one line per turn, like the test in [Step 4a](#step-4-test-it-for-free), ending `Saved 2 stereo call(s) to ... Billable characters: 725`.
+**You should see** one line per turn, like the test in [Step 4a](#step-4-do-a-test-run), ending `Saved 2 stereo call(s) to ... Characters: 725`.
 
 If you leave out `--out` and the sample calls are already there, the program stops before it sends anything and says `sample_calls is the sample that comes with this cookbook, so it was not replaced`. To replace the sample on purpose, add `--force`.
 
@@ -563,7 +561,7 @@ This was tested on the two made-up sample calls, **not** on real recorded calls 
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -584,7 +582,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: call_01.wav must be a 16-bit stereo WAV, with one person on each channel.` | The call is mono, or not 16-bit. | Export it as stereo from your call recorder ([why](#add-your-own-calls)). |
 | `Error: could not read a WAV file (...). Use a 16-bit PCM .wav file.` | A file isn't a real WAV, for example an MP3 renamed to `.wav`. | Convert it with ffmpeg ([how](#add-your-own-calls)). |
 | `Error: No speech found in call_01.wav. If the call is quiet, lower --threshold (now 400).` | Neither side was ever louder than `--threshold`. | Add `--threshold 150`, for example. |
-| `Error: sample_calls is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was sent or charged. | Add `--out out/sample_calls` ([Step 7](#step-7-optional-make-the-sample-calls-again)). To replace the sample on purpose, add `--force`. |
+| `Error: sample_calls is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was sent. | Add `--out out/sample_calls` ([Step 7](#step-7-optional-make-the-sample-calls-again)). To replace the sample on purpose, add `--force`. |
 | `Error: 'Chetna' (call_01 agent) is not a voice this cookbook uses. Choose one of: ...` | A voice is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: call_01: give the two people different voices, so listeners can tell them apart.` | Both people in a call have the same new voice. | Pick two different voices. |
 | `Error: call_01: 'channels' needs two different names, left first, like ["agent", "customer"].` | `channels` has one name, three names, or the same name twice. | Write `"channels": ["agent", "customer"]`. |
@@ -635,8 +633,8 @@ Everything is in one file, [anonymise_calls.py](anonymise_calls.py). The main pi
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get one sentence of a made-up call per turn (a fixed sentence for re-voiced turns). Runs `anonymise_calls.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake: Timbre requests get a beep as long as the text, Prisma requests get one sentence of a made-up call per turn (a fixed sentence for re-voiced turns). Runs `anonymise_calls.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `norm()`, `number_run()`, `number_kind()`, `names_said()` | The rules that find numbers and names in a Hindi or English transcript. |
 | `join_emails()`, `join_pan()`, `last_ask()` | Write a spoken email or PAN as one word, and find the turn that asked for a number. |
 | `Redactor` | One call's details: which name parts to replace, the fake for each real detail, the replaced transcript and spoken text, and the leak check. |
@@ -716,26 +714,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 The original calls and everything Prisma hears from them are personal data. The program sends each turn to Gnani's Prisma service, keeps the real details only in memory, and never writes them to disk. Keep the original recordings and `out/held_back/` on your own systems, share only `out/shareable/`, and get the sign-off your organisation needs before sharing any call, even an anonymised one. The sample calls, names and numbers are made up.
-
-## Cost
-
-You pay for two things:
-
-- **Prisma: the audio it listens to, twice.** Once for the original turns (52.5 s for the two sample calls), and once for the leak check on the new turns (59.9 s).
-- **Timbre 3: every turn, spoken again.** The two sample calls came to 707 billable characters.
-
-At the rates below, the two sample calls come to about ₹1.90: ₹1.27 Timbre and ₹0.62 Prisma, or about ₹0.95 a call of half a minute. `make-sample` used 725 Timbre characters (₹1.31), once, and you don't need it to anonymise the included calls. There is no AI model to pay for.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters before you spend anything.
-
-The rates this cookbook uses:
-
-| Service | What it does here | Price |
-|---|---|---|
-| **Timbre 3** (`timbre-v3.0`) | Speaks every turn in a new voice | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| **Prisma REST** (`prisma-v3.0`) | Writes down every turn, then checks the new one | ₹20 per hour of audio (about ₹0.33 a minute) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 20 Dec 2026 with `prisma-v3.0` and `timbre-v3.0`, Python 3.14. Tested on two made-up calls voiced by Timbre 3, not on real recorded calls.
 
@@ -904,7 +882,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1865,7 +1843,7 @@ def anonymise_call(settings: dict, call: dict, args, client: TimbreClient, total
                 continue
             check_tags(spoken)
             clip = synthesize(client, spoken, call["voices"][role], settings["language"], rate)
-            totals["billable"] += len(spoken)
+            totals["char_count"] += len(spoken)
             gap = 0.15 if previous_end is None else min(1.2, max(0.15, (s - previous_end) / rate))
             previous_end = e
             start = max(len(t) for t in tracks.values()) + int(gap * rate)
@@ -1912,7 +1890,7 @@ def anonymise_call(settings: dict, call: dict, args, client: TimbreClient, total
 def anonymise(args) -> None:
     settings = load_settings(args.calls, args.audio)
     client = TimbreClient()
-    totals = {"billable": 0, "prisma_original": 0.0, "prisma_check": 0.0}
+    totals = {"char_count": 0, "prisma_original": 0.0, "prisma_check": 0.0}
     rows = [anonymise_call(settings, call, args, client, totals) for call in settings["calls"]]
     args.out.mkdir(parents=True, exist_ok=True)
     with open(args.out / "report.csv", "w", newline="", encoding="utf-8-sig") as f:  # utf-8-sig: Excel opens it
@@ -1922,7 +1900,7 @@ def anonymise(args) -> None:
     held = sum(r["shareable"] == "no" for r in rows)
     print(f"Saved report.csv and {len(rows)} anonymised call(s) to {args.out} ({len(rows) - held} shareable, "
           f"{held} held back). Details replaced: {sum(r['details_replaced'] for r in rows)}. "
-          f"Billable characters: {totals['billable']}. Audio sent to Prisma: "
+          f"Characters: {totals['char_count']}. Audio sent to Prisma: "
           f"{totals['prisma_original'] + totals['prisma_check']:.1f} s ({totals['prisma_original']:.1f} s of calls, "
           f"{totals['prisma_check']:.1f} s for the leak check)")
 
@@ -1947,13 +1925,13 @@ def make_sample(args) -> None:
             check_voice(voice, f"{call['id']} {role}")
         if len(call["voices"]) != 2:
             raise ValueError(f"{call['id']}: 'voices' needs exactly two people, like agent and customer.")
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         roles = list(call["voices"])
         tracks = {role: array("h") for role in roles}
         for turn in call["turns"]:
             clip = synthesize(client, turn["text"], call["voices"][turn["speaker"]], call["language"], SAMPLE_RATE)
-            billable += len(turn["text"])
+            char_count += len(turn["text"])
             for role, track in tracks.items():
                 track.extend(array("h", bytes(int(0.6 * SAMPLE_RATE) * 2)))
                 track.extend(clip if role == turn["speaker"] else array("h", bytes(2 * len(clip))))
@@ -1962,7 +1940,7 @@ def make_sample(args) -> None:
         stereo[0::2], stereo[1::2] = tracks[roles[0]], tracks[roles[1]]
         write_wav(args.out / f"{call['id']}.wav", stereo, SAMPLE_RATE, channels=2)
     print(f"Saved {len(calls)} stereo call(s) to {args.out} (left: {roles[0]}, right: {roles[1]}). "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 def main() -> None:

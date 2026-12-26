@@ -150,7 +150,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -628,7 +628,7 @@ def transcribe(path: Path, form: dict, field: dict, key: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The kiosk's voice: every sentence is made once and kept, so the questions cost nothing after the first person
+# The kiosk's voice: every sentence is made once and kept, so the questions are ready for the next person
 # ---------------------------------------------------------------------------
 
 def synthesize(client: TimbreClient, text: str, voice: str, language: str, path: Path) -> None:
@@ -647,7 +647,7 @@ def synthesize(client: TimbreClient, text: str, voice: str, language: str, path:
 class Voice:
     def __init__(self, form: dict, cache: Path):
         self.client, self.form, self.cache = TimbreClient(), form, cache
-        self.billable, self.reused = 0, 0
+        self.char_count, self.reused = 0, 0
 
     def say(self, text: str) -> tuple[Path, bool]:
         check_tags(text)
@@ -657,7 +657,7 @@ class Voice:
             self.reused += 1
             return path, True
         synthesize(self.client, text, self.form["voice"], self.form["language"], path)
-        self.billable += len(text)
+        self.char_count += len(text)
         return path, False
 
 
@@ -783,15 +783,15 @@ def make_sample(path: Path, out: Path) -> None:
         check_voice(person["voice"], person["id"])
         for text in person["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for person in people:
         for n, text in enumerate(person["turns"], start=1):
             wav = out / person["id"] / f"turn_{n}.wav"
             synthesize(client, text, person["voice"], person["language"], wav)
             wav.with_suffix(".txt").write_text(text + "\n", encoding="utf-8")  # what the recording says
-            billable += len(text)
+            char_count += len(text)
             print(f"  {person['id']:<10} turn {n:>2}  {seconds_of(wav):4.1f}s  {text}")
-    print(f"Saved {sum(len(p['turns']) for p in people)} recorded answers to {out}. Billable characters: {billable}")
+    print(f"Saved {sum(len(p['turns']) for p in people)} recorded answers to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -821,7 +821,7 @@ def receipt(form: dict, code: str, person: str, result: dict) -> str:
 
 
 def open_list(path: Path, columns: list[str]) -> None:
-    """Get a list such as applications.csv ready before the first paid request. Rows from earlier runs stay in it.
+    """Get a list such as applications.csv ready before the first request. Rows from earlier runs stay in it.
     If someone changed its columns, that file is kept under a new name and a new list is started."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -832,7 +832,7 @@ def open_list(path: Path, columns: list[str]) -> None:
             same = False
         if same:
             ends_well = path.read_bytes().endswith(b"\n")
-            with open(path, "ab") as f:  # also fails here, before anything is paid for, if the file is locked
+            with open(path, "ab") as f:  # also fails here, before anything is sent, if the file is locked
                 f.write(b"" if ends_well else b"\r\n")
             return
         kept, n = path.with_name(f"{path.stem}_{datetime.datetime.now():%Y%m%d-%H%M%S}{path.suffix}"), 1
@@ -912,7 +912,7 @@ def fill(args) -> None:
     write_wav(args.out / "all_sessions.wav", everything)
     staff = sum(len(r["to_check"].split("; ")) for r in rows if r["to_check"])
     print(f"Saved applications.csv, applications, receipts and sessions to {args.out}. {len(rows)} form(s), "
-          f"{staff} answer(s) for staff. Billable characters: {voice.billable} ({voice.reused} sentence(s) reused). "
+          f"{staff} answer(s) for staff. Characters: {voice.char_count} ({voice.reused} sentence(s) reused). "
           f"Audio sent to Prisma: {stats['prisma_seconds']:.1f} s")
 
 

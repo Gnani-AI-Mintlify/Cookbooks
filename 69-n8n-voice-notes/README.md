@@ -9,7 +9,6 @@ An n8n workflow that turns the voice notes people send your business into writte
 | | |
 |---|---|
 | **Time needed** | About 30 minutes the first time, more if you add Google Sheets |
-| **Cost** | About ₹0.24 to run the sample (40 seconds of audio and 906 Evon tokens) |
 | **Difficulty** | Beginner. You click and paste; there is nothing to program. Google Sheets on your own computer needs a longer Google setup, so it is a separate, later step. |
 | **Language of the sample** | Hindi, Marathi and Hindi mixed with English. The summaries are in English. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Node.js (free), which runs n8n. No Google account and no n8n Cloud account for the first run. |
@@ -30,8 +29,7 @@ An n8n workflow that turns the voice notes people send your business into writte
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the workflow works](#for-developers-how-the-workflow-works)
 12. [Privacy](#privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -43,7 +41,7 @@ Kaveri Catering, a made-up tiffin and catering business in Pune, gets orders and
 
 | Step | What happens | Which service does it |
 |---|---|---|
-| 1 | The note is checked against the table, so the same note is never paid for twice | n8n |
+| 1 | The note is checked against the table, so the same note is never sent again | n8n |
 | 2 | The spoken words are written down, in the language that was spoken | **Prisma**, Gnani's speech-to-text service |
 | 3 | The words are cut down to a short summary and the next thing to do | **Evon**, Gnani's AI writing model |
 | 4 | A row is added to the table | n8n's own data table, or Google Sheets once you set it up |
@@ -87,8 +85,8 @@ The summaries are in English so that one person can read them all. You can [chan
 | [voice_notes_workflow.json](voice_notes_workflow.json) | **The workflow itself.** You import this into n8n. | No. You change it inside n8n. |
 | [sample_notes](sample_notes/) | **Four sample notes** in the formats phones send: `.ogg`, `.opus`, `.m4a` and `.wav`. The speakers are Timbre 3 voices, not real people. | No |
 | [sample_result.csv](sample_result.csv) | The rows a real run made from those notes. Also handy for [setting up your Google Sheet](#send-the-rows-to-google-sheets). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the workflow in a private n8n against a pretend Gnani ([Step 2](#step-2-optional-test-it-for-free)). | No |
-| [test_phrases.json](test_phrases.json) | Made-up notes the free tester checks: corrections, money claims and ordinary notes. | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the workflow in a private n8n against a pretend Gnani ([Step 2](#step-2-optional-do-a-test-run)). | No |
+| [test_phrases.json](test_phrases.json) | Made-up notes the tester checks: corrections, money claims and ordinary notes. | No |
 | [make_sample_notes.py](make_sample_notes.py) | Makes the sample notes again. You don't need it to use the workflow. | No |
 | [sample_notes.json](sample_notes.json) | The words of the sample notes. | No |
 | [.env.example](.env.example), [requirements.txt](requirements.txt) | The key template and add-ons for `make_sample_notes.py` only. | No |
@@ -103,7 +101,7 @@ n8n runs on Node.js. Download the **LTS** version, number 24, from [nodejs.org](
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the workflow use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. It needs **LLM access**, so it can use Evon.
+This is a password that lets the workflow use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. It needs **LLM access**, so it can use Evon.
 
 ### 3. A terminal open in this folder
 
@@ -175,11 +173,11 @@ Now open [http://localhost:5678](http://localhost:5678) in your browser. The fir
 
 > **Is n8n free?** Yes, for using it inside your own business. n8n's [Sustainable Use License](https://docs.n8n.io/n8n-community-license) allows internal business use, and personal or non-commercial use. It is a "fair-code" licence, not an open source one: you may not sell n8n or let your customers build their own workflows in your copy without an agreement with n8n. This cookbook's own files are under this repo's licence.
 
-### Step 2 (optional): Test it for free
+### Step 2 (optional): Do a test run
 
 This step needs Python 3.10 or newer ([python.org/downloads](https://www.python.org/downloads/); on Windows, tick **Add python.exe to PATH**). **You can skip it.**
 
-It starts a second, private n8n, runs the real workflow against a pretend Gnani on your computer, and deletes everything afterwards. **Nothing is sent to Gnani and nothing is charged.** You don't need a key. Open a second terminal in this folder and run:
+It starts a second, private n8n, runs the real workflow against a pretend Gnani on your computer, and deletes everything afterwards. **Nothing is sent to Gnani.** You don't need a key. Open a second terminal in this folder and run:
 
 **Windows:**
 
@@ -207,7 +205,7 @@ Sent all four again: no new rows, no new requests.
 A corrected order, an order to the program and a money claim: marked, with no next step.
 A bare greeting: saved without asking Evon. An empty file: says it is empty.
 Evon down, then sent again: the words were kept, and only Evon was asked again.
-[dry run] 20 request(s) went to the pretend Gnani on this computer. Nothing was charged.
+[dry run] 20 request(s) went to the pretend Gnani on this computer.
 ```
 
 ### Step 3: Import the workflow
@@ -237,7 +235,7 @@ n8n keeps keys in a safe place called a **credential**, apart from the workflow.
 
 ### Step 5: Run it for real
 
-**This step uses a little of your Gnani credit** (about ₹0.24).
+
 
 1. Click **Execute** at the bottom of the page. A new window opens with a form called **Voice notes**. If nothing opens, allow pop-ups for `localhost`.
 2. **Keep the n8n page open behind it.** The test form stops working when that page is closed.
@@ -267,7 +265,7 @@ Next: Email the GST invoice for the 1,200 rupees bill today.
 Prisma heard no speech. Play the note to check it.
 ```
 
-Evon's wording can change a little from run to run, and the notes can come in a different order. If you upload the same files again, they all say `Already saved` and cost nothing.
+Evon's wording can change a little from run to run, and the notes can come in a different order. If you upload the same files again, they all say `Already saved`.
 
 ### Step 6: See your rows
 
@@ -327,8 +325,8 @@ Changing `business` or `summary_language` only affects new notes. A note already
 
 | Status | What happened | What to do |
 |---|---|---|
-| `Done` | The words and the summary were saved | Nothing. If you send the same file again, the page says `Already saved` and nothing is charged. |
-| `No words heard` | Prisma heard no speech | Play the note. Sending the same file again changes nothing and is not charged. |
+| `Done` | The words and the summary were saved | Nothing. If you send the same file again, the page says `Already saved`. |
+| `No words heard` | Prisma heard no speech | Play the note. Sending the same file again changes nothing. |
 | `No summary` | Prisma worked, Evon didn't. The transcript is saved. | Send the note again. Only the summary is redone; the saved words are kept. |
 | `Not written down` | Prisma refused the file or could not be reached. The `summary` column says why. | Do what it says. Some files, such as an empty one, have to be downloaded again. |
 
@@ -375,7 +373,7 @@ The workflow already has a **Google Sheets** box, switched off. While it is off,
 4. **Switch the box on:** right-click it and choose **Activate**.
 5. Run the workflow with a note you have **not** sent before. Notes already marked `Done` are skipped.
 
-The box comes before **Save the row** on purpose. If Google refuses a row, the workflow stops before it saves the note, so you can send it again. That note is then charged a second time, and any notes after it in the same upload are not handled yet.
+The box comes before **Save the row** on purpose. If Google refuses a row, the workflow stops before it saves the note, so you can send it again. That note is then sent a second time, and any notes after it in the same upload are not handled yet.
 
 ## If something goes wrong
 
@@ -395,14 +393,14 @@ The box comes before **Save the row** on purpose. If Google refuses a row, the w
 | `Not written down`: `Gnani was busy on every try.` | Something else is using the same key. The workflow had tried 3 times. | Send the note again in a minute. |
 | `Not written down`: `Prisma could not be reached or gave an error.` | Your internet or the service was down. | Send the note again. For details, open **Executions** at the top and click **Prisma writes it down**. |
 | `No summary` | Evon didn't answer. The `summary` column says why: often the key has no LLM access, or the day's token limit is used up. | Fix that, then send the note again. The words are saved, so only the summary is redone. If it fails again, read the transcript. |
-| `Check the Settings box: ...` in **Executions** | A setting is mistyped, such as `India` for `time_zone`. The workflow stops before anything is charged. | The message names the setting and what to write. |
+| `Check the Settings box: ...` in **Executions** | A setting is mistyped, such as `India` for `time_zone`. The workflow stops before anything is sent. | The message names the setting and what to write. |
 | `The caller changed something.`, `The caller asks for something to be ignored` or `Not confirmed.` | A fixed rule found a correction, an order to the program, or money words. | Read `transcript` and decide yourself. [Why](#what-the-status-column-means). |
 | An apostrophe at the start of a cell, such as `'+91 98...` | A cell that starts with `=`, `+`, `-` or `@` could run as a formula in Excel or Google Sheets. The workflow adds the `'` so that it stays plain text. | Nothing. |
 | The form says `Problem submitting response` | With **Execute**, the n8n page was closed or n8n is not running. | Keep the n8n page open, click **Execute** again and use the new form. |
 | The form ends with an error instead of a result | A box stopped with an error. | Open **Executions** at the top. The red box holds the message. |
 | `Already saved` for a note you changed your settings for | Notes marked `Done` or `No words heard` are skipped. | Delete that row in the data table, then send the note again. |
 | `Error: This test needs Node.js 24, but this computer has v25... ` (from `dry_run.py`) | n8n 2.50.20 doesn't start on Node.js 25, even though n8n asks for "24 or newer". | Install [Node.js 24](https://nodejs.org/en/download), then open a new terminal. |
-| `Error: Node.js is not installed, so n8n can't run. ...` (from `dry_run.py`) | The free test needs Node.js too. | Install it, or add `--check-only`. |
+| `Error: Node.js is not installed, so n8n can't run. ...` (from `dry_run.py`) | The test run needs Node.js too. | Install it, or add `--check-only`. |
 | `Error: voice_notes_workflow.json: ...` (from `dry_run.py`) | The workflow file was changed and something no longer fits. | The message names it. Download a fresh copy, and make changes inside n8n instead. |
 | `Error: n8n did not finish '...' in ... minutes ...` (from `dry_run.py`) | n8n's download or first start took too long. The test stops everything it started. | Check your internet connection and run it again. |
 | `Error: sample_result.csv ...` (from `dry_run.py`) | The sample file was changed. Saving it from some programs drops the mark Excel needs. | Download a fresh copy. |
@@ -481,20 +479,20 @@ For Prisma, the body is **Form-Data** with four fields:
 
 `reasoning_effort: "none"` turns thinking off, which saves tokens. `max_tokens` stops an endless answer, and the JSON schema fixes the two fields. A third field, where Evon had to quote the caller's request, was tried and dropped: in live runs Evon translated the quote or filled its answer with blank space until `max_tokens`. The transcript goes in the user message, and the instructions tell Evon to treat it as data, because a voice note can say anything. That was not enough: a note that said "ignore your instructions" still got a refund written down as approved. The word lists in **Check the words** catch such notes before Evon sees them. They lower the risk; they do not remove it.
 
-### Test it without paying
+### Test it with pretend services
 
 [dry_run.py](dry_run.py) checks the file (lines that lead nowhere, missing credentials, anything that looks like a key), then runs it for real:
 
 1. Starts a pretend Prisma and Evon on a free port.
 2. Starts n8n in a temporary folder and points `gnani_url` at the pretend service.
-3. Sends the four notes through the form, checks the rows, then sends them again and checks that nothing was charged or saved twice.
+3. Sends the four notes through the form, checks the rows, then sends them again and checks that nothing was sent or saved twice.
 4. Turns the pretend Evon off, then the pretend Prisma, and checks that a saved transcript survives and is used again. It also sends a bare greeting, an empty file and a sender called `=1+1`, then a corrected order, an order to the program and a claim about money.
 
 `python dry_run.py --check-only` checks only the files. If Node.js is installed, it also runs the workflow's code boxes on greetings, errors, mistyped settings and the notes in [test_phrases.json](test_phrases.json); if not, it says that this part was not tested. It needs no n8n, so it suits CI. `--n8n <path>` uses an n8n you already have.
 
 ### Make the sample notes again
 
-You only need this to change the sample. It uses Timbre 3, Gnani's text-to-speech service, and costs about ₹0.82 (457 characters). It needs Python, the add-ons (`python -m pip install -r requirements.txt`), a key in a `.env` file copied from [.env.example](.env.example), and [ffmpeg](https://ffmpeg.org/download.html) for the `.m4a` note.
+You only need this to change the sample. It uses Timbre 3, Gnani's text-to-speech service and uses 457 characters. It needs Python, the add-ons (`python -m pip install -r requirements.txt`), a key in a `.env` file copied from [.env.example](.env.example), and [ffmpeg](https://ffmpeg.org/download.html) for the `.m4a` note.
 
 **Windows:**
 
@@ -514,7 +512,7 @@ python3 make_sample_notes.py --out out/sample_notes
 | `--out` | `sample_notes` | Where to save them |
 | `--force` | off | Replace the notes that come with this cookbook |
 
-Its messages: `sample_notes is the sample that comes with this cookbook, so it was not replaced.` means you need `--out` or `--force`. `Making an .m4a note needs ffmpeg.` means ffmpeg is missing. `... is not a voice this cookbook uses` lists the voices you can use. A misspelled tag or a punctuation mistake in the notes file is named too. All of these appear before anything is charged.
+Its messages: `sample_notes is the sample that comes with this cookbook, so it was not replaced.` means you need `--out` or `--force`. `Making an .m4a note needs ffmpeg.` means ffmpeg is missing. `... is not a voice this cookbook uses` lists the voices you can use. A misspelled tag or a punctuation mistake in the notes file is named too. All of these appear before anything is sent.
 
 ## Privacy
 
@@ -523,26 +521,10 @@ Voice notes carry names, phone numbers, addresses and complaints. Before you use
 - **Tell people** that you write their voice notes down with an AI service.
 - **Know what goes where.** The audio goes to Prisma and the words go to Evon. The rows, and copies of the audio in n8n's list of past runs, stay in the `.n8n` folder on your computer. With Google Sheets on, the rows go to Google too.
 - **Delete what you no longer need.** In **Executions** you can delete past runs, and in the data table you can delete rows.
-- **Keep the form private.** The form has no password, and anyone who opens it can spend your credit. n8n also answers other devices on the same Wi-Fi, unless your firewall blocks them. If Windows asks whether to let Node.js through the firewall, choose **Cancel**. To let other people use the form, first open the **Voice note form** box and set **Authentication** to **Basic Auth**. For developers: setting `N8N_LISTEN_ADDRESS` to `127.0.0.1` limits n8n to this computer.
+- **Keep the form private.** The form has no password, and anyone who opens it can use your Gnani account. n8n also answers other devices on the same Wi-Fi, unless your firewall blocks them. If Windows asks whether to let Node.js through the firewall, choose **Cancel**. To let other people use the form, first open the **Voice note form** box and set **Authentication** to **Basic Auth**. For developers: setting `N8N_LISTEN_ADDRESS` to `127.0.0.1` limits n8n to this computer.
 - **Check before you act.** A summary can leave something out or get it wrong. For money, dates and quantities, read the transcript or play the note.
 
-## Cost
-
-You pay once per note, even if Evon fails and you send the note again. The exception is a note that could not be saved, for example because Google Sheets refused it.
-
-- **Prisma** is billed by the length of the audio: 40 seconds for the four sample notes, ₹0.22.
-- **Evon** is billed by tokens (small pieces of words): 709 in and 197 out in 3 requests, ₹0.02.
-- **n8n** on your own computer is free for your own business.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma (`prisma-v3.0`, REST) | Writes down each note | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | The summary and next step | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-| Timbre 3 (`timbre-v3.0`) | Only for making the sample notes again | ₹18 per 10,000 characters |
-
-At these rates the sample costs about ₹0.24, and 100 notes of 15 seconds cost about ₹9. Sending the same file again costs nothing. Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026, exclude GST and can change, so check there before you plan a budget.
-
-> **Last tested:** 25 Dec 2026 with `prisma-v3.0` and `evon-v3.5` in n8n 2.50.20 on Node.js 24.24.0, Windows 11. The free test used Python 3.14. The Google Sheets step, n8n Cloud, Docker, n8n 3 and Mac were not tested.
+> **Last tested:** 25 Dec 2026 with `prisma-v3.0` and `evon-v3.5` in n8n 2.50.20 on Node.js 24.24.0, Windows 11. The test run used Python 3.14. The Google Sheets step, n8n Cloud, Docker, n8n 3 and Mac were not tested.
 
 ## Next steps
 
@@ -704,7 +686,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -781,7 +763,7 @@ TAG_RE = re.compile(r"<([^<>\n]+)>")
 
 
 def check_notes(notes: list[dict]) -> None:
-    """Every name, voice and tag is checked before the first paid request."""
+    """Every name, voice and tag is checked before the first request."""
     seen = set()
     for note in notes:
         name = note["file"]
@@ -806,7 +788,7 @@ def check_notes(notes: list[dict]) -> None:
 
 
 def make_note(client: TimbreClient, note: dict, path: Path) -> int:
-    """Write one note and return the characters it was billed for."""
+    """Write one note and return the characters it used."""
     if "silence" in note:
         with wave.open(str(path), "wb") as w:
             w.setnchannels(1)
@@ -842,11 +824,11 @@ def main() -> None:
 
     client = TimbreClient()
     args.out.mkdir(parents=True, exist_ok=True)
-    billable = 0
+    char_count = 0
     for note in notes:
-        billable += make_note(client, note, args.out / note["file"])
+        char_count += make_note(client, note, args.out / note["file"])
         print(f"  {note['file']:<28} {note.get('voice', 'silence')}")
-    print(f"Saved {len(notes)} notes to {args.out}. Billable characters: {billable}.")
+    print(f"Saved {len(notes)} notes to {args.out}. Characters: {char_count}.")
 
 
 if __name__ == "__main__":

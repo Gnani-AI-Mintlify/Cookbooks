@@ -19,8 +19,8 @@ The cookbooks are numbered from 01 to 77. Some numbers aren't used, so a gap doe
 5. [How to run any cookbook](#how-to-run-any-cookbook)
 6. [Timbre 3 voices](#timbre-3-voices)
 7. [Audio tags in one minute](#audio-tags-in-one-minute)
-8. [Try any cookbook without spending money](#try-any-cookbook-without-spending-money)
-9. [Pricing](#pricing)
+8. [Try any cookbook with a test run](#try-any-cookbook-with-a-test-run)
+9. [Limits](#limits)
 10. [Use another AI model instead of Evon](#use-another-ai-model-instead-of-evon)
 11. [Good habits](#good-habits)
 12. [If you see "Retrying"](#if-you-see-retrying)
@@ -30,9 +30,9 @@ The cookbooks are numbered from 01 to 77. Some numbers aren't used, so a gap doe
 ## New here? Start with this
 
 1. **See or hear the result first.** Cookbooks 01 to 45, 65 to 68, 71 to 78 and 80 to 83 each have a `sample.mp3` showing what they make (31 has one in each of its two folders). Cookbooks 58 to 60, 62 to 64, 69, 70 and 79 have a sample result file to read instead. Open a few and pick the one you like. Cookbooks 46 to 57 come with sample input recordings, and you hear the result when you run them.
-2. **Start with an easy one.** [01 Audiobook](01-audiobook-public-domain) or [03 Quiz host](03-quiz-host) take about 15 minutes and cost ₹1 to ₹2.
+2. **Start with an easy one.** [01 Audiobook](01-audiobook-public-domain) or [03 Quiz host](03-quiz-host) take about 15 minutes.
 3. **Open that folder's README** and follow "Run it, step by step" (in cookbooks 46 to 57, the numbered steps from "Step 1"). It walks you through installing Python, getting a key, and running the program, on Windows or Mac.
-4. **Test for free first.** Every cookbook except [07](07-indic-character-bot) (a Telegram bot, which only runs live) has a free test that pretends to call Gnani, so you see what will happen and what it will cost before you pay anything.
+4. **Test first.** Every cookbook except [07](07-indic-character-bot) (a Telegram bot, which only runs live) has a test run that pretends to call Gnani, so you see what will happen before anything is sent.
 
 ## Words you'll see
 
@@ -41,13 +41,13 @@ The cookbooks are numbered from 01 to 77. Some numbers aren't used, so a gap doe
 | **Timbre 3** | Gnani's **text-to-speech**: you send text, you get back spoken audio. Used by most cookbooks. |
 | **Prisma** | Gnani's **speech-to-text**: you send audio, you get back the words that were said. Used by cookbooks 11, 19 to 30, 33, 34, 40 to 57, 65 to 69, 71 to 74 and 76 to 83. |
 | **Evon** | Gnani's **AI writing model** (like ChatGPT). Cookbooks use it to translate, rewrite or summarise text. It uses the same key as Timbre and Prisma. Cookbooks 58 to 60 and 62 to 64 use only Evon. |
-| **API key** | A private password that lets the programs use Gnani's services and bills your account. You get it at [app.gnani.ai](https://app.gnani.ai). It starts with `vach_`. |
+| **API key** | A private password that lets the programs use Gnani's services through your account. You get it at [app.gnani.ai](https://app.gnani.ai). It starts with `vach_`. |
 | **`.env` file** | A small text file where you paste your API key, so the program can read it. Each cookbook has a `.env.example` you copy to make one. |
 | **Terminal** | A window where you type commands. PowerShell on Windows, Terminal on a Mac. |
 | **Python** | The programming language the cookbooks are written in. You install it once from [python.org](https://www.python.org/downloads/). |
 | **Virtual environment (`.venv`)** | A private folder of Python add-ons for one project, so it doesn't clash with anything else on your computer. |
 | **`requirements.txt`** | The list of Python add-ons a cookbook needs. One command installs them all. |
-| **Dry run** | A free practice run against a pretend Gnani service. Nothing is sent and nothing is charged. |
+| **Dry run** | A practice run against a pretend Gnani service. Nothing is sent to Gnani. |
 | **Audio tags** | Words in angle brackets, like `<whispers>`, that change how a line is spoken. See [Audio tags in one minute](#audio-tags-in-one-minute). |
 | **WAV / MP3** | Audio file types. Double-click either to play it. |
 
@@ -107,17 +107,17 @@ The `tools` folder holds files the cookbooks share:
 
 | File | What it's for | Will you use it? |
 |---|---|---|
-| [tools/dry_run.py](tools/dry_run.py) | Runs cookbooks 01 to 45 for free against a pretend Gnani service (46 to 57 have a `--dry-run` option built in, and 58 onwards have their own `dry_run.py`) | Yes, in the "test it for free" step |
+| [tools/dry_run.py](tools/dry_run.py) | Runs cookbooks 01 to 45 against a pretend Gnani service (46 to 57 have a `--dry-run` option built in, and 58 onwards have their own `dry_run.py`) | Yes, in the "test it first" step |
 | [tools/tags.json](tools/tags.json) | The official list of voices and audio tags | No (maintainers only) |
 | [tools/sync_tags.py](tools/sync_tags.py) | Copies that list and the shared code into every program | No (maintainers only) |
-| [tools/test_fixes.py](tools/test_fixes.py) | Free checks that mistakes fixed earlier haven't come back | No (maintainers only) |
+| [tools/test_fixes.py](tools/test_fixes.py) | Checks that mistakes fixed earlier haven't come back | No (maintainers only) |
 | [tools/client_block.py](tools/client_block.py) | The shared code every program uses to talk to Timbre 3 | No (maintainers only) |
 | [tools/live_check.py](tools/live_check.py) | A quick check against the real service | No (maintainers only) |
 | [tools/make_timbre_samples.py](tools/make_timbre_samples.py) | Remakes the sample recordings of cookbooks 46 to 57 with natural Timbre voices | No (maintainers only) |
 
 ## Pick a cookbook
 
-"Needs" tells you what you'll need besides Python and a Gnani key. "Evon" uses the same Gnani key, so it needs nothing extra. Most of the cookbooks that use Evon can also run without it: their READMEs show the flag or sample file. Cookbooks 46 to 57 need Evon for a real run (57 only to translate; `--no-translate` skips it), and so do 66, 67, 69, 71 and 79. Without it, 46 to 57 only have a free preview, `--dry-run`, where the AI's answers are made up.
+"Needs" tells you what you'll need besides Python and a Gnani key. "Evon" uses the same Gnani key, so it needs nothing extra. Most of the cookbooks that use Evon can also run without it: their READMEs show the flag or sample file. Cookbooks 46 to 57 need Evon for a real run (57 only to translate; `--no-translate` skips it), and so do 66, 67, 69, 71 and 79. Without it, 46 to 57 only have a preview, `--dry-run`, where the AI's answers are made up.
 
 ### Make audio from text (Timbre 3 only)
 
@@ -243,10 +243,10 @@ Every cookbook's README has exact commands for Windows and Mac, in a section cal
 2. Make a private Python space: `python -m venv .venv`, then activate it.
 3. Install the add-ons: `python -m pip install -r requirements.txt`
 4. Copy `.env.example` to `.env` and paste your Gnani key into it.
-5. Test for free with the dry run (every cookbook except 07).
+5. Test with the dry run (every cookbook except 07).
 6. Run it for real and open the result in the `out` folder.
 
-Direct links: [01](01-audiobook-public-domain/README.md#run-it-step-by-step) · [02](02-audio-microdrama/README.md#run-it-step-by-step) · [03](03-quiz-host/README.md#run-it-step-by-step) · [04](04-srt-to-voiceover/README.md#run-it-step-by-step) · [05](05-game-localisation/README.md#run-it-step-by-step) · [06](06-ad-variants/README.md#run-it-step-by-step) · [07](07-indic-character-bot/README.md#run-it-step-by-step) · [08](08-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [09](09-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#step-1-get-your-free-gnani-api-key) · [47](47-docs-support-agent/README.md#step-1-get-your-free-gnani-api-key) · [48](48-post-call-qa-scorecards/README.md#step-1-get-your-free-gnani-api-key) · [49](49-mock-interview-coach/README.md#step-1-get-your-free-gnani-api-key) · [50](50-cross-language-dubbing/README.md#step-1-get-your-free-gnani-api-key) · [51](51-live-agent-assist/README.md#step-1-get-your-free-gnani-api-key) · [52](52-voice-crm-logger/README.md#step-1-get-your-free-gnani-api-key) · [53](53-standup-action-items/README.md#step-1-get-your-free-gnani-api-key) · [54](54-voice-sql-runner/README.md#step-1-get-your-free-gnani-api-key) · [55](55-pronunciation-coach/README.md#step-1-get-your-free-gnani-api-key) · [56](56-delivery-pod-logger/README.md#step-1-get-your-free-gnani-api-key) · [57](57-accessibility-widget/README.md#step-1-get-your-free-gnani-api-key) · [58](58-support-ticket-router/README.md#run-it-step-by-step) · [59](59-bank-complaint-triage/README.md#run-it-step-by-step) · [60](60-circular-digest/README.md#run-it-step-by-step) · [62](62-credit-memo/README.md#run-it-step-by-step) · [63](63-swap-openai-for-evon/README.md#run-it-step-by-step) · [64](64-bot-safety-tests/README.md#run-it-step-by-step) · [65](65-live-voice-translator/README.md#run-it-step-by-step) · [66](66-livekit-hotel-agent/README.md#run-it-step-by-step) · [67](67-pipecat-plan-advisor/README.md#run-it-step-by-step) · [68](68-twilio-refill-call/README.md#run-it-step-by-step) · [69](69-n8n-voice-notes/README.md#run-it-step-by-step) · [70](70-csv-call-campaign/README.md#run-it-step-by-step) · [71](71-python-sdk-quickstart/README.md#run-it-step-by-step) · [72](72-loan-prescreen-call/README.md#run-it-step-by-step) · [73](73-promise-to-pay/README.md#run-it-step-by-step) · [74](74-claim-status-line/README.md#run-it-step-by-step) · [75](75-policy-explainer/README.md#run-it-step-by-step) · [76](76-medical-scribe/README.md#run-it-step-by-step) · [77](77-churn-risk-spotter/README.md#run-it-step-by-step) · [78](78-insurance-pitch-practice/README.md#run-it-step-by-step) · [79](79-make-voice-notes/README.md#run-it-step-by-step) · [80](80-transit-route-finder/README.md#run-it-step-by-step) · [81](81-ev-charging-helpline/README.md#run-it-step-by-step) · [82](82-fleet-incident-report/README.md#run-it-step-by-step) · [83](83-address-landmark-capture/README.md#run-it-step-by-step)
+Direct links: [01](01-audiobook-public-domain/README.md#run-it-step-by-step) · [02](02-audio-microdrama/README.md#run-it-step-by-step) · [03](03-quiz-host/README.md#run-it-step-by-step) · [04](04-srt-to-voiceover/README.md#run-it-step-by-step) · [05](05-game-localisation/README.md#run-it-step-by-step) · [06](06-ad-variants/README.md#run-it-step-by-step) · [07](07-indic-character-bot/README.md#run-it-step-by-step) · [08](08-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [09](09-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#step-1-get-your-gnani-api-key) · [47](47-docs-support-agent/README.md#step-1-get-your-gnani-api-key) · [48](48-post-call-qa-scorecards/README.md#step-1-get-your-gnani-api-key) · [49](49-mock-interview-coach/README.md#step-1-get-your-gnani-api-key) · [50](50-cross-language-dubbing/README.md#step-1-get-your-gnani-api-key) · [51](51-live-agent-assist/README.md#step-1-get-your-gnani-api-key) · [52](52-voice-crm-logger/README.md#step-1-get-your-gnani-api-key) · [53](53-standup-action-items/README.md#step-1-get-your-gnani-api-key) · [54](54-voice-sql-runner/README.md#step-1-get-your-gnani-api-key) · [55](55-pronunciation-coach/README.md#step-1-get-your-gnani-api-key) · [56](56-delivery-pod-logger/README.md#step-1-get-your-gnani-api-key) · [57](57-accessibility-widget/README.md#step-1-get-your-gnani-api-key) · [58](58-support-ticket-router/README.md#run-it-step-by-step) · [59](59-bank-complaint-triage/README.md#run-it-step-by-step) · [60](60-circular-digest/README.md#run-it-step-by-step) · [62](62-credit-memo/README.md#run-it-step-by-step) · [63](63-swap-openai-for-evon/README.md#run-it-step-by-step) · [64](64-bot-safety-tests/README.md#run-it-step-by-step) · [65](65-live-voice-translator/README.md#run-it-step-by-step) · [66](66-livekit-hotel-agent/README.md#run-it-step-by-step) · [67](67-pipecat-plan-advisor/README.md#run-it-step-by-step) · [68](68-twilio-refill-call/README.md#run-it-step-by-step) · [69](69-n8n-voice-notes/README.md#run-it-step-by-step) · [70](70-csv-call-campaign/README.md#run-it-step-by-step) · [71](71-python-sdk-quickstart/README.md#run-it-step-by-step) · [72](72-loan-prescreen-call/README.md#run-it-step-by-step) · [73](73-promise-to-pay/README.md#run-it-step-by-step) · [74](74-claim-status-line/README.md#run-it-step-by-step) · [75](75-policy-explainer/README.md#run-it-step-by-step) · [76](76-medical-scribe/README.md#run-it-step-by-step) · [77](77-churn-risk-spotter/README.md#run-it-step-by-step) · [78](78-insurance-pitch-practice/README.md#run-it-step-by-step) · [79](79-make-voice-notes/README.md#run-it-step-by-step) · [80](80-transit-route-finder/README.md#run-it-step-by-step) · [81](81-ev-charging-helpline/README.md#run-it-step-by-step) · [82](82-fleet-incident-report/README.md#run-it-step-by-step) · [83](83-address-landmark-capture/README.md#run-it-step-by-step)
 
 ### Want to try many cookbooks? Set up once in this main folder
 
@@ -308,16 +308,16 @@ Put a tag in angle brackets where the way of speaking should change. It lasts un
 
 Only these 13 tags work: `<clears throat>`, `<coughs>`, `<excited>`, `<exhales>`, `<giggle>`, `<laugh>`, `<pauses>`, `<shouting>`, `<sigh>`, `<slow>`, `<sniffles>`, `<whispers>`, `<yawns>`.
 
-- Any other tag, like `<chuckle>` or `<softly>`, is quietly ignored by Gnani, with no error. Every program here checks your tags first and stops if one is wrong, before you pay.
+- Any other tag, like `<chuckle>` or `<softly>`, is quietly ignored by Gnani, with no error. Every program here checks your tags first and stops if one is wrong, before anything is sent.
 - `<pauses>` adds about half a second of silence.
-- Tags count as characters you pay for, angle brackets included.
+-
 - In story files (cookbooks 01, 02 and 17), speaker names are written in CAPITALS, like `NARRATOR:`.
 
 Full list and rules: [Audio tags docs](https://docs.gnani.ai/api/TTS/tts-audio-tags).
 
-## Try any cookbook without spending money
+## Try any cookbook with a test run
 
-For cookbooks 01 to 45, `tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would bill. Each cookbook's README gives the exact command for its free test. Cookbooks 46 to 57 use `--dry-run` on their own program instead, 58 onwards have their own `dry_run.py`, and 07 has no free test. From inside a cookbook folder it looks like this:
+For cookbooks 01 to 45, `tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would use. Each cookbook's README gives the exact command for its test run. Cookbooks 46 to 57 use `--dry-run` on their own program instead, 58 onwards have their own `dry_run.py`, and 07 has no test run. From inside a cookbook folder it looks like this:
 
 ```bash
 python ../tools/dry_run.py ad_variants.py
@@ -327,18 +327,16 @@ Cookbooks 46 to 57 have this built in: add `--dry-run` to the command, as their 
 
 In cookbooks 01 to 45, 58 to 65, 72 to 78 and 80 to 83, Evon (the AI writing model) is not pretended, so each README shows the flag or sample file to use instead during a dry run.
 
-## Pricing
+## Limits
 
-Pay-as-you-go rates from [app.gnani.ai](https://app.gnani.ai), as of 25 Nov 2026. Prices exclude GST. Rates can change, so check there before you plan a budget.
+| Service | What it does | Limit |
+|---|---|---|
+| Timbre (`timbre-v3.0`, `timbre-v2.5`) | Text to speech | 60 requests a minute |
+| Prisma REST and Batch (`prisma-v3.0`, `prisma-v2.5`) | Speech to text from a file | 60 requests a minute |
+| Prisma realtime (`prisma-v3.0`, `prisma-v2.5`) | Live speech to text | 20 at the same time |
+| Evon (`evon-v3.5`) | AI writing | 1 request a second, 60 a minute; 62K input tokens, 64K input and output together; 20 tool calls per request |
 
-| Service | What it does | Price | Limit |
-|---|---|---|---|
-| Timbre (`timbre-v3.0`, `timbre-v2.5`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000) | 60 requests a minute |
-| Prisma REST and Batch (`prisma-v3.0`, `prisma-v2.5`) | Speech to text from a file | ₹20 per hour of audio (about ₹0.33 a minute) | 60 requests a minute |
-| Prisma realtime (`prisma-v3.0`, `prisma-v2.5`) | Live speech to text | ₹20 per hour of audio | 20 at the same time |
-| Evon (`evon-v3.5`) | AI writing | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input | 1 request a second, 60 a minute; 62K input tokens, 64K input and output together; 20 tool calls per request |
-
-A **token** is roughly a short word or part of a word. Every cookbook's Cost section gives the real characters, audio seconds and tokens of its sample run, so you can work out your own cost. Speaking in a cloned voice (cookbooks 11 and 65) costs the same as Timbre, ₹18 per 10,000 characters. The price of making the clone itself is not published yet, so ask Gnani. See [voice cloning limits](https://docs.gnani.ai/api/VC/limits).
+A **token** is roughly a short word or part of a word. Limits can change, so check [app.gnani.ai](https://app.gnani.ai). For cloned voices (cookbooks 11 and 65), see [voice cloning limits](https://docs.gnani.ai/api/VC/limits).
 
 ## Use another AI model instead of Evon
 
@@ -368,15 +366,15 @@ Good to know:
 - **Your Gnani key only goes to Gnani.** If `LLM_BASE_URL` isn't a Gnani address and `LLM_API_KEY` is empty, the program stops and asks for `LLM_API_KEY` rather than send your Gnani key somewhere else.
 - **The model must support JSON mode,** and tool calling for cookbooks [28](28-clinic-appointment-booking), [72](72-loan-prescreen-call), [74](74-claim-status-line), [80](80-transit-route-finder), [81](81-ev-charging-helpline) and [83](83-address-landmark-capture).
 - **The prompts were tuned on Evon,** including for Hindi and other Indian languages. Check the first results from another model carefully.
-- **Token counts and costs** in each README are Evon's. Other models count differently.
-- **Most cookbooks also run without an AI model.** Their READMEs show the flag or sample file to use. Cookbooks 46 to 57 don't, apart from `--no-translate` in 57: their `--dry-run` is only a preview with made-up answers. The free tests of 66 and 67 replay saved Evon answers, but their real calls need a model. 69 (an n8n workflow), 71 (Gnani's own SDK) and 79 (a Make scenario) call Evon directly, so the settings above don't apply to them.
+- **Token counts** in each README are Evon's. Other models count differently.
+- **Most cookbooks also run without an AI model.** Their READMEs show the flag or sample file to use. Cookbooks 46 to 57 don't, apart from `--no-translate` in 57: their `--dry-run` is only a preview with made-up answers. The test runs of 66 and 67 replay saved Evon answers, but their real calls need a model. 69 (an n8n workflow), 71 (Gnani's own SDK) and 79 (a Make scenario) call Evon directly, so the settings above don't apply to them.
 
 ## Good habits
 
-- **Test for free first, then run for real once.** After the real run, check that no audio clip is 0.0 seconds long and the total length looks right.
+- **Test first, then run for real once.** After the real run, check that no audio clip is 0.0 seconds long and the total length looks right.
 - **Use only the 13 tags above, and use them sparingly.** Two or three per paragraph is plenty. Tag the original text, not translations.
 - **Plan for about 0.08 seconds of audio per character in Hindi.** To fit a time slot, the programs render once, measure, and re-render once a little faster or slower. If a line still runs over, shorten the text.
-- **Make the audio once, then reuse the files.** Quiz clips, toy phrases and training audio are made ahead of time, so playing them costs nothing.
+- **Make the audio once, then reuse the files.** Quiz clips, toy phrases and training audio are made ahead of time, so playing them sends nothing.
 - **Put limits on anything the public can type into.** The Telegram bot caps messages at 300 characters, with a 10-second wait per user.
 - **Know Evon's limits.** On Free and Pay-as-you-go plans, Evon takes 1 request a second and 100,000 tokens a day (reset at midnight IST). See [LLM limits](https://docs.gnani.ai/api/LLM/limits).
 - **Never share your `.env` file,** and have medical, children's or other sensitive content checked by someone qualified for your market and language.
@@ -389,12 +387,12 @@ Sometimes Gnani's service sends back empty audio or a temporary error. The progr
   Retrying (1 of 3): the API sent back empty audio. Sending the same request again in 2s, so this line takes a little longer.
 ```
 
-This is normal. It isn't stuck, and only that one line takes longer. If all 4 tries fail, the program stops with a clear `Error:` line. Wait a minute and run it again. It isn't yet confirmed whether retried requests are billed, so keep an eye on your usage on the first few runs.
+This is normal. It isn't stuck, and only that one line takes longer. If all 4 tries fail, the program stops with a clear `Error:` line. Wait a minute and run it again.
 
 ## For maintainers
 
 - To report a security problem, see [SECURITY.md](SECURITY.md).
-- To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook except 07 on each push, with no API key or credits.
+- To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook except 07 on each push, with no API key.
 - The root `requirements.txt` pins the versions last tested. Each cookbook's own `requirements.txt` uses the same versions, so bump them together and re-run every cookbook.
 - `tools/tags.json` holds the Timbre 3 model ID, the 13 tags and the 13 voices, and `tools/client_block.py` holds the API client every script uses. Edit either, then run `python3 tools/sync_tags.py` to update every script. `--check` fails if anything is out of sync or a sample uses an unknown tag.
 - `tools/key_block.py` holds `load_key()`, which reads `.env`. It is copied into every script the same way. Cookbooks 46 to 57 have their own version in `gnani.py`: keep the 12 copies identical.

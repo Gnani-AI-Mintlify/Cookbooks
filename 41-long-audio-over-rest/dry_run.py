@@ -1,5 +1,5 @@
-"""Test transcribe_in_pieces.py for free, against a pretend Timbre and Prisma service (REST and Batch).
-No credits, no network.
+"""Test transcribe_in_pieces.py against a pretend Timbre and Prisma service (REST and Batch).
+No network.
 
     python dry_run.py transcribe_in_pieces.py transcribe --out out/test
     python dry_run.py transcribe_in_pieces.py compare --poll 0 --out out/test_compare
@@ -16,7 +16,7 @@ For make-sample, the pretend Timbre service sends back a quiet beep whose length
 the text (about 0.08 s per character, like a real voice), instead of a voice.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -135,7 +135,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ Say what happened after a client meeting, in Hindi, English or a mix:
   3. You get a CRM record (JSON), an updated contacts sheet (CSV), a follow-up email draft
      (.eml, opens in Outlook or Apple Mail) and a calendar invite (.ics).
 
-    python app.py --dry-run            # free preview with public/sample.wav
+    python app.py --dry-run            # preview with public/sample.wav
     python app.py                      # real run with public/sample.wav
     python app.py my-memo.m4a          # your own memo
     python app.py --mic                # record a memo now
@@ -274,7 +274,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--me", default="Me", help="your name, to sign the email draft (default Me)")
     p.add_argument("--today", help="pretend today is this date, YYYY-MM-DD (for testing)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma and Evon; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma and Evon")
     return p
 
 

@@ -320,7 +320,7 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true", help="keep the replies already saved in --out and send only the rest")
     parser.add_argument("--strict", action="store_true", help="end with exit code 1 unless every test passed (for CI)")
     parser.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                        help="--no-llm uses the replies saved in --replay instead of asking the bot (free)")
+                        help="--no-llm uses the replies saved in --replay instead of asking the bot")
     parser.add_argument("--replay", type=Path, default=HERE / "sample_bot_replies.json")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):

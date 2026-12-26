@@ -11,7 +11,7 @@
 A small sales and inventory database (data/shop.db) is built on first run, with the
 last six months of made-up data for 10 stores in 5 cities.
 
-    python app.py --dry-run                           # free preview with public/sample.wav
+    python app.py --dry-run                           # preview with public/sample.wav
     python app.py                                     # real run
     python app.py --ask "Chennai mein last month top 3 products by revenue?"
     python app.py --mic
@@ -143,7 +143,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--db", default=str(HERE / "data" / "shop.db"), help="SQLite database (the demo one is built if missing)")
     p.add_argument("--voice", default="Kalpana", choices=gnani.ALL_VOICES, help="Timbre voice for the answer (default Kalpana)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre")
     return p
 
 

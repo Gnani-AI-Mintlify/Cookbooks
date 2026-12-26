@@ -7,20 +7,19 @@ Build a voice agent that starts answering in Hindi or English while it is still 
 | Models | Gnani Prisma v3.0 realtime, Gnani Evon v3.5 (LLM), Gnani Timbre v3.0 realtime |
 | You need | No coding to run it. Headphones and a microphone to talk to it. |
 | Time | 15 minutes |
-| Cost | The preview is free. A one-minute call costs about Rs 1.50 for speech, plus Evon tokens. |
 
-> **You'll need a free Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=46-realtime-voice-agent). New accounts get free credits, and Step 1 shows you how.
+> **You'll need a Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=46-realtime-voice-agent). New accounts get free credits, and Step 1 shows you how.
 
 ## Contents
 
 - [What you get](#what-you-get)
 - [How it fits together](#how-it-fits-together)
 - [Before you start](#before-you-start)
-- [Step 1: Get your free Gnani API key](#step-1-get-your-free-gnani-api-key)
+- [Step 1: Get your Gnani API key](#step-1-get-your-gnani-api-key)
 - [Try Gnani in 30 seconds](#try-gnani-in-30-seconds)
 - [Step 2: Install Python](#step-2-install-python)
 - [Step 3: Open this folder in a terminal](#step-3-open-this-folder-in-a-terminal)
-- [Step 4: Install and preview for free](#step-4-install-and-preview-for-free)
+- [Step 4: Install and preview](#step-4-install-and-preview)
 - [Step 5: Run it with your key](#step-5-run-it-with-your-key)
 - [Step 6: Make it your own agent](#step-6-make-it-your-own-agent)
 - [Troubleshooting](#troubleshooting)
@@ -79,10 +78,10 @@ sequenceDiagram
 ## Before you start
 
 - A computer with Windows 10 or later, or macOS 12 or later.
-- Your own Gnani API key (free to get, see Step 1).
+- Your own Gnani API key (see Step 1).
 - Headphones and a microphone, to talk to it with `--mic`.
 
-## Step 1: Get your free Gnani API key
+## Step 1: Get your Gnani API key
 
 Everything this cookbook makes comes from Gnani's models, so you need your own key. It takes about two minutes, and new accounts get free credits.
 
@@ -189,7 +188,7 @@ ls
 
 You should see `README.md` and `voice_agent.py` in the list. If not, go back to 3.3.
 
-## Step 4: Install and preview for free
+## Step 4: Install and preview
 
 **4.1 Make a private space for this cookbook** (a virtual environment). This takes a few seconds.
 
@@ -237,7 +236,7 @@ pip install -r requirements.txt
 
 It ends with `Successfully installed ...`. If you also see `[notice] A new release of pip is available`, ignore it.
 
-**4.4 Run the free preview.** It goes through every step with the sample files but sends nothing to Gnani, so it costs nothing and needs no key. It plays the sample caller in real time (about 35 seconds) and simulates Prisma, Evon and Timbre, so you can watch the turn-taking and barge-ins.
+**4.4 Run the preview.** It goes through every step with the sample files but sends nothing to Gnani, so it needs no key. It plays the sample caller in real time (about 35 seconds) and simulates Prisma, Evon and Timbre, so you can watch the turn-taking and barge-ins.
 
 **Windows**
 
@@ -275,9 +274,9 @@ LLM: evon-v3.5 at https://api.vachana.ai/v1
   agent: नमस्ते।
   [barge-in] caller started speaking: agent stops
 Call ended: 5 agent turn(s), 3 barge-in(s). Files in out/dry-run/voice-agent
-[dry run] 9 request(s), 320 characters, 36.0 s of audio, 4 LLM call(s), about Rs 0.78 plus LLM tokens
+[dry run] 9 request(s), 320 characters, 36.0 s of audio, 4 LLM call(s)
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
-Get your free Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=46-realtime-voice-agent , then run the same command without --dry-run.
+Get your Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=46-realtime-voice-agent , then run the same command without --dry-run.
 ```
 
 `out/dry-run/voice-agent/latency.csv` has one row per agent turn. The `interrupted` column says `True` for each reply the caller spoke over (the times differ a little on every run):
@@ -429,7 +428,7 @@ Run `python voice_agent.py --help` for the same list.
 | `--voice` | `Shivani` | agent's Timbre voice |
 | `--greeting` | `नमस्ते, मैं मीरा हूँ, सुरक्षा स्टोर की AI असिस्टेंट। मैं आपकी क्या मदद कर सकती हूँ?` | first thing the agent says (keep the AI disclosure) |
 | `--out` | `out` | output folder |
-| `--dry-run` | off | simulate Prisma, the LLM and Timbre; spend nothing |
+| `--dry-run` | off | simulate Prisma, the LLM and Timbre |
 
 ### How Gnani Evon v3.5 is used here
 
@@ -471,7 +470,7 @@ python tests/test_smoke.py
 python3 tests/test_smoke.py
 ```
 
-It runs the sample in preview mode for free. Add `--live` to run it for real with your key (costs a few paise).
+It runs the sample in preview mode. Add `--live` to run it for real with your key.
 
 ## FAQ
 

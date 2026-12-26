@@ -9,7 +9,7 @@ This file is the whole harness: a tiny web server for the page and one WebSocket
 microphone audio up and speech audio down. Your API key stays here, never in the browser,
 and is asked for once on the first real run.
 
-    python playground.py --self-test --dry-run    # free check, no browser or microphone
+    python playground.py --self-test --dry-run    # check, no browser or microphone
     python playground.py                          # open http://localhost:8780
 """
 from __future__ import annotations
@@ -272,7 +272,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--voice", default="Shivani", choices=gnani.ALL_VOICES, help="Timbre voice (default Shivani)")
     p.add_argument("--self-test", action="store_true", help="run one simulated interruption without a browser, then stop")
     p.add_argument("--no-browser", action="store_true", help="don't open the page automatically")
-    p.add_argument("--dry-run", action="store_true", help="silent audio and simulated speech detection; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="silent audio and simulated speech detection")
     return p
 
 

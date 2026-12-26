@@ -6,7 +6,7 @@ Archive the calls (Prisma Batch, then amounts, account numbers and redaction on 
     python3 archive_calls.py archive
 Measure accuracy on the labelled sample, with and without keyterms and denoising:
     python3 archive_calls.py evaluate
-Search the archive (free, no network):
+Search the archive (no network):
     python3 archive_calls.py search NEFT
 """
 
@@ -157,7 +157,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1326,7 +1326,7 @@ def run_jobs(jobs: list[dict], key: str, poll: float, timeout: float, finished, 
     """Upload and start every file, then poll until each job finishes.
 
     finished(job) runs as each transcript arrives (in job['doc']), so one bad file never throws away the others.
-    remember(job) keeps the job's id, so a run that stops early collects it next time instead of paying again.
+    remember(job) keeps the job's id, so a run that stops early collects it next time instead of sending it again.
     A job that already has a 'job_id' was started by an earlier run. Returns what went wrong, one line per problem."""
     problems, waiting = [], []
     for job in jobs:
@@ -1412,7 +1412,7 @@ def to_turns(call: dict, parts: list[dict]) -> list[dict]:
 
 
 def fingerprint(*parts) -> str:
-    """Changes when a recording or its settings change. A free test never counts as a real run."""
+    """Changes when a recording or its settings change. A test run never counts as a real run."""
     return hashlib.sha1(json.dumps([bool(os.getenv("TIMBRE_DRY_RUN")), *parts], sort_keys=True).encode()).hexdigest()
 
 
@@ -1427,7 +1427,7 @@ def transcribe_calls(settings: dict, calls: list[dict], setting_names: list[str]
     """Send every call under each setting. Returns the Prisma seconds, and what went wrong, one line per problem.
 
     finished_call(setting, call, turns, parts) runs as soon as a call is complete. The ids of jobs still to be
-    collected are kept in jobs.json, so a run that stops early picks them up next time instead of paying again."""
+    collected are kept in jobs.json, so a run that stops early picks them up next time instead of sending it again."""
     jobs, waiting_for, seconds, unmeasured = [], {}, 0.0, set()
     dry_run = bool(os.getenv("TIMBRE_DRY_RUN"))
     args.out.mkdir(parents=True, exist_ok=True)
@@ -1435,7 +1435,7 @@ def transcribe_calls(settings: dict, calls: list[dict], setting_names: list[str]
     started = load_json(jobs_file) if jobs_file.exists() and not args.again and not dry_run else {}
 
     def save_jobs() -> None:
-        if not dry_run:  # a free test has no real jobs to collect
+        if not dry_run:  # a test run has no real jobs to collect
             jobs_file.write_text(json.dumps(started, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def remember(job: dict) -> None:
@@ -1447,8 +1447,8 @@ def transcribe_calls(settings: dict, calls: list[dict], setting_names: list[str]
     def finished(job: dict) -> None:
         nonlocal seconds
         call, group = job["call"], waiting_for[job["setting"], job["call"]["id"]]
-        # Prisma bills the length of every file it hears; for non-WAV files, take its own measure.
-        # In a free test nothing was heard, so there is no length to take.
+        # Prisma counts the length of every file it hears; for non-WAV files, take its own measure.
+        # In a test run nothing was heard, so there is no length to take.
         if not job["seconds"] and dry_run:
             unmeasured.add(call["id"])
         else:
@@ -1476,13 +1476,13 @@ def transcribe_calls(settings: dict, calls: list[dict], setting_names: list[str]
                            "config": config, "seconds": secs, "mark": mark}
                     if started.get(job["name"], {}).get("mark") == mark:
                         job["job_id"] = started[job["name"]]["job_id"]
-                        print(f"  {path.name:<14} already sent: collecting it, not paying again")
+                        print(f"  {path.name:<14} already sent: collecting it, not sending it again")
                     jobs.append(job)
                     waiting_for.setdefault((name, call["id"]), []).append(job)
         problems = run_jobs(jobs, key, args.poll, args.timeout, finished, remember)
     if unmeasured:
-        print(f"  The length of {len(unmeasured)} call(s) can't be measured in a free test, because only WAV files can be. "
-              "They are not in the total below: a real run costs more than it says.")
+        print(f"  The length of {len(unmeasured)} call(s) can't be measured in a test run, because only WAV files can be. "
+              "They are not in the total below: a real run uses more than it says.")
     return seconds, problems
 
 
@@ -1507,7 +1507,7 @@ def archive(args) -> None:
     saved = {call["id"]: load_json(store / f"{call['id']}.json") for call in calls if (store / f"{call['id']}.json").exists()}
     dry_run = bool(os.getenv("TIMBRE_DRY_RUN"))
     if dry_run and any(not item.get("test") for item in map(load_json, store.glob("*.json"))):
-        raise ValueError(f"{args.out} holds a real archive, and a free test would write over it. Give the test its own "
+        raise ValueError(f"{args.out} holds a real archive, and a test run would write over it. Give the test its own "
                          "folder, like --out out/test_mine.")
     new = [call for call in calls if args.again or dry_run or saved.get(call["id"], {}).get("mark") != marks[call["id"]]]
     if len(new) < len(calls):
@@ -1517,7 +1517,7 @@ def archive(args) -> None:
     done_now, seconds, problems = {}, 0.0, []
 
     def finished_call(_, call: dict, turns: list[dict], parts: list[dict]) -> None:
-        """Mask one call and save it at once, so a later problem never costs a finished call."""
+        """Mask one call and save it at once, so a later problem never loses a finished call."""
         names, lines = name_set(call), []
         found: dict = {"amounts": [], "account_last4": [], "masked": []}
         said = [turn["text"] for turn in turns]
@@ -1573,7 +1573,7 @@ def archive(args) -> None:
         writer.writeheader()
         writer.writerows(summaries)
     print(f"Saved archive.jsonl ({len(lines)} lines), calls.csv and {len(summaries)} transcript(s) to {args.out}. "
-          f"Prisma audio: {seconds:.1f} s. Billable characters: 0")
+          f"Prisma audio: {seconds:.1f} s. Characters: 0")
     if problems:
         for problem in problems:
             print(f"  NOT ARCHIVED  {problem}")
@@ -1680,11 +1680,11 @@ def evaluate(args) -> None:
     (args.out / "accuracy.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     best = min(report, key=lambda n: report[n]["wer"])
     print(f"Lowest word error rate: {best}. Saved accuracy.md and accuracy.json to {args.out}. "
-          f"Prisma audio: {seconds:.1f} s. Billable characters: 0")
+          f"Prisma audio: {seconds:.1f} s. Characters: 0")
 
 
 # ---------------------------------------------------------------------------
-# search: free, reads archive.jsonl only
+# search: reads archive.jsonl only
 # ---------------------------------------------------------------------------
 
 def search(args) -> None:
@@ -1753,7 +1753,7 @@ def make_sample(args) -> None:
     keep_sample(args.out, HERE / "sample_calls", args.force)
     sample = load_json(args.sample)
     calls = sample["calls"]
-    for call in calls:  # check every call before the first paid request
+    for call in calls:  # check every call before the first request
         if call.get("layout") not in ("stereo", "mono"):
             raise ValueError(f"{call['id']}: 'layout' must be \"stereo\" or \"mono\".")
         for role, voice in call["voices"].items():
@@ -1770,7 +1770,7 @@ def make_sample(args) -> None:
                 raise ValueError(f"{call['id']}: speaker {turn['speaker']!r} is not in 'voices'.")
             check_tags(turn["text"])
 
-    client, rate, billable = TimbreClient(), PHONE["sample_rate"], 0
+    client, rate, char_count = TimbreClient(), PHONE["sample_rate"], 0
     args.out.mkdir(parents=True, exist_ok=True)
     for call in calls:
         roles = list(call["voices"])
@@ -1779,7 +1779,7 @@ def make_sample(args) -> None:
         for turn in call["turns"]:
             audio = client.synthesize(turn["text"], voice=call["voices"][turn["speaker"]], model=MODEL,
                                       language=call["language"], audio_config=PHONE)
-            billable += len(turn["text"])
+            char_count += len(turn["text"])
             with wave.open(io.BytesIO(audio)) as w:
                 if w.getframerate() != rate or w.getsampwidth() != 2:
                     raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -1812,7 +1812,7 @@ def make_sample(args) -> None:
                 layout = "mono: both people on one channel"
         where = f", {spec['kind']} noise at {spec['snr_db']} dB on {spec['on']}" if spec else ""
         print(f"  -> {out.name}  {end / rate:.1f} s, {rate // 1000} kHz {layout}{where}")
-    print(f"Saved {len(calls)} calls to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(calls)} calls to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:
@@ -1839,7 +1839,7 @@ def main() -> None:
             c.add_argument("--labels", type=Path, default=HERE / "sample_calls.json")
             c.add_argument("--settings", default="plain,denoise,keyterms,both")
 
-    s = sub.add_parser("search", help="search archive.jsonl (free)")
+    s = sub.add_parser("search", help="search archive.jsonl")
     s.add_argument("words", nargs="*")
     s.add_argument("--archive", type=Path, default=HERE / "out" / "archive" / "archive.jsonl")
     s.add_argument("--speaker", help="only this speaker, like agent or customer")

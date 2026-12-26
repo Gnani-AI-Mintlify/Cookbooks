@@ -9,7 +9,6 @@ Turn a pile of circulars, policies or notices into one short digest in the reade
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹0.25 to run the sample (3 circulars, 8,542 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Circulars in English, digest in Hindi (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing. Your own circulars must be PDFs with real text, or web pages. |
@@ -27,7 +26,7 @@ Turn a pile of circulars, policies or notices into one short digest in the reade
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Before you rely on a digest](#before-you-rely-on-a-digest)
-12. [Cost](#cost)
+12. [Limits](#limits)
 13. [Next steps](#next-steps)
 
 ## What this does, in plain words
@@ -61,7 +60,7 @@ The sample is for Meena, who runs a branch of the Kesar Valley Cooperative Feder
 |---|---|
 | `digest.html` | The digest as a web page, to read, print or save as a PDF. |
 | `digest.md` | The same digest as text, to paste into an email or a chat. |
-| `summaries.json` | The summaries as data, kept so the same document isn't paid for twice. |
+| `summaries.json` | The summaries as data, kept so the same document isn't sent again. |
 
 ## Which languages does this work with?
 
@@ -86,10 +85,10 @@ The words copied from the circular always stay in the circular's own language, s
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [digest_circulars.py](digest_circulars.py) | **The program itself.** You run this. | No, unless you want to [change the headings](#change-the-headings) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program with the internet switched off, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program with the internet switched off, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | `sample_circulars/` | **Four made-up circulars** as PDFs: [savings accounts](sample_circulars/01-savings-withdrawals.pdf), [travel claims](sample_circulars/02-travel-claims-policy.pdf), [counter timings](sample_circulars/03-counter-timings-notice.pdf), and [a scan](sample_circulars/04-scanned-stock-check.pdf) that has no text, to show what happens to one. | No. Use your own instead ([how](#use-your-own-circulars)) |
-| [sample_digest.md](sample_digest.md) | The digest of those circulars, as the free test in Step 4 saves it. | No |
-| [sample_summaries.json](sample_summaries.json) | The saved answers behind that digest, so you can replay it for free. Evon's Hindi was improved in a second pass. | No |
+| [sample_digest.md](sample_digest.md) | The digest of those circulars, as the test run in Step 4 saves it. | No |
+| [sample_summaries.json](sample_summaries.json) | The saved answers behind that digest, so you can replay it. Evon's Hindi was improved in a second pass. | No |
 | [digest_template.html](digest_template.html) | The look of the web page: colours, sizes and spacing. | Only to change the look |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -111,9 +110,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need a key at all.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need a key at all.
 
 ### 3. A terminal open in this folder
 
@@ -261,11 +260,11 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-Neither of these sends anything to Gnani, so **nothing is charged**.
+Neither of these sends anything to Gnani.
 
-**4a. See what can be read, and what a real run would cost:**
+**4a. See what can be read, and how much a real run would use:**
 
 **Windows:**
 
@@ -287,10 +286,10 @@ Reading 4 document(s). Nothing is sent to Evon:
   read     02-travel-claims-policy.pdf: 1 page(s), about 381 tokens
   read     03-counter-timings-notice.pdf: 1 page(s), about 247 tokens
   SKIPPED  04-scanned-stock-check.pdf: no text in this PDF. It is probably a scan (a photo of the page). Ask for the original PDF, or run it through an OCR tool first.
-3 can be summarised, 1 skipped. A digest would use about 7,167 tokens (about ₹0.24).
+3 can be summarised, 1 skipped. A digest would use about 7,167 tokens.
 ```
 
-A **token** is a small piece of text that an AI model is billed by. **The SKIPPED line is expected.** The fourth file is a photo of a page, so there is no text to read. (**OCR** software turns a photo of a page into text.)
+A **token** is a small piece of text that an AI model reads or writes. **The SKIPPED line is expected.** The fourth file is a photo of a page, so there is no text to read. (**OCR** software turns a photo of a page into text.)
 
 **4b. Make the whole digest from saved answers.** The `--no-llm` option means Evon isn't asked. The program uses the answers saved in [sample_summaries.json](sample_summaries.json). They started as a real run, and Evon's Hindi was then improved in a second pass, so your own run will read rougher.
 
@@ -313,8 +312,8 @@ Summarising in hi-IN:
   saved    01-savings-withdrawals.pdf: बचत खाते: पासबुक के बिना निकासी सीमा और निष्क्रिय खाते
            3 changed, 1 affected, 3 to do, 2 the same. Every quote and number was found.
   ...
-Saved digest.html and digest.md to out\test. 3 summarised, 1 skipped, 0 to check. Evon: 0 call(s), 0 tokens in, 0 tokens out (about ₹0.00).
-[dry run] 0 requests sent, nothing billed
+Saved digest.html and digest.md to out\test. 3 summarised, 1 skipped, 0 to check. Evon: 0 call(s), 0 tokens in, 0 tokens out.
+[dry run] 0 requests sent
 ```
 
 (On a Mac the folder is shown as `out/test`.) Open `out/test/digest.html` to see the finished page.
@@ -335,7 +334,7 @@ python digest_circulars.py digest
 python3 digest_circulars.py digest
 ```
 
-This takes about 20 seconds and costs about ₹0.25. **You should see:**
+This takes about 20 seconds. **You should see:**
 
 ```text
 Reading 4 document(s):
@@ -348,7 +347,7 @@ Summarising in hi-IN:
            3 changed, 1 affected, 2 to do, 1 the same. Every quote and number was found.
   new      03-counter-timings-notice.pdf: नकद काउंटर समय और एक दिवसीय बंद की सूचना
            4 changed, 1 affected, 1 to do, 1 the same. Every quote and number was found.
-Saved digest.html and digest.md to ...\60-circular-digest\out. 3 summarised, 1 skipped, 0 to check. Evon: 4 call(s), 5360 tokens in, 3182 tokens out (about ₹0.25).
+Saved digest.html and digest.md to ...\60-circular-digest\out. 3 summarised, 1 skipped, 0 to check. Evon: 4 call(s), 5360 tokens in, 3182 tokens out.
 ```
 
 **How to read the lines:**
@@ -356,10 +355,10 @@ Saved digest.html and digest.md to ...\60-circular-digest\out. 3 summarised, 1 s
 | You see | What it means |
 |---|---|
 | `new` | Evon wrote this summary now. |
-| `saved` | This document was already summarised, so it cost nothing this time. |
+| `saved` | This document was already summarised, so it was reused this time. |
 | `SKIPPED` | This document is **not** summarised. The reason follows, and the digest lists it too. |
 | `WARNING ... no readable text on page(s) 3` | Some pages are scans. The rest is summarised, and the digest names the missing pages. |
-| `asking Evon once more about ...` | Something didn't match the document, or an old value was left out, so Evon was asked to fix it. This costs a second request. |
+| `asking Evon once more about ...` | Something didn't match the document, or an old value was left out, so Evon was asked to fix it. This takes a second request. |
 | `2 thing(s) to check` | Two points still don't match and are marked in the digest. |
 
 Evon's wording, and which points it picks, vary between runs. Some runs ask a second time or leave a point marked.
@@ -412,7 +411,7 @@ python digest_circulars.py digest --no-llm --out out/replay
 python3 digest_circulars.py digest --no-llm --out out/replay
 ```
 
-This makes the sample digest from [sample_summaries.json](sample_summaries.json), without a key and for free. It only works for the sample circulars, in Hindi.
+This makes the sample digest from [sample_summaries.json](sample_summaries.json), without a key. It only works for the sample circulars, in Hindi.
 
 ## Make it your own
 
@@ -420,7 +419,7 @@ This makes the sample digest from [sample_summaries.json](sample_summaries.json)
 
 **1. Put your PDFs in a new folder** inside this one, for example `my_circulars`.
 
-**2. Check them for free:**
+**2. Check them first:**
 
 **Windows:**
 
@@ -520,7 +519,7 @@ python3 digest_circulars.py digest my_circulars --language en-IN --out out/engli
 | A scan or photo of a page | Skipped, or the scanned pages are named | Ask for the original PDF, or use OCR software first |
 | A PDF with a password | Skipped | Open it, choose **Print > Save as PDF**, and use the new file |
 | A Word file, a picture or a spreadsheet | Skipped | Open it, choose **Print > Save as PDF** |
-| A very long document (over about 50,000 tokens, roughly 175,000 English letters) | Skipped, before anything is charged | Print only the pages you need to a new PDF |
+| A very long document (over about 50,000 tokens, roughly 175,000 English letters) | Skipped, before anything is sent | Print only the pages you need to a new PDF |
 | A table or chart | The words are read, but the rows and columns can get mixed up | Check these points in the original |
 
 ### Get a fresh summary
@@ -545,7 +544,7 @@ The headings and the warning are in `LABELS`, near the top of [digest_circulars.
 
 ## If something goes wrong
 
-The program checks your settings and reads your documents before it asks Evon, so most mistakes cost nothing. Find the message you see:
+The program checks your settings and reads your documents before it asks Evon, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -568,7 +567,7 @@ The program checks your settings and reads your documents before it asks Evon, s
 | `Error: None of the documents could be read. ...` | Every document was skipped. | Read the `SKIPPED` lines above it. |
 | `Error: No summary could be made. ...` | Evon's answers could not be used for any document. | Run it again. |
 | `Error: 'hindi' is not a language this program knows. ...` | `--language` needs a code. | Use a code from the list, such as `hi-IN`. |
-| `Error: sample_summaries.json has no saved ... summary for ...` | You used `--no-llm` with your own document, or in another language. | Leave out `--no-llm`. To test your own files for free, use `check`. |
+| `Error: sample_summaries.json has no saved ... summary for ...` | You used `--no-llm` with your own document, or in another language. | Leave out `--no-llm`. To test your own files first, use `check`. |
 | `Error: ...summaries.json is not valid JSON ...` or `... is not a file of saved summaries.` | The saved file was changed or cut off. | Delete it from your `out` folder and run again. |
 | `Error: add --no-llm to a test run. ...` | You used `dry_run.py` without `--no-llm`. Nothing was sent. | Add `--no-llm`. |
 | `SKIPPED ... no text in this PDF. ...` | It is a scan. | See [What it can't read](#what-it-cant-read). |
@@ -666,7 +665,7 @@ Evon often quotes a new value and leaves out the next sentence, which has the ol
 
 ### Saved summaries
 
-`summaries.json` is keyed by a hash of the document's text plus the language, so a renamed file is reused and an edited one is not. It is written after each document, so a run that stops halfway keeps what it paid for. Quotes and numbers are checked again on every run, including with `--no-llm`. If you change `SYSTEM` or the model, use `--fresh`.
+`summaries.json` is keyed by a hash of the document's text plus the language, so a renamed file is reused and an edited one is not. It is written after each document, so a run that stops halfway keeps what is already done. Quotes and numbers are checked again on every run, including with `--no-llm`. If you change `SYSTEM` or the model, use `--fresh`.
 
 ### Untrusted input
 
@@ -676,7 +675,7 @@ The text of a circular can come from any website. The prompt treats it as materi
 
 | Command | What it does |
 |---|---|
-| `check` | Reads the documents and estimates tokens and cost. No key. Links are downloaded. |
+| `check` | Reads the documents and estimates tokens. No key. Links are downloaded. |
 | `digest` | Writes the digest. |
 
 Both take:
@@ -707,21 +706,9 @@ Defaults are found next to the script, so it runs from any folder. To use anothe
 - **Have a person approve it** before you send it to customers, members or a whole organisation.
 - **Confidential circulars:** the full text of each document is sent to Evon. Check that your organisation allows this.
 
-## Cost
-
-You pay for one thing: **Evon, one request per document.** The sample used 4 requests and 8,542 tokens: 5,360 sent and 3,182 written. One of the 4 was a second request.
-
-| Service | What it does here | Price |
-|---|---|---|
-| Evon (`evon-v3.5`) | Writing the summaries | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates the sample is about ₹0.25, or ₹0.08 a circular: ₹0.08 for the text sent and ₹0.18 for the text written, before rounding. If Evon has to be asked again about a document, that document costs about twice as much.
-
-`check` ([Step 4](#step-4-test-it-for-free)) estimates the cost for your own documents before you spend anything. Its estimate for the sample is ₹0.24. It doesn't count second requests.
+## Limits
 
 Evon has a limit of 100,000 tokens a day on Free and Pay-as-you-go plans. That is about 35 short circulars like these.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 22 Dec 2026 with `evon-v3.5`, Python 3.14. English circulars, with the full sample in Hindi and one circular in English. Not tested: other languages, and a summary made from a link. A native Hindi reader has reviewed the sample digest. Your own digests still need checking.
 
@@ -739,7 +726,7 @@ Other Gnani cookbooks that build on this one:
 ```python digest_circulars.py
 """Turn circulars, policies and notices (PDFs or links) into a short digest in the reader's language, with Evon.
 
-See what can be read and what it would cost. No key, nothing sent to Gnani:
+See what can be read and how much a real run would use. No key, nothing sent to Gnani:
     python3 digest_circulars.py check
 Make the digest:
     python3 digest_circulars.py digest sample_circulars --language hi-IN --out out
@@ -796,7 +783,6 @@ MAX_DOC_TOKENS = 50_000  # Evon reads up to 64K tokens per request; this leaves 
 MAX_BYTES = 25_000_000  # stop a wrong link from downloading something huge
 MIN_WEB_CHARS = 300  # a web page always has some menu text, so it needs more
 MIN_CHARS = 80  # less text than this in a whole document means a scan or an empty page
-RUPEES_IN, RUPEES_OUT = 14 / 1e6, 55 / 1e6  # Evon, per token
 MAX_POINTS = 12  # per document, so that a digest stays short
 PROMPT_TOKENS, ANSWER_TOKENS = 900, 1100  # rough size of the instructions and of one answer, for the estimate
 
@@ -1551,7 +1537,7 @@ def digest(args) -> None:
                 skipped.append({"source": doc["source"], "name": doc["name"], "reason": str(why)})
                 print(f"  SKIPPED  {doc['name']}: {why}.")
                 continue
-            # Saved after every document, so a run that stops halfway doesn't pay for these again.
+            # Saved after every document, so a run that stops halfway doesn't ask for these again.
             saved_path.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         doc["summary"] = saved[key]
         problems = check_facts(doc["summary"], doc["pages"])
@@ -1568,8 +1554,7 @@ def digest(args) -> None:
     write_html(args.out / "digest.html", done, skipped, args.language)
     write_markdown(args.out / "digest.md", done, skipped, args.language)
     print(f"Saved digest.html and digest.md to {args.out}. {len(done)} summarised, {len(skipped)} skipped, "
-          f"{to_check} to check. Evon: {usage['calls']} call(s), {usage['in']} tokens in, {usage['out']} tokens out "
-          f"(about ₹{usage['in'] * RUPEES_IN + usage['out'] * RUPEES_OUT:.2f}).")
+          f"{to_check} to check. Evon: {usage['calls']} call(s), {usage['in']} tokens in, {usage['out']} tokens out.")
 
 
 def check(args) -> None:
@@ -1580,13 +1565,13 @@ def check(args) -> None:
         raise ValueError("None of the documents could be read. The reasons are in the SKIPPED lines above.")
     tokens_in, tokens_out = sum(d["tokens"] + PROMPT_TOKENS for d in docs), ANSWER_TOKENS * len(docs)
     print(f"{len(docs)} can be summarised, {len(skipped)} skipped. A digest would use about "
-          f"{tokens_in + tokens_out:,} tokens (about ₹{tokens_in * RUPEES_IN + tokens_out * RUPEES_OUT:.2f}).")
+          f"{tokens_in + tokens_out:,} tokens.")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name, action, text in (("check", check, "read the documents and estimate the cost (free, no key)"),
+    for name, action, text in (("check", check, "read the documents and estimate the usage (no key)"),
                                ("digest", digest, "write the digest with Evon")):
         c = sub.add_parser(name, help=text)
         c.set_defaults(action=action)
@@ -1596,7 +1581,7 @@ def main() -> None:
     c.add_argument("--out", type=Path, default=HERE / "out")
     c.add_argument("--fresh", action="store_true", help="ask Evon again, even for documents already summarised in --out")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays --replay instead of asking Evon (free)")
+                   help="--no-llm replays --replay instead of asking Evon")
     c.add_argument("--replay", type=Path, default=HERE / "sample_summaries.json")
     args = parser.parse_args()
     args.action(args)

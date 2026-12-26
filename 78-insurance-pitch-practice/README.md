@@ -11,7 +11,6 @@ Practise an insurance pitch out loud with an AI customer who has doubts, then se
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹2.47 to run the sample, which is two practices (1,110 characters, 67.6 seconds of audio and 5,316 Evon tokens). The test in [Step 4](#step-4-test-it-for-free) is free. |
 | **Difficulty** | Intermediate. No coding, but you edit a checklist to use it for your own product. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing for the first run. A microphone to practise out loud. |
@@ -30,8 +29,7 @@ Practise an insurance pitch out loud with an AI customer who has doubts, then se
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Rules and privacy](#rules-and-privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -107,14 +105,14 @@ The coach's sentences are fixed text in the program, so the coach can't make up 
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [practise_pitch.py](practise_pitch.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [disclosures.json](disclosures.json) | **The checklist:** 7 facts to tell, 8 wrong claims to avoid, and the phrases that count. | **Yes**, for your own product ([how](#change-the-checklist)) |
 | [scenario.json](scenario.json) | **The customer:** who she is, her voice, and her 3 doubts. | **Yes**, for your own customer ([how](#change-the-customer)) |
 | [sample_agents.json](sample_agents.json) | What the two made-up agents say. | No |
 | `sample_agents/` | **Their recordings.** Anita and Rohit are Timbre 3 voices, not real people. | No |
-| [sample_transcripts.json](sample_transcripts.json), [sample_evon_answers.json](sample_evon_answers.json) | What Prisma heard and what Evon answered on a real run, saved for the free test. | No |
+| [sample_transcripts.json](sample_transcripts.json), [sample_evon_answers.json](sample_evon_answers.json) | What Prisma heard and what Evon answered on a real run, saved for the test run. | No |
 | [sample_report.md](sample_report.md), [sample.mp3](sample.mp3) | Rohit's report, and what a practice sounds like. | No |
-| [check_rules.py](check_rules.py), [check_phrases.json](check_phrases.json), [check_scores.json](check_scores.json) | Free checks of the marks, with 496 test sentences ([how](#test-your-changes)). | No |
+| [check_rules.py](check_rules.py), [check_phrases.json](check_phrases.json), [check_scores.json](check_scores.json) | Checks of the marks, with 496 test sentences ([how](#test-your-changes)). | No |
 | [.env.example](.env.example) | **A template for your private API key** and the Evon settings. You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
 | `out/` | Appears after your first run. Your practices are saved here. | No |
@@ -135,9 +133,9 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key, with LLM access
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
-Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The free test in [Step 4](#step-4-test-it-for-free) doesn't need it.
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need it.
 
 ### 3. A terminal open in this folder
 
@@ -285,9 +283,9 @@ No quotes and no spaces. The file also has two lines for Evon, `LLM_BASE_URL` an
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs both sample practices against a pretend version of Prisma and Timbre 3. **Nothing is sent and nothing is charged.** It tells you how much a real run would bill.
+This runs both sample practices against a pretend version of Prisma and Timbre 3. **Nothing is sent to Gnani.** It tells you how much a real run would use.
 
 **Windows:**
 
@@ -326,13 +324,13 @@ Practice: rohit
   Objections: 1 of 6 marks
   For a person to check: 2
   Saved the report and the recording to out\rohit
-Billable characters: 1110. Prisma audio: 67.6 s. Evon: 0 call(s), 0 input + 0 output tokens. 2 saved answer(s) used again, free.
-[dry run] 18 request(s), 1110 billable characters, 67.6 s of audio for Prisma
+Characters: 1110. Prisma audio: 67.6 s. Evon: 0 call(s), 0 input + 0 output tokens. 2 saved answer(s) used again.
+[dry run] 18 request(s), 1110 characters, 67.6 s of audio for Prisma
 ```
 
 (On a Mac the folder is shown as `out/test/rohit`.) `you` is the agent. The marks are real: the pretend Prisma gives back the words that the real one heard, and Evon's saved answers are replayed. Only the sound is pretend, so `practice.wav` and `feedback.wav` in `out/test` have beeps for the customer and the coach. **That's expected.**
 
-> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon, and Evon is billed.
+> **Always keep `--no-llm` in a test run.** Without it, the test asks the real Evon.
 
 ### Step 5: Run it for real
 
@@ -350,7 +348,7 @@ python practise_pitch.py practise
 python3 practise_pitch.py practise
 ```
 
-This takes about 1 to 2 minutes and costs about ₹2.47. **You should see** something like this:
+This takes about 1 to 2 minutes. **You should see** something like this:
 
 ```text
 Practice: anita
@@ -375,7 +373,7 @@ Practice: rohit
   Objections: 1 of 6 marks
   For a person to check: 2
   Saved the report and the recording to out\rohit
-Billable characters: 1110. Prisma audio: 67.6 s. Evon: 8 call(s), 4896 input + 420 output tokens. 2 saved answer(s) used again, free.
+Characters: 1110. Prisma audio: 67.6 s. Evon: 8 call(s), 4896 input + 420 output tokens. 2 saved answer(s) used again.
 ```
 
 **How to read it:**
@@ -426,7 +424,7 @@ Fix these first.
 
 > If the Hindi text looks like strange symbols in Notepad, open the file in VS Code instead. The file itself is fine.
 
-If you run it again, the new practice goes to `anita_2`. An earlier one is never replaced. Answers already paid for are kept in `out/saved` and used again, so a rerun costs little or nothing. Add `--again` to pay for fresh ones.
+If you run it again, the new practice goes to `anita_2`. An earlier one is never replaced. Answers already saved are kept in `out/saved` and used again, so a rerun is quick. Add `--again` to ask for fresh ones.
 
 ### Step 7: Practise yourself
 
@@ -465,7 +463,7 @@ python3 practise_pitch.py practise --mic --name asha
 
 Type `q` and press **Enter** to stop early. If the computer asks whether the terminal may use the microphone, say yes. Use headphones, or the microphone may pick up the customer.
 
-**Without a microphone.** Type your side instead. There is no sound, and only Evon is billed:
+**Without a microphone.** Type your side instead. There is no sound, and only Evon is used:
 
 **Windows:**
 
@@ -481,7 +479,7 @@ python3 practise_pitch.py practise --type --name asha
 
 ### Step 8 (optional): Make the sample agents again
 
-You only need this if you change [sample_agents.json](sample_agents.json). It costs about ₹1.60 (901 characters).
+You only need this if you change [sample_agents.json](sample_agents.json). It uses 901 characters.
 
 **Windows:**
 
@@ -552,7 +550,7 @@ Ask your compliance team for the facts first. Then edit the list. One entry look
 
 - **You don't need every spelling.** Common ones, such as `policy` and `पॉलिसी`, are treated as the same word.
 - **A phrase with a "not" beside it doesn't count.** "यह गारंटीड नहीं है" ("it is not guaranteed") is not a promise.
-- **The program checks your list when it starts.** If your own `example` would not earn the mark, it stops and says so before anything is charged.
+- **The program checks your list when it starts.** If your own `example` would not earn the mark, it stops and says so before anything is sent.
 
 Further down the file, `wrong_claims` holds the promises to avoid. Each has an `id`, a `name`, a `why` (shown to the agent) and `says`. Three more fields are optional, and they protect honest agents:
 
@@ -598,7 +596,7 @@ python3 practise_pitch.py practise --mic --name asha --rules my_disclosures.json
 
 ### Mark a practice again
 
-After you change the checklist, you can mark an old practice again without talking. Only Evon is billed:
+After you change the checklist, you can mark an old practice again without talking. Only Evon is used:
 
 **Windows:**
 
@@ -669,7 +667,7 @@ After the fixes, the same 496 sentences give 434 right, 62 left for Evon and a p
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -681,7 +679,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: GNANI_API_KEY should start with vach_...` | The key was pasted with extra characters. | Open `.env` and make sure the line is `GNANI_API_KEY=vach_...` with no quotes or spaces. |
 | `Timbre API returned 401` or `403` | The key is wrong or has expired. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
 | `Error: Prisma returned 401: ... Check GNANI_API_KEY and your balance.` (or `402`, `403`) | Prisma did not accept the key, or the balance is used up. | Look at your balance and copy a fresh key from [app.gnani.ai](https://app.gnani.ai). Then run the same command again. |
-| `Error: Prisma returned 429 on all 4 tries. ...`, `Error: Could not reach Prisma ...` or `Error: Could not reach the Timbre API: ...` | Too many requests at once, or your internet dropped. | Wait a minute and run the same command again. Answers already paid for are used again. |
+| `Error: Prisma returned 429 on all 4 tries. ...`, `Error: Could not reach Prisma ...` or `Error: Could not reach the Timbre API: ...` | Too many requests at once, or your internet dropped. | Wait a minute and run the same command again. Answers already saved are used again. |
 | `Error: Set LLM_BASE_URL, LLM_MODEL in your .env file, or pass --no-llm.` | The two Evon lines are missing from `.env`. | Copy them from [.env.example](.env.example) into `.env`. |
 | `Error: Evon returned 403. Your key needs LLM access.` | Your Gnani key can't use Evon yet. | Ask Gnani to turn on LLM access for your key. |
 | `Error: Evon returned 403. The key is wrong or no longer active. ...` (or `401`) | The key was mistyped, deleted or switched off. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`. |
@@ -717,7 +715,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: turn_1.wav is not a WAV file ...`, `... must be a 16-bit mono WAV at 16000 Hz. ...` or `... Each turn must be 0.3 to 180 seconds.` | The recording has another format, or is too short or long. | Convert it with the ffmpeg command in the message (needs the free program ffmpeg). |
 | `Error: sample_evon_answers.json has no saved answers for ...` | You changed the sample files, so the saved answers don't fit. | Run without `--no-llm`. |
 | `Error: ... is not a practice this program saved, ...` or `Error: ... has no words from the agent.` | `score` needs the `session.json` of a practice, with the same `--scenario`. | Check the file name. |
-| `Error: sample_agents is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. Nothing was charged. | Add `--out out/my_agents`. |
+| `Error: sample_agents is the sample that comes with this cookbook, so it was not replaced. ...` | You ran `make-sample` without `--out`. | Add `--out out/my_agents`. |
 | `Error: ... is open in another program. ...` | Another program is holding the file. | Close it and run the command again. |
 | `Error: File not found: ...` | A file name in your command is misspelled. | Check the spelling, and that the file is in this folder. |
 | `Retrying (1 of 3): ...` | A temporary hiccup, or too many requests at once. | Nothing. The program tries again by itself. |
@@ -759,13 +757,13 @@ Everything is in one file, [practise_pitch.py](practise_pitch.py). The main piec
 |---|---|
 | `load_key()`, the `timbre-client` and `timbre-tags` blocks | Shared by the Timbre cookbooks, so if you change them, change them there too. |
 | [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a pretend Timbre and Prisma. The sample recordings return the words in [sample_transcripts.json](sample_transcripts.json). Evon is not faked: use `--no-llm`. |
-| [check_rules.py](check_rules.py) (separate file) | Free checks ([how](#test-your-changes)). |
+| [check_rules.py](check_rules.py) (separate file) | Checks ([how](#test-your-changes)). |
 | `tokens_of()`, `find()` | Words with one spelling, numbers with their unit, and the phrase language. |
 | `Sentence`, `disclosure_in()`, `claim_in()` | What one sentence says: `said`, `wrong`, `unsure`, `mentioned` or nothing. |
 | `Speech` | All the agent's sentences: facts spread over two sentences, facts taken back (`undone()`), another company's plan. |
 | `points()`, `look_twice()`, `decide()`, `mark()` | The list of things to mark, the rules' view, the two-key decision, and the score. |
 | `hide_private()` | Covers private numbers, also when split between two turns. |
-| `Saved` | Paid answers in `out/saved`, one file each, named after a fingerprint of the request. |
+| `Saved` | Saved answers in `out/saved`, one file each, named after a fingerprint of the request. |
 | `transcribe()`, `split_quiet()` | Prisma REST takes up to 30 s, so a longer turn is cut at quiet moments. |
 | `customer_line()`, `line_problem()` | Evon's line for the customer, and the checks on it. |
 | `point_out()` | Evon's second opinion. |
@@ -816,14 +814,14 @@ python dry_run.py check_rules.py
 python3 dry_run.py check_rules.py
 ```
 
-It takes about a minute, costs nothing and needs no key. **You should see:**
+It takes about a minute and needs no key. **You should see:**
 
 ```text
   not         75 right, 24 left for Evon and a person
   honest      89 right,  0 left for Evon and a person
   bad         20 right,  0 left for Evon and a person
 All 1123 checks passed.
-[dry run] 349 request(s), 21791 billable characters, 1285.4 s of audio for Prisma
+[dry run] 349 request(s), 21791 characters, 1285.4 s of audio for Prisma
 ```
 
 It tries the 496 sentences, one misleading and one honest pitch, the marks of both agents, lines the customer must not say, private numbers, a connection lost at every point of a run, typed and microphone practice, and broken settings files. In [check_phrases.json](check_phrases.json), `expect` is what a fair trainer would say (`taken_back`, `claim` and `bad` are wrong statements, and an `honest` one must never be accused) and `rules` is what the rules say now. Rows with `blind_set` belong to the five sets [above](#how-far-to-trust-it). If you change [disclosures.json](disclosures.json) itself, some rows no longer fit your product: change them too.
@@ -843,7 +841,7 @@ It tries the 496 sentences, one misleading and one honest pitch, the marks of bo
 | `--out` | `out` | Where results go |
 | `--llm / --no-llm` | `--llm` | `--no-llm` replays `--replay` instead of asking Evon |
 | `--replay` | `sample_evon_answers.json` | Saved Evon answers |
-| `--again` | off | Pay again instead of using the answers saved in `--out` |
+| `--again` | off | Ask again instead of using the answers saved in `--out` |
 
 `score SESSION` marks a saved `session.json` again. It also takes `--again`.
 
@@ -876,24 +874,6 @@ Checked on 25 Dec 2026 by an AI, not by a lawyer. **Check the latest guidelines 
 - **What leaves your computer:** your voice goes to Prisma, and your words go to Evon. The recording itself is sent as it is.
 - **What is hidden:** phone, card, Aadhaar, PAN, OTP and PIN numbers in the text, spoken in Hindi or English. That turn is also silenced in `practice.wav`. Number words in other languages are **not** hidden. Never use a real customer's details in a practice.
 - **What stays:** `out/` holds the words and the voice. Tell people that they are recorded, ask first, keep the folder private, and delete it when you're done.
-
-## Cost
-
-You pay for three things in each run:
-
-- **Timbre 3: the customer and the coach.** The two sample practices are 1,110 characters.
-- **Prisma: your speech.** The sample sent 67.6 seconds.
-- **Evon: her lines, and the second opinion.** 8 requests and 5,316 tokens (tokens are the small pieces of text an AI model is billed by).
-
-| Service | What it does here | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Speaks for the customer and the coach | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Prisma (`prisma-v3.0`, REST) | Writes down what you say | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Evon (`evon-v3.5`) | Words her doubts and reads your sentences | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-At these rates the sample is about ₹2.47: ₹2.00 Timbre 3, ₹0.38 Prisma and ₹0.09 Evon. So one practice is a little over ₹1. If you talk for 5 minutes, Prisma alone is about ₹1.70. With `--type`, only Evon is billed, a few paise.
-
-[Step 4](#step-4-test-it-for-free) tells you the characters and seconds before you spend anything. Prices exclude GST. They are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 25 Dec 2026 with `prisma-v3.0` (REST), `evon-v3.5` and `timbre-v3.0`, Python 3.14, on Windows. Tested live with two short, clean practices voiced by Timbre 3. The numbers and the sample are from that run. Afterwards, the rules and Evon's questions were improved to protect honest agents. The finished program gives the sample's saved answers the same marks. The new questions were tried live only on set 5 and a few single sentences, not in a full practice. Microphone and typed practice, long turns and lost connections were only tested with pretend services. **Not tested:** a real microphone or a real person's voice, background noise, languages other than Hindi, a Mac or Linux.
 
@@ -1065,7 +1045,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1955,7 +1935,7 @@ def load_agents(path: Path, scenario: dict, only: str = "") -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Paid work is saved at once, so a stopped run or a rerun doesn't pay for it again
+# Finished work is saved at once, so a stopped run or a rerun doesn't repeat work
 # ---------------------------------------------------------------------------
 
 class Saved:
@@ -1963,10 +1943,10 @@ class Saved:
 
     def __init__(self, out: Path, again: bool):
         self.folder, self.again, self.used = out / "saved", again, 0
-        self.spent = Counter()  # what this run paid for
+        self.spent = Counter()  # what this run used
 
     def path(self, kind: str, parts: list, ending: str) -> Path:
-        # A free test never counts as a real run.
+        # A test run never counts as a real run.
         text = json.dumps([bool(os.getenv("TIMBRE_DRY_RUN")), kind, *parts], ensure_ascii=False, sort_keys=True)
         return self.folder / f"{kind}_{hashlib.sha256(text.encode()).hexdigest()[:20]}{ending}"
 
@@ -2012,7 +1992,7 @@ def wav_bytes(pcm: bytes) -> bytes:
 
 
 def read_wav(path: Path) -> bytes:
-    """The sound of a recording, checked before anything is paid for."""
+    """The sound of a recording, checked before anything is sent."""
     if not path.exists():
         raise ValueError(f"{path} is missing. Run make-sample first, or check --audio.")
     try:
@@ -2506,8 +2486,8 @@ def finish(practice: Practice, answer: dict, play) -> dict:
 
 def spent_line(saved: Saved) -> str:
     s = saved.spent
-    again = f" {saved.used} saved answer(s) used again, free." if saved.used else ""
-    return (f"Billable characters: {s['characters']}. Prisma audio: {s['seconds']:.1f} s. "
+    again = f" {saved.used} saved answer(s) used again." if saved.used else ""
+    return (f"Characters: {s['characters']}. Prisma audio: {s['seconds']:.1f} s. "
             f"Evon: {s['evon calls']} call(s), {s['evon input']} input + {s['evon output']} output tokens.{again}")
 
 
@@ -2612,15 +2592,15 @@ def make_sample(args) -> None:
     keep_sample(args.out, HERE / "sample_agents", args.force)
     rules = load_rules(args.rules)
     scenario = load_scenario(args.scenario, rules)
-    agents, client, billable = load_agents(args.agents, scenario), TimbreClient(), 0
+    agents, client, char_count = load_agents(args.agents, scenario), TimbreClient(), 0
     for agent in agents:
         for n, text in enumerate(agent["turns"], start=1):
             sound = client.synthesize(text, voice=agent["voice"], language=scenario["language"], audio_config=AUDIO)
-            billable += len(text)
+            char_count += len(text)
             path = args.out / agent["id"] / f"turn_{n}.wav"
             write_file(path, sound)
             print(f"  {agent['id']:<6} turn {n}  {seconds_of(read_wav(path)):4.1f}s  {shown(text)}")
-    print(f"Saved {len(agents)} agents to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(agents)} agents to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:
@@ -2637,14 +2617,14 @@ def main() -> None:
     p.add_argument("--audio", type=Path, default=HERE / "sample_agents", help="folder with AGENT/turn_N.wav")
     p.add_argument("--only", default="", help="run only this sample agent")
     p.add_argument("--out", type=Path, default=HERE / "out")
-    p.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True, help="--no-llm replays --replay instead of asking Evon (free)")
+    p.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True, help="--no-llm replays --replay instead of asking Evon")
     p.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     s = sub.add_parser("score", help="mark a saved practice again")
     s.add_argument("session", type=Path, help="the session.json of a practice")
     for command in (m, p):
         command.add_argument("--agents", type=Path, default=HERE / "sample_agents.json")
     for command in (p, s):
-        command.add_argument("--again", action="store_true", help="pay again instead of using answers saved in --out")
+        command.add_argument("--again", action="store_true", help="ask again instead of using answers saved in --out")
     for command in (m, p, s):
         command.add_argument("--rules", type=Path, default=HERE / "disclosures.json")
         command.add_argument("--scenario", type=Path, default=HERE / "scenario.json")

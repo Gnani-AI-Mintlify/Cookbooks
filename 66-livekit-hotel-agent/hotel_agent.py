@@ -163,7 +163,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -820,7 +820,7 @@ def build_session(hotel: dict, text_only: bool = False) -> AgentSession:
             "turn_detection": "vad",
             "interruption": {"mode": "vad"},
             "endpointing": {"min_delay": 0.6, "max_delay": 3.0},
-            # Off: it asks Evon before the caller has finished, which costs tokens and trips the
+            # Off: it asks Evon before the caller has finished, which uses tokens and trips the
             # one-request-a-second limit. It would also run llm_node, which makes the booking, too early.
             "preemptive_generation": {"enabled": False},
         },
@@ -1083,7 +1083,7 @@ def answer_calls(args) -> None:
     (args.out / "calls.json").write_text(json.dumps(done, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     show_bookings(books)
     print(f"Saved the calls to {args.out}. "
-          f"Billable characters: {sum(r['timbre_characters'] for r in done)}. "
+          f"Characters: {sum(r['timbre_characters'] for r in done)}. "
           f"Prisma audio: {sum(r['prisma_seconds'] for r in done):.1f} s. "
           f"Evon: {sum(r['evon_requests'] for r in done)} call(s), {sum(r['evon_tokens'] for r in done)} tokens.")
 
@@ -1097,15 +1097,15 @@ def show_bookings(books: Bookings) -> None:
 
 def make_sample(calls_path: Path, out: Path) -> None:
     calls = load_calls(calls_path)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         for n, text in enumerate(call["turns"], start=1):
             path = turn_file(out, call, n)
             client.synthesize(text, voice=call["voice"], language=call["language"],
                               audio_config=AudioConfig(sample_rate=RATE), output_file=path)
-            billable += len(text)
+            char_count += len(text)
             print(f"  {call['id']:<8} turn {n}  {len(read_wav(path)) / 2 / RATE:4.1f}s  {text}")
-    print(f"Saved the callers to {out}. Billable characters: {billable}")
+    print(f"Saved the callers to {out}. Characters: {char_count}")
 
 
 def main() -> None:

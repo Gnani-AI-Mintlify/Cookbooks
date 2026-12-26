@@ -9,7 +9,6 @@ Turn a news article or blog post into narrated audio, with clear pauses at headi
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹1.20 to run the sample (647 characters) |
 | **Difficulty** | Beginner, no coding needed. Adding the player to a website needs some web know-how. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 
@@ -26,8 +25,7 @@ Turn a news article or blog post into narrated audio, with clear pauses at headi
 9. [How it works, in one picture](#how-it-works-in-one-picture)
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Accessibility](#accessibility)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -80,7 +78,7 @@ The program does not translate, so **`--language` must match the language the ar
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [article_to_audio.py](article_to_audio.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [sample_article.md](sample_article.md) | **The article** it reads aloud: a short, made-up Hindi news story about saving rainwater. | Only to narrate your own article ([how](#use-your-own-article)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -103,7 +101,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -255,11 +253,11 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** in the same terminal window, with the line starting with `(.venv)`. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -282,8 +280,8 @@ python3 dry_run.py article_to_audio.py --out out/test_article
   ...
   heading   निवासी क्या कहते हैं
   paragraph मोहल्ला समिति के सदस्यों के अनुसार, गर्मियों में टैंकर
-Saved article.wav (1.0 min) and chapters.json. Billable characters: 647
-[dry run] 8 request(s), 647 billable characters
+Saved article.wav (1.0 min) and chapters.json. Characters: 647
+[dry run] 8 request(s), 647 characters
 ```
 
 The test audio in `out/test_article` is just a beep, because nothing was really sent. That's expected. The length is close to a real run but not exact.
@@ -304,10 +302,10 @@ python article_to_audio.py
 python3 article_to_audio.py
 ```
 
-This reads [sample_article.md](sample_article.md) with the voice **Shivani** in Hindi, and saves the result in `out/article`. It takes about a minute and costs about ₹1.20. **You should see** the same eight lines as in the test, one per piece of the article, then:
+This reads [sample_article.md](sample_article.md) with the voice **Shivani** in Hindi, and saves the result in `out/article`. It takes about a minute. **You should see** the same eight lines as in the test, one per piece of the article, then:
 
 ```text
-Saved article.wav (0.9 min) and chapters.json. Billable characters: 647
+Saved article.wav (0.9 min) and chapters.json. Characters: 647
 ```
 
 The short command uses these settings. Typing them out in full does exactly the same thing:
@@ -372,7 +370,7 @@ Save your article as a Markdown file (ending in `.md`) in this folder, say `my_a
 | **Code block** | Between two lines of three backticks. | | **Skipped.** |
 | **Table** | Rows with `\|` between the cells, and a line of dashes under the first row. | `\| City \| Trains \|` | One sentence per row, each cell after its column's name: "City: Pune, Trains: 12." |
 
-All pauses are added on your computer, so they're free. Numbers and dates stay as written. Timbre 3 reads them the way a person would, so `60,000 लीटर` comes out right.
+All pauses are added on your computer. Numbers and dates stay as written. Timbre 3 reads them the way a person would, so `60,000 लीटर` comes out right.
 
 **Watch out for:** a space is needed after the hashes (`## Heading`, not `##Heading`), and only one to three hashes count as a heading. Anything else is read as an ordinary paragraph, hash marks and all.
 
@@ -424,7 +422,7 @@ The last paragraph. Links like [this one](https://example.org) are read as their
 
 #### Run your own article
 
-Test it for free first, the same way as in [Step 4](#step-4-test-it-for-free). This also shows the exact character count:
+Test it first, the same way as in [Step 4](#step-4-do-a-test-run). This also shows the exact character count:
 
 **Windows:**
 
@@ -456,7 +454,7 @@ Your audio and chapter list are saved in `out/my_article`. Use a different `--ou
 
 #### Try a short test first
 
-Before a long article in a new language or with a new voice, make a tiny article with just a title and one paragraph, run it for real (it costs a few paise), and listen. If it sounds right, run the whole article.
+Before a long article in a new language or with a new voice, make a tiny article with just a title and one paragraph, run it for real, and listen. If it sounds right, run the whole article.
 
 ### Change the voice or language
 
@@ -511,12 +509,12 @@ You can put a tag in angle brackets in your article where the voice should chang
 | Pace | `<slow>` |
 | Silence | `<pauses>` |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 **Tips for articles:**
 
 - **Use tags sparingly.** A news reader who sighs or laughs sounds like an opinion.
-- **Let the program handle pauses as silence, which is free.** Use `<pauses>` only inside a sentence, for example before a quote.
+- **Let the program handle pauses as silence.** Use `<pauses>` only inside a sentence, for example before a quote.
 - **`<slow>` on figures that matter**, like a death toll or an exam date, gives listeners time to take them in.
 
 ### Save as MP3
@@ -553,7 +551,7 @@ This part is for whoever looks after your website. Put `article.mp3` and `chapte
 
 ## If something goes wrong
 
-The program checks your article before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your article before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -589,9 +587,9 @@ Reading it left to right:
 
 1. **The article** is the Markdown file you give it.
 2. **Split into pieces.** The program goes through the file line by line and sorts it into the title, section headings and paragraphs. Each table row becomes a sentence. Code blocks are skipped.
-3. **Clean for speech and check tags.** Pictures are dropped, links keep only their words, and bold and italic marks are removed. Then every tag is checked against the allowed list. If anything is wrong, it stops here, before spending anything.
+3. **Clean for speech and check tags.** Pictures are dropped, links keep only their words, and bold and italic marks are removed. Then every tag is checked against the allowed list. If anything is wrong, it stops here, before anything is sent.
 4. **Send each piece to Timbre 3.** Every piece is its own request, so a slow heading never slows the paragraph after it. Titles and headings get a `<slow>` tag. Very long paragraphs are split at the end of a sentence first.
-5. **Join with pauses and note section times.** The pieces are joined with silences of different lengths (longest after the title, shorter between paragraphs). These pauses are added on your computer, so they're free. While joining, the program writes down the second each heading starts.
+5. **Join with pauses and note section times.** The pieces are joined with silences of different lengths (longest after the title, shorter between paragraphs). These pauses are added on your computer. While joining, the program writes down the second each heading starts.
 6. **The finished files** land in `out/article`.
 
 ## For developers: how the code works
@@ -601,9 +599,9 @@ Everything is in one file, [article_to_audio.py](article_to_audio.py). The main 
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `article_to_audio.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `article_to_audio.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
 | `GAP_MS` | The silence lengths around titles, headings and paragraphs. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `split_long()` | Splits paragraphs over 800 characters at sentence ends and carries the active tag across. |
 | `clean_inline()` | Removes Markdown that shouldn't be read aloud. |
 | `parse_article()` | Turns the Markdown file into title, heading and paragraph blocks. |
@@ -658,16 +656,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Accessibility
 
 Audio should sit alongside the text, never in place of it, so keep the full article on the page. Label the player clearly ("Listen to this article") and check that the chapter buttons work with a keyboard.
-
-## Cost
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). The sample article is 647 characters, so it costs about ₹1.20. A 1,000-word Hindi article is roughly 5,000 to 6,000 characters, about ₹9 to ₹10.80. Because the pauses are added on your computer, the only tag cost is the `<slow>` on the title and each heading. [Step 4](#step-4-test-it-for-free) tells you the exact count for your own article before you spend anything.
-
-| Service | What it does | Price |
-|---|---|---|
-| Timbre (`timbre-v3.0`) | Text to speech | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
@@ -830,7 +818,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -886,7 +874,7 @@ class TimbreClient:
 
 MAX_CHARS = 800
 AUDIO = AudioConfig(sample_rate=24000)  # speech-only audio for a web player
-# Gaps are added locally as silence, which costs nothing. A <pauses> tag would be billed.
+# Gaps are added locally as silence.
 GAP_MS = {"after_title": 1200, "before_heading": 1000, "after_heading": 500, "paragraph": 600}
 
 # --- timbre-tags:start ---
@@ -1049,7 +1037,7 @@ def main() -> None:
         check_tags(block["text"])
 
     client = TimbreClient()
-    params, frames, chapters, billable, cursor = None, [], [], 0, 0.0
+    params, frames, chapters, char_count, cursor = None, [], [], 0, 0.0
 
     previous = None
     for block in blocks:
@@ -1072,7 +1060,7 @@ def main() -> None:
         for chunk in split_long(text):
             audio = client.synthesize(chunk, voice=args.voice, model=MODEL,
                                       language=args.language, audio_config=AUDIO)
-            billable += len(chunk)
+            char_count += len(chunk)
             p, f = read_wav(audio)
             params = params or p
             frames.append(f)
@@ -1086,7 +1074,7 @@ def main() -> None:
     meta = {"source": args.article.name, "voice": args.voice, "language": args.language,
             "seconds": round(cursor, 1), "chapters": chapters}
     (args.out / "chapters.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Saved article.wav ({cursor / 60:.1f} min) and chapters.json. Billable characters: {billable}")
+    print(f"Saved article.wav ({cursor / 60:.1f} min) and chapters.json. Characters: {char_count}")
 
 
 if __name__ == "__main__":

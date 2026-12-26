@@ -147,7 +147,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -249,7 +249,7 @@ def check_voice(voice: str, where: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Reading scripts.json: check everything before the first paid request
+# Reading scripts.json: check everything before the first request
 # ---------------------------------------------------------------------------
 
 def sentences_of(text: str) -> list[str]:
@@ -317,7 +317,7 @@ def load_scripts(path: Path, only: list[str] | None) -> dict:
             if len(sentence) > MAX_SENTENCE:
                 raise ValueError(f"{vid} has a sentence of {len(sentence)} characters. Split it into shorter "
                                  f"sentences (up to {MAX_SENTENCE}).")
-        # A rough guard so a script that can never fit isn't paid for. The real check is measured later.
+        # A rough guard so a script that can never fit isn't sent. The real check is measured later.
         spoken = len(TAG_RE.sub("", script)) * SECONDS_PER_CHAR / SPEEDS[-1]
         if spoken > length * 1.25:
             fits = int(length / SECONDS_PER_CHAR)
@@ -378,17 +378,17 @@ def write_wav(path: Path, samples: array, rate: int) -> None:
 
 def voice_sentences(client: TimbreClient, manifest: dict, folder: Path, video: dict, batch: dict,
                     speed: float) -> tuple[list[tuple[str, array]], int, int]:
-    """Voice every sentence of one script at one speed. Returns (sentence, trimmed speech), rate, billable."""
-    parts, rate, billable = [], None, 0
+    """Voice every sentence of one script at one speed. Returns (sentence, trimmed speech), rate, char_count."""
+    parts, rate, char_count = [], None, 0
     for n, sentence in enumerate(sentences_of(video["script"]), start=1):
         path = folder / "sentences" / f"{n:02d}_x{speed}.wav"  # each speed has its own clip, so both are kept for a re-run
         entry = {"text": sentence, "voice": batch["voice"], "language": batch["language"], "speed": speed}
         key = f"{video['id']}/{path.name}"
-        if manifest.get(key) != entry or not path.exists():  # only new or changed text is paid for
+        if manifest.get(key) != entry or not path.exists():  # only new or changed text is sent
             client.synthesize(sentence, voice=batch["voice"], model=MODEL, language=batch["language"],
                               speed=speed, audio_config=AUDIO, output_file=path)
             manifest[key] = entry
-            billable += len(sentence)
+            char_count += len(sentence)
         samples, clip_rate = read_samples(path.read_bytes())
         if rate is None:
             rate = clip_rate
@@ -396,7 +396,7 @@ def voice_sentences(client: TimbreClient, manifest: dict, folder: Path, video: d
             raise ValueError(f"{path} is {clip_rate} Hz but the others are {rate} Hz. Delete {folder} and run again.")
         first, last = speech_bounds(samples, rate)
         parts.append((sentence, samples[first:last]))
-    return parts, rate, billable
+    return parts, rate, char_count
 
 
 def spare_time(parts: list[tuple[str, array]], rate: int, length: int) -> float:
@@ -520,7 +520,7 @@ def make_short(video: dict, batch: dict, client: TimbreClient, manifest: dict, o
                with_video: bool) -> tuple[dict, int]:
     folder, length = out / video["id"], video["length"]
     speed = batch["speed"]
-    parts, rate, billable = voice_sentences(client, manifest, folder, video, batch, speed)
+    parts, rate, char_count = voice_sentences(client, manifest, folder, video, batch, speed)
     spare = spare_time(parts, rate, length)
     for _ in range(2):  # from 0.8, 1.0 may not be enough, so allow a second step to 1.2
         if spare >= 0 or speed >= SPEEDS[-1]:
@@ -530,7 +530,7 @@ def make_short(video: dict, batch: dict, client: TimbreClient, manifest: dict, o
         need = speed * speech / max(0.1, speech + spare) * 1.02
         speed = next((s for s in SPEEDS if s >= need), SPEEDS[-1])
         parts, rate, more = voice_sentences(client, manifest, folder, video, batch, speed)
-        billable += more
+        char_count += more
         spare = spare_time(parts, rate, length)
     speech = sum(len(s) for _, s in parts) / rate
     row = {"id": video["id"], "length": length, "speed": speed, "speech_seconds": round(speech, 2),
@@ -539,7 +539,7 @@ def make_short(video: dict, batch: dict, client: TimbreClient, manifest: dict, o
         chars = len(TAG_RE.sub("", video["script"]))
         cut = int(-spare / speech * chars) + 1
         row["status"] = f"too long by {-spare:.1f} s at speed {speed}: cut about {cut} characters"
-        return row, billable
+        return row, char_count
 
     audio, times, tail = lay_out(parts, rate, length)
     write_wav(folder / "voiceover.wav", audio, rate)
@@ -555,7 +555,7 @@ def make_short(video: dict, batch: dict, client: TimbreClient, manifest: dict, o
     if with_video:
         row["video_seconds"] = round(make_video(folder, video["id"], length, batch["background"]), 2)
         row["video"] = f"{video['id']}/{video['id']}.mp4"
-    return row, billable
+    return row, char_count
 
 
 def main() -> None:
@@ -574,7 +574,7 @@ def main() -> None:
                          "Gyan.FFmpeg; Mac: brew install ffmpeg-full, then brew link --overwrite --force ffmpeg-full), "
                          "open a new terminal and run again. "
                          "Or add --no-video to make only the voiceovers and captions.")
-    if args.video and not can_burn_captions():  # checked before anything is paid for
+    if args.video and not can_burn_captions():  # checked before anything is sent
         raise ValueError("your ffmpeg can't put captions into a video: it was built without that part (libass). "
                          "On a Mac, run brew install ffmpeg-full, then brew link --overwrite --force ffmpeg-full. "
                          "On Windows, run winget install Gyan.FFmpeg. Open a new terminal and run again. "
@@ -584,16 +584,16 @@ def main() -> None:
     out = args.out
     manifest_path = out / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    rows, billable = [], 0
+    rows, char_count = [], 0
     try:
         for video in batch["render"]:
             row, chars = make_short(video, batch, client, manifest, out, args.video)
             rows.append(row)
-            billable += chars
+            char_count += chars
             shown = row.get("video") or row.get("voiceover") or "-"
             print(f"  {row['id']:<16} {row['length']:>3}s  speed {row['speed']:<4}  speech {row['speech_seconds']:>5.1f}s"
                   f"  {row['status']:<28} {shown}")
-    finally:  # keep what was voiced, so a re-run after an error doesn't pay again
+    finally:  # keep what was voiced, so a re-run after an error doesn't repeat work
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -611,10 +611,10 @@ def main() -> None:
     if shown.startswith(".."):
         shown = str(out)
     kind = "video(s)" if args.video else "voiceover(s)"
-    print(f"Saved {made} of {len(rows)} {kind} and summary.csv to {shown}. Billable characters: {billable}")
+    print(f"Saved {made} of {len(rows)} {kind} and summary.csv to {shown}. Characters: {char_count}")
     if made < len(rows):
         raise ValueError("Some scripts are too long for their slot, even spoken faster. "
-                         "See the line(s) above for how much to cut, then run again (finished videos are not paid for twice).")
+                         "See the line(s) above for how much to cut, then run again (finished videos are not sent again).")
 
 
 if __name__ == "__main__":

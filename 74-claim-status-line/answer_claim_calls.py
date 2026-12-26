@@ -1,6 +1,6 @@
 """Insurance claim status voice bot: hears the claim number in Hindi or English, checks the caller, says the status.
 
-See which digits the program finds in a sentence (free, no key):
+See which digits the program finds in a sentence (no key):
     python3 answer_claim_calls.py digits "six one nine four, double five, two eight"
 Make the sample callers once (Timbre 3 voices two made-up callers):
     python3 answer_claim_calls.py make-sample
@@ -151,7 +151,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -371,7 +371,7 @@ def date_words(value: str, code: str, today: dt.date) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The claims and the sentences: read and checked before anything is paid for
+# The claims and the sentences: read and checked before anything is sent
 # ---------------------------------------------------------------------------
 LINES = ("greeting", "ask_number", "read_back", "ask_check", "no_match", "not_heard", "ask_more", "no_promise",
          "complaint", "anything_else", "person", "goodbye")
@@ -925,14 +925,14 @@ def cmd_make_sample(args) -> None:
         check_voice(call["voice"], call["id"])
         for text in call["turns"]:
             check_tags(text)
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for call in calls:
         for n, text in enumerate(call["turns"], start=1):
             client.synthesize(text, voice=call["voice"], language=call["language"], audio_config=AUDIO,
                               output_file=turn_file(args.out, call, n))
-            billable += len(text)
+            char_count += len(text)
             print(f"  {call['id']:<14} turn {n}  {seconds(read_wav(turn_file(args.out, call, n))):4.1f}s  {text}")
-    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {args.out}. Billable characters: {billable}")
+    print(f"Saved {sum(len(c['turns']) for c in calls)} caller turns to {args.out}. Characters: {char_count}")
 
 
 def save_json(path: Path, value) -> None:
@@ -964,7 +964,7 @@ def cmd_answer(args) -> None:
             path = turn_file(args.audio, call, n)
             if not path.exists():
                 raise ValueError(f"{path} is missing. Run make-sample first.")
-            audio[call["id"], n] = read_wav(path)  # every file is opened before the first paid request
+            audio[call["id"], n] = read_wav(path)  # every file is opened before the first request
             if not 0.3 <= seconds(audio[call["id"], n]) <= 30:
                 raise ValueError(f"{path} is {seconds(audio[call['id'], n]):.1f} s. Each turn must be 0.3 to 30 seconds.")
     replay = {} if args.llm else load_json(args.replay)
@@ -975,20 +975,20 @@ def cmd_answer(args) -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
     keep_earlier(args.out, ["calls.json", "turns.json", *(f"{c['id']}.wav" for c in calls)])
-    spoken: dict[tuple, bytes] = {}  # the greeting is the same in every call, so it is paid for once
+    spoken: dict[tuple, bytes] = {}  # the greeting is the same in every call, so it is made once
     log, turns, everything = [], {}, b""
-    usage, heard_seconds, billable = {"calls": 0, "input": 0, "output": 0}, 0.0, 0
+    usage, heard_seconds, char_count = {"calls": 0, "input": 0, "output": 0}, 0.0, 0
     gap = bytes(int(0.5 * RATE) * 2)
 
     def say(text: str, code: str) -> bytes:
-        nonlocal billable
+        nonlocal char_count
         check_tags(text)
         if (text, code) not in spoken:
             path = args.out / "clips" / f"{len(spoken) + 1:02d}.wav"
             client.synthesize(text, voice=lines["languages"][code]["voice"], language=code, audio_config=AUDIO,
                               output_file=path)
             spoken[text, code] = read_wav(path)
-            billable += len(text)
+            char_count += len(text)
         return spoken[text, code]
 
     for sample in calls:
@@ -1027,7 +1027,7 @@ def cmd_answer(args) -> None:
         write_wav(args.out / f"{sample['id']}.wav", sound)
         everything += sound + gap * 2
         print(f"  -> {entry['outcome']}, {seconds(sound):.0f} s")
-    print(f"Saved {len(calls)} calls to {args.out}. Billable characters: {billable}. "
+    print(f"Saved {len(calls)} calls to {args.out}. Characters: {char_count}. "
           f"Prisma audio: {heard_seconds:.1f} s. "
           f"Evon: {usage['calls']} calls, {usage['input']} input and {usage['output']} output tokens.")
 
@@ -1045,7 +1045,7 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    d = sub.add_parser("digits", help="show the digits the program finds in a sentence (free)")
+    d = sub.add_parser("digits", help="show the digits the program finds in a sentence")
     d.add_argument("text", help="the sentence, in quotes")
     m = sub.add_parser("make-sample", help="voice the sample callers with Timbre 3")
     m.add_argument("--calls", type=Path, default=HERE / "sample_callers.json")
@@ -1059,7 +1059,7 @@ def main() -> None:
     a.add_argument("--lines", type=Path, default=HERE / "phone_lines.json")
     a.add_argument("--out", type=Path, default=HERE / "out")
     a.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays the notes saved in --replay instead of asking Evon (free)")
+                   help="--no-llm replays the notes saved in --replay instead of asking Evon")
     a.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     a.add_argument("--today", type=a_date, default=dt.date.today(),
                    help="pretend it is another day, such as 2026-12-24 (dates in another year are said with the year)")

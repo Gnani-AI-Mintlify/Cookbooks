@@ -1,4 +1,4 @@
-"""Test make_audiobook.py for free, against a pretend Timbre service. No credits, no network.
+"""Test make_audiobook.py against a pretend Timbre service. No network.
 
     python dry_run.py make_audiobook.py --out out/test_beep.wav
 
@@ -7,7 +7,7 @@ the text (about 0.08 s per character, like a real voice). That is enough to chec
 story, the cast list, the tags, the pauses and the output file. Real timings differ a little.
 
 Every request a real run would have sent is saved to out/dry_run_requests.json, and the
-last line printed says how many characters a real run would bill.
+last line printed says how many characters a real run would use.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def main() -> None:
             __import__("json").dumps(LOG, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         chars = sum(len(r["body"].get("text", "")) for r in LOG)
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters")
 
 
 if __name__ == "__main__":

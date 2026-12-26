@@ -155,7 +155,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--whisper", action="store_true", help="also speak a whispered tip (Timbre <whispers> tag)")
     p.add_argument("--min-score", type=float, default=1.0, help="playbook match below which no suggestion is shown (default 1.0)")
     p.add_argument("--out", default="out", help="output folder (default out)")
-    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre; spend nothing")
+    p.add_argument("--dry-run", action="store_true", help="simulate Prisma, Evon and Timbre")
     return p
 
 

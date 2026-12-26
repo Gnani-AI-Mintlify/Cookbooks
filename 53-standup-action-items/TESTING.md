@@ -1,6 +1,6 @@
 # Testing: 53 · Code-switched standup to decisions, blockers and tickets
 
-## Automatic check (free)
+## Automatic check
 
 From this folder, with the virtual environment on (README Step 4.2):
 
@@ -36,7 +36,7 @@ python tests/test_smoke.py --live
 python3 tests/test_smoke.py --live
 ```
 
-Same commands, for real, using the key saved in `.env`. It costs a few paise. Run it once before publishing a change.
+Same commands, for real, using the key saved in `.env`. Run it once before publishing a change.
 
 ## Check by hand
 
@@ -52,8 +52,8 @@ After a real run (README Step 5):
 
 From this cookbook's folder:
 
-- `python tests/test_smoke.py` runs the preview in a clean copy, free.
-- `python tests/test_smoke.py --live` does a real run with your key from `.env` (costs a few paise).
+- `python tests/test_smoke.py` runs the preview in a clean copy.
+- `python tests/test_smoke.py --live` does a real run with your key from `.env`.
 
 ## Status
 

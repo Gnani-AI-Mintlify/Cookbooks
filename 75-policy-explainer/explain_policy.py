@@ -1,6 +1,6 @@
 """Answer questions about an insurance policy PDF in Hindi, with the exact clause behind each answer, read aloud. Evon explains, Timbre 3 speaks.
 
-See which clauses can be read and what a run would cost. No key, nothing sent to Gnani:
+See which clauses can be read and how much a run would use. No key, nothing sent to Gnani:
     python3 explain_policy.py check
 Answer the sample questions:
     python3 explain_policy.py ask
@@ -157,7 +157,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -236,7 +236,6 @@ MAX_PICKS = 5  # clauses chosen for one question
 MAX_SENT = 9  # clauses sent for one question, after the linked ones are added
 MAX_QUESTIONS = 20
 MAX_POINTS = 4  # per answer, so that it can be listened to
-RUPEES_IN, RUPEES_OUT, RUPEES_CHAR = 14 / 1e6, 55 / 1e6, 18 / 1e4  # Evon per token, Timbre per character
 
 
 # ---------------------------------------------------------------------------
@@ -1240,9 +1239,7 @@ def check(args) -> None:
     titles = sum(estimate_tokens(c["title"]) + 6 for c in policy["clauses"].values())
     tokens_in, tokens_out = 350 + titles + 900 * len(questions), 60 + 350 * len(questions)
     chars = 300 * len(questions)
-    cost = tokens_in * RUPEES_IN + tokens_out * RUPEES_OUT + chars * RUPEES_CHAR
-    print(f"{len(questions)} question(s) would use up to about {tokens_in + tokens_out:,} Evon tokens and {chars:,} Timbre characters "
-          f"(about ₹{cost:.2f}).")
+    print(f"{len(questions)} question(s) would use up to about {tokens_in + tokens_out:,} Evon tokens and {chars:,} Timbre characters.")
 
 
 def ask(args) -> None:
@@ -1258,7 +1255,7 @@ def ask(args) -> None:
         if missing:
             raise ValueError(f"{args.replay.name} has no saved answer for {', '.join(missing)} with this policy and language. "
                              "Run without --no-llm to ask Evon.")
-    timbre = TimbreClient()  # a missing key stops here, before any paid request
+    timbre = TimbreClient()  # a missing key stops here, before anything is sent
     describe(policy)
 
     if args.llm:
@@ -1295,9 +1292,8 @@ def ask(args) -> None:
     write_html(args.out / "answers.html", policy, answers, language)
     write_markdown(args.out / "answers.md", policy, answers, language)
     (args.out / "spoken.txt").write_text("".join(f"{a['id']}: {a['speech']}\n" for a in answers), encoding="utf-8")
-    cost = usage["in"] * RUPEES_IN + usage["out"] * RUPEES_OUT + chars * RUPEES_CHAR
-    print(f"Saved answers.html, answers.md and {len(answers)} clips to {args.out}. Billable characters: {chars}. "
-          f"Evon: {usage['calls']} call(s), {usage['in']} tokens in, {usage['out']} tokens out. About ₹{cost:.2f}.")
+    print(f"Saved answers.html, answers.md and {len(answers)} clips to {args.out}. Characters: {chars}. "
+          f"Evon: {usage['calls']} call(s), {usage['in']} tokens in, {usage['out']} tokens out.")
 
 
 def main() -> None:
@@ -1305,7 +1301,7 @@ def main() -> None:
         stream.reconfigure(encoding="utf-8", errors="replace")  # Hindi on a Windows terminal, or in a piped file
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name, action, text in (("check", check, "list the clauses and estimate the cost (free, no key)"),
+    for name, action, text in (("check", check, "list the clauses and estimate the usage (no key)"),
                                ("ask", ask, "answer the questions and read the answers aloud")):
         c = sub.add_parser(name, help=text)
         c.set_defaults(action=action)
@@ -1316,7 +1312,7 @@ def main() -> None:
         c.add_argument("--voice", help="a Timbre 3 voice (default: the one in the questions file)")
     c.add_argument("--out", type=Path, default=HERE / "out")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm replays --replay instead of asking Evon (the voice is still billed)")
+                   help="--no-llm replays --replay instead of asking Evon (the voice is still made)")
     c.add_argument("--replay", type=Path, default=HERE / "sample_evon_answers.json")
     args = parser.parse_args()
     args.action(args)

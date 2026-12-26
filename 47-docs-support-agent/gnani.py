@@ -6,7 +6,7 @@ It covers:
   * Voice cloning (speaker embeddings)
   * Gnani Evon v3.5, or any OpenAI-compatible LLM, set with LLM_BASE_URL / LLM_API_KEY / LLM_MODEL
 
-Every call supports a dry run. A dry run makes no network requests and spends no credits:
+Every call supports a dry run. A dry run makes no network requests:
 TTS returns silence of a realistic length, STT returns the reference transcript stored next
 to the audio file (`<name>.ref.txt`), and the LLM returns a canned reply from the cookbook.
 
@@ -67,11 +67,6 @@ STT_REST_MAX_SECONDS = 30.0
 STT_STREAM_FRAME_BYTES = 1024          # 512 samples of 16-bit PCM
 STT_STREAM_RATES = (8000, 16000, 44100, 48000)
 
-# List prices from docs.gnani.ai/resources/limits-and-billing (Dec 2026, excluding GST).
-# Check the current page before quoting these anywhere.
-STT_RUPEES_PER_HOUR = 20.0
-TTS_RUPEES_PER_10K_CHARS = 18.0
-
 BATCH_TERMINAL = {"COMPLETED", "PARTIAL_FAILURE", "FAILED", "START_FAILED", "CANCELLED"}
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
@@ -84,14 +79,14 @@ def cookbook_name() -> str:
 
 
 def signup_url() -> str:
-    """Where a new developer gets a free key. Tagged so Gnani can see which cookbook brought them."""
+    """Where a new developer gets a key. Tagged so Gnani can see which cookbook brought them."""
     return (f"{SIGNUP_BASE}?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks"
             f"&utm_content={cookbook_name()}")
 
 
 MISSING_KEY = (
-    "Error: GNANI_API_KEY is not set. Get a free key at {url} , then run the command again "
-    "and paste it when asked (or put it in .env after GNANI_API_KEY=). To preview for free, add --dry-run."
+    "Error: GNANI_API_KEY is not set. Get a key at {url} , then run the command again "
+    "and paste it when asked (or put it in .env after GNANI_API_KEY=). To preview without a key, add --dry-run."
 )
 
 
@@ -180,7 +175,7 @@ def run_main(main: Callable[[], None]) -> None:
 
 
 # --------------------------------------------------------------------------------------
-# Usage and cost
+# Usage
 # --------------------------------------------------------------------------------------
 @dataclass
 class Usage:
@@ -188,9 +183,6 @@ class Usage:
     characters: int = 0
     audio_seconds: float = 0.0
     llm_calls: int = 0
-
-    def cost_rupees(self) -> float:
-        return (self.characters / 10_000) * TTS_RUPEES_PER_10K_CHARS + (self.audio_seconds / 3600) * STT_RUPEES_PER_HOUR
 
     def summary(self, dry_run: bool) -> str:
         parts = [f"{self.requests} request(s)"]
@@ -200,11 +192,7 @@ class Usage:
             parts.append(f"{self.audio_seconds:.1f} s of audio")
         if self.llm_calls:
             parts.append(f"{self.llm_calls} LLM call(s)")
-        cost = self.cost_rupees()
-        tail = f", about Rs {cost:.2f}" if cost else ""
-        if self.llm_calls:
-            tail += " plus LLM tokens"
-        return f"[{'dry run' if dry_run else 'live'}] " + ", ".join(parts) + tail
+        return f"[{'dry run' if dry_run else 'live'}] " + ", ".join(parts)
 
 
 # --------------------------------------------------------------------------------------
@@ -822,7 +810,7 @@ def setup_key() -> str:
 # HTTP client
 # --------------------------------------------------------------------------------------
 class Gnani:
-    """One object for every Gnani API call. Pass dry_run=True to spend nothing."""
+    """One object for every Gnani API call. Pass dry_run=True to send nothing."""
 
     def __init__(self, dry_run: bool = False, api_key: str | None = None, usage: Usage | None = None,
                  min_interval: float = 1.05, max_retries: int = 5, timeout: float = 120.0):
@@ -1714,6 +1702,6 @@ def print_usage(usage: Usage, dry_run: bool) -> None:
     if dry_run:
         print("This was a preview: nothing was sent to Gnani and the audio is silent or simulated.")
         if not os.environ.get("GNANI_API_KEY"):
-            print(f"Get your free Gnani API key at {signup_url()} , then run the same command without --dry-run.")
+            print(f"Get your Gnani API key at {signup_url()} , then run the same command without --dry-run.")
         else:
             print("Your key is set. Run the same command without --dry-run to get the real result.")

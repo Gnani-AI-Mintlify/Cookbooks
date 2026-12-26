@@ -1,6 +1,6 @@
 """Pipecat Hindi voice bot for a mobile operator: hears a caller's usage, picks a recharge plan, says the price.
 
-Try the plan rules only (free, no key):
+Try the plan rules only (no key):
     python3 advise_plan.py pick --hours 2 --days 28 --budget 350
 Make the sample caller's recordings once (Timbre 3 voices a made-up caller):
     python3 advise_plan.py make-sample
@@ -150,7 +150,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -436,7 +436,7 @@ def load_json(path: Path) -> dict:
 
 
 def load_shop(path: Path) -> dict:
-    """Read plans.json and check all of it before anything is paid for."""
+    """Read plans.json and check all of it before anything is sent."""
     shop = load_json(path)
     check_voice(shop["voice"], path.name)
     for field in ("greeting", "goodbye"):
@@ -677,7 +677,7 @@ def build_call(transport, shop: dict, session, on_turn=None, extra: tuple = ()):
         if advisor.accepted:
             await params.llm.push_frame(EndFrame())  # hangs up after the goodbye has played
 
-    # Segmented: only the caller's speech is sent to Prisma, so silence and the bot's own turns aren't billed.
+    # Segmented: only the caller's speech is sent to Prisma, so silence and the bot's own turns aren't sent.
     stt = GnaniHttpSTTService(
         api_key=key, aiohttp_session=session,
         settings=GnaniHttpSTTService.Settings(model=STT_MODEL, language=Language.HI_IN, format="transcribe"))
@@ -879,7 +879,7 @@ async def run_call(clips: list[bytes], shop: dict, out: Path) -> dict:
     for turn, delay in zip(turns, delays):
         turn["answered_after_s"] = round(delay, 1)
     return {"accepted": advisor.accepted, "plan": advisor.plan, "fit": advisor.fit, "usage": advisor.usage,
-            "turns": turns, "billed": totals}
+            "turns": turns, "usage": totals}
 
 
 # ---------------------------------------------------------------------------
@@ -906,15 +906,15 @@ def cmd_make_sample(args) -> None:
     check_voice(script["voice"], args.sample.name)
     for turn in script["turns"]:
         check_tags(turn["text"])
-    client, billable = TimbreClient(), 0
+    client, char_count = TimbreClient(), 0
     for turn in script["turns"]:
         path = args.out / f"{turn['id']}.wav"
         client.synthesize(turn["text"], voice=script["voice"], language=script["language"],
                           audio_config=AudioConfig(sample_rate=RATE_IN), output_file=path)
-        billable += len(turn["text"])
+        char_count += len(turn["text"])
         with wave.open(str(path), "rb") as w:
             print(f"  {path.name:<10} {w.getnframes() / w.getframerate():>5.1f}s")
-    print(f"Saved {len(script['turns'])} caller turns to {args.out}. Billable characters: {billable}.")
+    print(f"Saved {len(script['turns'])} caller turns to {args.out}. Characters: {char_count}.")
 
 
 def cmd_call(args) -> None:
@@ -940,9 +940,9 @@ def cmd_call(args) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     print(f"Calling {shop['operator']} with {len(clips)} caller turns. This runs in real time.")
     result = asyncio.run(run_call(clips, shop, args.out))
-    result["billed"]["prisma_seconds"] = round(sum(len(c) for c in clips) / 2 / RATE_IN, 1)
+    result["usage"]["prisma_seconds"] = round(sum(len(c) for c in clips) / 2 / RATE_IN, 1)
     (args.out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    billed, plan = result["billed"], result["plan"]
+    usage, plan = result["usage"], result["plan"]
     if plan:
         state = "accepted" if result["accepted"] else "offered, not accepted"
         print(f"Plan: {plan['id']}, ₹{plan['price_rupees']} ({state}).")
@@ -951,9 +951,9 @@ def cmd_call(args) -> None:
     waits = [t["answered_after_s"] for t in result["turns"] if "answered_after_s" in t]
     if waits:
         print(f"Bot answered {min(waits):.1f} to {max(waits):.1f} s after the caller stopped.")
-    print(f"Saved the call to {args.out}. Billable characters: {billed['timbre_characters']}. "
-          f"Prisma audio: about {billed['prisma_seconds']} s. Evon: {billed['evon_calls']} call(s), "
-          f"{billed['evon_input_tokens'] + billed['evon_output_tokens']} tokens.")
+    print(f"Saved the call to {args.out}. Characters: {usage['timbre_characters']}. "
+          f"Prisma audio: about {usage['prisma_seconds']} s. Evon: {usage['evon_calls']} call(s), "
+          f"{usage['evon_input_tokens'] + usage['evon_output_tokens']} tokens.")
     expect = load_json(HERE / "sample_caller.json").get("expect")
     if expect and args.caller.resolve() == (HERE / "sample_caller").resolve() and args.plans == HERE / "plans.json":
         ok = result["accepted"] and [plan["id"], plan["price_rupees"]] == [expect["plan"], expect["price_rupees"]]
@@ -969,7 +969,7 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("pick", help="try the plan rules without a call (free)")
+    p = sub.add_parser("pick", help="try the plan rules without a call")
     p.add_argument("--data", type=float, help="GB of data a day")
     p.add_argument("--hours", type=float, help="hours of video a day, used when --data is not given")
     p.add_argument("--days", type=int, required=True, help="how many days the recharge should last")

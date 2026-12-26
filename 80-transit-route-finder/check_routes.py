@@ -1,4 +1,4 @@
-"""Check the route finder and the rider phrases for free.
+"""Check the route finder and the rider phrases.
 
     python dry_run.py check_routes.py
 

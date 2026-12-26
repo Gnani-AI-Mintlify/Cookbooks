@@ -2,7 +2,7 @@
 
 > **Reading this in VS Code, Notepad or TextEdit?** You're looking at the raw text, full of symbols like `#`, `**`, `|` and `` ``` ``. In **VS Code**, press **Ctrl + Shift + V** (Mac: **Cmd + Shift + V**) to see the formatted page, with real headings, bold text, tables and clickable links. On GitHub the page is formatted automatically.
 
-Have a shop's speaker say each UPI payment out loud, like "यूपीआई से बारह हज़ार पचास रुपये प्राप्त हुए", with no internet at the counter and no cost per payment.
+Have a shop's speaker say each UPI payment out loud, like "यूपीआई से बारह हज़ार पचास रुपये प्राप्त हुए", with no internet at the counter.
 
 > **Hear the result first:** open [sample.mp3](sample.mp3). It is 29 seconds: eight payments, ₹20, ₹1,499, ₹250, ₹500, ₹12,050.50, ₹1, ₹0.75 and ₹1,00,000. ₹20 and ₹500 are stored as whole sentences; the other six are joined from stored phrases.
 
@@ -11,7 +11,6 @@ This is the **offline** version: it makes everything once, then never needs the 
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time, most of it waiting for the clips to be made |
-| **Cost** | About ₹15.70, once, to make the clips (8,716 characters). After that, every announcement is free. The test in [Step 4](#step-4-test-it-for-free) is free too. |
 | **Difficulty** | Beginner, no coding needed |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Internet only once, to make the clips. Putting them in a real speaker or app needs a developer ([how](#put-it-in-a-soundbox)). |
@@ -29,8 +28,7 @@ This is the **offline** version: it makes everything once, then never needs the 
 9. [If something goes wrong](#if-something-goes-wrong)
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -47,10 +45,10 @@ The sample shop is Gupta Kirana Store in Lucknow (a made-up shop). Its soundbox 
 
 **It works in two parts:**
 
-| Part | What happens | Costs |
-|---|---|---|
-| 1. **Make the clips** (`prerender`) | Sends every short **phrase** the soundbox could need to Gnani's text-to-speech service (called **Timbre 3**), once: "बारह हज़ार", "दो सौ", "पचास रुपये प्राप्त हुए।" and so on, 509 in all. It also makes a **whole sentence** for each of the shop's common amounts. Each result is saved as a short audio file, called a **clip**. | About ₹15.70, once |
-| 2. **Announce a payment** (`announce`) | For a common amount, plays its whole sentence. For any other amount, joins the right phrases. It never contacts Gnani. | Free |
+| Part | What happens |
+|---|---|
+| 1. **Make the clips** (`prerender`) | Sends every short **phrase** the soundbox could need to Gnani's text-to-speech service (called **Timbre 3**), once: "बारह हज़ार", "दो सौ", "पचास रुपये प्राप्त हुए।" and so on, 509 in all. It also makes a **whole sentence** for each of the shop's common amounts. Each result is saved as a short audio file, called a **clip**. |
+| 2. **Announce a payment** (`announce`) | For a common amount, plays its whole sentence. For any other amount, joins the right phrases. It never contacts Gnani. |
 
 **Why phrases, not single words?** A word recorded on its own is spoken like a whole sentence, so a string of them sounds choppy. A phrase like "पचास रुपये प्राप्त हुए।" is spoken the way it sounds at the end of a real announcement. ₹12,050.50 is joined from just four clips, at the places a person would pause anyway:
 
@@ -75,7 +73,7 @@ The phrases are built by the program from Hindi number words, and the words arou
 | Set `language` in [shop.json](shop.json) to | Number words | Write the words around the amount in | What to expect |
 |---|---|---|---|
 | `hi-IN` | Hindi, built in | **Hindi, in Hindi script**, like `प्राप्त हुए।` | **Recommended.** This is what the sample uses and what was tested. |
-| Anything else, like `ta-IN` or `en-IN` | None yet | | The program stops with `Add number words for ta-IN to NUMBERS first.` before anything is charged. A developer can add them ([how](#add-another-language)). **Not tested.** |
+| Anything else, like `ta-IN` or `en-IN` | None yet | | The program stops with `Add number words for ta-IN to NUMBERS first.` before anything is sent. A developer can add them ([how](#add-another-language)). **Not tested.** |
 
 **Why is the sample in Hindi?** Most small shops in North India hear their payments in Hindi, and Timbre 3 is built for Indian languages. Hindi also has its own word for every number from 1 to 99 (पच्चीस is not "twenty-five" built from parts), so the program needs a phrase for each of them.
 
@@ -88,7 +86,7 @@ The phrases are built by the program from Hindi number words, and the words arou
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_soundbox.py](make_soundbox.py) | **The program itself.** You run this. It also holds the Hindi number words. | No, unless you add a language ([how](#add-another-language)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [shop.json](shop.json) | **The shop's settings:** the voice, the language, the words around the amount and the common amounts. | **Yes**, to change the voice, the words or the common amounts ([how](#change-what-the-soundbox-says)) |
 | [payments.json](payments.json) | **Eight sample payments**, from ₹0.75 to ₹1,00,000. | **Yes**, to try your own amounts ([how](#announce-your-own-amounts)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
@@ -112,7 +110,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -260,9 +258,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -289,8 +287,8 @@ Making 515 clip(s), about 8566 characters. This takes about 9 minute(s).
   T1           0.64s  एक हज़ार
   ...
   whole_50000  2.88s  यूपीआई से पाँच सौ रुपये प्राप्त हुए।
-Saved 515 clips (20.9 MB) and manifest.json to out\test_soundbox. Made 515, kept 0 unchanged, made 0 again. Billable characters: 8566
-[dry run] 515 request(s), 8566 billable characters
+Saved 515 clips (20.9 MB) and manifest.json to out\test_soundbox. Made 515, kept 0 unchanged, made 0 again. Characters: 8566
+[dry run] 515 request(s), 8566 characters
 ```
 
 (On a Mac the folder is shown as `out/test_soundbox`.) The test is quick, because nothing goes over the internet; it only says "9 minutes" for the real run.
@@ -316,8 +314,8 @@ python3 dry_run.py make_soundbox.py announce --out out/test_soundbox
   p2           ₹1,499.00  stitched   4.3s  यूपीआई से एक हज़ार चार सौ निन्यानवे रुपये प्राप्त हुए।
   ...
   p8        ₹1,00,000.00  stitched   2.9s  यूपीआई से एक लाख रुपये प्राप्त हुए।
-Saved 8 announcement(s) to out\test_soundbox\announcements: 2 whole, 6 stitched. No requests sent, nothing billed.
-[dry run] 0 request(s), 0 billable characters
+Saved 8 announcement(s) to out\test_soundbox\announcements: 2 whole, 6 stitched. No requests sent.
+[dry run] 0 request(s), 0 characters
 ```
 
 The clips and announcements in `out/test_soundbox` are just beeps, because nothing was really sent. That's expected. The words on each line are the real check: they show exactly what the soundbox will say.
@@ -338,7 +336,7 @@ python make_soundbox.py prerender
 python3 make_soundbox.py prerender
 ```
 
-This takes about 10 minutes and costs about ₹15.70. It sends about one clip a second, because Gnani takes up to 60 requests a minute. **You should see:**
+This takes about 10 minutes. It sends about one clip a second, because Gnani takes up to 60 requests a minute. **You should see:**
 
 ```text
 Making 515 clip(s), about 8566 characters. This takes about 9 minute(s).
@@ -354,18 +352,18 @@ Making 515 clip(s), about 8566 characters. This takes about 9 minute(s).
   ...
   whole_20000  2.18s  यूपीआई से दो सौ रुपये प्राप्त हुए।
   whole_50000  2.46s  यूपीआई से पाँच सौ रुपये प्राप्त हुए।
-Saved 515 clips (18.7 MB) and manifest.json to ...\31-payment-soundbox\offline\out\soundbox. Made 515, kept 0 unchanged, made 14 again. Billable characters: 8716
+Saved 515 clips (18.7 MB) and manifest.json to ...\31-payment-soundbox\offline\out\soundbox. Made 515, kept 0 unchanged, made 14 again. Characters: 8716
 ```
 
 **`(said twice; made again)` is normal.** A short request sometimes comes back with its words said twice. The program notices, makes that clip once more, and keeps the clean one. In the run above it happened to 14 of the 515 clips, on different ones each run. If a clip comes back said twice a second time, the program keeps the first copy and says `kept the first`: listen to those clips once.
 
-**If it stops part-way** (for example `Could not reach the Timbre API`, after a few tries), just run the same command again. Every finished clip is saved as it's made, so it carries on where it stopped and doesn't pay twice.
+**If it stops part-way** (for example `Could not reach the Timbre API`, after a few tries), just run the same command again. Every finished clip is saved as it's made, so it carries on where it stopped and doesn't repeat work.
 
-**You only do this once.** If you run `prerender` again, clips whose words haven't changed are kept, and only new or changed ones are paid for.
+**You only do this once.** If you run `prerender` again, clips whose words haven't changed are kept, and only new or changed ones are made.
 
 ### Step 6: Announce the sample payments
 
-This is free, needs no internet, and takes a second:
+This needs no internet, and takes a second:
 
 **Windows:**
 
@@ -390,7 +388,7 @@ p1              ₹20.00  whole      1.9s  यूपीआई से बीस �
   p6               ₹1.00  stitched   2.5s  यूपीआई से एक रुपया प्राप्त हुआ।
   p7               ₹0.75  stitched   2.4s  यूपीआई से पचहत्तर पैसे प्राप्त हुए।
   p8        ₹1,00,000.00  stitched   3.0s  यूपीआई से एक लाख रुपये प्राप्त हुए।
-Saved 8 announcement(s) to ...\31-payment-soundbox\offline\out\soundbox\announcements: 2 whole, 6 stitched. No requests sent, nothing billed.
+Saved 8 announcement(s) to ...\31-payment-soundbox\offline\out\soundbox\announcements: 2 whole, 6 stitched. No requests sent.
 ```
 
 ### Step 7: Listen to your result
@@ -425,7 +423,7 @@ python make_soundbox.py announce --amount 1250.50
 python3 make_soundbox.py announce --amount 1250.50
 ```
 
-This saves `out/soundbox/announcements/amount_1250_5.wav`. It's free, because it only uses the clips you already made.
+This saves `out/soundbox/announcements/amount_1250_5.wav`. It only uses the clips you already made.
 
 **A list of amounts:** open [payments.json](payments.json) in any text editor (Notepad, TextEdit, VS Code) and change the amounts.
 
@@ -467,7 +465,7 @@ Open [shop.json](shop.json) and change the settings:
 | `voice` | The soundbox's voice. | One of [the 13 voices](#the-13-voices). Spelling and capital letters matter. |
 | `language` | The language of the numbers and the words. | `hi-IN`. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | `say` | The words around the amount, explained below. | All seven are needed. Use `""` (two quote marks with nothing between) to leave out the ones marked optional. |
-| `common` | Amounts to store as whole sentences, so they sound their best. | Plain numbers, like `[10, 20, 50, 100, 200, 500]`. Use `[]` for none. Each costs about ₹0.07. |
+| `common` | Amounts to store as whole sentences, so they sound their best. | Plain numbers, like `[10, 20, 50, 100, 200, 500]`. Use `[]` for none. |
 
 #### The words in `say`, explained
 
@@ -487,11 +485,11 @@ The left side is exactly what's in [shop.json](shop.json). The right side (after
 
 These words are built into the phrases. For example, the clip for 50 at the end of an amount is `पचास` + `rupees` + `after`: "पचास रुपये प्राप्त हुए।".
 
-**After any change to [shop.json](shop.json), run [Step 5](#step-5-make-the-clips-for-real) again.** Only the clips that changed are made and paid for. Adding one common amount costs about ₹0.07. Changing `after` or `rupees` changes about 205 clips (about ₹8 to ₹9); changing the voice makes everything again (about ₹15.70). Until you do, `announce` stops with `shop.json has changed since the clips were made`, so the soundbox never mixes old and new words.
+**After any change to [shop.json](shop.json), run [Step 5](#step-5-make-the-clips-for-real) again.** Only the clips that changed are made again. Changing `after` or `rupees` changes about 205 clips; changing the voice makes everything again. Until you do, `announce` stops with `shop.json has changed since the clips were made`, so the soundbox never mixes old and new words.
 
 #### Make one clip again
 
-If one clip sounds wrong, delete its file from `out/soundbox/clips/` (for example `R67.wav` for "सड़सठ रुपये प्राप्त हुए।") and run [Step 5](#step-5-make-the-clips-for-real) again. Only that clip is made again, for a few paise. The clip names are explained in [Phrase clips](#phrase-clips).
+If one clip sounds wrong, delete its file from `out/soundbox/clips/` (for example `R67.wav` for "सड़सठ रुपये प्राप्त हुए।") and run [Step 5](#step-5-make-the-clips-for-real) again. Only that clip is made again. The clip names are explained in [Phrase clips](#phrase-clips).
 
 #### The 13 voices
 
@@ -507,11 +505,11 @@ Write the name exactly as shown, with a capital first letter. If you use a name 
 | Prakash | male | Devansh | male |
 | Yashraj | male | | |
 
-You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). A shop is noisy, so pick a clear voice. Try it with the [online version](../online) first: one announcement there costs about ₹0.07, while changing the voice here makes all 515 clips again.
+You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). A shop is noisy, so pick a clear voice. Try it with the [online version](../online) first: one announcement there is one clip, while changing the voice here makes all 515 clips again.
 
 ### Add feelings with audio tags
 
-You can put tags in angle brackets in the `say` words, for example `"after": "प्राप्त हुए। <excited> धन्यवाद!"`. The effect lasts until the next tag or the end of the clip. A tag in `after` or `rupees` is built into about 205 clips, so it costs about 3 to 10 characters more on each.
+You can put tags in angle brackets in the `say` words, for example `"after": "प्राप्त हुए। <excited> धन्यवाद!"`. The effect lasts until the next tag or the end of the clip. A tag in `after` or `rupees` is built into about 205 clips, so it adds about 3 to 10 characters to each.
 
 **Only these 13 tags work:**
 
@@ -523,11 +521,11 @@ You can put tags in angle brackets in the `say` words, for example `"after": "�
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<exited>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<exited>`, the program stops and tells you **before anything is sent**.
 
 ### Add another language
 
-This needs a developer. In [make_soundbox.py](make_soundbox.py), `NUMBERS` holds the Hindi words for 1 to 99, plus `hundred`, `thousand` and `lakh`. Add a new entry, such as `"mr-IN"`, with the same shape, then set `language` and the `say` words in [shop.json](shop.json) to that language. **Make a copy of the file first.** A new language costs about the same as Hindi to make. **Not tested.**
+This needs a developer. In [make_soundbox.py](make_soundbox.py), `NUMBERS` holds the Hindi words for 1 to 99, plus `hundred`, `thousand` and `lakh`. Add a new entry, such as `"mr-IN"`, with the same shape, then set `language` and the `say` words in [shop.json](shop.json) to that language. **Make a copy of the file first.** A new language takes about as many characters as Hindi. **Not tested.**
 
 ### Tips for an offline soundbox
 
@@ -563,13 +561,13 @@ def stitched(paise, has):  # 1205050 -> ["before", "T12", "RA50", "P50"]
 ```
 
 - The clips are already trimmed and levelled, so the device only has to play and overlap them.
-- Nothing is sent to Gnani when a payment is announced, so the soundbox works offline and costs nothing per payment.
+- Nothing is sent to Gnani when a payment is announced, so the soundbox works offline.
 - 18.7 MB of WAV is fine for a phone or a Raspberry Pi. For a very small device, convert the clips to a compressed format such as Opus.
 - Only announce a payment after your payment provider confirms it. The soundbox should never be the proof of payment by itself.
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -583,17 +581,17 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Retrying (1 of 3): the connection dropped.` | The internet dropped during `prerender`. | Nothing. The program waits and tries that clip again. |
 | `Error: Could not reach the Timbre API: ...` | The internet was down for several tries in a row. | Check the connection, then run [Step 5](#step-5-make-the-clips-for-real) again. It carries on where it stopped. |
 | `Error: Missing field 'X' in an input file. Check that file for a missing or misspelled name.` | A name the program needs is missing from [payments.json](payments.json), such as `payments`, `id` or `amount`, or is misspelled. | Compare your file with [the blank payments file](#a-blank-payments-file). |
-| `Error: shop.json needs a 'common' field.` | A setting is missing from [shop.json](shop.json). Nothing was charged. | Add the setting it names. Every shop file needs `voice`, `language`, `say` and `common` (use `"common": []` for none). |
+| `Error: shop.json needs a 'common' field.` | A setting is missing from [shop.json](shop.json). | Add the setting it names. Every shop file needs `voice`, `language`, `say` and `common` (use `"common": []` for none). |
 | `Error: shop.json has no 'and' line in "say". Use "" to leave it out.` | One of the seven `say` lines is missing. | Add it back. To leave an optional one out, write it as `"and": ""`. See [The words in say](#the-words-in-say-explained). |
 | `Error: The 'after' line in shop.json can't be empty.` | `rupee`, `rupees`, `after` or `after_one` is empty. | Write the words for it. These four are always needed. |
 | `Error: "common" in shop.json must be a list of amounts, like [10, 20, 50].` | `common` isn't in square brackets. | Write it as a list: `"common": [20]`. |
 | `Error: shop.json "common": "amount" must be a number without quotes or commas, ...` | An amount in `common` has quotes, like `"20"`. | Remove the quotes: `20`. |
-| `Error: 'Shivni' is not a voice this cookbook uses. Choose one of: ...` | The voice in [shop.json](shop.json) is misspelled. Nothing was charged. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| `Error: 'Shivni' is not a voice this cookbook uses. Choose one of: ...` | The voice in [shop.json](shop.json) is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
 | `Error: Add number words for ta-IN to NUMBERS first.` | The `language` in [shop.json](shop.json) has no number words yet. | Use `hi-IN`, or [add another language](#add-another-language). |
 | `Error: Unknown audio tag(s) ['cheers'] ...` | A tag in [shop.json](shop.json) is misspelled or not supported. | Use only the [13 tags](#add-feelings-with-audio-tags). |
 | `Error: No clips in ...\out\soundbox. Run prerender first.` | You ran `announce` before the clips were made, or with a different `--out`. | Run [Step 5](#step-5-make-the-clips-for-real) first, with the same `--out` if you used one. |
-| `Error: shop.json has changed since the clips were made (whole_30000). Run prerender again.` | You changed the words, the voice or `common` in [shop.json](shop.json) after making the clips. | Run [Step 5](#step-5-make-the-clips-for-real) again. Only the changed clips are paid for. |
-| `Error: Payment p1: "amount" must be a number without quotes or commas, like 1250 or 99.50.` | An amount is written like `"1,250"` or `"₹250"`. Nothing was charged. | Write it as a plain number: `1250`. |
+| `Error: shop.json has changed since the clips were made (whole_30000). Run prerender again.` | You changed the words, the voice or `common` in [shop.json](shop.json) after making the clips. | Run [Step 5](#step-5-make-the-clips-for-real) again. Only the changed clips are made. |
+| `Error: Payment p1: "amount" must be a number without quotes or commas, like 1250 or 99.50.` | An amount is written like `"1,250"` or `"₹250"`. | Write it as a plain number: `1250`. |
 | `Error: Payment p1: 10.505 has more than two digits after the decimal point.` | An amount has more than two digits for paise. | Round it to two digits, like `10.51`. |
 | `Error: Payment amount_20000000: the amount must be between 0.01 and 9999999.99 rupees.` | The amount is zero, negative, or ₹1 crore or more. | Use an amount from ₹0.01 to ₹99,99,999.99. |
 | `Error: Two payments have the id 'p1'. Give every payment a different id.` | Two payments share an `id`. | Give every payment a different `id`. |
@@ -624,8 +622,8 @@ flowchart LR
 Reading it left to right:
 
 1. **shop.json** is the file you give it.
-2. **List every phrase, plus the common amounts' sentences.** 509 phrases cover every amount up to ₹99,99,999.99, and each common amount gets one whole sentence. The program checks the voice, every tag and every amount before spending anything.
-3. **Timbre 3, one clip each, once.** Each phrase is sent to Gnani's service on its own and comes back as a short clip. This is the only part that costs money.
+2. **List every phrase, plus the common amounts' sentences.** 509 phrases cover every amount up to ₹99,99,999.99, and each common amount gets one whole sentence. The program checks the voice, every tag and every amount before anything is sent.
+3. **Timbre 3, one clip each, once.** Each phrase is sent to Gnani's service on its own and comes back as a short clip. This is the only part that uses Gnani.
 4. **Trim, set loudness, remake any repeat.** The quiet start and end of each clip are cut, every clip is set to the same loudness, and a clip that came back said twice is made again.
 5. **clips/*.wav and manifest.json** are saved. This is everything a soundbox needs.
 6. **Payment amount.** An amount comes in: from [payments.json](payments.json), from `--amount`, or, in a real soundbox, from the payment.
@@ -641,9 +639,9 @@ Everything is in one file, [make_soundbox.py](make_soundbox.py). The main pieces
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `make_soundbox.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the text, runs `make_soundbox.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
 | `RATE`, `AUDIO` | The output format: 16 kHz mono WAV, for a small speaker and a small device. |
-| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()`, `check_voice()` | The 13 supported tags and the 13 voices, checked before anything is sent. |
 | `NUMBERS`, `number_words()`, `sentence()` | Hindi words for 1 to 99, and an amount as one whole sentence. |
 | `load_shop()`, `to_paise()` | Read and check `shop.json` and each amount. |
 | `clip_texts()`, `stitched()` | Every phrase clip the soundbox needs, and the clips for one amount. |
@@ -702,14 +700,14 @@ You get:
 
 The program has two commands. Type the command name right after `make_soundbox.py`.
 
-`prerender`: render every clip once with Timbre 3 (paid).
+`prerender`: render every clip once with Timbre 3.
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--shop` | `shop.json` | The shop's settings |
 | `--out` | `out/soundbox` | Where to save `clips/` and `manifest.json` |
 
-`announce`: build announcements from the clips (offline, free).
+`announce`: build announcements from the clips (offline).
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -719,20 +717,6 @@ The program has two commands. Type the command name right after `make_soundbox.p
 | `--out` | `out/soundbox` | Where the clips are, and where `announcements/` is saved |
 
 Defaults are found next to the script, so it runs from any folder.
-
-## Cost
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). Making the 515 clips is 8,716 characters, so it costs about ₹15.70, **once**. Every announcement after that is free, however many payments the shop takes.
-
-| What you change | What is made again | About |
-|---|---|---|
-| Add one common amount | One sentence | ₹0.07 |
-| Change `after` or `rupees` | About 205 clips | ₹8 to ₹9 |
-| Change the voice | Everything | ₹15.70 |
-
-[Step 4](#step-4-test-it-for-free) tells you the exact count before you spend anything. If a one-off ₹15.70 is more than the shop will ever spend, the [online version](../online) pays about ₹0.07 per new amount instead.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 30 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
@@ -750,9 +734,9 @@ Other Timbre cookbooks that build on this one:
 ```python make_soundbox.py
 """Offline payment soundbox: render phrase clips and common sentences once, then announce any UPI amount with no internet.
 
-Render everything once (Timbre 3, about 7,700 billable characters, about 9 minutes):
+Render everything once (Timbre 3, about 7,700 characters, about 9 minutes):
     python3 make_soundbox.py prerender --shop shop.json --out out/soundbox
-Announce payments from those clips, with no network and no cost:
+Announce payments from those clips, with no network:
     python3 make_soundbox.py announce --payments payments.json --out out/soundbox
     python3 make_soundbox.py announce --amount 1250.50
 """
@@ -897,7 +881,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1248,7 +1232,7 @@ def prerender(args) -> None:
             manifest["clips"][clip_id] = old["clips"][clip_id]  # unchanged: keep it, pay nothing
 
     client = TimbreClient()
-    billable, repeats, last = 0, 0, 0.0
+    char_count, repeats, last = 0, 0, 0.0
     for clip_id in todo:
         text, path = texts[clip_id], clips_dir / f"{clip_id}.wav"
         for attempt in (1, 2):  # a clip said twice is made once more before falling back to a cut
@@ -1257,7 +1241,7 @@ def prerender(args) -> None:
                 time.sleep(wait)
             last = time.monotonic()
             synthesize_patiently(client, text, shop, path)
-            billable += len(text)
+            char_count += len(text)
             samples, repeated = trim(read_wav(path))
             if not repeated:
                 break
@@ -1277,7 +1261,7 @@ def prerender(args) -> None:
     mb = sum((clips_dir / f"{c}.wav").stat().st_size for c in manifest["clips"]) / 1024 / 1024
     print(f"Saved {len(manifest['clips'])} clips ({mb:.1f} MB) and manifest.json to {args.out}. "
           f"Made {len(todo)}, kept {len(texts) - len(todo)} unchanged, made {repeats} again. "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1324,16 +1308,16 @@ def announce(args) -> None:
         print(f"  {p['id']:<6} {rupees_label(p['paise']):>15}  {how:<8}  {len(audio) / RATE:>4.1f}s  "
               f"{sentence(p['paise'], shop)}")
     print(f"Saved {len(payments)} announcement(s) to {out_dir}: {counts['whole']} whole, {counts['stitched']} stitched. "
-          "No requests sent, nothing billed.")
+          "No requests sent.")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    r = sub.add_parser("prerender", help="render every clip once with Timbre 3 (paid)")
+    r = sub.add_parser("prerender", help="render every clip once with Timbre 3")
     r.add_argument("--shop", type=Path, default=HERE / "shop.json")
     r.add_argument("--out", type=Path, default=HERE / "out/soundbox")
-    a = sub.add_parser("announce", help="build announcements from the clips (offline, free)")
+    a = sub.add_parser("announce", help="build announcements from the clips (offline)")
     a.add_argument("--shop", type=Path, default=HERE / "shop.json")
     a.add_argument("--payments", type=Path, default=HERE / "payments.json")
     a.add_argument("--amount", type=float, help="announce one amount instead of the payments file")

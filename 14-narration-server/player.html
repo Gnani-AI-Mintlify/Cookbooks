@@ -54,7 +54,7 @@
     <div class="stat"><b id="ttfa">–</b><span>first audio (this browser)</span></div>
     <div class="stat"><b id="server">–</b><span>first audio (server)</span></div>
     <div class="stat"><b id="stalls">–</b><span>stalls</span></div>
-    <div class="stat"><b id="chars">–</b><span>billable characters</span></div>
+    <div class="stat"><b id="chars">–</b><span>characters</span></div>
   </div>
   <div id="log"></div>
 </main>
@@ -104,7 +104,7 @@ function handle(kind, data) {
   } else if (kind === "done") {
     $("server").textContent = data.first_audio.toFixed(2) + " s";
     $("stalls").textContent = `${data.stalls} (${data.stall_seconds.toFixed(2)} s)`;
-    $("chars").textContent = data.billable;
+    $("chars").textContent = data.char_count;
   } else if (kind === "error") {
     $("log").textContent += "Error: " + data + "\n";
   }

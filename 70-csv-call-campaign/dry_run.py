@@ -1,4 +1,4 @@
-"""Test run_campaign.py for free, against a pretend Campaign Manager on this computer. No calls, no key, no internet.
+"""Test run_campaign.py against a pretend Campaign Manager on this computer. No calls, no key, no internet.
 
     python dry_run.py run_campaign.py check --out out/test
     python dry_run.py run_campaign.py create --out out/test
@@ -276,7 +276,7 @@ def only_this_computer() -> None:
 
     def connect(self, address):
         if address[0] != "127.0.0.1":
-            raise OSError("the free test tried to use the internet, which is switched off")
+            raise OSError("the test run tried to use the internet, which is switched off")
         return real(self, address)
 
     socket.socket.connect = connect

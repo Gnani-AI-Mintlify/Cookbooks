@@ -9,7 +9,6 @@ Show a call-centre agent live captions of both sides of a phone call, in a brows
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time |
-| **Cost** | About ₹0.71 to caption the sample call (127.5 seconds of streamed audio) |
 | **Difficulty** | Intermediate. No coding, but you run a small web page on your own computer and stop it yourself. |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी), with a few English words like UPI. See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | A web browser (Chrome, Edge, Firefox or Safari). Nothing else to set up. |
@@ -29,8 +28,7 @@ Show a call-centre agent live captions of both sides of a phone call, in a brows
 11. [How it works, in one picture](#how-it-works-in-one-picture)
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Privacy](#privacy)
-14. [Cost](#cost)
-15. [Next steps](#next-steps)
+14. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -88,7 +86,7 @@ Other Indian languages, such as Tamil (`ta-IN`), Bengali (`bn-IN`) or Marathi (`
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [live_call_captions.py](live_call_captions.py) | **The program itself.** It has two jobs: `make-call` (make a test call) and `caption` (show live captions). | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [call.json](call.json) | **The call description:** its language, topic, important words, the two speakers and (for the test call) every line they say. | Only for your own calls ([how](#describe-your-own-call)) |
 | [sample_call.wav](sample_call.wav) | **The test call** the captions come from: a Hindi bank support call, agent on the left, customer on the right. | No |
 | [captions.html](captions.html) | **The captions page** that opens in your browser. | Only to change its look ([how](#change-how-the-page-looks)) |
@@ -113,7 +111,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's services and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key works for Prisma and Timbre 3.**
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **The same key works for Prisma and Timbre 3.**
 
 ### 3. A terminal open in this folder
 
@@ -265,9 +263,9 @@ No quotes and no spaces. **Save the file and close the editor.** The key stays i
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's services. **Nothing is sent and nothing is charged.** It has two parts, one for each job.
+This runs the whole program against a pretend version of Gnani's services. **Nothing is sent to Gnani.** It has two parts, one for each job.
 
 **Where to type this:** in the same terminal, with the line starting `(.venv)`. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
@@ -291,8 +289,8 @@ python3 dry_run.py live_call_captions.py make-call --out out/test_call.wav
     0.5s  Agent      7.9s  नमस्ते, सहयोग बैंक में आपका स्वागत है। मैं प्रिय
     8.9s  Customer   8.9s  <sigh> जी, मैंने कल शाम एक UPI पेमेंट किया था, ब
   ...
-Saved out\test_call.wav (64.7 s, 8 kHz stereo: left Agent, right Customer). Billable characters: 734
-[dry run] 9 request(s), 734 billable characters
+Saved out\test_call.wav (64.7 s, 8 kHz stereo: left Agent, right Customer). Characters: 734
+[dry run] 9 request(s), 734 characters
 ```
 
 **4b. Caption that pretend call,** without opening the browser:
@@ -317,10 +315,10 @@ Streaming 2 side(s) of test_call.wav at 8000 Hz to prisma-v3.0, in real time:
   00:17.7  Customer  +0.5s  यह ड्राई रन का नमूना ट्रांसक्रिप्ट है।
   ...
 Saved 9 captions to out\test_captions\captions.jsonl and call_notes.md. Caption delay after the speaker stopped: median 0.5 s, max 0.5 s. Audio streamed to Prisma: 65.7 + 65.7 = 131.5 s
-[dry run] 2 request(s), 0 billable characters, 131.5 s of audio streamed to Prisma
+[dry run] 2 request(s), 0 characters, 131.5 s of audio streamed to Prisma
 ```
 
-The last line of each part tells you what a real run would bill: **characters** for the test call, and **seconds of audio** for the captions. `out/test_call.wav` is just a beep. That's expected. On a Mac the paths print with `/` instead of `\`.
+The last line of each part tells you what a real run would use: **characters** for the test call, and **seconds of audio** for the captions. `out/test_call.wav` is just a beep. That's expected. On a Mac the paths print with `/` instead of `\`.
 
 ### Step 5: Make a fresh test call (optional)
 
@@ -340,7 +338,7 @@ python live_call_captions.py make-call --out out/my_call.wav
 python3 live_call_captions.py make-call --out out/my_call.wav
 ```
 
-Timbre 3 speaks each line in the agent's or customer's voice at phone quality, puts the agent on the left and the customer on the right, and adds steady line hiss. It saves the new call as `out/my_call.wav` and keeps `sample_call.wav` as it is. It takes about a minute and costs about ₹1.32 (734 characters). **You should see** each line with where it starts in the call, who says it and how long it lasts:
+Timbre 3 speaks each line in the agent's or customer's voice at phone quality, puts the agent on the left and the customer on the right, and adds steady line hiss. It saves the new call as `out/my_call.wav` and keeps `sample_call.wav` as it is. It takes about a minute and uses 734 characters. **You should see** each line with where it starts in the call, who says it and how long it lasts:
 
 ```text
     0.5s  Agent      7.0s  नमस्ते, सहयोग बैंक में आपका स्वागत है। मैं प्रिय
@@ -348,7 +346,7 @@ Timbre 3 speaks each line in the agent's or customer's voice at phone quality, p
    17.4s  Agent      6.4s  समझ गई, असुविधा के लिए माफ़ी चाहती हूँ। क्या आप 
    24.3s  Customer   6.9s  हाँ, लिखिए। <pauses> चार सात दो नौ, एक आठ शून्य 
   ...
-Saved out\my_call.wav (62.7 s, 8 kHz stereo: left Agent, right Customer). Billable characters: 734
+Saved out\my_call.wav (62.7 s, 8 kHz stereo: left Agent, right Customer). Characters: 734
 ```
 
 To caption your new call in Step 6, add `--audio out/my_call.wav` to the command there.
@@ -530,7 +528,7 @@ python live_call_captions.py make-call --call my_call.json --out out/my_call.wav
 python3 live_call_captions.py make-call --call my_call.json --out out/my_call.wav
 ```
 
-To check your file for free first, put `dry_run.py` before `live_call_captions.py`, the same way as in [Step 4](#step-4-test-it-for-free):
+To check your file first, put `dry_run.py` before `live_call_captions.py`, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -588,7 +586,7 @@ In the test call's lines you can put a tag in angle brackets where the voice sho
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Caption your own recording
 
@@ -631,7 +629,7 @@ python3 live_call_captions.py caption --audio my_call.wav --speakers "Agent,Cust
 
 A one-channel (mono) recording also works, but every caption gets the first name.
 
-To check your recording is in the right format for free first (every caption will be the placeholder sentence):
+To check your recording is in the right format first (every caption will be the placeholder sentence):
 
 **Windows:**
 
@@ -704,7 +702,7 @@ This cookbook plays a recorded call in real time. To caption calls as they happe
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -731,7 +729,7 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `'Shivani ' is not a voice this cookbook uses` | A voice name in [call.json](call.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
 | `Error: Unknown audio tag(s) ['wisper']` | A tag in a line is misspelled or not supported. | Fix it using the [list of 13 tags](#audio-tags-for-the-test-call). |
 | `Error: could not read a WAV file (file does not start with RIFF id). Use a 16-bit PCM .wav file.` | The file given to `--audio` isn't a real WAV file, for example an MP3 renamed to `.wav`. | Save or convert the recording as a 16-bit WAV ([details](#caption-your-own-recording)). |
-| `Error: sample_call.wav is the sample that comes with this cookbook, so it was not replaced.` | You ran `make-call` without `--out`. The program stopped before sending anything, so nothing was charged. | Add `--out out/my_call.wav`, as in [Step 5](#step-5-make-a-fresh-test-call-optional). Add `--force` only if you really want to replace the sample. |
+| `Error: sample_call.wav is the sample that comes with this cookbook, so it was not replaced.` | You ran `make-call` without `--out`. The program stopped before sending anything. | Add `--out out/my_call.wav`, as in [Step 5](#step-5-make-a-fresh-test-call-optional). Add `--force` only if you really want to replace the sample. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end while making a test call. | Nothing. The program tries again by itself. |
 | The browser page doesn't open | Your computer didn't open a browser by itself. | Open your browser and type `http://127.0.0.1:8765` into the address bar while the program is running. |
 | The terminal seems stuck after "The captions page stays open until you press Ctrl+C." | That is normal: it keeps the page alive. | Press **Ctrl + C** in the terminal ([Step 7](#step-7-stop-it)). |
@@ -770,8 +768,8 @@ Everything is in one file, [live_call_captions.py](live_call_captions.py), plus 
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the line, and `websockets.connect` for a fake Prisma realtime stream that answers with a placeholder sentence after each stretch of speech. Runs `live_call_captions.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable characters and streamed seconds. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake Timbre that returns a beep as long as the line, and `websockets.connect` for a fake Prisma realtime stream that answers with a placeholder sentence after each stretch of speech. Runs `live_call_captions.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the characters and streamed seconds. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `make_call()` | The `make-call` job: voices each line at 8 kHz, places it on the left or right channel, adds hiss, writes a stereo WAV. |
 | `gnani_key()` | Reads and checks the key for Prisma. |
 | `read_channels()` | Splits a stereo WAV into one mono PCM stream per side. |
@@ -871,24 +869,6 @@ Defaults are found next to the script, so it runs from any folder.
 ## Privacy
 
 Captions contain whatever the customer says: account numbers, phone digits, sometimes card details. The page only listens on `127.0.0.1`; if you serve it to agents over a network, put it behind login and HTTPS. Decide how long `captions.jsonl` is kept under your call-recording policy, and tell callers the call is transcribed, as your call-recording notice already should.
-
-## Cost
-
-You pay for two things:
-
-- **Prisma: audio streamed, per call.** Each side is a separate stream, so a call costs about twice its length. The sample call streamed 127.5 seconds (63.7 seconds per side, including one second of closing silence). A 6-minute support call is about 12 minutes of streamed audio. At ₹20 per hour of audio, the sample call cost about ₹0.71 and a 6-minute call about ₹4.
-- **Timbre 3: once, for the test call.** `make-call` used 734 billable characters. You don't need it for real calls, and you can skip it because the test call is already in this folder.
-
-The rates this cookbook uses:
-
-| Service | What it does here | Price |
-|---|---|---|
-| Prisma realtime (`prisma-v3.0`) | The live captions | ₹20 per hour of audio (about ₹0.33 a minute) |
-| Timbre 3 (`timbre-v3.0`) | Making a test call (optional) | ₹18 per 10,000 characters (₹1.80 per 1,000). The sample test call's 734 characters cost about ₹1.32. |
-
-[Step 4](#step-4-test-it-for-free) shows both numbers for your own call before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `prisma-v3.0` (realtime) and `timbre-v3.0`, Python 3.14. Tested on a recorded call played in real time, clean and through simulated landline and mobile lines (see [Use it on live calls](#use-it-on-live-calls)), not on a live phone line.
 
@@ -1062,7 +1042,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1161,19 +1141,19 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
         if line["speaker"] not in speakers:
             raise ValueError(f"Line speaker {line['speaker']!r} is not in 'speakers'.")
     for who in speakers.values():
-        if who["voice"] not in VOICES:  # check before the first paid request, not halfway through
+        if who["voice"] not in VOICES:  # check before the first request, not halfway through
             raise ValueError(f"'{who['voice']}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
     client = TimbreClient()
     language = call["language"]  # Timbre and Prisma both get this one language code
     rate = PHONE["sample_rate"]
     tracks = {name: array("h") for name in speakers}
-    position, billable = int(0.5 * rate), 0
+    position, char_count = int(0.5 * rate), 0
     for line in call["lines"]:
         who = speakers[line["speaker"]]
         audio = client.synthesize(line["text"], voice=who["voice"], model=MODEL, language=language,
                                   audio_config=PHONE)
-        billable += len(line["text"])
+        char_count += len(line["text"])
         with wave.open(io.BytesIO(audio)) as w:
             if w.getframerate() != rate or w.getsampwidth() != 2:
                 raise ValueError(f"Expected {rate} Hz 16-bit audio, got {w.getframerate()} Hz.")
@@ -1201,7 +1181,7 @@ def make_call(call_path: Path, out: Path, noise_db: float) -> None:
         w.writeframes(stereo.tobytes())
     labels = [who["label"] for who in speakers.values()]
     print(f"Saved {out} ({end / rate:.1f} s, {rate // 1000} kHz stereo: left {labels[0]}, right {labels[1]}). "
-          f"Billable characters: {billable}")
+          f"Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -1438,7 +1418,7 @@ def serve(board: CaptionBoard, labels: list[str], port: int, status: dict) -> Th
 
 
 def keep_earlier(out: Path, names: list[str]) -> None:
-    """Results already in this folder were paid for, and you may have edited them. Move them to a folder of their own."""
+    """Results already in this folder may be worth keeping, and you may have edited them. Move them to a folder of their own."""
     old = [out / n for n in names if (out / n).exists()]
     if not old:
         return
@@ -1495,7 +1475,7 @@ def caption(audio: Path, context_path: Path | None, labels: list[str], out: Path
         board.changed.notify_all()
     try:
         seconds = asyncio.run(caption_call(sides, rate, headers, board, silence_ms))
-    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep the captions already paid for
+    except BaseException:  # Prisma hung up, the internet dropped or Ctrl+C: keep the captions already made
         if board.items:
             jsonl, notes = write_outputs(board, out, audio, cut_short=True)
             print(f"The call was cut short. Saved the {len(board.items)} captions heard so far to {jsonl} and {notes.name}.")

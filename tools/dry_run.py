@@ -1,4 +1,4 @@
-"""Run any cookbook script against a fake Timbre, voice cloning and Prisma API. No credits, no network.
+"""Run any cookbook script against a fake Timbre, voice cloning and Prisma API. No network.
 
 The fake API returns a quiet tone whose length scales with the text (about 0.08 s
 per character, like a real voice), which is enough to test parsing, tag checks,
@@ -269,7 +269,7 @@ def main() -> None:
         chars = sum(len(r.get("body", {}).get("text", "")) for r in LOG)
         streamed = sum(r.get("stream_seconds", 0) for r in LOG)
         extra = f", {streamed:.1f} s of audio streamed to Prisma" if streamed else ""
-        print(f"[dry run] {len(LOG)} request(s), {chars} billable characters{extra}")
+        print(f"[dry run] {len(LOG)} request(s), {chars} characters{extra}")
 
 
 if __name__ == "__main__":

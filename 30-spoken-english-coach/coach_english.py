@@ -147,7 +147,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -590,7 +590,7 @@ def correct_answer(llm, usage: dict, lesson: dict, question: str, grammar: str, 
 
 
 # ---------------------------------------------------------------------------
-# Timbre: render only new or changed text, so re-running a lesson doesn't pay twice
+# Timbre: render only new or changed text, so re-running a lesson doesn't repeat work
 # ---------------------------------------------------------------------------
 
 def render(client: TimbreClient, manifest: dict, path: Path, text: str, voice: str, language: str) -> int:
@@ -615,19 +615,19 @@ def make_sample(sample_path: Path, out: Path) -> None:
     for turn in sample["turns"].values():
         check_tags(turn["answer"])
         check_tags(turn["repeat"])
-    client, billable, count = TimbreClient(), 0, 0
+    client, char_count, count = TimbreClient(), 0, 0
     lead, tail = array("h", bytes(int(0.6 * REC_RATE) * 2)), array("h", bytes(int(0.8 * REC_RATE) * 2))
     for turn_id, turn in sample["turns"].items():
         for part in ("answer", "repeat"):
             audio = client.synthesize(turn[part], voice=sample["voice"], model=MODEL, language=sample["language"],
                                       audio_config=REC_AUDIO, output_file=out / f"{turn_id}_{part}.wav")
-            billable += len(turn[part])
+            char_count += len(turn[part])
             count += 1
             rate, samples = read_wav(out / f"{turn_id}_{part}.wav")
             # Some silence before and after, as a phone app records it when the learner taps the mic.
             write_wav(out / f"{turn_id}_{part}.wav", lead + samples + tail, rate)
             print(f"  {turn_id}  {part:<6} {seconds_of(out / f'{turn_id}_{part}.wav'):4.1f}s  {turn[part]}")
-    print(f"Saved {count} learner clips to {out}. Billable characters: {billable}")
+    print(f"Saved {count} learner clips to {out}. Characters: {char_count}")
 
 
 # ---------------------------------------------------------------------------
@@ -685,7 +685,7 @@ def coach(args) -> None:
     coach_dir = args.out / "coach"
     manifest_path = coach_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    billable, prisma_seconds, report, saved = 0, 0.0, [], {}
+    char_count, prisma_seconds, report, saved = 0, 0.0, [], {}
     session, gap = array("h"), array("h", bytes(int(0.6 * RATE) * 2))
 
     def add(path: Path) -> None:
@@ -698,13 +698,13 @@ def coach(args) -> None:
         prisma_seconds += seconds_of(path)
         return transcribe(path, lang, client.api_key)
 
-    billable += render(client, manifest, coach_dir / "listen.wav", say["listen"], voice, lang)
+    char_count += render(client, manifest, coach_dir / "listen.wav", say["listen"], voice, lang)
     print(f"Lesson for {name} ({learner['id']}), coach {voice}, {len(lesson['turns'])} turns:")
     for turn in lesson["turns"]:
         tid = turn["id"]
         answer_wav, repeat_wav = audio_dir / f"{tid}_answer.wav", audio_dir / f"{tid}_repeat.wav"
         q_wav = coach_dir / f"{tid}_question.wav"
-        billable += render(client, manifest, q_wav, turn["question"], voice, lang)
+        char_count += render(client, manifest, q_wav, turn["question"], voice, lang)
 
         # 1. The answer: Prisma hears it, Evon corrects it, Timbre replies.
         heard = hear(answer_wav)
@@ -716,16 +716,16 @@ def coach(args) -> None:
             spoken = feedback["reply"]
             saved[tid] = feedback
         reply_wav, tip_wav = coach_dir / f"{tid}_reply.wav", coach_dir / f"{tid}_tip.wav"
-        billable += render(client, manifest, reply_wav, spoken, voice, lang)
+        char_count += render(client, manifest, reply_wav, spoken, voice, lang)
         # The Hindi tip is the teacher's approved sentence; Evon only decides whether this learner needs it.
         tip = turn.get("tip_hi", "") if feedback and feedback["missed_point"] else ""
         if tip:
-            billable += render(client, manifest, tip_wav, tip, voice, tips)  # same coach, now in Hindi
+            char_count += render(client, manifest, tip_wav, tip, voice, tips)  # same coach, now in Hindi
 
         # 2. The drill: Timbre reads the words slowly; that reading goes to Prisma too, as the round-trip reference.
         drill = drill_text(turn["drill"])
         model_wav = coach_dir / f"{tid}_model.wav"
-        billable += render(client, manifest, model_wav, f"<slow> {drill}", voice, lang)
+        char_count += render(client, manifest, model_wav, f"<slow> {drill}", voice, lang)
         entry = manifest[model_wav.name]
         if "heard" not in entry:  # the same for every learner: transcribe each model reading once
             entry["heard"] = hear(model_wav)
@@ -742,7 +742,7 @@ def coach(args) -> None:
             said = ""  # Prisma couldn't hear any drill word from Timbre either: say nothing about pronunciation
         drill_wav = coach_dir / f"{tid}_drill.wav"
         if said:
-            billable += render(client, manifest, drill_wav, said, voice, lang)
+            char_count += render(client, manifest, drill_wav, said, voice, lang)
 
         print(f"  {tid}  coach    {seconds_of(q_wav):4.1f}s  {turn['question']}")
         print(f"       learner  {seconds_of(answer_wav):4.1f}s  {heard or '(nothing heard)'}")
@@ -774,7 +774,7 @@ def coach(args) -> None:
     (args.out / "evon_turns.json").write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_wav(args.out / "session.wav", session, RATE)
     print(f"Saved report.md, report.json, evon_turns.json and session.wav ({len(session) / RATE:.0f} s) to {args.out}. "
-          f"Billable characters: {billable}. Prisma audio: {prisma_seconds:.1f} s. "
+          f"Characters: {char_count}. Prisma audio: {prisma_seconds:.1f} s. "
           f"Evon: {usage['calls']} call(s), {usage['tokens']} tokens.")
 
 
@@ -791,7 +791,7 @@ def main() -> None:
                                               "(default: the lesson's recordings folder)")
     c.add_argument("--out", type=Path, default=HERE / "out")
     c.add_argument("--llm", action=argparse.BooleanOptionalAction, default=True,
-                   help="--no-llm uses the corrections saved in --replay instead of asking Evon (free)")
+                   help="--no-llm uses the corrections saved in --replay instead of asking Evon")
     c.add_argument("--replay", type=Path, default=HERE / "sample_evon_turns.json")
     args = parser.parse_args()
     if args.mode == "make-sample":

@@ -146,7 +146,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -204,7 +204,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines includ
 log = logging.getLogger("indic-voice-bot")
 
 VOICE_NOTE = AudioConfig(sample_rate=48000, encoding="oggopus", container="ogg")  # Telegram voice notes are OGG/Opus
-MAX_CHARS = 300  # keeps each reply short and the bill predictable
+MAX_CHARS = 300  # keeps each reply short
 COOLDOWN_S = 10  # per user
 
 # --- timbre-tags:start ---
@@ -310,7 +310,7 @@ def main() -> None:
         if check_unknown:
             raise ValueError(f"Character '{name}' has unknown tag(s) {check_unknown} in its style.")
     app = Application.builder().token(token).build()
-    new = filters.UpdateType.MESSAGE  # new messages only: an edited /say would be billed again
+    new = filters.UpdateType.MESSAGE  # new messages only: an edited /say would be spoken again
     app.add_handler(CommandHandler(["start", "characters"], characters, filters=new))
     app.add_handler(CommandHandler("tags", tags, filters=new))
     app.add_handler(CommandHandler("say", say, filters=new))

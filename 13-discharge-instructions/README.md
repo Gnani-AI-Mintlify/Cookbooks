@@ -9,7 +9,6 @@ Turn a doctor's discharge notes into slow, clear audio in the patient's own lang
 | | |
 |---|---|
 | **Time needed** | About 20 minutes the first time, plus the time a clinician needs to read the translation |
-| **Cost** | About ₹1.73 for the sample pack (₹1.68 for the voice, about ₹0.05 for the translation) |
 | **Difficulty** | Intermediate. There are three separate commands, and a person checks the text between them. |
 | **Language of the sample** | The notes are written in **English**. The patient hears and reads **Hindi**, in Hindi script (देवनागरी). See [Why is the sample in Hindi?](#why-is-the-sample-in-hindi) |
 | **What else you need** | A **clinician who reads the patient's language**, to check and approve the translation, and a **web browser** to print the sheet. |
@@ -28,8 +27,7 @@ Turn a doctor's discharge notes into slow, clear audio in the patient's own lang
 10. [For developers: how the code works](#for-developers-how-the-code-works)
 11. [Use it at the discharge desk](#use-it-at-the-discharge-desk)
 12. [Safety and privacy](#safety-and-privacy)
-13. [Cost](#cost)
-14. [Next steps](#next-steps)
+13. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -91,7 +89,7 @@ Patients often go home with instructions in a language or handwriting they can't
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_discharge_pack.py](make_discharge_pack.py) | **The program itself.** You run this. | No |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the render stage against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the render stage against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [discharge.json](discharge.json) | **The doctor's notes in English**, written as separate fields. Demo content, not medical advice. | **Yes, for each patient**, with a new `--out` folder each time ([how](#write-the-notes-for-a-patient)) |
 | [sample_approved.json](sample_approved.json) | **A translated and approved example**, so you can try the render stage without Evon. Its approver is marked `DEMO ONLY`. | No |
 | [sheet_template.html](sheet_template.html) | **The design of the printed sheet.** | Only to change how the sheet looks ([how](#change-the-printed-sheet)) |
@@ -116,7 +114,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **For the translation step, your key also needs Evon access.**
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`. **For the translation step, your key also needs Evon access.**
 
 ### 3. A terminal open in this folder
 
@@ -271,11 +269,11 @@ No quotes and no spaces. **Leave the Evon lines (`LLM_BASE_URL` and `LLM_MODEL`)
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
 **Where to type this:** in the same terminal, with `(.venv)` at the start of the line. If you closed it, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-This runs the render stage against a pretend version of Gnani's service, using the approved sample ([sample_approved.json](sample_approved.json)). **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill. (The pretend service can't translate, so the draft stage isn't part of this test.)
+This runs the render stage against a pretend version of Gnani's service, using the approved sample ([sample_approved.json](sample_approved.json)). **Nothing is sent to Gnani.** It tells you how many characters a real run would use. (The pretend service can't translate, so the draft stage isn't part of this test.)
 
 **Windows:**
 
@@ -298,8 +296,8 @@ python3 dry_run.py make_discharge_pack.py render --draft sample_approved.json --
   ...
   follow_up            6.5s  7 दिसंबर को मेडिसिन ओपीडी में आएं और अपनी शु
   QR points at https://hospital.example/discharge/Pt-1pmKu-DZY. Host discharge_audio there, or pass --audio-url.
-Saved 13 tracks, discharge_audio.wav (94.2 s), discharge_sheet.html and manifest.json to out\test_discharge. Billable characters: 934
-[dry run] 13 request(s), 934 billable characters
+Saved 13 tracks, discharge_audio.wav (94.2 s), discharge_sheet.html and manifest.json to out\test_discharge. Characters: 934
+[dry run] 13 request(s), 934 characters
 ```
 
 The code at the end of the `QR points at` address is random, so yours will differ. (On a Mac the folder in the `Saved` line is `out/test_discharge`.)
@@ -324,7 +322,7 @@ python make_discharge_pack.py draft
 python3 make_discharge_pack.py draft
 ```
 
-It takes a few seconds and costs about ₹0.05. **You should see** one line per piece of text, with `ok` or `CHECK`:
+It takes a few seconds. **You should see** one line per piece of text, with `ok` or `CHECK`:
 
 ```text
   intro              ok          ये आपके डिस्चार्ज निर्देश हैं। कृपया ध्यान से सुने
@@ -382,7 +380,7 @@ python make_discharge_pack.py approve --by "Dr. A. Sharma"
 python3 make_discharge_pack.py approve --by "Dr. A. Sharma"
 ```
 
-This is free: nothing is sent anywhere. **You should see** every line, English and translation side by side, ending with:
+Nothing is sent anywhere. **You should see** every line, English and translation side by side, ending with:
 
 ```text
   intro              These are your discharge instructions.  ये आपके डिस्चार्ज निर्देश हैं। कृपया ध्यान से 
@@ -431,7 +429,7 @@ python make_discharge_pack.py render --draft sample_approved.json
 python3 make_discharge_pack.py render --draft sample_approved.json
 ```
 
-It takes about a minute and costs about ₹1.68. **You should see** something like this (real output from the sample):
+It takes about a minute. **You should see** something like this (real output from the sample):
 
 ```text
   intro                6.5s  ये आपके डिस्चार्ज निर्देश हैं। कृपया ध्यान स
@@ -445,7 +443,7 @@ It takes about a minute and costs about ₹1.68. **You should see** something li
   follow_up_header     1.2s  अगली जांच।
   follow_up            5.4s  7 दिसंबर को मेडिसिन ओपीडी में आएं और अपनी शु
   QR points at https://hospital.example/discharge/1Am9qD0AhwRT. Host discharge_audio there, or pass --audio-url.
-Saved 13 tracks, discharge_audio.wav (90.0 s), discharge_sheet.html and manifest.json to out/discharge. Billable characters: 934
+Saved 13 tracks, discharge_audio.wav (90.0 s), discharge_sheet.html and manifest.json to out/discharge. Characters: 934
 ```
 
 The `QR points at` line appears only when you leave out `--audio-url`. It is a reminder that the QR code points at a placeholder address.
@@ -593,7 +591,7 @@ python make_discharge_pack.py render --draft out/patient_2/draft.json --out out/
 python3 make_discharge_pack.py render --draft out/patient_2/draft.json --out out/patient_2
 ```
 
-**To test the render for free first** (after **a** and **b**), put `dry_run.py` in front, the same way as in [Step 4](#step-4-test-it-for-free). The draft step can't be tested for free, because Evon is not pretended.
+**To test the render first** (after **a** and **b**), put `dry_run.py` in front, the same way as in [Step 4](#step-4-do-a-test-run). The draft step can't be tested in a test run, because Evon is not pretended.
 
 **Windows:**
 
@@ -699,7 +697,7 @@ You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.g
 
 - **Repeat, don't reword.** Saying the same approved sentence twice is safer than a second phrasing the clinician didn't approve.
 - **Avoid expressive tags** such as `<excited>` or `<laugh>` in clinical content. The program doesn't use them.
-- Tags count as characters you pay for, angle brackets included. That is part of why the sample is 934 characters.
+- That is part of why the sample is 934 characters.
 
 ### Use another AI model instead of Evon
 
@@ -724,7 +722,7 @@ Evon is reached the same way as OpenAI, so any AI service with an "OpenAI-compat
 
 ## If something goes wrong
 
-The program checks everything before it sends anything for voicing, so most mistakes cost nothing. Find the message you see:
+The program checks everything before it sends anything for voicing, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -799,8 +797,8 @@ Everything is in one file, [make_discharge_pack.py](make_discharge_pack.py). The
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API (a plain web request per clip), shared by every cookbook. It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line (longer at a slower `speed`), runs `make_discharge_pack.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. It covers `render` only: Evon is not faked, so `draft` can't be dry-run. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the line (longer at a slower `speed`), runs `make_discharge_pack.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. It covers `render` only: Evon is not faked, so `draft` can't be dry-run. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `LANGUAGE_NAMES`, `SPOKEN`, `LABELS`, `PROMPT` | Supported languages, the fixed English phrases and sheet labels, and the instructions given to Evon. |
 | `medicine_sentence()`, `build_lines()` | Build every English line from the structured notes. |
 | `thinking_off()`, `llm_api_key()`, `ask_evon()` | Call Evon through the OpenAI-compatible chat API, without sending the Gnani key to any other provider. |
@@ -924,19 +922,6 @@ Defaults are found next to the script, so it runs from any folder.
 - Have the fixed phrases (headings, "Once more:", the sheet labels) reviewed once per language by your nursing team, then reuse them.
 - The sample notes are demo content only, not medical advice.
 - Keep your key in `.env` or a secret manager and never share or upload it.
-
-## Cost
-
-Evon (the translation) is paid per draft: the sample's 21 lines took 1 call and 945 tokens. Timbre (the voice) is paid per render: 934 characters for three medicines, two care steps and two warning signs, because each medicine is spoken twice. Gnani charges ₹18 per 10,000 characters, and tags count as characters. A typical discharge with five or six medicines comes to about 1,500 characters. So the sample pack is about ₹1.73 (₹1.68 Timbre, about ₹0.05 Evon) and a typical discharge about ₹2.75. Each patient's audio is rendered once and replayed for free. [Step 4](#step-4-test-it-for-free) gives you the exact character count before you spend anything.
-
-| Service | What it does | Price |
-|---|---|---|
-| Timbre 3 (`timbre-v3.0`) | Text to speech (the render step) | ₹18 per 10,000 characters (₹1.80 per 1,000) |
-| Evon (`evon-v3.5`) | AI writing (the draft step) | Per 1 million tokens: ₹14 input, ₹55 output, ₹4 cached input |
-
-A **token** is roughly a short word or part of a word. The approve step is free.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `evon-v3.5` and `timbre-v3.0`, Python 3.14.
 
@@ -1110,7 +1095,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -1724,15 +1709,15 @@ def cmd_render(args) -> None:
     again = next(line["text"] for line in draft["lines"] if line["id"] == "label_again")
     spoken = [line for line in draft["lines"] if line["kind"] != "label"]
     speech = [to_speech(line, again) for line in spoken]
-    for text in speech:  # check every line before the first paid request
+    for text in speech:  # check every line before the first request
         check_tags(text)
 
     client = TimbreClient()
-    params, frames_all, tracks, billable = None, [], [], 0
+    params, frames_all, tracks, char_count = None, [], [], 0
     for n, (line, text) in enumerate(zip(spoken, speech), start=1):
         audio = client.synthesize(text, voice=draft["voice"], model=MODEL, language=draft["language"],
                                   speed=args.speed, audio_config=AUDIO)
-        billable += len(text)
+        char_count += len(text)
         p, frames = read_wav(audio)
         params = params or p
         path = args.out / "audio" / f"{n:02d}_{line['id']}.wav"
@@ -1761,7 +1746,7 @@ def cmd_render(args) -> None:
     if not args.audio_url:
         print(f"  QR points at {url}. Host discharge_audio there, or pass --audio-url.")
     print(f"Saved {len(tracks)} tracks, discharge_audio.wav ({manifest['total_seconds']} s), "
-          f"discharge_sheet.html and manifest.json to {args.out}. Billable characters: {billable}")
+          f"discharge_sheet.html and manifest.json to {args.out}. Characters: {char_count}")
 
 
 def main() -> None:

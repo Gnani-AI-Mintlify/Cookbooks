@@ -9,7 +9,6 @@ Turn a list of quiz questions into a folder of short spoken clips for a quiz hos
 | | |
 |---|---|
 | **Time needed** | About 15 minutes the first time |
-| **Cost** | About ₹2 to run the sample (990 characters) |
 | **Difficulty** | Beginner, no coding needed to make the clips |
 | **Language of the sample** | Hindi, written in Hindi script (देवनागरी). The host also has English lines built in. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | Nothing to make the clips. Playing them inside your own quiz app needs a developer ([how](#use-it-in-your-app)). |
@@ -27,8 +26,7 @@ Turn a list of quiz questions into a folder of short spoken clips for a quiz hos
 9. [If something goes wrong](#if-something-goes-wrong)
 10. [How it works, in one picture](#how-it-works-in-one-picture)
 11. [For developers: how the code works](#for-developers-how-the-code-works)
-12. [Cost](#cost)
-13. [Next steps](#next-steps)
+12. [Next steps](#next-steps)
 
 ## What this does, in plain words
 
@@ -64,7 +62,7 @@ The words come from two places: **your questions** (in [questions.json](question
 |---|---|---|---|
 | `hi-IN` | Hindi | **Hindi, in Hindi script**, like `भारत का राष्ट्रीय पक्षी कौन सा है?` | **Recommended.** This is what the sample uses and what was tested. |
 | `en-IN` | Indian English | **English**, like `Which is the national bird of India?` | The English host lines are built in, but have **not been tested** with a real run. Listen to a short test first ([how](#try-a-one-question-test-first)). |
-| Anything else, like `ta-IN` | None yet | | The program stops with `Add host lines for ta-IN to HOST_LINES first.` before anything is charged. A developer can add them ([how](#change-what-the-host-says)). **Not tested.** |
+| Anything else, like `ta-IN` | None yet | | The program stops with `Add host lines for ta-IN to HOST_LINES first.` before anything is sent. A developer can add them ([how](#change-what-the-host-says)). **Not tested.** |
 
 **Why is the sample in Hindi?** Quiz apps are popular with Hindi-speaking players, and Timbre 3 is built for Indian languages. So the sample is three easy Hindi general-knowledge questions, and the host reacts in Hindi with laughs, giggles and sighs.
 
@@ -77,7 +75,7 @@ The words come from two places: **your questions** (in [questions.json](question
 | File | What it is | Do you need to change it? |
 |---|---|---|
 | [make_quiz_host.py](make_quiz_host.py) | **The program itself.** You run this. It also holds the host's lines (welcome, reactions and so on) in Hindi and English. | No, unless you want to change what the host says ([how](#change-what-the-host-says)) |
-| [dry_run.py](dry_run.py) | **The free tester.** Runs the program against a pretend Gnani service, so nothing is charged ([Step 4](#step-4-test-it-for-free)). | No |
+| [dry_run.py](dry_run.py) | **The tester.** Runs the program against a pretend Gnani service, so nothing is sent to Gnani ([Step 4](#step-4-do-a-test-run)). | No |
 | [questions.json](questions.json) | **The quiz:** three Hindi general-knowledge questions, the language and the host's voice. | **Yes**, to use your own questions ([how](#write-your-own-questions)) |
 | [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
 | [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
@@ -100,7 +98,7 @@ Python is the language this program is written in.
 
 ### 2. A Gnani API key
 
-This is a password that lets the program use Gnani's voices and bills your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+This is a password that lets the program use Gnani's voices through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
 
 ### 3. A terminal open in this folder
 
@@ -248,9 +246,9 @@ No quotes and no spaces. **Save the file and close the editor.**
 
 > **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
 
-### Step 4: Test it for free
+### Step 4: Do a test run
 
-This runs the whole program against a pretend version of Gnani's service. **Nothing is sent and nothing is charged.** It tells you how many characters a real run would bill.
+This runs the whole program against a pretend version of Gnani's service. **Nothing is sent to Gnani.** It tells you how many characters a real run would use.
 
 **Windows:**
 
@@ -271,8 +269,8 @@ python3 dry_run.py make_quiz_host.py --out out/test_quiz_host
   lock_0             4.3s
   ...
   q3_reveal          1.7s
-Saved 16 clips and manifest.json to out\test_quiz_host. Billable characters: 990
-[dry run] 16 request(s), 990 billable characters
+Saved 16 clips and manifest.json to out\test_quiz_host. Characters: 990
+[dry run] 16 request(s), 990 characters
 ```
 
 On a Mac the folder is shown as `out/test_quiz_host`, with `/` instead of `\`. The clips in `out/test_quiz_host` are just beeps, because nothing was really sent. That's expected. The lengths are close to a real run but not exact.
@@ -293,7 +291,7 @@ python make_quiz_host.py
 python3 make_quiz_host.py
 ```
 
-This takes about a minute and costs about ₹2. **You should see** one line per clip as it's made, with its length, then a summary:
+This takes about a minute. **You should see** one line per clip as it's made, with its length, then a summary:
 
 ```text
   welcome_0          5.8s
@@ -301,7 +299,7 @@ This takes about a minute and costs about ₹2. **You should see** one line per 
   lock_1             4.3s
   correct_0          1.9s
   ...
-Saved 16 clips and manifest.json to out/quiz_host. Billable characters: 990
+Saved 16 clips and manifest.json to out/quiz_host. Characters: 990
 ```
 
 ### Step 6: Listen to your result
@@ -347,7 +345,7 @@ Each question block has these fields:
 
 | Field | What it means | Rules |
 |---|---|---|
-| `id` | A short name for the question, like `q1`. | Used in the clip names, so give **each question a different one**, with no spaces. If two questions share an `id`, the program stops and tells you before anything is charged. |
+| `id` | A short name for the question, like `q1`. | Used in the clip names, so give **each question a different one**, with no spaces. If two questions share an `id`, the program stops and tells you before anything is sent. |
 | `question` | The question, as the host should read it. | In quotes. |
 | `options` | The choices. | In quotes, separated by commas, inside `[` and `]`. Use **2 to 6** options. The host reads them as A, B, C and so on. |
 | `answer` | Which option is right. | A plain number with no quotes, **counting from 0**: the first option is `0`, the second is `1`, and so on. |
@@ -422,7 +420,7 @@ python3 make_quiz_host.py --questions my_quiz.json --out out/my_quiz
 
 Your clips and manifest are saved in `out/my_quiz`.
 
-To test your quiz for free first, put `dry_run.py` before `make_quiz_host.py`, the same way as in [Step 4](#step-4-test-it-for-free):
+To test your quiz first, put `dry_run.py` before `make_quiz_host.py`, the same way as in [Step 4](#step-4-do-a-test-run):
 
 **Windows:**
 
@@ -438,7 +436,7 @@ python3 dry_run.py make_quiz_host.py --questions my_quiz.json --out out/test_my_
 
 #### Try a one-question test first
 
-Before a full quiz in English or with a new voice, make a quiz with just one question, run it for real (it costs about ₹1, because the host's welcome, reactions and goodbyes are always made too), and listen. If it sounds right, write the rest.
+Before a full quiz in English or with a new voice, make a quiz with just one question, run it for real (the host's welcome, reactions and goodbyes are always made too), and listen. If it sounds right, write the rest.
 
 ### Change what the host says
 
@@ -499,7 +497,7 @@ The host's lines use tags in angle brackets, like `<laugh>`. The effect lasts un
 | Pace | `<slow>` |
 | Silence | `<pauses>` (about half a second) |
 
-If you make a typo like `<wisper>`, the program stops and tells you **before anything is charged**. Tags count as characters you pay for, angle brackets included.
+If you make a typo like `<wisper>`, the program stops and tells you **before anything is sent**.
 
 ### Audio tag tips for a quiz host
 
@@ -526,7 +524,7 @@ play(manifest.clips[`${q.id}_reveal`].file);
 
 ## If something goes wrong
 
-The program checks your files before it sends anything, so most mistakes cost nothing. Find the message you see:
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
 
 | You see | What it means | How to fix it |
 |---|---|---|
@@ -540,14 +538,14 @@ The program checks your files before it sends anything, so most mistakes cost no
 | `Error: Add host lines for ta-IN to HOST_LINES first.` | The `language` in [questions.json](questions.json) has no host lines yet. | Use `hi-IN` or `en-IN`, or [add host lines](#change-what-the-host-says) for that language. |
 | `Error: Question q1 has 7 options; use 2 to 6.` | A question has too many or too few options. | Give it between 2 and 6 options. |
 | `Error: Question q1: "answer" must be the 0-based position of the right option.` | `answer` points past the end of the options. | Count from 0: the first option is `0`. See [the fields](#the-settings-and-fields). |
-| `Error: Question q1: "answer" must be a number without quotes` | `answer` has quotes around it, like `"answer": "1"`. Nothing was charged. | Remove the quotes: `"answer": 1`. |
+| `Error: Question q1: "answer" must be a number without quotes` | `answer` has quotes around it, like `"answer": "1"`. | Remove the quotes: `"answer": 1`. |
 | `Error: Missing field 'voice' in an input file.` | A field is missing from [questions.json](questions.json). | Add the field named in the message. Every quiz needs `language`, `voice` and `questions`, and every question needs `id`, `question`, `options` and `answer`. |
 | `Error: Expecting ',' delimiter` or `Error: Expecting property name enclosed in double quotes` | [questions.json](questions.json) has a missing or extra comma, or a missing quote. The message gives the line number. | Compare that line with [the template](#a-blank-template-to-start-from): a comma between fields and between question blocks, none after the last one. |
 | `Error: 'utf-8' codec can't decode byte` | The file was saved in a format other than plain text UTF-8. | Save it again as plain text, UTF-8 (in TextEdit, choose **Format > Make Plain Text** first). |
 | `Error: File not found: my_quiz.json` | The program can't find your quiz file. | Check the file is in this folder and the name after `--questions` matches it exactly. |
 | `Error: Unknown audio tag(s) ['wisper']` | A tag in the host lines or your questions is misspelled or not supported. | Fix it using the [list of 13 tags](#add-feelings-with-audio-tags). |
 | `'Harshad ' is not a voice this cookbook uses` | The voice name in [questions.json](questions.json) is misspelled. | Use a name from the [voice list](#the-13-voices), exactly as written. |
-| `Error: Two questions have the id 'q1'.` | Two questions share the same `id`. Nothing was charged. | Give every question a different `id`. |
+| `Error: Two questions have the id 'q1'.` | Two questions share the same `id`. | Give every question a different `id`. |
 | `Retrying (1 of 3): the API sent back empty audio` | A temporary hiccup at Gnani's end. | Nothing. The program tries again by itself. |
 | `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
 | The voice reads Hindi words like English | The questions are Hindi typed in English letters. | Write Hindi in Hindi script. See [Which languages does this work with?](#which-languages-does-this-work-with) |
@@ -567,7 +565,7 @@ flowchart LR
 Reading it left to right:
 
 1. **questions.json** is the file you give it.
-2. **Write every host line.** The program mixes your questions with the host's ready-made lines: the welcome, each question with its options, the reveals, the reactions and the goodbyes. It then checks every tag and every question before spending anything.
+2. **Write every host line.** The program mixes your questions with the host's ready-made lines: the welcome, each question with its options, the reveals, the reactions and the goodbyes. It then checks every tag and every question before anything is sent.
 3. **Send each line to Timbre 3.** Each line goes to Gnani's service on its own, in the host's voice, and comes back as a short audio clip.
 4. **clips/*.wav** Each clip is saved as its own file, named after what it is.
 5. **manifest.json** lists every clip and its length.
@@ -580,9 +578,9 @@ Everything is in one file, [make_quiz_host.py](make_quiz_host.py). The main piec
 | Part of the file | What it does |
 |---|---|
 | `timbre-client` block (top) | A small client for the Timbre 3 REST API, shared by every cookbook. (REST means one request in, one finished audio file back.) It retries empty audio and fixes the WAV header. The same block is used in the other Timbre cookbooks, so if you change it, change it there too. |
-| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the clip's text, runs `make_quiz_host.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the billable character count. |
+| [dry_run.py](dry_run.py) (separate file) | Swaps `requests.post` for a fake that returns a beep as long as the clip's text, runs `make_quiz_host.py` unchanged, logs every request to `out/dry_run_requests.json` and prints the char_count character count. |
 | `AUDIO` | The output format: 24 kHz WAV, small enough for a mobile app. |
-| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that fails before any paid request. |
+| `ALLOWED_TAGS`, `check_tags()` | The 13 supported tags, and a check that runs before anything is sent. |
 | `seconds_of()` | Measures how long a clip is, for the manifest. |
 | `HOST_LINES`, `LETTERS` | The host's lines in `hi-IN` and `en-IN`, and the option letters A to F. |
 | `build_script()` | Turns the quiz into `{clip_id: text}` for every clip the app needs. |
@@ -652,12 +650,6 @@ manifest["clips"][clip_id] = {"file": f"clips/{path.name}", "seconds": round(sec
 | `--out` | `out/quiz_host` | The folder to save `clips/` and `manifest.json` in |
 
 Defaults are found next to the script, so it runs from any folder.
-
-## Cost
-
-Gnani charges ₹18 per 10,000 characters, and tags count as characters (angle brackets included). The sample quiz is 990 characters, so it costs about ₹2. You pay once per clip, not per game played. A 10-question quiz with the default host lines comes to roughly 2,500 to 3,000 characters, about ₹4.50 to ₹5.40. [Step 4](#step-4-test-it-for-free) tells you the exact count for your own quiz before you spend anything.
-
-Rates are from [app.gnani.ai](https://app.gnani.ai) as of 25 Nov 2026 and can change, so check there before you plan a budget.
 
 > **Last tested:** 23 Nov 2026 with `timbre-v3.0`, Python 3.14.
 
@@ -817,7 +809,7 @@ class TimbreClient:
                    output_file: str | Path | None = None) -> bytes:
         import requests  # imported here so offline scripts (the Pi player) don't need it
 
-        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished paid run
+        if voice not in VOICES:  # names are case-sensitive; checking here avoids a half-finished run
             raise TimbreError(f"'{voice}' is not a voice this cookbook uses. Choose one of: {', '.join(VOICES)}.")
 
         if speed is not None and speed not in SPEEDS:
@@ -982,20 +974,20 @@ def main() -> None:
 
     client = TimbreClient()
     manifest = {"voice": quiz["voice"], "language": quiz["language"], "clips": {}}
-    billable = 0
+    char_count = 0
     for clip_id, text in clips.items():
         path = args.out / "clips" / f"{clip_id}.wav"
         audio = client.synthesize(
             text, voice=quiz["voice"], model=MODEL, language=quiz["language"],
             audio_config=AUDIO, output_file=path,
         )
-        billable += len(text)
+        char_count += len(text)
         manifest["clips"][clip_id] = {"file": f"clips/{path.name}", "seconds": round(seconds_of(audio), 2)}
         print(f"  {clip_id:<16} {manifest['clips'][clip_id]['seconds']:>5.1f}s")
 
     # The app picks a random variant per moment, e.g. any key starting with "correct_".
     (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Saved {len(clips)} clips and manifest.json to {args.out}. Billable characters: {billable}")
+    print(f"Saved {len(clips)} clips and manifest.json to {args.out}. Characters: {char_count}")
 
 
 if __name__ == "__main__":
