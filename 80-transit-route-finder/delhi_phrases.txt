@@ -1,0 +1,62 @@
+# What Delhi riders say, one per line: language|words|from|to|when, as in rider_phrases.txt.
+# Written by an AI helper that had not seen the word lists.
+hi|भैया राजीव चौक से हौज़ खास जाना है|rajiv_chowk|hauz_khas|now
+hi|मुझे हुडा सिटी सेंटर जाना है कश्मीरी गेट से, शाम को साढ़े छह बजे|kashmere_gate|millennium_city_centre|18:30
+hi|यहाँ से चाँदनी चौक कैसे जाऊँ|?|chandni_chowk|now
+hi|साकेत से नई दिल्ली की last metro कितने बजे है|saket|new_delhi|last
+hi|कल सुबह पौने आठ बजे आज़ादपुर से एम्स के लिए निकलना है|azadpur|aiims|tomorrow 07:45
+hi|अच्छा सुनिए, वो रेस कोर्स वाला स्टेशन है ना, वहाँ जाना है मालवीय नगर से|malviya_nagar|lok_kalyan_marg|now
+hi|जीटीबी नगर से सीपी जाना है, मतलब कनॉट प्लेस|gtb_nagar|rajiv_chowk|now
+hi|समयपुर बादली से गुरु द्रोणाचार्य, दोपहर 2:15 बजे|samaypur_badli|guru_dronacharya|14:15
+hi|एयरपोर्ट जाना है छतरपुर से|chhatarpur|ambiguous|now
+hi|T3 जाना है धौला कुआँ से सुबह नौ बजे|dhaula_kuan|igi_airport|09:00
+hi|आठ बजे जहाँगीरपुरी से पटेल चौक जाना है|jahangirpuri|patel_chowk|ask
+hi|मॉडल टाउन से, नहीं नहीं, आदर्श नगर से ग्रीन पार्क जाना है|adarsh_nagar|green_park|now
+hi|कल की पहली मेट्रो सिकंदरपुर से केंद्रीय सचिवालय के लिए|sikandarpur|central_secretariat|tomorrow first
+hi|लाजपत नगर जाना है आईएनए से|ina|?|now
+hi|विश्व विद्यालय से चावड़ी बाज़ार जाने के लिए कौन सी मेट्रो पकड़ूँ|vishwavidyalaya|chawri_bazar|now
+hi|बीस मिनट बाद एमजी रोड से इफको चौक जाना है|mg_road|iffco_chowk|+20
+hi|मुझे नौ बजे तक उद्योग भवन पहुँचना है, सुल्तानपुर से|sultanpur|udyog_bhawan|ask
+hi|द्वारका से शिवाजी स्टेडियम जाना है|ambiguous|shivaji_stadium|now
+hi|प्लीज़ बताइए Jor Bagh से Qutub Minar कितना टाइम लगेगा|jor_bagh|qutab_minar|now
+hi|हम अभी सिविल लाइन्स पे हैं, विधानसभा जाना था|civil_lines|vidhan_sabha|now
+hi|राजीवचौक से हौजखास रात 10 बजे|rajiv_chowk|hauz_khas|22:00
+hi|पुरानी दिल्ली रेलवे स्टेशन जाना है एयरोसिटी से|delhi_aerocity|chandni_chowk|now
+hi|घिटोरनी से अर्जनगढ़ आज शाम 5 बजे|ghitorni|arjan_garh|17:00
+hi|कल शाम सात बजे दिल्ली हाट से रोहिणी सेक्टर अठारह जाना है|ina|rohini_sector_18_19|tomorrow 19:00
+hi|नोएडा सिटी सेंटर जाना है राजीव चौक से|rajiv_chowk|?|now
+hi|यशोभूमि जाना है नई दिल्ली से, दोपहर डेढ़ बजे|new_delhi|yashobhoomi_dwarka_sector_25|13:30
+kn|ಕಾಶ್ಮೀರಿ ಗೇಟ್‌ನಿಂದ ರಾಜೀವ್ ಚೌಕ್‌ಗೆ ಹೋಗಬೇಕು|kashmere_gate|rajiv_chowk|now
+kn|ನಾನು ಇಲ್ಲಿಂದ ಕುತುಬ್ ಮಿನಾರ್‌ಗೆ ಹೇಗೆ ಹೋಗೋದು|?|qutab_minar|now
+kn|ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಎಂಟು ಗಂಟೆಗೆ ಸಾಕೇತ್‌ನಿಂದ ನ್ಯೂ ಡೆಲ್ಲಿಗೆ ಹೋಗಬೇಕು|saket|new_delhi|tomorrow 08:00
+kn|ಏಮ್ಸ್‌ಗೆ ಹೋಗಬೇಕು ಸರ್, ಆಜಾದ್‌ಪುರದಿಂದ|azadpur|aiims|now
+kn|ಹೌಜ್ ಖಾಸ್‌ನಿಂದ ಚಾಂದನಿ ಚೌಕ್‌ಗೆ ಕೊನೆಯ ಮೆಟ್ರೋ ಎಷ್ಟು ಗಂಟೆಗೆ|hauz_khas|chandni_chowk|last
+kn|ಸಂಜೆ ಆರೂವರೆಗೆ ಎಂಜಿ ರೋಡ್‌ನಿಂದ ಗ್ರೀನ್ ಪಾರ್ಕ್‌ಗೆ ಹೋಗಬೇಕು|mg_road|green_park|18:30
+kn|ಏರ್‌ಪೋರ್ಟ್‌ಗೆ ಹೋಗಬೇಕು ನ್ಯೂ ಡೆಲ್ಲಿಯಿಂದ|new_delhi|ambiguous|now
+kn|ಒಂಬತ್ತು ಗಂಟೆಗೆ ಛತ್ತರ್‌ಪುರದಿಂದ ಐಎನ್ಎಗೆ ಹೋಗಬೇಕು|chhatarpur|ina|ask
+kn|ಕರೋಲ್ ಬಾಗ್‌ಗೆ ಹೋಗಬೇಕು ರಾಜೀವ್ ಚೌಕ್‌ನಿಂದ|rajiv_chowk|?|now
+kn|ಹುಡಾ ಸಿಟಿ ಸೆಂಟರ್‌ನಿಂದ ಮಾಳವೀಯ ನಗರ, ಅಲ್ಲ ಅಲ್ಲ, ಸಾಕೇತ್‌ಗೆ ಹೋಗಬೇಕು|millennium_city_centre|saket|now
+kn|ಇಪ್ಪತ್ತು ನಿಮಿಷ ಬಿಟ್ಟು ಧೌಲಾ ಕುವಾನ್‌ನಿಂದ ಏರೋಸಿಟಿಗೆ ಹೊರಡಬೇಕು|dhaula_kuan|delhi_aerocity|+20
+kn|ನಾಳೆ ಮೊದಲ ಟ್ರೈನ್ ಜಹಾಂಗೀರ್‌ಪುರಿಯಿಂದ ವಿಶ್ವವಿದ್ಯಾಲಯಕ್ಕೆ ಎಷ್ಟು ಗಂಟೆಗೆ ಇದೆ|jahangirpuri|vishwavidyalaya|tomorrow first
+ta|ராஜீவ் சௌக்கிலிருந்து சாகேத் போகணும்|rajiv_chowk|saket|now
+ta|இங்கிருந்து எய்ம்ஸ் எப்படி போறது|?|aiims|now
+ta|நியூ டெல்லியிலிருந்து ஏர்போர்ட் டெர்மினல் 3க்கு காலை 10 மணிக்கு போகணும்|new_delhi|igi_airport|10:00
+ta|சாந்தினி சௌக் போகணும் சார், ஹௌஸ் காஸ்ல இருந்து|hauz_khas|chandni_chowk|now
+ta|குதுப் மினாரிலிருந்து காஷ்மீரி கேட்டுக்கு கடைசி மெட்ரோ எப்போ|qutab_minar|kashmere_gate|last
+ta|நாளைக்கு சாயங்காலம் ஐந்தரை மணிக்கு கிரீன் பார்க்கிலிருந்து மாடல் டவுன் போகணும்|green_park|model_town|tomorrow 17:30
+ta|நேரு பிளேஸ் போகணும் சென்ட்ரல் செக்ரடேரியட்ல இருந்து|central_secretariat|?|now
+ta|ஆறு மணிக்கு மாளவியா நகர்ல இருந்து படேல் சௌக் போகணும்|malviya_nagar|patel_chowk|ask
+ta|ஒரு நிமிஷம், ஆசாத்பூர் இல்ல, ஆதர்ஷ் நகர்ல இருந்து ஐஎன்ஏ போகணும்|adarsh_nagar|ina|now
+ta|முதல் ட்ரெயின் எத்தனை மணிக்கு, துவாரகா செக்டர் 21ல இருந்து நியூ டெல்லிக்கு|dwarka_sector_21|new_delhi|first
+ta|இருபது நிமிஷம் கழிச்சு சிக்கந்தர்பூர்ல இருந்து எம்ஜி ரோடு போகணும்|sikandarpur|mg_road|+20
+ta|கனாட் பிளேஸ்ல இருந்து ஹுடா சிட்டி சென்டர் இன்னைக்கு ராத்திரி ஒன்பது மணிக்கு|rajiv_chowk|millennium_city_centre|21:00
+en|Hi, I need to go from Hauz Khas to Kashmiri Gate please|hauz_khas|kashmere_gate|now
+en|how do I reach CP from Huda City Centre|millennium_city_centre|rajiv_chowk|now
+en|What time is the last metro to Samaipur Badli from Rajeev Chowk|rajiv_chowk|samaypur_badli|last
+en|actually I'm going to Gurgaon only, from INA Market|ina|ambiguous|now
+en|I have to reach AIIMS by nine from GTB Nagar|gtb_nagar|aiims|ask
+en|Botanical Garden from Green Park, tomorrow at 8 a.m.|green_park|?|tomorrow 08:00
+en|Um from Saket, no sorry, from Malviya Nagar to Chawdi Bazaar at quarter past four in the evening|malviya_nagar|chawri_bazar|16:15
+en|from here to Aero City, how much time it will take|?|delhi_aerocity|now
+en|tomorrow first train from Race Course to T3|lok_kalyan_marg|igi_airport|tomorrow first
+en|Haider pur Badli More to Civil Line at 11:40 am|haiderpur_badli_mor|civil_lines|11:40

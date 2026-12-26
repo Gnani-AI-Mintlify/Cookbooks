@@ -1,0 +1,20 @@
+{
+  "anita": {
+    "disclosures_said": 6,
+    "disclosures": 7,
+    "objection_marks": 6,
+    "objection_marks_possible": 6,
+    "wrong_statements": 0,
+    "maybe_wrong": 0,
+    "for_a_person": 0
+  },
+  "rohit": {
+    "disclosures_said": 1,
+    "disclosures": 7,
+    "objection_marks": 1,
+    "objection_marks_possible": 6,
+    "wrong_statements": 6,
+    "maybe_wrong": 1,
+    "for_a_person": 2
+  }
+}

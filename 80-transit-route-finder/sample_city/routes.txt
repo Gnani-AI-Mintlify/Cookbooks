@@ -1,0 +1,7 @@
+route_id,agency_id,route_short_name,route_long_name,route_type
+BLUE,NT,Blue Line,Hill Gate - Airport,1
+GREEN,NT,Green Line,Lake View - Railway Station,1
+B12,NT,12,University Gate - Tech Park,3
+N1,NT,N1,Railway Station - Airport (night),3
+B7,NT,7,Hill Gate - Old Fort (Sundays),3
+B30,NT,30,Zoo - Dam,3

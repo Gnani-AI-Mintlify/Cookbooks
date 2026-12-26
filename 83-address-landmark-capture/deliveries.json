@@ -1,0 +1,9 @@
+{
+  "_note": "Made-up deliveries. The program may only know these fields, so it can't give away an address, an order or a price.",
+  "deliveries": [
+    {"id": "D101", "name": "मीरा शर्मा", "name_in_english": "Meera Sharma", "phone": "+910000000101"},
+    {"id": "D102", "name": "अर्जुन नायर", "name_in_english": "Arjun Nair", "phone": "+910000000102"},
+    {"id": "D103", "name": "कविता जोशी", "name_in_english": "Kavita Joshi", "phone": "+910000000103"},
+    {"id": "D104", "name": "रमेश पटेल", "name_in_english": "Ramesh Patel", "phone": "+910000000104"}
+  ]
+}

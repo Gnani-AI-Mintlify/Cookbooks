@@ -1,0 +1,33 @@
+{
+  "_note": "Namunapur is a made-up city. Its stops, lines and times are not real. 'stops' are stop_id values from stops.txt; 'say' is what the voice says; 'also' lists other names riders use.",
+  "city": {"en-IN": "Namunapur", "hi-IN": "नमूनापुर", "kn-IN": "ನಮೂನಾಪುರ", "ta-IN": "நமூனாபூர்"},
+  "timetable_date": "2026-12-01",
+  "credit": "Made-up sample timetable. Not for real travel.",
+  "operator": {"en-IN": "the operator", "hi-IN": "ऑपरेटर", "kn-IN": "ಸಾರಿಗೆ ಸಂಸ್ಥೆಯನ್ನು", "ta-IN": "போக்குவரத்து நிறுவனத்திடம்"},
+  "places": [
+    {"id": "hill_gate", "stops": ["HG", "B_HG"], "say": {"en-IN": "Hill Gate", "hi-IN": "हिल गेट", "kn-IN": "ಹಿಲ್ ಗೇಟ್", "ta-IN": "ஹில் கேட்"}, "also": []},
+    {"id": "gandhi_nagar", "stops": ["GN"], "say": {"en-IN": "Gandhi Nagar", "hi-IN": "गांधी नगर", "kn-IN": "ಗಾಂಧಿ ನಗರ", "ta-IN": "காந்தி நகர்"}, "also": ["गाँधीनगर", "Gandhinagar", "ಗಾಂಧಿನಗರ", "காந்திநகர்"]},
+    {"id": "gandhi_bazaar", "stops": ["GB"], "say": {"en-IN": "Gandhi Bazaar", "hi-IN": "गांधी बाज़ार", "kn-IN": "ಗಾಂಧಿ ಬಜಾರ್", "ta-IN": "காந்தி பஜார்"}, "also": ["Gandhi Bazar"]},
+    {"id": "netaji_central", "stops": ["NC", "NC1", "NC2"], "say": {"en-IN": "Netaji Central", "hi-IN": "नेताजी सेंट्रल", "kn-IN": "ನೇತಾಜಿ ಸೆಂಟ್ರಲ್", "ta-IN": "நேதாஜி சென்ட்ரல்"}, "also": ["Clock Tower", "Ghantaghar", "Ghanta Ghar", "घंटाघर", "घंटा घर", "क्लॉक टावर", "ಗಡಿಯಾರ ಗೋಪುರ", "ಕ್ಲಾಕ್ ಟವರ್", "மணிக்கூண்டு", "கிளாக் டவர்"]},
+    {"id": "university", "stops": ["UN"], "say": {"en-IN": "University", "hi-IN": "यूनिवर्सिटी", "kn-IN": "ಯೂನಿವರ್ಸಿಟಿ", "ta-IN": "யுனிவர்சிட்டி"}, "also": ["विश्वविद्यालय", "ವಿಶ್ವವಿದ್ಯಾಲಯ", "பல்கலைக்கழகம்"]},
+    {"id": "university_gate", "stops": ["B_UG"], "say": {"en-IN": "University Gate", "hi-IN": "यूनिवर्सिटी गेट", "kn-IN": "ಯೂನಿವರ್ಸಿಟಿ ಗೇಟ್", "ta-IN": "யுனிவர்சிட்டி கேட்"}, "also": []},
+    {"id": "river_side", "stops": ["RS"], "say": {"en-IN": "River Side", "hi-IN": "रिवर साइड", "kn-IN": "ರಿವರ್ ಸೈಡ್", "ta-IN": "ரிவர் சைட்"}, "also": ["Riverside", "रिवरसाइड"]},
+    {"id": "airport", "stops": ["AP", "B_AP"], "say": {"en-IN": "Airport", "hi-IN": "एयरपोर्ट", "kn-IN": "ಏರ್‌ಪೋರ್ಟ್", "ta-IN": "ஏர்போர்ட்"}, "also": ["हवाई अड्डा", "हवाई अड्डे", "ವಿಮಾನ ನಿಲ್ದಾಣ", "விமான நிலையம்"]},
+    {"id": "lake_view", "stops": ["LV"], "say": {"en-IN": "Lake View", "hi-IN": "लेक व्यू", "kn-IN": "ಲೇಕ್ ವ್ಯೂ", "ta-IN": "லேக் வியூ"}, "also": ["Lakeview"]},
+    {"id": "stadium", "stops": ["ST", "B_ST"], "say": {"en-IN": "Stadium", "hi-IN": "स्टेडियम", "kn-IN": "ಸ್ಟೇಡಿಯಂ", "ta-IN": "ஸ்டேடியம்"}, "also": ["ಸ್ಟೇಡಿಯಮ್"]},
+    {"id": "railway_station", "stops": ["RW", "B_RW"], "say": {"en-IN": "Railway Station", "hi-IN": "रेलवे स्टेशन", "kn-IN": "ರೈಲ್ವೆ ಸ್ಟೇಷನ್", "ta-IN": "ரயில்வே ஸ்டேஷன்"}, "also": ["ರೈಲು ನಿಲ್ದಾಣ", "ರೈಲ್ವೆ ನಿಲ್ದಾಣ", "ரயில் நிலையம்"]},
+    {"id": "city_hospital", "stops": ["B_CH"], "say": {"en-IN": "City Hospital", "hi-IN": "सिटी हॉस्पिटल", "kn-IN": "ಸಿಟಿ ಹಾಸ್ಪಿಟಲ್", "ta-IN": "சிட்டி ஹாஸ்பிட்டல்"}, "also": ["सिटी अस्पताल", "ಸಿಟಿ ಆಸ್ಪತ್ರೆ", "சிட்டி ஹாஸ்பிடல்"]},
+    {"id": "tech_park", "stops": ["B_TP"], "say": {"en-IN": "Tech Park", "hi-IN": "टेक पार्क", "kn-IN": "ಟೆಕ್ ಪಾರ್ಕ್", "ta-IN": "டெக் பார்க்"}, "also": []},
+    {"id": "old_fort", "stops": ["B_OF"], "say": {"en-IN": "Old Fort", "hi-IN": "पुराना किला", "kn-IN": "ಓಲ್ಡ್ ಫೋರ್ಟ್", "ta-IN": "ஓல்ட் ஃபோர்ட்"}, "also": ["Purana Kila", "Purana Qila", "पुराने किले", "ओल्ड फोर्ट", "ಹಳೆ ಕೋಟೆ", "பழைய கோட்டை"]},
+    {"id": "zoo", "stops": ["B_ZO"], "say": {"en-IN": "Zoo", "hi-IN": "चिड़ियाघर", "kn-IN": "ಮೃಗಾಲಯ", "ta-IN": "மிருகக்காட்சி சாலை"}, "also": ["ज़ू", "ಝೂ", "ஜூ"]},
+    {"id": "dam", "stops": ["B_DM"], "say": {"en-IN": "Dam", "hi-IN": "डैम", "kn-IN": "ಡ್ಯಾಮ್", "ta-IN": "டேம்"}, "also": ["बाँध", "ಅಣೆಕಟ್ಟು", "அணை"]}
+  ],
+  "lines": {
+    "BLUE": {"en-IN": "the Blue Line metro", "hi-IN": "ब्लू लाइन मेट्रो", "kn-IN": "ಬ್ಲೂ ಲೈನ್ ಮೆಟ್ರೋ", "ta-IN": "ப்ளூ லைன் மெட்ரோ"},
+    "GREEN": {"en-IN": "the Green Line metro", "hi-IN": "ग्रीन लाइन मेट्रो", "kn-IN": "ಗ್ರೀನ್ ಲೈನ್ ಮೆಟ್ರೋ", "ta-IN": "க்ரீன் லைன் மெட்ரோ"},
+    "B12": {"en-IN": "bus number twelve", "hi-IN": "बस नंबर बारह", "kn-IN": "ಬಸ್ ನಂಬರ್ ಹನ್ನೆರಡು", "ta-IN": "பஸ் நம்பர் பன்னிரண்டு"},
+    "N1": {"en-IN": "night bus N one", "hi-IN": "नाइट बस एन वन", "kn-IN": "ನೈಟ್ ಬಸ್ ಎನ್ ಒನ್", "ta-IN": "நைட் பஸ் என் ஒன்"},
+    "B7": {"en-IN": "bus number seven", "hi-IN": "बस नंबर सात", "kn-IN": "ಬಸ್ ನಂಬರ್ ಏಳು", "ta-IN": "பஸ் நம்பர் ஏழு"},
+    "B30": {"en-IN": "bus number thirty", "hi-IN": "बस नंबर तीस", "kn-IN": "ಬಸ್ ನಂಬರ್ ಮೂವತ್ತು", "ta-IN": "பஸ் நம்பர் முப்பது"}
+  }
+}

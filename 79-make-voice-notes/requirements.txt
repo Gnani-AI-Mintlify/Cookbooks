@@ -1,0 +1,3 @@
+# Python add-ons for run_scenario.py only. The scenario in Make needs none. Install them with:
+#   python -m pip install -r requirements.txt
+python-dotenv~=1.2.4

@@ -1,0 +1,3 @@
+agency_id,agency_name,agency_url,agency_timezone,agency_lang
+dmrc,Delhi Metro Rail Corporation,https://www.delhimetrorail.com/,Asia/Kolkata,en
+dmrc-airport-express,Delhi Metro Rail Corporation (Airport Express),https://www.delhimetrorail.com/,Asia/Kolkata,en

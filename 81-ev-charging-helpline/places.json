@@ -1,0 +1,17 @@
+{
+  "_note": "Nayapur is a made-up city. Its map points lie in the open sea, so nobody drives to a real address by mistake. Two places may share an alias: the bot then asks which one, using the which words.",
+  "places": [
+    {"id": "station_west", "lat": 15.0, "lon": 71.0, "name": {"hi-IN": "रेलवे स्टेशन, पश्चिम गेट", "en-IN": "the west gate of the railway station"}, "aliases": ["railway station", "रेलवे स्टेशन", "रेल स्टेशन", "station", "स्टेशन"], "which": ["west", "western", "पश्चिम", "पश्चिमी", "paschim", "वेस्ट"]},
+    {"id": "station_east", "lat": 15.0, "lon": 71.00559, "name": {"hi-IN": "रेलवे स्टेशन, पूर्व गेट", "en-IN": "the east gate of the railway station"}, "aliases": ["railway station", "रेलवे स्टेशन", "रेल स्टेशन", "station", "स्टेशन"], "which": ["east", "eastern", "पूर्व", "पूर्वी", "पूरब", "purab", "purv", "ईस्ट"]},
+    {"id": "gandhi_old", "lat": 14.98651, "lon": 70.99534, "name": {"hi-IN": "गांधी चौक, ओल्ड टाउन", "en-IN": "Gandhi Chowk in the old town"}, "aliases": ["gandhi chowk", "gandhi chawk", "गांधी चौक", "गाँधी चौक"], "which": ["old town", "ओल्ड टाउन", "ओल्ड", "old city", "old", "पुराने शहर", "पुराना शहर", "पुराने", "पुराना", "purana", "purane"]},
+    {"id": "gandhi_lake", "lat": 14.98201, "lon": 71.03724, "name": {"hi-IN": "गांधी चौक, लेक साइड", "en-IN": "Gandhi Chowk near the lake"}, "aliases": ["gandhi chowk", "gandhi chawk", "गांधी चौक", "गाँधी चौक"], "which": ["lake side", "lake", "लेक साइड", "झील", "लेक", "jheel"]},
+    {"id": "civil_lines", "lat": 15.01349, "lon": 71.01862, "name": {"hi-IN": "सिविल लाइन्स", "en-IN": "Civil Lines"}, "aliases": ["civil lines", "civil line", "सिविल लाइन्स", "सिविल लाइंस", "सिविल लाइन", "सिविल लाईन्स"], "which": []},
+    {"id": "bus_stand", "lat": 15.0045, "lon": 70.98883, "name": {"hi-IN": "बस स्टैंड", "en-IN": "the bus stand"}, "aliases": ["bus stand", "bus station", "bus stop", "बस स्टैंड", "बस स्टैन्ड", "बस स्टेशन", "बस अड्डा", "बस अड्डे"], "which": []},
+    {"id": "lake_view", "lat": 14.98921, "lon": 71.0419, "name": {"hi-IN": "लेक व्यू रोड", "en-IN": "Lake View Road"}, "aliases": ["lake view road", "lake view", "लेक व्यू रोड", "लेक व्यू", "लेकव्यू"], "which": []},
+    {"id": "tech_park", "lat": 15.02698, "lon": 71.06518, "name": {"hi-IN": "टेक पार्क", "en-IN": "the tech park"}, "aliases": ["tech park", "it park", "टेक पार्क", "आईटी पार्क"], "which": []},
+    {"id": "hospital", "lat": 14.9955, "lon": 71.02328, "name": {"hi-IN": "सिटी हॉस्पिटल", "en-IN": "City Hospital"}, "aliases": ["city hospital", "सिटी हॉस्पिटल", "सिटी अस्पताल", "सिटी होस्पिटल"], "which": []},
+    {"id": "airport", "lat": 14.96403, "lon": 71.09311, "name": {"hi-IN": "एयरपोर्ट", "en-IN": "the airport"}, "aliases": ["airport", "एयरपोर्ट", "हवाई अड्डा", "हवाई अड्डे"], "which": []},
+    {"id": "toll", "lat": 15.05396, "lon": 70.89758, "name": {"hi-IN": "हाईवे टोल प्लाज़ा", "en-IN": "the highway toll plaza"}, "aliases": ["toll plaza", "toll naka", "टोल प्लाज़ा", "टोल नाका", "टोल नाके"], "which": []},
+    {"id": "shastri_nagar", "lat": 15.02248, "lon": 70.97207, "name": {"hi-IN": "शास्त्री नगर", "en-IN": "Shastri Nagar"}, "aliases": ["shastri nagar", "शास्त्री नगर"], "which": []}
+  ]
+}

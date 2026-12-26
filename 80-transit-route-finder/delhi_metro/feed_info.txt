@@ -1,0 +1,2 @@
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_contact_url
+India Metro (reclaim.city),https://metro.reclaim.city/,en,20261207,20271207,2026-12-07-5276f57,https://github.com/reclaimchennai/India_GTFS/issues

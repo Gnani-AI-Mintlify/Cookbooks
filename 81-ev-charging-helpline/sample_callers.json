@@ -1,0 +1,36 @@
+{
+  "_note": "Three made-up callers, spoken by Timbre 3 voices. Kavita gives a place that fits two spots and doesn't know her plug. Rohan rides a scooter. Imran's scooter is smoking.",
+  "calls": [
+    {
+      "id": "kavita_hindi",
+      "voice": "Lakshmi",
+      "language": "hi-IN",
+      "turns": [
+        "नमस्ते, मुझे रेलवे स्टेशन के पास चार्जर चाहिए।",
+        "पश्चिम गेट की तरफ़।",
+        "प्लग का नाम पता नहीं। मेरी गाड़ी मेघदूत है।",
+        "वहाँ एक यूनिट का रेट क्या है?",
+        "ठीक है, धन्यवाद।"
+      ]
+    },
+    {
+      "id": "rohan_english",
+      "voice": "Devansh",
+      "language": "en-IN",
+      "turns": [
+        "Hi, I am on Lake View Road and I need to charge my scooter.",
+        "It is a Titli.",
+        "Is there any other charger?",
+        "Okay, thank you. Bye."
+      ]
+    },
+    {
+      "id": "imran_hindi",
+      "voice": "Harshad",
+      "language": "hi-IN",
+      "turns": [
+        "हैलो, चार्जिंग करते समय मेरे स्कूटर की बैटरी से धुआँ निकलने लगा है!"
+      ]
+    }
+  ]
+}

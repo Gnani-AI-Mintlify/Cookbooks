@@ -1,0 +1,23 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station
+HG,Hill Gate,0.0,0.0,0,
+GN,Gandhi Nagar,0.0,0.0,0,
+NC,Netaji Central,0.0,0.0,1,
+NC1,Netaji Central platform 1,0.0,0.0,0,NC
+NC2,Netaji Central platform 2,0.0,0.0,0,NC
+UN,University,0.0,0.0,0,
+RS,River Side,0.0,0.0,0,
+AP,Airport,0.0,0.0,0,
+LV,Lake View,0.0,0.0,0,
+GB,Gandhi Bazaar,0.0,0.0,0,
+ST,Stadium,0.0,0.0,0,
+RW,Railway Station,0.0,0.0,0,
+B_UG,University Gate,0.0,0.0,0,
+B_CH,City Hospital,0.0,0.0,0,
+B_TP,Tech Park,0.0,0.0,0,
+B_RW,Railway Station bus stop,0.0,0.0,0,
+B_ST,Stadium bus stop,0.0,0.0,0,
+B_AP,Airport bus stop,0.0,0.0,0,
+B_HG,Hill Gate bus stop,0.0,0.0,0,
+B_OF,Old Fort,0.0,0.0,0,
+B_ZO,Zoo,0.0,0.0,0,
+B_DM,Dam,0.0,0.0,0,

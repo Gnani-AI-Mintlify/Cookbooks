@@ -1,0 +1,231 @@
+# What riders say, one per line: language|words|from|to|when. The test day is Monday 28 December 2026, 07:00.
+# ? = not said, or not a stop here. ambiguous = more than one stop fits. ask = the bot must ask about the time.
+hi|लेक व्यू से एयरपोर्ट कैसे जाऊँ?|lake_view|airport|now
+hi|मुझे गांधी नगर से स्टेडियम जाना है|gandhi_nagar|stadium|now
+hi|भैया, रेलवे स्टेशन जाना है हिल गेट से|hill_gate|railway_station|now
+hi|घंटाघर से हवाई अड्डा जाने के लिए कौन सी मेट्रो मिलेगी?|netaji_central|airport|now
+hi|शाम 6 बजे लेक व्यू से टेक पार्क जाना है|lake_view|tech_park|18:00
+hi|सुबह साढ़े आठ बजे गांधी बाज़ार से यूनिवर्सिटी गेट|gandhi_bazaar|university_gate|08:30
+hi|कल सुबह नौ बजे स्टेडियम से हिल गेट जाना है|stadium|hill_gate|tomorrow 09:00
+hi|आखिरी मेट्रो कितने बजे है लेक व्यू से गांधी नगर?|lake_view|gandhi_nagar|last
+hi|एयरपोर्ट जाना है|?|airport|now
+hi|गांधी से एयरपोर्ट कैसे जाएँ|ambiguous|airport|now
+hi|स्टेडियम से रिवर साइड 8 बजे|stadium|river_side|ask
+hi|बीस मिनट बाद नेताजी सेंट्रल से एयरपोर्ट के लिए मेट्रो है क्या?|netaji_central|airport|+20
+hi|नेताजी सेंट्रल से पहली मेट्रो कल कब है एयरपोर्ट के लिए|netaji_central|airport|tomorrow first
+hi|रात 11 बजे रेलवे स्टेशन से एयरपोर्ट|railway_station|airport|23:00
+hi|दोपहर डेढ़ बजे सिटी हॉस्पिटल से घंटाघर|city_hospital|netaji_central|13:30
+hi|शाम पौने सात बजे टेक पार्क से लेक व्यू जाना है|tech_park|lake_view|18:45
+hi|शाम को सवा पाँच बजे क्लॉक टावर से स्टेडियम|netaji_central|stadium|17:15
+hi|चिड़ियाघर से स्टेडियम कैसे जाऊँ|zoo|stadium|now
+hi|मैं लेक व्यू पर हूँ, मुझे स्टेडियम जाना है|lake_view|stadium|now
+hi|स्टेडियम से स्टेडियम|stadium|stadium|now
+kn|ಲೇಕ್ ವ್ಯೂ ಇಂದ ಏರ್‌ಪೋರ್ಟ್‌ಗೆ ಹೇಗೆ ಹೋಗೋದು?|lake_view|airport|now
+kn|ಗಾಂಧಿ ನಗರದಿಂದ ಸ್ಟೇಡಿಯಂಗೆ ಹೋಗಬೇಕು|gandhi_nagar|stadium|now
+kn|ನಾನು ರೈಲ್ವೆ ಸ್ಟೇಷನ್‌ಗೆ ಹೋಗಬೇಕು, ಹಿಲ್ ಗೇಟ್‌ನಿಂದ|hill_gate|railway_station|now
+kn|ಗಡಿಯಾರ ಗೋಪುರದಿಂದ ವಿಮಾನ ನಿಲ್ದಾಣಕ್ಕೆ ಯಾವ ಮೆಟ್ರೋ?|netaji_central|airport|now
+kn|ಸಂಜೆ 6 ಗಂಟೆಗೆ ಲೇಕ್ ವ್ಯೂನಿಂದ ಟೆಕ್ ಪಾರ್ಕ್‌ಗೆ ಹೋಗಬೇಕು|lake_view|tech_park|18:00
+kn|ಬೆಳಿಗ್ಗೆ ಎಂಟೂವರೆಗೆ ಗಾಂಧಿ ಬಜಾರ್‌ನಿಂದ ಯೂನಿವರ್ಸಿಟಿ ಗೇಟ್‌ಗೆ|gandhi_bazaar|university_gate|08:30
+kn|ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಒಂಬತ್ತು ಗಂಟೆಗೆ ಸ್ಟೇಡಿಯಂನಿಂದ ಹಿಲ್ ಗೇಟ್‌ಗೆ ಹೋಗಬೇಕು|stadium|hill_gate|tomorrow 09:00
+kn|ಕೊನೆಯ ಮೆಟ್ರೋ ಎಷ್ಟು ಗಂಟೆಗೆ? ಲೇಕ್ ವ್ಯೂನಿಂದ ಗಾಂಧಿ ನಗರಕ್ಕೆ|lake_view|gandhi_nagar|last
+kn|ಏರ್‌ಪೋರ್ಟ್‌ಗೆ ಹೋಗಬೇಕು|?|airport|now
+kn|ಸ್ಟೇಡಿಯಂನಿಂದ ರಿವರ್ ಸೈಡ್‌ಗೆ 8 ಗಂಟೆಗೆ|stadium|river_side|ask
+kn|ಇಪ್ಪತ್ತು ನಿಮಿಷದ ನಂತರ ನೇತಾಜಿ ಸೆಂಟ್ರಲ್‌ನಿಂದ ಏರ್‌ಪೋರ್ಟ್‌ಗೆ ಮೆಟ್ರೋ ಇದೆಯಾ?|netaji_central|airport|+20
+kn|ರಾತ್ರಿ 11 ಗಂಟೆಗೆ ರೈಲ್ವೆ ಸ್ಟೇಷನ್‌ನಿಂದ ಏರ್‌ಪೋರ್ಟ್‌ಗೆ|railway_station|airport|23:00
+kn|ಸಂಜೆ ಐದು ಗಂಟೆ ಹದಿನೈದು ನಿಮಿಷಕ್ಕೆ ಕ್ಲಾಕ್ ಟವರ್‌ನಿಂದ ಸ್ಟೇಡಿಯಂಗೆ|netaji_central|stadium|17:15
+kn|ನಾನು ಲೇಕ್ ವ್ಯೂನಲ್ಲಿ ಇದ್ದೀನಿ, ಸ್ಟೇಡಿಯಂಗೆ ಹೋಗಬೇಕು|lake_view|stadium|now
+kn|ಯೂನಿವರ್ಸಿಟಿಯಿಂದ ಏರ್‌ಪೋರ್ಟ್‌ಗೆ|ambiguous|airport|now
+ta|லேக் வியூவிலிருந்து ஏர்போர்ட்டுக்கு எப்படி போகணும்?|lake_view|airport|now
+ta|காந்தி நகரிலிருந்து ஸ்டேடியத்துக்கு போகணும்|gandhi_nagar|stadium|now
+ta|ரயில்வே ஸ்டேஷனுக்கு போகணும், ஹில் கேட்டிலிருந்து|hill_gate|railway_station|now
+ta|மணிக்கூண்டிலிருந்து விமான நிலையத்துக்கு எந்த மெட்ரோ?|netaji_central|airport|now
+ta|மாலை 6 மணிக்கு லேக் வியூவில் இருந்து டெக் பார்க்குக்கு போகணும்|lake_view|tech_park|18:00
+ta|காலை எட்டரை மணிக்கு காந்தி பஜாரிலிருந்து யுனிவர்சிட்டி கேட்டுக்கு|gandhi_bazaar|university_gate|08:30
+ta|நாளைக்கு காலை ஒன்பது மணிக்கு ஸ்டேடியத்திலிருந்து ஹில் கேட்டுக்கு போகணும்|stadium|hill_gate|tomorrow 09:00
+ta|கடைசி மெட்ரோ எத்தனை மணிக்கு? லேக் வியூவிலிருந்து காந்தி நகருக்கு|lake_view|gandhi_nagar|last
+ta|ஏர்போர்ட்டுக்கு போகணும்|?|airport|now
+ta|ஸ்டேடியத்திலிருந்து ரிவர் சைடுக்கு 8 மணிக்கு|stadium|river_side|ask
+ta|இருபது நிமிடம் கழித்து நேதாஜி சென்ட்ரலிலிருந்து ஏர்போர்ட்டுக்கு மெட்ரோ இருக்கா?|netaji_central|airport|+20
+ta|இரவு 11 மணிக்கு ரயில்வே ஸ்டேஷனிலிருந்து ஏர்போர்ட்டுக்கு|railway_station|airport|23:00
+ta|நான் லேக் வியூவில் இருக்கேன், ஸ்டேடியத்துக்கு போகணும்|lake_view|stadium|now
+ta|காந்தியிலிருந்து ஏர்போர்ட்டுக்கு|ambiguous|airport|now
+en|How do I get from Lake View to the airport?|lake_view|airport|now
+en|I want to go to Stadium from Gandhi Nagar|gandhi_nagar|stadium|now
+en|Clock Tower to Airport at 6 pm|netaji_central|airport|18:00
+en|from hill gate to railway station tomorrow at 9 am|hill_gate|railway_station|tomorrow 09:00
+en|last metro from Lake View to Gandhi Nagar|lake_view|gandhi_nagar|last
+en|Stadium to River Side at 8|stadium|river_side|ask
+en|I need to reach the airport by 9 am from Stadium|stadium|airport|ask
+en|University Gate to Stadium at half past eight in the morning|university_gate|stadium|08:30
+en|metro from Gandhi Bazaar to Zoo in 20 minutes|gandhi_bazaar|zoo|+20
+hinglish|Lake View se Airport kaise jaun|lake_view|airport|now
+hinglish|kal subah 9 baje Stadium se Hill Gate jana hai|stadium|hill_gate|tomorrow 09:00
+hinglish|shaam 6 baje Ghantaghar se Tech Park|netaji_central|tech_park|18:00
+hinglish|mujhe Railway Station jana hai Hill Gate se|hill_gate|railway_station|now
+hinglish|aakhri metro Lake View se Gandhi Nagar|lake_view|gandhi_nagar|last
+hi|हिल गेट से टेक पार्क के लिए बस मिलेगी क्या|hill_gate|tech_park|now
+hi|मुझे रिवर साइड पहुँचना है, अभी गांधी बाज़ार में हूँ|gandhi_bazaar|river_side|now
+hi|आज शाम सात बजकर दस मिनट पर स्टेडियम से घंटाघर|stadium|netaji_central|19:10
+hi|एयरपोर्ट के लिए लास्ट मेट्रो कब है हिल गेट से|hill_gate|airport|last
+hi|सुबह के 7:45 पर यूनिवर्सिटी गेट से टेक पार्क जाना है|university_gate|tech_park|07:45
+hi|मुझे नौ बजे तक एयरपोर्ट पहुँचना है लेक व्यू से|lake_view|airport|ask
+hi|आधे घंटे बाद लेक व्यू से स्टेडियम|lake_view|stadium|+30
+hi|रात साढ़े बारह बजे रेलवे स्टेशन से एयरपोर्ट की बस|railway_station|airport|tomorrow 00:30
+hi|रविवार को सुबह दस बजे हिल गेट से पुराना किला|hill_gate|old_fort|sunday 10:00
+hi|यूनिवर्सिटी से लेक व्यू|ambiguous|lake_view|now
+hi|नेताजी सेंट्रल जाना है सिटी हॉस्पिटल से, कौन सी बस पकड़ूँ|city_hospital|netaji_central|now
+hi|मुझे घर जाना है|?|?|now
+kn|ಹಿಲ್ ಗೇಟ್ ಇಂದ ಟೆಕ್ ಪಾರ್ಕ್‌ಗೆ ಬಸ್ ಇದೆಯಾ|hill_gate|tech_park|now
+kn|ಇವತ್ತು ಸಂಜೆ ಏಳು ಗಂಟೆಗೆ ಸ್ಟೇಡಿಯಂ ಇಂದ ಗಡಿಯಾರ ಗೋಪುರಕ್ಕೆ|stadium|netaji_central|19:00
+kn|ಅರ್ಧ ಗಂಟೆ ಬಿಟ್ಟು ಲೇಕ್ ವ್ಯೂನಿಂದ ಸ್ಟೇಡಿಯಂಗೆ|lake_view|stadium|+30
+kn|ಮೊದಲ ಮೆಟ್ರೋ ನಾಳೆ ಎಷ್ಟು ಗಂಟೆಗೆ, ನೇತಾಜಿ ಸೆಂಟ್ರಲ್‌ನಿಂದ ಏರ್‌ಪೋರ್ಟ್‌ಗೆ|netaji_central|airport|tomorrow first
+kn|ಮಧ್ಯಾಹ್ನ ಎರಡು ಗಂಟೆಗೆ ಸಿಟಿ ಹಾಸ್ಪಿಟಲ್‌ನಿಂದ ಗಾಂಧಿ ನಗರಕ್ಕೆ ಹೋಗ್ಬೇಕು|city_hospital|gandhi_nagar|14:00
+kn|ಗಾಂಧಿಯಿಂದ ರೈಲ್ವೆ ಸ್ಟೇಷನ್‌ಗೆ ಹೇಗೆ ಹೋಗೋದು|ambiguous|railway_station|now
+kn|ಭಾನುವಾರ ಬೆಳಿಗ್ಗೆ ಹತ್ತು ಗಂಟೆಗೆ ಹಿಲ್ ಗೇಟ್‌ನಿಂದ ಓಲ್ಡ್ ಫೋರ್ಟ್‌ಗೆ|hill_gate|old_fort|sunday 10:00
+ta|ஹில் கேட்ல இருந்து டெக் பார்க்குக்கு பஸ் இருக்கா|hill_gate|tech_park|now
+ta|இன்னைக்கு சாயங்காலம் ஏழு மணிக்கு ஸ்டேடியத்துல இருந்து மணிக்கூண்டுக்கு|stadium|netaji_central|19:00
+ta|அரை மணி நேரம் கழித்து லேக் வியூவிலிருந்து ஸ்டேடியத்துக்கு|lake_view|stadium|+30
+ta|நாளைக்கு முதல் மெட்ரோ எப்போ, நேதாஜி சென்ட்ரலிலிருந்து ஏர்போர்ட்டுக்கு|netaji_central|airport|tomorrow first
+ta|மதியம் இரண்டு மணிக்கு சிட்டி ஹாஸ்பிட்டலிலிருந்து காந்தி நகருக்கு|city_hospital|gandhi_nagar|14:00
+ta|ஞாயிற்றுக்கிழமை காலை பத்து மணிக்கு ஹில் கேட்டிலிருந்து ஓல்ட் ஃபோர்ட்டுக்கு|hill_gate|old_fort|sunday 10:00
+ta|யுனிவர்சிட்டியிலிருந்து லேக் வியூவுக்கு|ambiguous|lake_view|now
+en|Which bus goes to Tech Park from Hill Gate?|hill_gate|tech_park|now
+en|I'm at Gandhi Bazaar and I have to go to River Side|gandhi_bazaar|river_side|now
+en|When is the first metro tomorrow from Netaji Central to the airport|netaji_central|airport|tomorrow first
+en|stadium to clock tower at ten past seven in the evening|stadium|netaji_central|19:10
+en|Lake View to Stadium after half an hour|lake_view|stadium|+30
+en|take me to the station|?|ambiguous|now
+en|airport to lake view 7:45 pm|airport|lake_view|19:45
+hinglish|mujhe 8 baje Stadium se River Side jana hai|stadium|river_side|ask
+hinglish|raat 11 baje Railway Station se Airport ki bus hai kya|railway_station|airport|23:00
+hinglish|City Hospital jana hai Lake View se|lake_view|city_hospital|now
+hi|भैया हिल गेट से एयरपोर्ट जाना है अभी|hill_gate|airport|now
+hi|मुझे ना स्टेडियम जाना है रेलवे स्टेशन से शाम साढ़े पांच बजे|railway_station|stadium|17:30
+hi|मैं घंटाघर पर हूं चिड़ियाघर कैसे जाऊं|netaji_central|zoo|now
+hi|गांधी नगर से टेक पार्क सुबह सवा नौ बजे की बस बताइए|gandhi_nagar|tech_park|09:15
+hi|सिटी हॉस्पिटल जाना है पुराने किले से सुबह पौने आठ बजे|old_fort|city_hospital|07:45
+hi|हिल गेट से नहीं लेक व्यू से जाना है एयरपोर्ट|lake_view|airport|now
+hi|क्या अभी गांधी बाजार से स्टेडियम की बस नहीं मिलेगी|gandhi_bazaar|stadium|now
+hi|यूनिवर्सिटी गेट से रिवर साइड आखिरी मेट्रो कितने बजे है|university_gate|river_side|last
+hi|कल सुबह की पहली बस चाहिए हवाई अड्डे के लिए रेलवे स्टेशन से|railway_station|airport|tomorrow first
+hi|लेक व्यू से चिड़ियाघर आठ बजे जाना है|lake_view|zoo|ask
+hi|डेढ़ घंटे बाद टेक पार्क से गांधी नगर जाना है|tech_park|gandhi_nagar|+90
+hi|नेहरू पार्क से एयरपोर्ट जाना है जी|?|airport|now
+hi|गांधी से रेलवे स्टेशन जाना है|ambiguous|railway_station|now
+hi|मुझे नौ बजे तक सिटी हॉस्पिटल पहुंचना है हिल गेट से|hill_gate|city_hospital|ask
+hi|रविवार को सुबह दस बजे पुराना किला से लेक व्यू जाएंगे|old_fort|lake_view|sunday 10:00
+hi|कल दोपहर ढाई बजे नेताजी सेंट्रल से यूनिवर्सिटी गेट|netaji_central|university_gate|tomorrow 14:30
+hi|रेलवे स्टेशन से पुराना किला का किराया कितना लगेगा|railway_station|old_fort|now
+hi|स्टेडियम से एयरपोर्ट जाना है नेताजी सेंट्रल होते हुए|stadium|airport|now
+hi|छब्बीस जनवरी को गांधी नगर से पुराना किला जाना है|gandhi_nagar|old_fort|ask
+hi|अरे सुनिए पंद्रह मिनट बाद निकलूंगा रिवर साइड से टेक पार्क के लिए|river_side|tech_park|+15
+kn|ಹಿಲ್ ಗೇಟ್ ನಿಂದ ಏರ್ಪೋರ್ಟ್ ಗೆ ಹೋಗಬೇಕು ಈಗ|hill_gate|airport|now
+kn|ನಾನು ಗಡಿಯಾರ ಗೋಪುರದ ಹತ್ರ ಇದೀನಿ ಸ್ಟೇಡಿಯಂ ಗೆ ಹೇಗೆ ಹೋಗೋದು|netaji_central|stadium|now
+kn|ರೈಲ್ವೆ ಸ್ಟೇಷನ್ ಗೆ ಹೋಗ್ಬೇಕು ಗಾಂಧಿ ನಗರದಿಂದ ಬೆಳಿಗ್ಗೆ ಎಂಟೂವರೆಗೆ|gandhi_nagar|railway_station|08:30
+kn|ಲೇಕ್ ವ್ಯೂ ಇಂದ ಟೆಕ್ ಪಾರ್ಕ್ ಗೆ ಸಂಜೆ ಆರೂ ಕಾಲಿಗೆ ಬಸ್ ಇದೆಯಾ|lake_view|tech_park|18:15
+kn|ಗಾಂಧಿ ಬಜಾರ್ ಇಂದ ವಿಮಾನ ನಿಲ್ದಾಣಕ್ಕೆ ಕೊನೆ ಬಸ್ ಎಷ್ಟು ಗಂಟೆಗೆ|gandhi_bazaar|airport|last
+kn|ನಾಳೆ ಬೆಳಗ್ಗೆ ಏಳು ಗಂಟೆಗೆ ಸಿಟಿ ಹಾಸ್ಪಿಟಲ್ ಇಂದ ಓಲ್ಡ್ ಫೋರ್ಟ್ ಗೆ ಹೋಗ್ಬೇಕು|city_hospital|old_fort|tomorrow 07:00
+kn|ಸ್ಟೇಡಿಯಂ ಇಂದ ಅಲ್ಲ ರಿವರ್ ಸೈಡ್ ಇಂದ ರೈಲ್ವೆ ಸ್ಟೇಷನ್ ಗೆ ಹೋಗ್ಬೇಕು|river_side|railway_station|now
+kn|ಅರ್ಧ ಗಂಟೆ ಬಿಟ್ಟು ಹಿಲ್ ಗೇಟ್ ಇಂದ ಲೇಕ್ ವ್ಯೂ ಗೆ ಹೋಗ್ತೀನಿ|hill_gate|lake_view|+30
+kn|ಸರ್ ರೈಲ್ವೆ ಸ್ಟೇಷನ್ ಇಂದ ನೆಹರು ಪಾರ್ಕ್ ಗೆ ಯಾವ ಬಸ್ ಹೋಗುತ್ತೆ|railway_station|?|now
+kn|ಟೆಕ್ ಪಾರ್ಕ್ ಇಂದ ಗಾಂಧಿ ನಗರಕ್ಕೆ ಒಂಬತ್ತು ಗಂಟೆಗೆ|tech_park|gandhi_nagar|ask
+kn|ನೇತಾಜಿ ಸೆಂಟ್ರಲ್ ಇಂದ ಏರ್ಪೋರ್ಟ್ ಗೆ ಈಗ ಮೆಟ್ರೋ ಇಲ್ವಾ|netaji_central|airport|now
+kn|ಸಿಟಿ ಹಾಸ್ಪಿಟಲ್ ಇಂದ ಗಾಂಧಿ ಗೆ ಹೋಗಬೇಕಿತ್ತು|city_hospital|ambiguous|now
+kn|ಭಾನುವಾರ ಗಾಂಧಿ ಬಜಾರ್ ಇಂದ ಸ್ಟೇಡಿಯಂ ಗೆ ಹೋಗ್ಬೇಕು|gandhi_bazaar|stadium|ask
+kn|ಯೂನಿವರ್ಸಿಟಿ ಗೇಟ್ ಇಂದ ಹಿಲ್ ಗೇಟ್ ಗೆ ಯಾವ ಪ್ಲಾಟ್ ಫಾರ್ಮ್ ದಯವಿಟ್ಟು ಹೇಳಿ|university_gate|hill_gate|now
+ta|ஹில் கேட்ல இருந்து ஏர்போர்ட் போகணும் இப்போ|hill_gate|airport|now
+ta|நான் மணிக்கூண்டு கிட்ட இருக்கேன் ஸ்டேடியம் எப்படி போறது|netaji_central|stadium|now
+ta|ரயில்வே ஸ்டேஷன் போகணும் காந்தி நகர்ல இருந்து காலைல எட்டரை மணிக்கு|gandhi_nagar|railway_station|08:30
+ta|லேக் வியூல இருந்து டெக் பார்க் சாயங்காலம் அஞ்சே கால் மணிக்கு|lake_view|tech_park|17:15
+ta|காந்தி பஜார்ல இருந்து விமான நிலையத்துக்கு கடைசி பஸ் எத்தனை மணிக்கு|gandhi_bazaar|airport|last
+ta|நாளைக்கு காலையில முதல் பஸ் சிட்டி ஹாஸ்பிடல்ல இருந்து ஓல்ட் ஃபோர்ட்டுக்கு|city_hospital|old_fort|tomorrow first
+ta|ஸ்டேடியத்துல இருந்து இல்ல ரிவர் சைடுல இருந்து ஏர்போர்ட் போகணும்|river_side|airport|now
+ta|இன்னும் இருபது நிமிஷத்துல ஹில் கேட்ல இருந்து லேக் வியூ போகணும்|hill_gate|lake_view|+20
+ta|நேரு ஸ்டேடியம் போகணும் ரயில்வே ஸ்டேஷன்ல இருந்து|railway_station|?|now
+ta|டெக் பார்க்ல இருந்து காந்தி நகர் ஏழு மணிக்கு பஸ் இருக்கா|tech_park|gandhi_nagar|ask
+ta|நேதாஜி சென்ட்ரல்ல இருந்து சிட்டி ஹாஸ்பிடலுக்கு மெட்ரோ இல்லையா|netaji_central|city_hospital|now
+ta|ஞாயிற்றுக்கிழமை காலை 11 மணிக்கு காந்தி நகர்ல இருந்து ஓல்ட் ஃபோர்ட்|gandhi_nagar|old_fort|sunday 11:00
+ta|யூனிவர்சிட்டி கேட்ல இருந்து ரிவர் சைடு போக எவ்வளவு நேரம் ஆகும் சொல்லுங்க|university_gate|river_side|now
+ta|பத்து மணிக்குள்ள ஏர்போர்ட் போய் சேரணும் காந்தி பஜார்ல இருந்து|gandhi_bazaar|airport|ask
+en|um hi i need to get to the airport from hill gate please|hill_gate|airport|now
+en|I am at the clock tower how do I reach the zoo|netaji_central|zoo|now
+en|gandhi nagar to tech park at quarter to nine in the morning|gandhi_nagar|tech_park|08:45
+en|I want to go to old fort from university|ambiguous|old_fort|now
+en|not from stadium sorry from lake view to railway station|lake_view|railway_station|now
+en|which platform for city hospital from river side|river_side|city_hospital|now
+en|what time is the first bus from railway station to university gate tomorrow|railway_station|university_gate|tomorrow first
+en|I have to reach the airport by 9 I'm starting from gandhi bazaar|gandhi_bazaar|airport|ask
+en|isn't there any metro from tech park to hill gate now|tech_park|hill_gate|now
+en|river side to old fort via netaji central at 6 30 pm|river_side|old_fort|18:30
+en|how do i go to nehru stadium from city hospital|city_hospital|?|now
+en|zoo to lake view in an hour and a half please|zoo|lake_view|+90
+hinglish|bhaiya hill gate se airport jaana hai jaldi|hill_gate|airport|now
+hinglish|railway station jana hai gandhi nagar se shaam ko saade saat baje|gandhi_nagar|railway_station|19:30
+hinglish|lake view se stadium metro nahi hai kya|lake_view|stadium|now
+hinglish|main ghantaghar pe hu tech park ka kitna kiraya lagega|netaji_central|tech_park|now
+hinglish|kal subah sava aath baje city hospital se zoo jana h|city_hospital|zoo|tomorrow 08:15
+hinglish|purana kila se last bus kab hai river side ke liye|old_fort|river_side|last
+hinglish|airport se nahi nahi railway station se gandhi bazar jana hai|railway_station|gandhi_bazaar|now
+hinglish|aadhe ghante baad university gate se netaji central ki bus batao na|university_gate|netaji_central|+30
+hinglish|stadium se hill gate 8 baje wali bus hai kya|stadium|hill_gate|ask
+hinglish|mujhe airport jana hai yaar abhi|?|airport|now
+hi|एयरपोर्ट से सिटी हॉस्पिटल|airport|city_hospital|now
+hi|टेक पार्क से स्टेडियम कौन सी बस जाती है|tech_park|stadium|now
+hi|रेलवे स्टेशन से हिल गेट जाने का रास्ता बता दीजिए|railway_station|hill_gate|now
+hi|चिड़ियाघर से घंटाघर जाना है बच्चों के साथ|zoo|netaji_central|now
+hi|लेक व्यू से गांधी बाज़ार के लिए मेट्रो है क्या|lake_view|gandhi_bazaar|now
+hi|नमस्ते जी मैं यहां नया हूं मुझे पुराना किला देखना है रिवर साइड से कैसे पहुंचूं|river_side|old_fort|now
+hi|गांधी नगर से हवाई अड्डा रात साढे नौ बजे|gandhi_nagar|airport|21:30
+hi|दोपहर पौने एक बजे स्टेडियम से रेलवे स्टेशन की गाड़ी है क्या|stadium|railway_station|12:45
+hi|शाम को सवा सात बजे यूनिवर्सिटी गेट से लेक व्यू निकलना है|university_gate|lake_view|19:15
+hi|एक घंटे बाद सिटी हॉस्पिटल से गांधी नगर जाऊंगा|city_hospital|gandhi_nagar|+60
+hi|मुझे बस हिल गेट जाना है|?|hill_gate|now
+hi|पुराना गांधी नगर बाज़ार जाना है टेक पार्क से|tech_park|?|now
+hi|स्टेडियम नहीं चिड़ियाघर जाना है रेलवे स्टेशन से|railway_station|zoo|now
+hi|मेरी फ्लाइट है साढ़े ग्यारह बजे तक एयरपोर्ट पहुंचा दे ऐसी बस बताओ लेक व्यू से|lake_view|airport|ask
+hi|कल शाम छह बजे पुराने किले से नेताजी सेंट्रल|old_fort|netaji_central|tomorrow 18:00
+hi|रिवर साइड से यूनिवर्सिटी जाना है|river_side|ambiguous|now
+hi|कल हिल गेट से स्टेडियम जाना है भाई साहब|hill_gate|stadium|ask
+kn|ಏರ್ಪೋರ್ಟ್ ಇಂದ ಟೆಕ್ ಪಾರ್ಕ್ ಗೆ ಬಸ್ ಇದೆಯಾ|airport|tech_park|now
+kn|ಸ್ಟೇಡಿಯಂ ಇಂದ ಗಾಂಧಿ ನಗರಕ್ಕೆ ಹೇಗೆ ಹೋಗಬೇಕು|stadium|gandhi_nagar|now
+kn|ಹಿಲ್ ಗೇಟ್ ಇಂದ ಸಿಟಿ ಹಾಸ್ಪಿಟಲ್ ಗೆ ದಾರಿ ಹೇಳಿ|hill_gate|city_hospital|now
+kn|ಓಲ್ಡ್ ಫೋರ್ಟ್ ಇಂದ ಗಾಂಧಿ ಬಜಾರ್ ಗೆ ಟಿಕೆಟ್ ಎಷ್ಟು|old_fort|gandhi_bazaar|now
+kn|ನಮಸ್ಕಾರ ಮೇಡಂ ನಮ್ಮ ಅಜ್ಜಿನ ನೋಡೋಕೆ ಹೋಗ್ಬೇಕು ಲೇಕ್ ವ್ಯೂ ಇಂದ ಸಿಟಿ ಹಾಸ್ಪಿಟಲ್ ಗೆ|lake_view|city_hospital|now
+kn|ಮಧ್ಯಾಹ್ನ ಎರಡೂವರೆಗೆ ರೈಲ್ವೆ ಸ್ಟೇಷನ್ ಇಂದ ಯೂನಿವರ್ಸಿಟಿ ಗೇಟ್ ಗೆ|railway_station|university_gate|14:30
+kn|ರಾತ್ರಿ ಒಂಬತ್ತೂ ಕಾಲು ಗಂಟೆಗೆ ಟೆಕ್ ಪಾರ್ಕ್ ಇಂದ ಲೇಕ್ ವ್ಯೂ|tech_park|lake_view|21:15
+kn|ಒಂದು ಗಂಟೆ ಆದ್ಮೇಲೆ ಗಾಂಧಿ ಬಜಾರ್ ಇಂದ ಹಿಲ್ ಗೇಟ್ ಗೆ ಹೋಗ್ತೀವಿ|gandhi_bazaar|hill_gate|+60
+kn|ವಿಮಾನ ನಿಲ್ದಾಣಕ್ಕೆ ಹೋಗ್ಬೇಕು|?|airport|now
+kn|ಗಾಂಧಿ ನಗರ ಅಲ್ಲ ಗಾಂಧಿ ಬಜಾರ್ ಗೆ ಹೋಗ್ಬೇಕು ರಿವರ್ ಸೈಡ್ ಇಂದ|river_side|gandhi_bazaar|now
+kn|ರಾಜಾಜಿ ಯೂನಿವರ್ಸಿಟಿ ಗೆ ಹೋಗ್ಬೇಕಿತ್ತು ಹಿಲ್ ಗೇಟ್ ಇಂದ|hill_gate|?|now
+kn|ಹತ್ತು ಗಂಟೆ ಒಳಗೆ ರೈಲ್ವೆ ಸ್ಟೇಷನ್ ತಲುಪಬೇಕು ಸ್ಟೇಡಿಯಂ ಇಂದ|stadium|railway_station|ask
+ta|ஏர்போர்ட்ல இருந்து ஹில் கேட் போக பஸ் இருக்கா|airport|hill_gate|now
+ta|ஸ்டேடியத்துல இருந்து காந்தி பஜார் எப்படி போகணும்|stadium|gandhi_bazaar|now
+ta|சிட்டி ஹாஸ்பிடல்ல இருந்து ரயில்வே ஸ்டேஷன் எந்த பஸ்|city_hospital|railway_station|now
+ta|ஓல்ட் ஃபோர்ட்ல இருந்து டெக் பார்க் டிக்கெட் எவ்வளவு|old_fort|tech_park|now
+ta|வணக்கம் சார் ஊருக்கு புதுசு லேக் வியூல இருந்து காந்தி நகர் போகணும் கொஞ்சம் சொல்லுங்க|lake_view|gandhi_nagar|now
+ta|மதியம் ரெண்டே முக்காலுக்கு ரிவர் சைடுல இருந்து ஸ்டேடியம்|river_side|stadium|14:45
+ta|ராத்திரி ஒன்பதரை மணிக்கு டெக் பார்க்ல இருந்து ரயில்வே ஸ்டேஷன் போகணும்|tech_park|railway_station|21:30
+ta|ஒரு மணி நேரம் கழிச்சு காந்தி நகர்ல இருந்து விமான நிலையம் போகணும்|gandhi_nagar|airport|+60
+ta|சிட்டி ஹாஸ்பிடல் போகணும்ங்க|?|city_hospital|now
+ta|ஏர்போர்ட் இல்ல ரயில்வே ஸ்டேஷன் போகணும் ஹில் கேட்ல இருந்து|hill_gate|railway_station|now
+ta|நியூ ஏர்போர்ட் ரோடு போகணும் காந்தி பஜார்ல இருந்து|gandhi_bazaar|?|now
+ta|நாளைக்கு சாயங்காலம் ஆறரைக்கு யூனிவர்சிட்டி கேட்ல இருந்து மணிக்கூண்டு|university_gate|netaji_central|tomorrow 18:30
+en|airport to railway station|airport|railway_station|now
+en|which bus goes from stadium to gandhi nagar|stadium|gandhi_nagar|now
+en|how much is the ticket from lake view to city hospital|lake_view|city_hospital|now
+en|can you tell me the way to tech park from old fort|old_fort|tech_park|now
+en|good morning my friend is waiting for me at gandhi bazaar and I'm at river side now which bus should I take|river_side|gandhi_bazaar|now
+en|two tickets from hill gate to the zoo at half past ten in the morning|hill_gate|zoo|10:30
+en|I'll leave tech park after an hour and go to university gate|tech_park|university_gate|+60
+en|does this bus go to new airport road from stadium|stadium|?|now
+en|need to be at the railway station before quarter past eleven coming from netaji central|netaji_central|railway_station|ask
+en|sunday evening 5 45 from gandhi nagar to lake view|gandhi_nagar|lake_view|sunday 17:45
+hinglish|zoo se railway station kaise jaye|zoo|railway_station|now
+hinglish|gandhi bazaar se tech park ki bus kaunsi hai|gandhi_bazaar|tech_park|now
+hinglish|city hospital se lake view kitna time lagta hai|city_hospital|lake_view|now
+hinglish|hello ji suniye na meri train hai to old fort se railway station pahuchna hai|old_fort|railway_station|now
+hinglish|dopahar dedh baje stadium se university gate jaana hai|stadium|university_gate|13:30
+hinglish|raat ko paune dus baje airport se gandhi nagar milegi kya|airport|gandhi_nagar|21:45
+hinglish|hill gate nahi river side jana hai netaji central se|netaji_central|river_side|now
+hinglish|rajaji university jana tha lake view se|lake_view|?|now
+hinglish|ek ghante ke baad river side se hill gate|river_side|hill_gate|+60

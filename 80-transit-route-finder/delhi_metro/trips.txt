@@ -1,0 +1,36 @@
+route_id,service_id,trip_id,trip_headsign,trip_short_name,direction_id,shape_id
+yellow,MF,yellow-up-0-MF-f1,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,MF,yellow-up-0-MF-f2,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,MF,yellow-up-0-MF-f3,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,MF,yellow-up-0-MF-f4,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,MF,yellow-up-0-MF-f5,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,MF,yellow-up-0-MF-f6,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,SA,yellow-up-0-SA-f1,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,SA,yellow-up-0-SA-f2,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,SA,yellow-up-0-SA-f3,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,SA,yellow-up-0-SA-f4,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,SA,yellow-up-0-SA-f5,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,SA,yellow-up-0-SA-f6,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,SU,yellow-up-0-SU-f1,Millennium City Centre,,0,samaypur_badli-rohini_sector_18_19-millennium_city_centre-37
+yellow,MF,yellow-down-0-MF-f1,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,MF,yellow-down-0-MF-f2,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,MF,yellow-down-0-MF-f3,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,MF,yellow-down-0-MF-f4,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,MF,yellow-down-0-MF-f5,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,MF,yellow-down-0-MF-f6,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,SA,yellow-down-0-SA-f1,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,SA,yellow-down-0-SA-f2,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,SA,yellow-down-0-SA-f3,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,SA,yellow-down-0-SA-f4,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,SA,yellow-down-0-SA-f5,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,SA,yellow-down-0-SA-f6,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+yellow,SU,yellow-down-0-SU-f1,Samaypur Badli,,1,millennium_city_centre-iffco_chowk-samaypur_badli-37
+airport,MF,airport-up-0-MF-f1,Yashobhoomi Dwarka Sec. 25,,0,new_delhi-shivaji_stadium-yashobhoomi_dwarka_sector_25-7
+airport,MF,airport-up-0-MF-f2,Yashobhoomi Dwarka Sec. 25,,0,new_delhi-shivaji_stadium-yashobhoomi_dwarka_sector_25-7
+airport,SA,airport-up-0-SA-f1,Yashobhoomi Dwarka Sec. 25,,0,new_delhi-shivaji_stadium-yashobhoomi_dwarka_sector_25-7
+airport,SA,airport-up-0-SA-f2,Yashobhoomi Dwarka Sec. 25,,0,new_delhi-shivaji_stadium-yashobhoomi_dwarka_sector_25-7
+airport,SU,airport-up-0-SU-f1,Yashobhoomi Dwarka Sec. 25,,0,new_delhi-shivaji_stadium-yashobhoomi_dwarka_sector_25-7
+airport,SU,airport-up-0-SU-f2,Yashobhoomi Dwarka Sec. 25,,0,new_delhi-shivaji_stadium-yashobhoomi_dwarka_sector_25-7
+airport,MF,airport-down-0-MF-f1,New Delhi,,1,yashobhoomi_dwarka_sector_25-dwarka_sector_21-new_delhi-7
+airport,SA,airport-down-0-SA-f1,New Delhi,,1,yashobhoomi_dwarka_sector_25-dwarka_sector_21-new_delhi-7
+airport,SU,airport-down-0-SU-f1,New Delhi,,1,yashobhoomi_dwarka_sector_25-dwarka_sector_21-new_delhi-7

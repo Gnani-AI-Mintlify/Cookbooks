@@ -1,0 +1,3 @@
+route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color
+yellow,dmrc,2,Yellow Line,1,E6B000,000000
+airport,dmrc-airport-express,A,Airport Express,1,EF7A00,000000

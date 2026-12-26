@@ -1,0 +1,70 @@
+{
+  "_note": "MADE-UP chargers in a made-up city. No real operator, address or price. The times are written as minutes ago and minutes from now, so the sample always looks live. A real service sends clock times: see get_stations() in the program. status is free, busy, broken or unknown. free_in_minutes is an estimate, or null.",
+  "stations": [
+    {"id": "N01", "lat": 15.0036, "lon": 71.00279, "open": "24 hours",
+     "name": {"hi-IN": "पीपल पार्किंग", "en-IN": "Peepal Parking"},
+     "address": {"hi-IN": "रेलवे स्टेशन के पश्चिम गेट के सामने", "en-IN": "opposite the west gate of the railway station"},
+     "chargers": [
+       {"plug": "ccs2", "kw": 50, "status": "busy", "updated_minutes_ago": 2, "price_paise_per_unit": 1900, "free_in_minutes": 20},
+       {"plug": "type2", "kw": 7.4, "status": "broken", "updated_minutes_ago": 30, "price_paise_per_unit": 1400}
+     ]},
+    {"id": "N02", "lat": 15.00899, "lon": 71.01583, "open": "24 hours",
+     "name": {"hi-IN": "मैंगो मार्केट पार्किंग", "en-IN": "Mango Market Parking"},
+     "address": {"hi-IN": "सिविल लाइन्स रोड, सब्ज़ी मंडी के पीछे", "en-IN": "Civil Lines Road, behind the vegetable market"},
+     "chargers": [
+       {"plug": "ccs2", "kw": 60, "status": "free", "updated_minutes_ago": 3, "price_paise_per_unit": 1850},
+       {"plug": "type2", "kw": 11, "status": "free", "updated_minutes_ago": 3, "price_paise_per_unit": 1400}
+     ]},
+    {"id": "N03", "lat": 14.99101, "lon": 71.04004, "open": "24 hours",
+     "name": {"hi-IN": "लेक व्यू फ़ूड कोर्ट", "en-IN": "Lake View Food Court"},
+     "address": {"hi-IN": "लेक व्यू रोड, नाव घाट के बगल में", "en-IN": "Lake View Road, next to the boat jetty"},
+     "chargers": [
+       {"plug": "lev_combo", "kw": 6, "status": "busy", "updated_minutes_ago": 4, "price_paise_per_unit": 1200, "free_in_minutes": 25},
+       {"plug": "three_pin", "kw": 3.3, "status": "free", "updated_minutes_ago": 55, "price_paise_per_unit": 1000}
+     ]},
+    {"id": "N04", "lat": 15.02338, "lon": 71.06052, "open": "10:00-22:00",
+     "name": {"hi-IN": "लोटस मॉल बेसमेंट", "en-IN": "Lotus Mall Basement"},
+     "address": {"hi-IN": "टेक पार्क रोड, लोटस मॉल", "en-IN": "Lotus Mall, Tech Park Road"},
+     "chargers": [
+       {"plug": "ccs2", "kw": 120, "status": "free", "updated_minutes_ago": 1, "price_paise_per_unit": 2250},
+       {"plug": "type2", "kw": 11, "status": "busy", "updated_minutes_ago": 6, "price_paise_per_unit": 1500, "free_in_minutes": null}
+     ]},
+    {"id": "N05", "lat": 14.9964, "lon": 71.02421, "open": "24 hours",
+     "name": {"hi-IN": "सिटी हॉस्पिटल पार्किंग", "en-IN": "City Hospital Parking"},
+     "address": {"hi-IN": "सिटी हॉस्पिटल का दूसरा गेट", "en-IN": "the second gate of City Hospital"},
+     "chargers": [
+       {"plug": "lev_combo", "kw": 6, "status": "free", "updated_minutes_ago": 2, "price_paise_per_unit": 1200},
+       {"plug": "bharat_ac", "kw": 3.3, "status": "free", "updated_minutes_ago": 2, "price_paise_per_unit": null}
+     ]},
+    {"id": "N06", "lat": 14.98921, "lon": 70.99441, "open": "06:00-23:00",
+     "name": {"hi-IN": "पुराना शहर ऑटो स्टैंड", "en-IN": "Old Town Auto Stand"},
+     "address": {"hi-IN": "पुराना शहर, घंटाघर के पास", "en-IN": "Old Town, near the clock tower"},
+     "chargers": [
+       {"plug": "bharat_dc", "kw": 15, "status": "free", "updated_minutes_ago": 5, "price_paise_per_unit": 1300},
+       {"plug": "bharat_ac", "kw": 3.3, "status": "busy", "updated_minutes_ago": 7, "price_paise_per_unit": 1000, "free_in_minutes": null},
+       {"plug": "three_pin", "kw": 3.3, "status": "free", "updated_minutes_ago": 5, "price_paise_per_unit": 900}
+     ]},
+    {"id": "N07", "lat": 14.96583, "lon": 71.09404, "open": "24 hours",
+     "name": {"hi-IN": "एयरपोर्ट पार्किंग", "en-IN": "Airport Parking"},
+     "address": {"hi-IN": "एयरपोर्ट की पहली मंज़िल की पार्किंग", "en-IN": "the first floor of the airport car park"},
+     "chargers": [
+       {"plug": "ccs2", "kw": 60, "status": "free", "updated_minutes_ago": 200, "price_paise_per_unit": 2100},
+       {"plug": "chademo", "kw": 50, "status": "free", "updated_minutes_ago": 6, "price_paise_per_unit": 2100}
+     ]},
+    {"id": "N08", "lat": 15.05216, "lon": 70.89758, "open": "24 hours",
+     "name": {"hi-IN": "टोल प्लाज़ा रेस्ट एरिया", "en-IN": "Toll Plaza Rest Area"},
+     "address": {"hi-IN": "हाईवे का टोल प्लाज़ा, शहर की ओर", "en-IN": "the highway toll plaza, city side"},
+     "chargers": [
+       {"plug": "ccs2", "kw": 180, "status": "free", "updated_minutes_ago": 8, "price_paise_per_unit": 2300},
+       {"plug": "lev_dc", "kw": 12, "status": "busy", "updated_minutes_ago": 3, "price_paise_per_unit": 1300, "free_in_minutes": 40},
+       {"plug": "bharat_ac", "kw": 3.3, "status": "unknown", "updated_minutes_ago": 0, "price_paise_per_unit": 1000}
+     ]},
+    {"id": "N09", "lat": 15.02158, "lon": 70.97393, "open": "07:00-21:00",
+     "name": {"hi-IN": "शास्त्री नगर सामुदायिक भवन", "en-IN": "Shastri Nagar Community Hall"},
+     "address": {"hi-IN": "शास्त्री नगर, बड़े पार्क के सामने", "en-IN": "Shastri Nagar, opposite the big park"},
+     "chargers": [
+       {"plug": "type2", "kw": 7.4, "status": "free", "updated_minutes_ago": 4, "price_paise_per_unit": 1350},
+       {"plug": "lev_dc", "kw": 12, "status": "free", "updated_minutes_ago": 4, "price_paise_per_unit": 1250}
+     ]}
+  ]
+}

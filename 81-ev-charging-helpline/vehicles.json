@@ -1,0 +1,9 @@
+{
+  "_note": "Made-up vehicles. Replace them with real models, and copy each plug from the maker's manual. Leave a model out if you are not sure: the bot then asks the caller to read the label near the charging socket. Plugs: ccs2, type2, chademo, bharat_ac, bharat_dc, lev_dc, lev_combo, three_pin.",
+  "vehicles": [
+    {"id": "meghdoot", "class": "car", "name": {"hi-IN": "मेघदूत", "en-IN": "Meghdoot"}, "aliases": ["meghdoot", "meghdut", "मेघदूत", "मेघ दूत"], "plugs": ["ccs2", "type2"]},
+    {"id": "neelkanth", "class": "car", "name": {"hi-IN": "नीलकंठ", "en-IN": "Neelkanth"}, "aliases": ["neelkanth", "neelkant", "नीलकंठ", "नीलकण्ठ"], "plugs": ["chademo"]},
+    {"id": "titli", "class": "two_wheeler", "name": {"hi-IN": "तितली", "en-IN": "Titli"}, "aliases": ["titli", "titly", "तितली"], "plugs": ["lev_combo", "three_pin"]},
+    {"id": "gajraj", "class": "three_wheeler", "name": {"hi-IN": "गजराज", "en-IN": "Gajraj"}, "aliases": ["gajraj", "गजराज"], "plugs": ["bharat_dc", "three_pin"]}
+  ]
+}

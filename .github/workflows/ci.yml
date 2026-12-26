@@ -152,8 +152,26 @@ jobs:
           d 76-medical-scribe/write_doctor_note.py make-sample --out "$O/76/dictations"
           d 76-medical-scribe/write_doctor_note.py note --audio "$O/76/dictations" --no-llm --out "$O/76"
           d 76-medical-scribe/write_doctor_note.py check-rules
+          d 78-insurance-pitch-practice/practise_pitch.py make-sample --out "$O/78/agents"
+          d 78-insurance-pitch-practice/practise_pitch.py practise --no-llm --out "$O/78"
+          # 79's Make.com scenario file, carried out against a pretend Gnani
+          python3 79-make-voice-notes/dry_run.py
+          d 80-transit-route-finder/find_route.py check
+          d 80-transit-route-finder/find_route.py route "Hauz Khas" "Terminal 3" --at "2026-12-28 08:02"
+          d 80-transit-route-finder/find_route.py route "Hill Gate" "Tech Park" --at "2026-12-28 08:02" --timetable 80-transit-route-finder/sample_city
+          d 80-transit-route-finder/find_route.py make-sample --out "$O/80/riders"
+          d 80-transit-route-finder/find_route.py ask --no-llm --out "$O/80"
+          d 80-transit-route-finder/check_routes.py
+          d 81-ev-charging-helpline/answer_ev_calls.py make-sample --out "$O/81/callers"
+          d 81-ev-charging-helpline/answer_ev_calls.py answer --no-llm --out "$O/81"
+          d 81-ev-charging-helpline/check_replies.py
+          d 82-fleet-incident-report/write_incident_report.py make-sample --out "$O/82/rec"
+          d 82-fleet-incident-report/write_incident_report.py report --audio "$O/82/rec" --no-llm --out "$O/82/out"
+          d 83-address-landmark-capture/capture_address.py pin 560034 --place Pune
+          d 83-address-landmark-capture/capture_address.py make-sample --out "$O/83/customers"
+          d 83-address-landmark-capture/capture_address.py call --audio "$O/83/customers" --no-llm --out "$O/83/out"
 
-      - name: Dry-run cookbooks 68 to 77 with their own testers (these replay the saved answers)
+      - name: Dry-run cookbooks 68 to 83 with their own testers (these replay the saved answers)
         run: |
           set -e
           (cd 68-twilio-refill-call && python3 dry_run.py call_refills.py simulate --out "$O/68own")
@@ -170,6 +188,14 @@ jobs:
           (cd 77-churn-risk-spotter && python3 dry_run.py spot_churn_risk.py make-sample --out "$O/77/calls")
           (cd 77-churn-risk-spotter && python3 dry_run.py spot_churn_risk.py spot --no-llm --poll 0 --out "$O/77")
           (cd 77-churn-risk-spotter && python3 dry_run.py checks.py)
+          (cd 78-insurance-pitch-practice && python3 dry_run.py practise_pitch.py practise --no-llm --out "$O/78own")
+          (cd 78-insurance-pitch-practice && python3 dry_run.py check_rules.py)
+          (cd 80-transit-route-finder && python3 dry_run.py find_route.py ask --no-llm --out "$O/80own")
+          (cd 81-ev-charging-helpline && python3 dry_run.py answer_ev_calls.py answer --no-llm --out "$O/81own")
+          (cd 82-fleet-incident-report && python3 dry_run.py write_incident_report.py report --no-llm --out "$O/82own")
+          (cd 82-fleet-incident-report && python3 dry_run.py check_rules.py)
+          (cd 83-address-landmark-capture && python3 dry_run.py capture_address.py call --no-llm --out "$O/83own")
+          (cd 83-address-landmark-capture && python3 dry_run.py selftest)
 
       - name: Dry-run cookbook 66 (own environment, LiveKit's Gnani plugin needs an older websockets)
         run: |

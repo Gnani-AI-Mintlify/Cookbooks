@@ -1,0 +1,11 @@
+{
+  "_note": "What the sample drivers say. Timbre 3 voices read it, so no real driver, vehicle or phone number is in here. report_4 has no text: it becomes 5 seconds of silence. noise 1.0 is road noise as loud as the voice.",
+  "language": "hi-IN",
+  "reports": [
+    {"id": "report_1_breakdown", "voice": "Prakash", "text": "गाड़ी नंबर MH 12 AB 4821 है। NH 48 पर, किलोमीटर 142 के पास, सुबह साढ़े छह बजे गाड़ी बंद हो गई, start नहीं हो रही। Side में लगा दी है, रास्ता खुला है। किसी को चोट नहीं लगी। आग नहीं है, और डीज़ल लीक भी नहीं है।"},
+    {"id": "report_2_injury", "voice": "Shubham", "text": "एक बाइक वाले से टक्कर हो गई है, नासिक फाटा के पास। पहले लगा किसी को चोट नहीं है, लेकिन अब helper के सिर से खून निकल रहा है। बाइक वाले का नाम सुरेश यादव है, उसका फोन नंबर 98765 43210 है। गलती उसी की थी।"},
+    {"id": "report_3_two_incidents", "voice": "Harshad", "text": "सुबह सात बजे वापी टोल के पास GJ 05 BX 7741 का टायर पंचर हो गया था। दूसरी बात, दोपहर दो बजे भरूच में दूसरी गाड़ी MH 14 GH 2093 से डीज़ल गिर रहा था, और एक lane बंद थी।"},
+    {"id": "report_4_silent"},
+    {"id": "report_5_noisy", "voice": "Yashraj", "noise": 1.0, "text": "ट्रक घाट में खड़ा है, ब्रेक जाम हो गया है। मुझे चोट नहीं लगी, helper को शायद थोड़ी लगी है।"}
+  ]
+}

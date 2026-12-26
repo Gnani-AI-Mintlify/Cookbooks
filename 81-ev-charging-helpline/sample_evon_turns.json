@@ -1,0 +1,112 @@
+{
+  "kavita_hindi": [
+    {
+      "heard": "नमस्ते मुझे रेलवे स्टेशन के पास चार्जर चाहिए।",
+      "detected": "hi-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "charger",
+        "place": "रेलवे स्टेशन",
+        "plug": "",
+        "vehicle": ""
+      }
+    },
+    {
+      "heard": "पश्चिम गेट की तरफ",
+      "detected": "hi-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "charger",
+        "place": "पश्चिम गेट की तरफ",
+        "plug": "",
+        "vehicle": ""
+      }
+    },
+    {
+      "heard": "plug का नाम पता नहीं, मेरी गाड़ी मेघदूत है।",
+      "detected": "hi-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "charger",
+        "place": "",
+        "plug": "",
+        "vehicle": "मेघदूत"
+      }
+    },
+    {
+      "heard": "वहाँ एक unit का rate क्या है?",
+      "detected": "hi-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "price",
+        "place": "",
+        "plug": "",
+        "vehicle": ""
+      }
+    },
+    {
+      "heard": "ठीक है, धन्यवाद।",
+      "detected": "hi-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "yes",
+        "place": "",
+        "plug": "",
+        "vehicle": ""
+      }
+    }
+  ],
+  "rohan_english": [
+    {
+      "heard": "Hi, I am on Lake View road and I need to charge my scooter.",
+      "detected": "en-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "charger",
+        "place": "Lake View road",
+        "plug": "Type 2",
+        "vehicle": "scooter"
+      }
+    },
+    {
+      "heard": "It is a तितली।",
+      "detected": "hi-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "charger",
+        "place": "",
+        "plug": "",
+        "vehicle": "तितली"
+      }
+    },
+    {
+      "heard": "Is there any other charger",
+      "detected": "en-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "another",
+        "place": "",
+        "plug": "",
+        "vehicle": ""
+      }
+    },
+    {
+      "heard": "Okay, thank you, bye.",
+      "detected": "en-IN",
+      "noted": {
+        "danger": false,
+        "caller_wants": "goodbye",
+        "place": "",
+        "plug": "",
+        "vehicle": ""
+      }
+    }
+  ],
+  "imran_hindi": [
+    {
+      "heard": "Hello, charging करते समय मेरे scooter की battery से धुआँ निकलने लगा है।",
+      "detected": "hi-IN",
+      "noted": {}
+    }
+  ]
+}

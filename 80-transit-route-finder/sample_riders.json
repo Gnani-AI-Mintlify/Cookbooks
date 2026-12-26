@@ -1,0 +1,44 @@
+{
+  "_note": "Four made-up riders, spoken by Timbre 3 voices. asked_at is the pretend time in India when they ask, so the answers stay the same on any day. Remove it to use the time now.",
+  "riders": [
+    {
+      "id": "asha_hindi",
+      "voice": "Vasudha",
+      "language": "hi-IN",
+      "asked_at": "2026-12-28 08:02",
+      "turns": [
+        "हौज़ ख़ास से एयरपोर्ट कैसे जाऊँ?",
+        "हाँ जी।"
+      ]
+    },
+    {
+      "id": "john_hindi",
+      "voice": "Prakash",
+      "language": "hi-IN",
+      "asked_at": "2026-12-28 21:40",
+      "turns": [
+        "बादली से हुडा सिटी सेंटर की आखिरी मेट्रो कितने बजे है?",
+        "पहला वाला।"
+      ]
+    },
+    {
+      "id": "ravi_kannada",
+      "voice": "Shubham",
+      "language": "kn-IN",
+      "asked_at": "2026-12-29 00:50",
+      "turns": [
+        "ರಾಜೀವ್ ಚೌಕ್‌ನಿಂದ ಕುತುಬ್ ಮಿನಾರ್‌ಗೆ ಮೆಟ್ರೋ ಇದೆಯಾ?"
+      ]
+    },
+    {
+      "id": "mala_tamil",
+      "voice": "Tarika",
+      "language": "ta-IN",
+      "asked_at": "2026-12-28 17:20",
+      "turns": [
+        "உத்யோக் பவனிலிருந்து சாந்தினி சௌக்குக்கு எப்படி போகணும்?",
+        "ஆமாம்."
+      ]
+    }
+  ]
+}

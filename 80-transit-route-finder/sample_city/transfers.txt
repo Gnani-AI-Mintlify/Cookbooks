@@ -1,0 +1,13 @@
+from_stop_id,to_stop_id,transfer_type,min_transfer_time
+NC1,NC2,2,240
+NC2,NC1,2,240
+UN,B_UG,2,360
+B_UG,UN,2,360
+RW,B_RW,2,240
+B_RW,RW,2,240
+ST,B_ST,2,300
+B_ST,ST,2,300
+AP,B_AP,2,240
+B_AP,AP,2,240
+HG,B_HG,2,180
+B_HG,HG,2,180
