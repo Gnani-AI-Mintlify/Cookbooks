@@ -182,7 +182,21 @@ python3 -m venv .venv
 
 **1b. Switch it on:**
 
-**Windows:**
+**Windows:** PowerShell blocks this command by default, so first run **one** of these two. If you already chose Option B, skip this part.
+
+**Option A: allow scripts in this window only.** Nothing changes for good. Run it again in every new window.
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force
+```
+
+**Option B: allow scripts in general.** You run it once and it covers every PowerShell window you open from now on, for your Windows account only. Unsigned scripts downloaded from the internet stay blocked. To undo it later, run `Set-ExecutionPolicy -Scope CurrentUser Undefined -Force`.
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
+```
+
+Then switch it on:
 
 ```powershell
 .venv\Scripts\activate
@@ -196,9 +210,9 @@ source .venv/bin/activate
 
 **You should see** `(.venv)` at the start of the line. That means it worked.
 
-> **Important:** every time you open a **new** terminal to use this cookbook, run **1b** again. You don't need to repeat 1a.
+> **Important:** every time you open a **new** terminal to use this cookbook, run **1b** again (on Windows, with Option A first, unless you chose Option B). You don't need to repeat 1a.
 >
-> **Windows:** if you see "running scripts is disabled on this system", see [If something goes wrong](#if-something-goes-wrong).
+> **Windows:** if you still see "running scripts is disabled on this system", see [If something goes wrong](#if-something-goes-wrong).
 
 ### Step 2: Install the add-ons
 
@@ -548,7 +562,7 @@ The program checks your settings and reads your documents before it asks Evon, s
 
 | You see | What it means | How to fix it |
 |---|---|---|
-| `running scripts is disabled on this system` (Windows) | Windows blocks the activate command by default. | Run `Set-ExecutionPolicy -Scope Process Bypass`, answer `Y`, then run `.venv\Scripts\activate` again. This only affects the window you have open. |
+| `running scripts is disabled on this system` (Windows) | Windows blocks the activate command by default. | Run Option A or Option B from [Step 1b](#step-1-make-a-private-python-space), then run `.venv\Scripts\activate` again. If it is still blocked, your company may control this setting: type `cmd`, press **Enter**, and run `.venv\Scripts\activate` there. |
 | `python is not recognized` or the Microsoft Store opens (Windows) | Python isn't installed, or "Add python.exe to PATH" wasn't ticked. | Run the Python installer again, choose **Modify**, and tick **Add Python to environment variables**. Then close and reopen the terminal. |
 | `command not found: python` (Mac) | A Mac calls it `python3`. | Use the **Mac** boxes in this guide, which all say `python3`. |
 | `No module named 'dotenv'`, `'requests'`, `'pypdf'` or `'openai'` | The add-ons aren't installed, or `(.venv)` isn't active. | Run [Step 1b](#step-1-make-a-private-python-space), then [Step 2](#step-2-install-the-add-ons) again. |

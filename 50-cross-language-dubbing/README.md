@@ -197,6 +197,25 @@ source .venv/bin/activate
 
 You'll now see `(.venv)` at the start of the line. It stays on until you close the terminal.
 
+<details>
+<summary><b>Windows: using PowerShell instead of Command Prompt?</b></summary>
+
+Command Prompt (Step 3.3) needs nothing extra. PowerShell blocks the activate command by default and says "running scripts is disabled on this system". Run **one** of these two, then do Step 4.2 again.
+
+**Option A: allow scripts in this window only.** Nothing changes for good. Run it again in every new window.
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force
+```
+
+**Option B: allow scripts in general.** You run it once and it covers every PowerShell window you open from now on, for your Windows account only. Unsigned scripts downloaded from the internet stay blocked. To undo it later, run `Set-ExecutionPolicy -Scope CurrentUser Undefined -Force`.
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
+```
+
+</details>
+
 **4.3 Install what it needs.** This takes up to a minute.
 
 **Windows**
@@ -322,6 +341,7 @@ Run `python dub.py my-video.mp4 --to te-IN`. Videos need ffmpeg (see Troubleshoo
 
 | If you see | Do this |
 |---|---|
+| `running scripts is disabled on this system` (Windows) | You're in PowerShell, which blocks the activate command by default. Type `cmd`, press **Enter**, and do Step 4.2 again, or use one of the two PowerShell options under Step 4.2. |
 | `'python' is not recognized` (Windows) or `command not found: python3` (Mac) | Python isn't installed, or the terminal was open before you installed it. Redo Step 2 (on Windows, tick **Add python.exe to PATH**), then close the terminal and open a new one. |
 | `A Mac pop-up asks to install command line developer tools` | Click **Install**, wait for it to finish, then run the command again. |
 | `No such file or directory` or `The system cannot find the path specified` after `cd` | The folder isn't where the command expects. Use the drag-and-drop or address-bar method in Step 3.3 instead. |

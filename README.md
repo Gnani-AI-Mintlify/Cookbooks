@@ -252,7 +252,21 @@ Direct links: [01](01-audiobook-public-domain/README.md#run-it-step-by-step) · 
 
 Instead of setting up each folder, you can do it once here. **You need Python 3.11 or newer** (some cookbooks work with 3.10 on their own, but the full set of add-ons doesn't). Check with `python --version` (Mac: `python3 --version`). Cookbooks 46 to 57, 66 and 67 are not covered: set those up in their own folders. Open a terminal in this main folder, then:
 
-Windows:
+Windows: PowerShell blocks the `activate` command by default, so first run **one** of these two.
+
+**Option A: allow scripts in this window only.** Nothing changes for good. Run it again in every new window.
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force
+```
+
+**Option B: allow scripts in general.** You run it once and it covers every PowerShell window you open from now on, for your Windows account only. Unsigned scripts downloaded from the internet stay blocked. To undo it later, run `Set-ExecutionPolicy -Scope CurrentUser Undefined -Force`.
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
+```
+
+Then:
 
 ```powershell
 python -m venv .venv
