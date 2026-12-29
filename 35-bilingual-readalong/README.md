@@ -28,7 +28,7 @@ Turn a children's picture book into Hindi and English audio with Gnani's Timbre 
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Children's content](#childrens-content)
 13. [Next steps](#next-steps)
-14. [FAQ](#faq)
+14. [Common questions](#common-questions)
 
 ## What this does, in plain words
 
@@ -731,7 +731,7 @@ Other Timbre cookbooks that build on this one:
 - **Reading fluency assessment for schools**, to hear the same children read aloud and measure their reading speed
 - **Audiobooks from public-domain Indian literature**, for longer stories with a different voice for each character
 
-## FAQ
+## Common questions
 
 - **Do I need to code?** No. You write the story in `story.json` with a text editor and paste the commands.
 - **Which languages work?** Hindi in Hindi script with Indian English is tested. Other Timbre 3 languages, like Marathi or Tamil, should work but are not tested.

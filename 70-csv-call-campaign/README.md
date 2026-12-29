@@ -364,6 +364,8 @@ Your campaign will have a different id. The do-not-call list goes first. If it f
 
 ### Step 5: Launch it
 
+**Where to type this:** in the same terminal window as Steps 1 to 4. Check the line still starts with `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#2-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
+
 **5a. Look at the final list.** Without `--really-call`, `launch` only shows it:
 
 **Windows:**

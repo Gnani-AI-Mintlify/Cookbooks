@@ -29,7 +29,7 @@ Turn a workout or meditation plan into one spoken session with Gnani Timbre 3 te
 12. [For developers: how the code works](#for-developers-how-the-code-works)
 13. [Health and safety](#health-and-safety)
 14. [Next steps](#next-steps)
-15. [FAQ](#faq)
+15. [Common questions](#common-questions)
 
 ## What this does, in plain words
 
@@ -697,7 +697,7 @@ Other Timbre cookbooks that build on this one:
 - **Training modules for frontline staff**, to narrate a slide deck for staff training
 - **Smart-home announcements in Indian languages**, to play spoken reminders at set times through a home speaker
 
-## FAQ
+## Common questions
 
 - **Do I need to code?** No. You write the cues and their times in `session.json` with a text editor and paste the commands.
 - **How exact is the timing?** Each line's speech starts within a few hundredths of a second of its time. The program cuts the silence Timbre 3 puts before the first word and places the speech itself on the second.

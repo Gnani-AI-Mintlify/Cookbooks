@@ -397,6 +397,8 @@ PIN code 560034 does not fit Maharashtra. The bot would ask again.
 
 This uses your key. The recordings are already in this folder, so you don't need to make them. No phone rings.
 
+**Where to type this:** in the same terminal window as Steps 1 to 4. Check the line still starts with `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
+
 **Windows:**
 
 ```powershell

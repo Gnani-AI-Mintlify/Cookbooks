@@ -28,7 +28,7 @@ Turn a cricket scoring app's ball-by-ball feed into live spoken Hindi commentary
 11. [For developers: how the code works](#for-developers-how-the-code-works)
 12. [Before it airs](#before-it-airs)
 13. [Next steps](#next-steps)
-14. [FAQ](#faq)
+14. [Common questions](#common-questions)
 
 ## What this does, in plain words
 
@@ -812,7 +812,7 @@ Other Gnani cookbooks that build on this one:
 - **Hourly news bulletin**, another Evon-written script read by more than one voice
 - **Railway and bus station announcements**, for fixed-rule numbers and the same announcement in several languages
 
-## FAQ
+## Common questions
 
 - **Can AI do live cricket commentary in Hindi?** Yes. Gnani's Evon writes the lines for fours, sixes, wickets and the win, and Gnani Timbre 3 text-to-speech speaks every ball, usually within 3 seconds of the ball arriving.
 - **Do I need to know how to code?** No. You copy and paste the commands in Steps 1 to 5, and write your match and its ball-by-ball feed in two settings files.

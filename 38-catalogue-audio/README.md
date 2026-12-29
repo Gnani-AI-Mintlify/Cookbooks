@@ -29,7 +29,7 @@ Turn an online store's product spreadsheet into spoken product descriptions in H
 12. [Before it goes live](#before-it-goes-live)
 13. [Limits](#limits)
 14. [Next steps](#next-steps)
-15. [FAQ](#faq)
+15. [Common questions](#common-questions)
 
 ## What this does, in plain words
 
@@ -777,7 +777,7 @@ Other Gnani cookbooks that build on this one:
 - **Brand pronunciation management**, to control how Timbre says your brand and product names
 - **Voice search for a product catalogue**, to let shoppers find the same products by saying their names
 
-## FAQ
+## Common questions
 
 - **Which voices can I use, and which are female?** Any of the 13 voices in any language: 7 female, 6 male ([the list](#the-13-voices-7-female-6-male)).
 - **Which languages does Gnani Timbre 3 speak for product audio?** In this cookbook, Gnani Timbre 3 speaks Hindi, English, Marathi and Tamil (tested); Bengali, Telugu, Kannada, Malayalam, Gujarati and Punjabi are allowed but not tested. Evon translates the English catalogue into each.

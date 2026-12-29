@@ -14,7 +14,7 @@ Build a metro route finder that works by voice: a rider asks in Hindi, Kannada, 
 |---|---|
 | **Time needed** | About 20 minutes the first time |
 | **Difficulty** | Intermediate. No coding, but three Gnani services work together. |
-| **Languages of the sample** | Hindi, Kannada and Tamil. English works too. See [Which languages does this work with?](#which-languages-does-this-work-with) |
+| **Language of the sample** | Hindi, Kannada and Tamil. English works too. See [Which languages does this work with?](#which-languages-does-this-work-with) |
 | **What else you need** | A Gnani key with **LLM access** ([why](#2-a-gnani-api-key)). No microphone or other account. |
 
 ## Contents
