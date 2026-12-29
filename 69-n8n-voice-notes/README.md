@@ -97,7 +97,14 @@ The summaries are in English so that one person can read them all. You can [chan
 
 ### 1. Node.js 24
 
-n8n runs on Node.js. Download the **LTS** version, number 24, from [nodejs.org](https://nodejs.org/en/download) and run the installer with its normal choices.
+n8n runs on Node.js. **You need version 24.** The download page offers a newer one first, so change it before you download:
+
+1. Open [nodejs.org/en/download](https://nodejs.org/en/download).
+2. At the top, next to "Get Node.js", open the version list and choose the one that starts with **v24**.
+3. Skip the box of commands. Below it, click **Windows Installer (.msi)**, or **macOS Installer (.pkg)** on a Mac.
+4. Run the installer with its normal choices.
+
+> **Why not the newest?** This guide uses n8n 2.50.20, which doesn't start on Node.js 25. Version 26 has not been tested.
 
 ### 2. A Gnani API key, with LLM access
 
@@ -124,7 +131,7 @@ node --version
 node --version
 ```
 
-**You should see** something like `v24.24.0`. If you see an error, close the terminal, open a new one and try again.
+**You should see** something like `v24.24.0`. If you see an error, close the terminal, open a new one and try again. If the number doesn't start with `v24`, install [version 24](#1-nodejs-24).
 
 ## How to copy the commands in this guide
 
@@ -379,9 +386,9 @@ The box comes before **Save the row** on purpose. If Google refuses a row, the w
 
 | You see | What it means | How to fix it |
 |---|---|---|
-| `npx is not recognized` or `command not found: npx` | Node.js isn't installed, or the terminal was open before you installed it. | Install [Node.js 24](https://nodejs.org/en/download), then open a new terminal. |
+| `npx is not recognized` or `command not found: npx` | Node.js isn't installed, or the terminal was open before you installed it. | Install [Node.js 24](#1-nodejs-24), then open a new terminal. |
 | `npx.ps1 cannot be loaded because running scripts is disabled` (Windows) | PowerShell blocks scripts by default. | Type `npx.cmd` instead of `npx`. |
-| `Your Node.js version ... is currently not supported by n8n.` | n8n 2.50.20 needs Node.js 24. | Install version 24. |
+| `Your Node.js version ... is currently not supported by n8n.` | n8n 2.50.20 needs Node.js 24. | Install [Node.js 24](#1-nodejs-24). |
 | `n8n's port 5678 is already in use` | n8n is already running in another window. | Use that one, or close it first. |
 | `Credentials not found`, or a red mark on a Gnani box | No key is picked in that box. | Do [Step 4](#step-4-add-your-gnani-key) for **both** Gnani boxes. |
 | `Not written down`: `Gnani refused the key.` | The key is wrong or switched off, or the credential's name field is misspelled. | Open the credential. **Name** must be `X-API-Key-ID` and **Value** your key, with no spaces. |
@@ -399,7 +406,7 @@ The box comes before **Save the row** on purpose. If Google refuses a row, the w
 | The form says `Problem submitting response` | With **Execute**, the n8n page was closed or n8n is not running. | Keep the n8n page open, click **Execute** again and use the new form. |
 | The form ends with an error instead of a result | A box stopped with an error. | Open **Executions** at the top. The red box holds the message. |
 | `Already saved` for a note you changed your settings for | Notes marked `Done` or `No words heard` are skipped. | Delete that row in the data table, then send the note again. |
-| `Error: This test needs Node.js 24, but this computer has v25... ` (from `dry_run.py`) | n8n 2.50.20 doesn't start on Node.js 25, even though n8n asks for "24 or newer". | Install [Node.js 24](https://nodejs.org/en/download), then open a new terminal. |
+| `Error: This test needs Node.js 24, but this computer has v25... ` (from `dry_run.py`) | n8n 2.50.20 doesn't start on Node.js 25, even though n8n asks for "24 or newer". | Install [Node.js 24](#1-nodejs-24), then open a new terminal. |
 | `Error: Node.js is not installed, so n8n can't run. ...` (from `dry_run.py`) | The test run needs Node.js too. | Install it, or add `--check-only`. |
 | `Error: voice_notes_workflow.json: ...` (from `dry_run.py`) | The workflow file was changed and something no longer fits. | The message names it. Download a fresh copy, and make changes inside n8n instead. |
 | `Error: n8n did not finish '...' in ... minutes ...` (from `dry_run.py`) | n8n's download or first start took too long. The test stops everything it started. | Check your internet connection and run it again. |
