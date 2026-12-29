@@ -2,11 +2,11 @@
 
 ## Automatic check
 
-From this folder, with the virtual environment on (README Step 4.2):
+From this folder, with the virtual environment on (README Step 1b):
 
 **Windows**
 
-```bat
+```powershell
 python tests/test_smoke.py
 ```
 
@@ -27,7 +27,7 @@ You should see a `PASS` line for each. Nothing is sent to Gnani.
 
 **Windows**
 
-```bat
+```powershell
 python tests/test_smoke.py --live
 ```
 

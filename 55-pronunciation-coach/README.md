@@ -1,209 +1,180 @@
-# 55 · Pronunciation and shadowing coach for Indian languages
+# Pronunciation coach for Hindi, Tamil and Kannada
 
-Learners of Hindi, Tamil or Kannada hear a phrase spoken naturally, say it back, and see word by word what came through and what didn't, with tips and a slow clip to repeat after. Built on Gnani Timbre v3.0, Gnani Prisma v3.0 and Gnani Evon v3.5.
+> **Reading this in VS Code, Notepad or TextEdit?** You're looking at the raw text, full of symbols like `#`, `**`, `|` and `` ``` ``. In **VS Code**, press **Ctrl + Shift + V** (Mac: **Cmd + Shift + V**) to see the formatted page, with real headings, bold text, tables and clickable links. On GitHub the page is formatted automatically.
+
+Hear a phrase, say it back, and see word by word what came through, with a tip for each problem word and a slow clip to repeat.
+
+> **See the result first:** the [test run in Step 4](#step-4-do-a-test-run) shows an attempt that skips one word, and how the coach points it out.
 
 | | |
 |---|---|
-| Models | Gnani Timbre v3.0, Gnani Prisma v3.0 and Gnani Evon v3.5 (LLM) |
-| You need | No coding. A microphone to practise for real. |
-| Time | 10 minutes |
-
-> **You'll need a Gnani API key.** Get it at [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=55-pronunciation-coach). New accounts get free credits, and Step 1 shows you how.
+| **Time needed** | About 15 minutes the first time |
+| **Difficulty** | Intermediate. No coding needed |
+| **Language of the sample** | Hindi, with every word also shown in English letters. See [Which languages does this work with?](#which-languages-does-this-work-with) |
+| **What else you need** | A web browser, which you already have. A microphone to practise for real |
 
 ## Contents
 
-- [What you get](#what-you-get)
-- [How it fits together](#how-it-fits-together)
-- [Before you start](#before-you-start)
-- [Step 1: Get your Gnani API key](#step-1-get-your-gnani-api-key)
-- [Try Gnani in 30 seconds](#try-gnani-in-30-seconds)
-- [Step 2: Install Python](#step-2-install-python)
-- [Step 3: Open this folder in a terminal](#step-3-open-this-folder-in-a-terminal)
-- [Step 4: Install and preview](#step-4-install-and-preview)
-- [Step 5: Run it with your key](#step-5-run-it-with-your-key)
-- [Step 6: Practise your own phrases](#step-6-practise-your-own-phrases)
-- [Troubleshooting](#troubleshooting)
-- [For developers](#for-developers)
-- [Testing](#testing)
-- [FAQ](#faq)
+1. [What this does, in plain words](#what-this-does-in-plain-words)
+2. [Which languages does this work with?](#which-languages-does-this-work-with)
+3. [What's in this folder](#whats-in-this-folder)
+4. [Before you start (one time only)](#before-you-start-one-time-only)
+5. [How to copy the commands in this guide](#how-to-copy-the-commands-in-this-guide)
+6. [Run it, step by step](#run-it-step-by-step)
+7. [Make it your own](#make-it-your-own)
+8. [If something goes wrong](#if-something-goes-wrong)
+9. [How it works, in one picture](#how-it-works-in-one-picture)
+10. [For developers: how the code works](#for-developers-how-the-code-works)
+11. [Privacy](#privacy)
+12. [Next steps](#next-steps)
+13. [Common questions](#common-questions)
 
-## What you get
+## What this does, in plain words
 
-People learning a new Indian language rarely get to hear a phrase, try it, and know exactly which word went wrong. This coach:
+People learning a new Indian language rarely find out exactly which word went wrong. This coach shows them.
 
-- **Speaks the phrase** with Timbre, in a natural voice (`--slow` for a slower version).
-- **Listens to your attempt** with Prisma, without hints, so mistakes aren't hidden.
-- **Compares word by word**: each word is marked said, missed, or heard as something else.
-- **Gives tips** from Evon for the problem words: syllables, long or short vowels, stress, with a romanised spelling.
-- **Makes a shadowing clip**: each problem word slowly, then the whole phrase slowly, to repeat after.
+**You give it two things:**
 
-Because many learners can't read the script yet, every phrase and everything heard is also shown romanised. You get `report.html` with coloured words and all three clips. The phrases are in `data/phrases.json`: three each in Hindi, Tamil and Kannada.
+| What | What's in it | Example |
+|---|---|---|
+| [data/phrases.json](data/phrases.json) | Phrases to practise: three each in Hindi, Tamil and Kannada. | `मुझे स्टेशन जाने का रास्ता बताइए` ("Please tell me the way to the station") |
+| Your attempt | Spoken into a microphone, or recorded. The sample skips one word on purpose. | [public/sample.wav](public/sample.wav) |
 
-What it measures is whether each word was understood by a speech recogniser: a good practice signal, not a phonetic score from a speech therapist.
+| Step | What happens | Which Gnani service does it |
+|---|---|---|
+| 1 | The phrase is spoken naturally. | **Timbre 3**, Gnani's text-to-speech service |
+| 2 | Your attempt becomes text, with no hints about the right answer. | **Prisma**, Gnani's speech-to-text service |
+| 3 | The two are compared, word by word. | None. It happens on your computer |
+| 4 | You get a tip for each problem word. | **Evon**, Gnani's AI writing model |
+| 5 | The problem words, then the whole phrase, are spoken slowly for you to repeat. | **Timbre 3** |
 
-## How it fits together
+**What the score means:** how many words a computer understood. It is a good practice signal, not a score from a language teacher.
 
-```mermaid
-flowchart LR
-    PH[phrases.json<br/>Hindi, Tamil, Kannada] --> TB[Gnani Timbre v3.0<br/>native reference]
-    TB --> L[Learner listens<br/>and says it back]
-    L --> P[Gnani Prisma v3.0<br/>no hints]
-    P --> D[Word-by-word diff<br/>ok, missed, heard as]
-    D --> E[Gnani Evon v3.5<br/>tips per word]
-    D --> SH[Gnani Timbre v3.0<br/>slow shadowing clip]
-    E --> R[report.html<br/>+ romanised text]
-    SH --> R
+**You get:**
+
+| You get | What it is |
+|---|---|
+| `report.html` | A page with coloured words, the tips and all three clips to play. |
+| `shadow.wav` | The slow clip to repeat after. |
+
+## Which languages does this work with?
+
+| Language | Phrases included | What to expect |
+|---|---|---|
+| **Hindi** | `hi-01` to `hi-03` | **Recommended.** `hi-01` is the sample and was tested. |
+| Tamil | `ta-01` to `ta-03` | Not tested with real speech. |
+| Kannada | `kn-01` to `kn-03` | Not tested with real speech. |
+| `en-IN`, `te-IN`, `ml-IN`, `mr-IN`, `pa-IN`, `bn-IN` or `gu-IN` | None. Add your own ([how](#add-your-own-phrases)) | Not tested. |
+
+**You don't need to read the script.** Every phrase and everything heard is also shown in English letters. The tips are in simple English.
+
+## What's in this folder
+
+| File | What it is | Do you need to change it? |
+|---|---|---|
+| [app.py](app.py) | **The program itself.** You run this. | No |
+| [data/phrases.json](data/phrases.json) | **The phrases:** nine short ones. | **Yes**, to add your own ([how](#add-your-own-phrases)) |
+| [public/sample.wav](public/sample.wav) | **The sample attempt**, 3 seconds. A Timbre 3 voice, not a real learner. | No |
+| [public/sample.ref.txt](public/sample.ref.txt) | The words of the attempt, used by the test run. | No |
+| [gnani.py](gnani.py) | **Shared code** the program uses to talk to Prisma, Evon and Timbre. You never run it yourself. | No |
+| [.env.example](.env.example) | **A template for your private API key.** You copy it to a file called `.env`. | **Yes, once** ([Step 3](#step-3-add-your-api-key)) |
+| [requirements.txt](requirements.txt) | The list of Python add-ons this program needs. | No |
+| [tests/](tests) and [TESTING.md](TESTING.md) | An automatic check and a checklist, for people who change the code ([how](#test-your-changes)). | No |
+| `out/` | Appears after your first run. A report and clips for each phrase are saved here. Test runs are kept apart, in `out/dry-run`. | No |
+| `.venv/` | Appears after [Step 1](#step-1-make-a-private-python-space). Python's private copy of the add-ons. | No |
+
+**Everything you need is in this folder.** You don't need any other folder or download besides Python, the add-ons from [Step 2](#step-2-install-the-add-ons) and your API key.
+
+## Before you start (one time only)
+
+You need three things. If you have already done this for another cookbook, skip to [How to copy the commands](#how-to-copy-the-commands-in-this-guide).
+
+### 1. Python 3.10 or newer
+
+Python is the language this program is written in.
+
+- **Windows:** download it from [python.org/downloads](https://www.python.org/downloads/). When the installer opens, **tick "Add python.exe to PATH"** at the bottom before you click **Install**.
+- **Mac:** download it from [python.org/downloads](https://www.python.org/downloads/) and run the installer.
+
+### 2. A Gnani API key, with LLM access
+
+This is a password that lets the program use Gnani's services through your account. Sign up at [app.gnani.ai](https://app.gnani.ai) and copy your key. It starts with `vach_`.
+
+Your key needs **LLM access**, so it can use Evon. If you're not sure, the program tells you on the first real run (see [If something goes wrong](#if-something-goes-wrong)). The test run in [Step 4](#step-4-do-a-test-run) doesn't need a key at all.
+
+### 3. A terminal open in this folder
+
+A **terminal** is a window where you type commands.
+
+- **Windows:** open this folder (`55-pronunciation-coach`) in File Explorer. Click the address bar at the top, type `powershell` and press **Enter**. A blue or black window opens, already inside this folder.
+- **Mac:** in Finder, right-click this folder and choose **Services > New Terminal at Folder**. (If you don't see it, open the **Terminal** app, type `cd ` with a space after it, drag this folder into the window, and press **Enter**.)
+
+**Keep this window open.** Every command in this guide is typed into it.
+
+> **Mac only:** keep this folder somewhere like a `Projects` folder in your home folder, not in Downloads, Desktop or Documents. macOS can block Python from reading files in those three.
+
+**Check that Python works.** Type this into the terminal and press **Enter**:
+
+**Windows:**
+
+```powershell
+python --version
 ```
 
-## Before you start
-
-- A computer with Windows 10 or later, or macOS 12 or later.
-- Your own Gnani API key (see Step 1).
-- A microphone, to practise with `--mic`.
-
-## Step 1: Get your Gnani API key
-
-Everything this cookbook makes comes from Gnani's models, so you need your own key. It takes about two minutes, and new accounts get free credits.
-
-1. Open [app.gnani.ai/voice](https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=55-pronunciation-coach) and sign up.
-2. Open the **API keys** page and create a key.
-3. Copy the key and keep it somewhere private, such as a note only you can see. You'll paste it in Step 5.
-
-Treat the key like a password: don't share it or put it in code you upload.
-
-## Try Gnani in 30 seconds
-
-Before installing anything, hear Gnani speak and listen, with your key from Step 1 and the `curl` command that comes with Windows 10+ and every Mac. Open a terminal (Step 3.3 shows how) and run these one at a time, putting your key in place of `paste-your-key-here`.
-
-**1. Remember your key for this terminal window**
-
-**Windows**
-
-```bat
-set GNANI_API_KEY=paste-your-key-here
-```
-
-**Mac**
+**Mac:**
 
 ```bash
-export GNANI_API_KEY=paste-your-key-here
+python3 --version
 ```
 
-**2. Make Gnani Timbre speak.** It saves and plays `hello.wav`.
+**You should see** something like `Python 3.14.0`. If you see an error instead, see [If something goes wrong](#if-something-goes-wrong).
 
-**Windows**
+### 4. Later: a microphone
 
-```bat
-curl -s https://api.vachana.ai/api/v1/tts/inference -H "X-API-Key-ID: %GNANI_API_KEY%" -H "Content-Type: application/json" -d "{\"text\":\"Namaste! Yeh Gnani Timbre ki awaaz hai.\",\"voice\":\"Shivani\",\"model\":\"timbre-v3.0\",\"language\":\"hi-IN\",\"audio_config\":{\"container\":\"wav\",\"sample_rate\":24000}}" -o hello.wav && start hello.wav
-```
+To practise yourself ([Step 7](#step-7-optional-practise-out-loud)). **You don't need one for the first run.**
 
-**Mac**
+## How to copy the commands in this guide
 
-```bash
-curl -s https://api.vachana.ai/api/v1/tts/inference -H "X-API-Key-ID: $GNANI_API_KEY" -H "Content-Type: application/json" -d '{"text":"Namaste! Yeh Gnani Timbre ki awaaz hai.","voice":"Shivani","model":"timbre-v3.0","language":"hi-IN","audio_config":{"container":"wav","sample_rate":24000}}' -o hello.wav && open hello.wav
-```
+Every command is shown in a grey box. Here is how to use them:
 
-**3. Make Gnani Prisma listen to that file.** It prints the transcript as JSON.
+1. **Use only the boxes for your computer.** Each step has a box under **Windows:** and a box under **Mac:**. Windows users type into PowerShell, Mac users into Terminal.
+2. **One box is one command.** Copy it, paste it into the terminal, press **Enter**, and wait until it finishes before the next box.
+3. **Copy only the command itself.** On GitHub, click the copy icon in the top-right corner of the box. That copies exactly the right text.
+4. **Seeing the raw file?** Then each box looks like the example below. **Don't copy the first and last lines** (the ones with three backticks and words like `powershell`, `bash` or `text`). They only mark where the box starts and ends. Copy just the line in between.
 
-**Windows**
+   ````text
+   ```powershell          <- don't copy this line
+   python --version       <- copy only this line
+   ```                    <- don't copy this line
+   ````
 
-```bat
-curl -s https://api.vachana.ai/stt/v3 -H "X-API-Key-ID: %GNANI_API_KEY%" -F audio_file=@hello.wav -F model=prisma-v3.0 -F language_code=indic-auto
-```
+5. **Boxes headed "You should see" are not commands.** They show what the terminal prints back, so you can check it worked. Don't type them.
 
-**Mac**
+## Run it, step by step
 
-```bash
-curl -s https://api.vachana.ai/stt/v3 -H "X-API-Key-ID: $GNANI_API_KEY" -F audio_file=@hello.wav -F model=prisma-v3.0 -F language_code=indic-auto
-```
+All steps happen in **the same terminal window** you opened in [Before you start](#3-a-terminal-open-in-this-folder).
 
-If you hear the voice and see the words come back, your key works and you're ready for the full cookbook below.
+### Step 1: Make a private Python space
 
-## Step 2: Install Python
+This creates a folder called `.venv` that keeps this program's add-ons separate from the rest of your computer.
 
-Python runs these scripts. You need version 3.9 or later. Not sure if you have it? Carry on to Step 3, and if a command in Step 4 says `command not found` or `not recognized`, come back here.
+**1a. Create the space** (only once):
 
-**Windows**
+**Windows:**
 
-1. Go to [python.org/downloads](https://www.python.org/downloads/) and click the yellow **Download Python** button.
-2. Run the installer. On the first screen, tick **Add python.exe to PATH**, then click **Install Now**.
-
-**Mac**
-
-1. Go to [python.org/downloads](https://www.python.org/downloads/) and click the yellow **Download Python** button.
-2. Open the downloaded file and follow the installer.
-3. When it finishes, a Finder window opens. Double-click **Install Certificates.command** in it. This lets Python make secure connections.
-
-## Step 3: Open this folder in a terminal
-
-A terminal is a window where you type commands. Each grey box below holds one command: copy it, paste it into the terminal, press **Enter**, and wait until the terminal is ready for the next one (the line ending in `>` or `%` comes back).
-
-> If you're reading this file in a text editor rather than on GitHub, each box shows up as lines starting with three backticks (```). Copy only the command between them, never the backtick lines.
-
-**3.1 Get the files.** On this repository's GitHub page, click the green **Code** button, then **Download ZIP**. Unzip it:
-
-- **Windows:** right-click the ZIP, choose **Extract All**, then **Extract**. (Opening the ZIP without extracting won't work.)
-- **Mac:** double-click the ZIP.
-
-**3.2 Find this cookbook's folder.** Inside the unzipped folder, find the folder named `55-pronunciation-coach`.
-
-**3.3 Open a terminal inside it.**
-
-- **Windows:** open the `55-pronunciation-coach` folder in File Explorer. Click the address bar at the top, type `cmd` and press **Enter**. A Command Prompt opens, already inside the folder.
-- **Mac:** open **Terminal** (press Cmd+Space, type Terminal, press Enter). Type `cd` followed by a space, but don't press Enter yet. Drag the `55-pronunciation-coach` folder from Finder into the Terminal window, then press **Enter**.
-
-**3.4 Check you're in the right place.**
-
-**Windows**
-
-```bat
-dir
-```
-
-**Mac**
-
-```bash
-ls
-```
-
-You should see `README.md` and `app.py` in the list. If not, go back to 3.3.
-
-## Step 4: Install and preview
-
-**4.1 Make a private space for this cookbook** (a virtual environment). This takes a few seconds.
-
-**Windows**
-
-```bat
+```powershell
 python -m venv .venv
 ```
 
-**Mac**
+**Mac:**
 
 ```bash
 python3 -m venv .venv
 ```
 
-**4.2 Turn it on.**
+**1b. Switch it on:**
 
-**Windows**
-
-```bat
-.venv\Scripts\activate
-```
-
-**Mac**
-
-```bash
-source .venv/bin/activate
-```
-
-You'll now see `(.venv)` at the start of the line. It stays on until you close the terminal.
-
-<details>
-<summary><b>Windows: using PowerShell instead of Command Prompt?</b></summary>
-
-Command Prompt (Step 3.3) needs nothing extra. PowerShell blocks the activate command by default and says "running scripts is disabled on this system". Run **one** of these two, then do Step 4.2 again.
+**Windows:** PowerShell blocks this command by default, so first run **one** of these two. If you already chose Option B, skip this part.
 
 **Option A: allow scripts in this window only.** Nothing changes for good. Run it again in every new window.
 
@@ -217,39 +188,103 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
 ```
 
-</details>
+Then switch it on:
 
-**4.3 Install what it needs.** This takes up to a minute.
-
-**Windows**
-
-```bat
-pip install -r requirements.txt
+```powershell
+.venv\Scripts\activate
 ```
 
-**Mac**
+**Mac:**
 
 ```bash
-pip install -r requirements.txt
+source .venv/bin/activate
 ```
 
-It ends with `Successfully installed ...`. If you also see `[notice] A new release of pip is available`, ignore it.
+**You should see** `(.venv)` at the start of the line. That means it worked.
 
-**4.4 Run the preview.** It goes through every step with the sample files but sends nothing to Gnani, so it needs no key. It uses a sample attempt that skips one word on purpose, so you can see how a missed word is shown.
+> **Important:** every time you open a **new** terminal to use this cookbook, run **1b** again (on Windows, with Option A first, unless you chose Option B). You don't need to repeat 1a.
+>
+> **Windows:** if you still see "running scripts is disabled on this system", see [If something goes wrong](#if-something-goes-wrong).
 
-**Windows**
+### Step 2: Install the add-ons
 
-```bat
+Check the line still starts with `(.venv)`, then run:
+
+**Windows:**
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+**Mac:**
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+This reads [requirements.txt](requirements.txt) and downloads what's listed. It takes about a minute.
+
+**You should see** a last line starting with `Successfully installed`.
+
+### Step 3: Add your API key
+
+**3a. Make your own copy of the key template:**
+
+**Windows:**
+
+```powershell
+copy .env.example .env
+```
+
+**Mac:**
+
+```bash
+cp .env.example .env
+```
+
+**3b. Open it in a text editor:**
+
+**Windows:**
+
+```powershell
+notepad .env
+```
+
+**Mac:**
+
+```bash
+open -e .env
+```
+
+**3c. Paste your key** right after the `=` sign, so the line looks like this (with your real key):
+
+```text
+GNANI_API_KEY=vach_abc123yourkeyhere
+```
+
+No quotes and no spaces. The lines that start with `#` are notes and advanced settings. **Leave them as they are.** Evon uses the same Gnani key, so there is nothing else to fill in. **Save the file and close the editor.**
+
+> **Mac:** files that start with a dot are hidden. Press **Cmd + Shift + .** in Finder to see them.
+>
+> **Skipped this step?** The first real run asks for your key, checks it and saves it in `.env` for you. Nothing shows while you paste, which is normal.
+
+### Step 4: Do a test run
+
+This runs the whole program with the sample files and pretend versions of Gnani's services. **Nothing is sent to Gnani**, and you don't need a key for this step. The part that makes it a test is `--dry-run` at the end. The word-by-word comparison is real.
+
+**Windows:**
+
+```powershell
 python app.py --dry-run
 ```
 
-**Mac**
+**Mac:**
 
 ```bash
 python3 app.py --dry-run
 ```
 
-You should see something like this (numbers can differ slightly):
+**You should see** the phrase, what was heard, and a mark for every word:
 
 ```text
 Phrase: मुझे स्टेशन जाने का रास्ता बताइए  (Please tell me the way to the station)
@@ -264,119 +299,211 @@ Heard: मुझे स्टेशन का रास्ता बताइए
   ok    बताइए  bataaie
 Score: 83% of words understood
   tip for जाने: (preview) Say it as 'jaa-ne', with a long 'aa'. It means 'to go'.
-Report: out/dry-run/coach/hi-01/report.html
-[dry run] 4 request(s), 75 characters, 4.3 s of audio, 1 LLM call(s)
+Report: out\dry-run\coach\hi-01\report.html
+[dry run] 4 request(s), 75 characters, 2.8 s of audio, 1 LLM call(s)
 This was a preview: nothing was sent to Gnani and the audio is silent or simulated.
-Get your Gnani API key at https://app.gnani.ai/voice?utm_source=github&utm_medium=cookbook&utm_campaign=gnani-cookbooks&utm_content=55-pronunciation-coach , then run the same command without --dry-run.
+Get your Gnani API key at https://app.gnani.ai/voice , then run the same command without --dry-run.
 ```
 
-## Step 5: Run it with your key
+(On a Mac the folder is shown with `/` instead of `\`.) `MISSED जाने` is right: the sample skips that word. The reference and slow clips are silent in a test run.
 
-**5.1 Run it for real.**
+### Step 5: Run the sample for real
 
-**Windows**
+**Where to type this:** in the same terminal window as Steps 1 to 4. Check the line still starts with `(.venv)`. If you closed the window, open a new terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) first.
 
-```bat
+**Windows:**
+
+```powershell
 python app.py
 ```
 
-**Mac**
+**Mac:**
 
 ```bash
 python3 app.py
 ```
 
-The first time, it asks for your key. Paste the key from Step 1 and press **Enter**. Nothing shows while you paste, which is normal; on Windows, right-click to paste. It checks the key with Gnani and saves it in a file called `.env` in this folder, so you only do this once. Never share `.env` or upload it to GitHub.
+It takes a few seconds. **You should see** the same layout: the missed word जाने, a score of about 83%, and a tip from Evon. The tip's wording changes from run to run.
 
-It speaks phrase hi-01, compares it with the sample attempt (which skips "जाने"), and writes the report to `out/coach/hi-01/`. Open `report.html` to see the coloured words and play the clips.
+| Mark | What it means |
+|---|---|
+| `ok` | The word came through. |
+| `MISSED` | The word wasn't heard. |
+| `HEARD` | A different word was heard. It is shown beside it. |
+| `extra` | A word that isn't in the phrase. |
 
-Practise yourself: `python app.py --phrase ta-02 --mic` listens, then plays the slow clip for any word that didn't come through.
+### Step 6: Open the report
 
-**5.2 Open the result.**
+Open the `out` folder inside this folder, then `coach`, then `hi-01`. You'll find:
 
-**Windows**
+| File | What it is | What to do with it |
+|---|---|---|
+| **report.html** | The full report. | Double-click to open it in your browser. |
+| **shadow.wav** | Each problem word slowly, then the whole phrase slowly. | Double-click to play, and repeat after it. |
+| **reference_....wav** | The phrase at normal speed. | Double-click to play. |
+| **attempt.wav** | The attempt. | Double-click to play. |
+| **result.json** | The same results for a program. | Leave it, or give it to your developer. |
 
-```bat
-start out\coach\hi-01\report.html
+Open it from the terminal:
+
+**Windows:**
+
+```powershell
+explorer out\coach\hi-01
 ```
 
-**Mac**
+**Mac:**
 
 ```bash
-open out/coach/hi-01/report.html
+open out/coach/hi-01
 ```
 
-**If the key step doesn't work.** Press **Ctrl+C** to stop. Then put the key in the settings file yourself, with these two commands:
+### Step 7 (optional): Practise out loud
 
-**Windows**
+**See all the phrases:**
 
-```bat
-copy .env.example .env
+**Windows:**
+
+```powershell
+python app.py --list
 ```
 
-**Mac**
+**Mac:**
 
 ```bash
-cp .env.example .env
+python3 app.py --list
 ```
 
-**Windows**
+**Pick one and say it:**
 
-```bat
-notepad .env
+**Windows:**
+
+```powershell
+python app.py --phrase hi-02 --mic
 ```
 
-**Mac**
+**Mac:**
 
 ```bash
-open -e .env
+python3 app.py --phrase hi-02 --mic
 ```
 
-In the window that opens, paste your key straight after `GNANI_API_KEY=` with no spaces, so the line looks like `GNANI_API_KEY=abc123...`. Save, close the window, and run the Step 5.1 command again.
+Listen, say it back, then stay quiet. If a word didn't come through, the slow clip plays for you to repeat. Add `--slow` to hear the phrase more slowly from the start.
 
-**Coming back later.** Open a terminal in this folder again (Step 3.3), turn the virtual environment back on (Step 4.2), then run the command you want. You don't need to repeat 4.1 or 4.3.
+## Make it your own
 
-## Step 6: Practise your own phrases
+### Add your own phrases
 
-On a Mac, type `python3` wherever this section says `python`.
-
-See every phrase: `python app.py --list`.
-
-Add your own to `data/phrases.json`:
+Open [data/phrases.json](data/phrases.json) in any text editor and add a line like this one before the last `}`:
 
 ```json
-"ta-04": {"language": "ta-IN", "text": "...", "meaning": "...", "level": "beginner"}
+"ta-04": {"language": "ta-IN", "text": "உங்கள் பெயர் என்ன", "meaning": "What is your name", "level": "beginner"}
 ```
 
-Any of Timbre's 10 languages works. Keep phrases short (3 to 8 words) so the feedback is specific.
+> **Save it as plain text, UTF-8.** Notepad and VS Code do this by default. **In TextEdit (Mac), first choose Format > Make Plain Text**, or the program can't read the file.
 
-## Troubleshooting
+| Field | What it means | Rules |
+|---|---|---|
+| `ta-04` | The phrase's own name. | Different for every phrase. |
+| `language` | The language code. | See [Which languages does this work with?](#which-languages-does-this-work-with) |
+| `text` | The phrase. | In that language's own script. Keep it to 3 to 8 words. |
+| `meaning` | What it means in English. | Shown to the learner. |
+| `level` | How hard it is. | Any word, such as `beginner`. |
 
-| If you see | Do this |
+**A missing comma is the most common mistake.** Put one after the `}` of every phrase, except the last.
+
+Then practise it with `--phrase ta-04 --mic`.
+
+### Change the voice
+
+Add `--voice` and a name, for example `--voice Avinash` for a man's voice.
+
+#### The 13 voices
+
+Write the name exactly as shown, with a capital first letter. If you use a name that isn't on this list, the program stops and shows you the list.
+
+| Voice | | Voice | |
+|---|---|---|---|
+| Avinash | male | Chetana | female |
+| Shivani | female | Vasudha | female |
+| Lakshmi | female | Harshad | male |
+| Kalpana | female | Riyaa | female |
+| Shubham | male | Tarika | female |
+| Prakash | male | Devansh | male |
+| Yashraj | male | | |
+
+You can listen to the voices in the Gnani docs at [docs.gnani.ai](https://docs.gnani.ai). Pick one that speaks clearly.
+
+## If something goes wrong
+
+The program checks your files before it sends anything, so most mistakes are caught early. Find the message you see:
+
+| You see | What it means | How to fix it |
+|---|---|---|
+| `running scripts is disabled on this system` (Windows) | Windows blocks the activate command by default. | Run Option A or Option B from [Step 1b](#step-1-make-a-private-python-space), then run `.venv\Scripts\activate` again. If it is still blocked, your company may control this setting: type `cmd`, press **Enter**, and run `.venv\Scripts\activate` there. |
+| `python is not recognized` or the Microsoft Store opens (Windows) | Python isn't installed, or "Add python.exe to PATH" wasn't ticked. | Run the Python installer again, choose **Modify**, and tick **Add Python to environment variables**. Then close and reopen the terminal. |
+| `command not found: python` (Mac) | A Mac calls it `python3`. | Use the **Mac** boxes in this guide, which all say `python3`. |
+| `No module named 'numpy'`, `No module named 'requests'` or another `No module named ...` | The add-ons aren't installed, or `(.venv)` isn't active. | Run [Step 1b](#step-1-make-a-private-python-space), then [Step 2](#step-2-install-the-add-ons) again. |
+| `error: externally-managed-environment` (Mac) | `(.venv)` isn't active. | Run [Step 1b](#step-1-make-a-private-python-space), then [Step 2](#step-2-install-the-add-ons) again. |
+| `can't open file ... No such file or directory` | The terminal is in a different folder. | Open the terminal in this folder ([how](#3-a-terminal-open-in-this-folder)) and run [Step 1b](#step-1-make-a-private-python-space) again. |
+| `[notice] A new release of pip is available` | Nothing is wrong. | Ignore it. |
+| `SSL: CERTIFICATE_VERIFY_FAILED` (Mac) | Python can't make secure connections yet. | Open **Finder > Applications**, then the Python folder, and double-click **Install Certificates.command**. Then run the command again. |
+| `Error: GNANI_API_KEY is not set. ...` | The program can't find your key. | Check there is a file named exactly `.env` (not `.env.txt`) in this folder, with your key in it. See [Step 3](#step-3-add-your-api-key). |
+| `Paste your key here and press Enter` | There is no key in `.env` yet, so the program is asking for it. | Paste your key and press **Enter**. Nothing shows as you paste. Or press **Ctrl + C** and do [Step 3](#step-3-add-your-api-key). |
+| `Sorry, Gnani says this key is not valid ...` | The key was mistyped, or only part of it was copied. | Copy the whole key again from [app.gnani.ai](https://app.gnani.ai). |
+| `Error: the Gnani API returned 401 ...` or `403` | The key is wrong or no longer active, or it has no access to this service. The rest of the line says which. | Copy a fresh key from [app.gnani.ai](https://app.gnani.ai) into `.env`, or ask Gnani to turn the service on. |
+| `Error: the Gnani API returned 429 ...` | Too many requests at once. The program already tried again by itself. | Wait a minute and run the same command. |
+| `Error: Evon returned 403. ...` (or `401`) | Your key has no access to Evon, or is no longer active. The rest of the line says which. | Ask Gnani to turn on LLM access for your key, or copy a fresh key from [app.gnani.ai](https://app.gnani.ai). |
+| `Error: the LLM call failed (...)` | Evon could not answer, or an advanced `LLM_` line in `.env` is wrong. | Wait a minute and run it again. If you changed an `LLM_` line, put it back as in [.env.example](.env.example). |
+| `Error: the LLM did not return valid JSON. ...` | Evon's answer was cut short or badly formed. | Run the same command again. |
+| A message that you could not reach the Gnani API | Your internet is off, or a company network is blocking the connection. | Check your connection, VPN or office proxy, then run it again. |
+| `Error: unknown phrase '...'. Run with --list to see them.` | There is no phrase with that name. | Run `python app.py --list` and use a name from the list. |
+| `Error: recording not found ...` | The file name is misspelled, or the file is in another folder. | Check the name. |
+| `Error: phrases.json has a typing mistake at or just before line ...` | A comma, quote or bracket is missing or extra near that line. | Compare that line with the sample file. |
+| `error: argument --voice: invalid choice: ...` | The voice name is misspelled. | Use a name from [the 13 voices](#the-13-voices), exactly as written. |
+| A word you said well is marked `MISSED` | There was noise, or you spoke very softly. | Try again somewhere quiet. |
+| `Error: microphone input needs the sounddevice package. ...` | One add-on is missing. | Run [Step 1b](#step-1-make-a-private-python-space), then [Step 2](#step-2-install-the-add-ons) again. |
+| The microphone hears nothing | The terminal isn't allowed to use the microphone. | **Windows:** open **Settings > Privacy & security > Microphone** and allow desktop apps. **Mac:** open **System Settings > Privacy & Security > Microphone**, turn on Terminal, then close and reopen it. |
+| A message that mentions ffmpeg and "the README's Troubleshooting" (this section) | Your recording isn't a WAV file, and ffmpeg, the free tool that converts it, isn't installed. | **Windows:** run `winget install ffmpeg`. **Mac:** install [Homebrew](https://brew.sh), then run `brew install ffmpeg`. Then open a new terminal in this folder and run [Step 1b](#step-1-make-a-private-python-space). |
+| `.env.txt` instead of `.env` (Windows) | Notepad added `.txt` when saving. | Run `ren .env.txt .env` in the terminal. |
+
+## How it works, in one picture
+
+```mermaid
+flowchart LR
+    PH[phrases.json<br/>Hindi, Tamil, Kannada] --> TB[Gnani Timbre v3.0<br/>native reference]
+    TB --> L[Learner listens<br/>and says it back]
+    L --> P[Gnani Prisma v3.0<br/>no hints]
+    P --> D[Word-by-word diff<br/>ok, missed, heard as]
+    D --> E[Gnani Evon v3.5<br/>tips per word]
+    D --> SH[Gnani Timbre v3.0<br/>slow shadowing clip]
+    E --> R[report.html<br/>+ romanised text]
+    SH --> R
+```
+
+Reading it left to right:
+
+1. **phrases.json** holds the phrases.
+2. **Timbre** speaks one.
+3. **Learner** says it back.
+4. **Prisma** writes down what it heard. It gets no hints, so mistakes aren't hidden.
+5. **Word-by-word diff** (a comparison) marks each word.
+6. **Evon** writes a tip for each problem word.
+7. **Timbre** speaks the slow clip.
+8. **report.html** puts it all on one page.
+
+## For developers: how the code works
+
+The program is [app.py](app.py). Everything that talks to Gnani is in [gnani.py](gnani.py).
+
+| Part | What it does |
 |---|---|
-| `running scripts is disabled on this system` (Windows) | You're in PowerShell, which blocks the activate command by default. Type `cmd`, press **Enter**, and do Step 4.2 again, or use one of the two PowerShell options under Step 4.2. |
-| `'python' is not recognized` (Windows) or `command not found: python3` (Mac) | Python isn't installed, or the terminal was open before you installed it. Redo Step 2 (on Windows, tick **Add python.exe to PATH**), then close the terminal and open a new one. |
-| `A Mac pop-up asks to install command line developer tools` | Click **Install**, wait for it to finish, then run the command again. |
-| `No such file or directory` or `The system cannot find the path specified` after `cd` | The folder isn't where the command expects. Use the drag-and-drop or address-bar method in Step 3.3 instead. |
-| `can't open file ... No such file or directory` when running a `.py` command | The terminal isn't inside this cookbook's folder. Check with Step 3.4: you should see `README.md` in the list. |
-| `No module named ...` | The virtual environment is off. Do Step 4.2 again (you should see `(.venv)`), then Step 4.3. |
-| `error: externally-managed-environment` when installing | The virtual environment is off. Do Step 4.2 first, then run Step 4.3 again. |
-| `[notice] A new release of pip is available` | Nothing is wrong. You can ignore it. |
-| `SSL: CERTIFICATE_VERIFY_FAILED` (Mac) | Open Finder > Applications > the Python 3 folder, double-click **Install Certificates.command**, then run the command again. |
-| `It asks for the key again, or says the key was not accepted` | Use the settings-file method under "If the key step doesn't work" in Step 5. |
-| `Error: unknown phrase '...'` | Run `python app.py --list` and use one of the IDs shown. |
-| `Error: recording not found` | Check the file name and that you are in this cookbook's folder (Step 3). |
-| `Error: GNANI_API_KEY is not set` | Do Step 1 to get a key, then run the command again and paste it when asked. |
-| `Error: the Gnani API returned 401` | The key is wrong or was deleted. Copy it again from app.gnani.ai into `.env`. |
-| `Error: the Gnani API returned 403` | The message says which: the key is no longer active (copy a fresh one from app.gnani.ai into `.env`), or it has no access to this service (ask Gnani to turn it on). If neither helps, check your credits there. |
-| `Error: the Gnani API returned 429` | Too many requests at once. The script already retries; wait a minute and run it again. |
-| `Error: could not reach the Gnani API` | Check your internet connection, VPN or office proxy, then run it again. |
-| `Error: microphone input needs the sounddevice package` | Run `pip install sounddevice` with the virtual environment turned on (Step 4.2). |
-| `The microphone hears nothing` | On a Mac, open System Settings > Privacy & Security > Microphone and turn on Terminal, then close and reopen Terminal. On Windows, open Settings > Privacy > Microphone and allow desktop apps. Use headphones so it doesn't hear its own voice. |
+| `align()` | Compares the phrase with what was heard and marks each word. |
+| `main()` | Speaks, listens, asks for tips, makes the slow clip and writes the report. |
+| [gnani.py](gnani.py) | The shared client. It paces requests to the plan limit, retries 429 and 5xx responses with backoff, and turns API errors into one-line messages. The same file is in cookbooks 46 to 57: if you fix it in one, copy the fix to the others. |
+| `--dry-run` | Built into the client: Prisma, Evon and Timbre are simulated, so the rest of the program runs unchanged. |
 
-## For developers
-
-### How it works
+### What happens on each run
 
 1. The phrase is spoken by Timbre (`timbre-v3.0`, speed 1.0 or 0.8) and saved as the reference.
 2. Your attempt goes to Prisma (`POST /stt/v3`, `model: prisma-v3.0`, `format: verbatim`, the phrase's language) with no keyterms, so the recogniser isn't nudged towards the right answer.
@@ -384,11 +511,49 @@ Any of Timbre's 10 languages works. Keep phrases short (3 to 8 words) so the fee
 4. Evon (`evon-v3.5`) writes one tip per problem word, as JSON.
 5. Timbre speaks each problem word with the `<slow>` tag at speed 0.8, then the whole phrase, to make the shadowing clip. `gnani.romanise` adds romanised lines to the report.
 
-### Options
+### How Evon is used
 
-Run `python app.py --help` for the same list.
+- **Model and endpoint.** `evon-v3.5` through the OpenAI-compatible endpoint `https://api.vachana.ai/v1`, with the same `GNANI_API_KEY`. `gnani.LLM` in `gnani.py` wraps it.
+- **No thinking pause.** Evon reasons before answering by default, and those tokens count towards `max_tokens`. These calls send `reasoning_effort: "none"` so answers start straight away, which matters for voice.
+- **Structured output.** Evon only writes the coaching tips (JSON). The word-by-word comparison is plain code, so the score never depends on the model.
+- **Low temperature.** Extraction and scoring calls use 0 to 0.2, so the same input gives the same result.
+- **Language check.** When the reply has to be in a particular language, `gnani.ensure_language` checks the script and asks Evon once to rewrite if it answered in the wrong one.
+- **Where to change the prompt.** Search the script for `llm.chat`; each call's instructions are in its `system` message.
 
-| Option | Default | What it does |
+### Ideas for changing it
+
+- **A lesson plan.** Loop through all phrases of a level and keep a running score.
+- **Spaced repetition.** Save scores per phrase and pick the weakest next time.
+- **Kids' reading.** Pair with cookbook 35's read-along pages.
+- **Another voice.** Pass `--voice` (for example Avinash) for a male reference.
+
+### Before you use it for real
+
+- **Fair scoring.** No keyterms are sent, so a mispronounced word is more likely to show up as a miss.
+- **Noise.** Practise somewhere quiet; background noise can make a correct word look missed.
+- **Learners' audio.** Attempts are saved locally in `out/`; delete them when no longer needed.
+
+### Test your changes
+
+This copies the folder to a temporary place, runs the sample there as a test run, and prints `PASS` or `FAIL`. Nothing is sent to Gnani:
+
+**Windows:**
+
+```powershell
+python tests/test_smoke.py
+```
+
+**Mac:**
+
+```bash
+python3 tests/test_smoke.py
+```
+
+Add `--live` to run it for real with your key. [TESTING.md](TESTING.md) lists what to check by hand.
+
+### Command-line options
+
+| Option | Default | Meaning |
 |---|---|---|
 | `attempt` | `public/sample.wav` | your recorded attempt |
 | `--phrase` | `hi-01` | phrase id from data/phrases.json |
@@ -399,65 +564,232 @@ Run `python app.py --help` for the same list.
 | `--out` | `out` | output folder |
 | `--dry-run` | off | simulate Timbre, Prisma and Evon |
 
-### How Gnani Evon v3.5 is used here
+`python app.py --help` prints the same list.
 
-- **Model and endpoint.** `evon-v3.5` through the OpenAI-compatible endpoint `https://api.vachana.ai/v1`, with the same `GNANI_API_KEY`. `gnani.LLM` in `gnani.py` wraps it.
-- **No thinking pause.** Evon reasons before answering by default, and those tokens count towards `max_tokens`. These calls send `reasoning_effort: "none"` so answers start straight away, which matters for voice.
-- **Structured output.** Evon only writes the coaching tips (JSON). The word-by-word comparison is plain code, so the score never depends on the model.
-- **Low temperature.** Extraction and scoring calls use 0 to 0.2, so the same input gives the same result.
-- **Language check.** When the reply has to be in a particular language, `gnani.ensure_language` checks the script and asks Evon once to rewrite if it answered in the wrong one.
-- **Where to change the prompt.** Search the script for `llm.chat`; each call's instructions are in its `system` message.
+## Privacy
 
-### Change it
+A learner's attempts are recordings of their voice. They go to Gnani's Prisma service, and a copy stays in `out/coach`: delete it when it's no longer needed. For children, get a parent's consent first. Don't use the score to grade or rank anyone. The sample voices are Timbre 3 voices, not real people.
 
-- **A lesson plan.** Loop through all phrases of a level and keep a running score.
-- **Spaced repetition.** Save scores per phrase and pick the weakest next time.
-- **Kids' reading.** Pair with cookbook 35's read-along pages.
-- **Another voice.** Pass `--voice` (for example Avinash) for a male reference.
+> **Last tested:** 21 Dec 2026 with `timbre-v3.0`, `prisma-v3.0` and `evon-v3.5` on the sample files, Windows, Python 3.14. It used the recorded sample attempt, in Hindi.
 
-### Production notes
+## Next steps
 
-- **Fair scoring.** No keyterms are sent, so a mispronounced word is more likely to show up as a miss.
-- **Noise.** Practise somewhere quiet; background noise can make a correct word look missed.
-- **Learners' audio.** Attempts are saved locally in `out/`; delete them when no longer needed.
+Other Gnani cookbooks that build on this one:
 
-The shared client `gnani.py` paces requests to the plan limit, retries 429 and 5xx responses with backoff, and turns API errors into one-line messages. The same file is copied into cookbooks 46 to 57: if you fix it in one, copy the fix to the others.
+- **Reading fluency assessment for schools**, to measure how fast and how well a class reads
+- **Spoken English coach**, for the same idea in English, with grammar
+- **Bilingual read-along storybook**, for reading practice with a story
 
-## Testing
+## Common questions
 
-`TESTING.md` in this folder lists what to check by hand. To run the automatic check:
+- **Which languages are included?** Three phrases each in Hindi, Tamil and Kannada. Add more for any Timbre language.
+- **Can I read it if I don't know the script?** Yes. Every phrase and every transcript is also shown romanised.
+- **Is this a phonetic score?** No. It shows which words a speech recogniser understood, which is a useful practice signal.
+- **What is the shadowing clip?** Each problem word spoken slowly, then the whole phrase slowly, for you to repeat.
+- **Can I slow the reference down?** Yes, with `--slow`.
 
-**Windows**
+<details>
+<summary><strong>Full script</strong> (the whole of app.py, for reading on the web)</summary>
 
-```bat
-python tests/test_smoke.py
+```python app.py
+"""Pronunciation and shadowing coach for Hindi, Tamil and Kannada learners.
+
+  1. Gnani Timbre v3.0 speaks the practice phrase the way a native speaker would.
+  2. You say it back (or use the sample attempt in public/sample.wav).
+  3. Gnani Prisma v3.0 transcribes what you said, and it is lined up with the phrase word by
+     word: each word is marked said, missed, or heard as something else.
+  4. Gnani Evon v3.5 gives short coaching tips for the words that need work.
+  5. Timbre makes a slow shadowing clip of just those words, so you can repeat after it.
+
+You get a report page (report.html) with the words coloured and all three audio clips.
+
+What this measures: whether a listener (here, a speech recogniser) understood each word.
+It is a good practice signal; it is not a phonetic score from a speech therapist.
+
+    python app.py --dry-run                     # preview with phrase hi-01 and public/sample.wav
+    python app.py                               # real run
+    python app.py --phrase ta-02 --mic          # practise a Tamil phrase out loud
+    python app.py --list                        # see all phrases
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import html
+import json
+from pathlib import Path
+
+import numpy as np
+
+import gnani
+
+HERE = Path(__file__).resolve().parent
+SAMPLE_RATE = 16000
+
+
+def align(target: str, heard: str) -> list[dict]:
+    """Word-by-word comparison. status: ok, missed, wrong (with what was heard), extra."""
+    t_words, h_words = target.split(), heard.split()
+    t_norm, h_norm = [gnani.normalize(w) for w in t_words], [gnani.normalize(w) for w in h_words]
+    out = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, t_norm, h_norm, autojunk=False).get_opcodes():
+        if op == "equal":
+            out += [{"word": t_words[i], "status": "ok"} for i in range(i1, i2)]
+        elif op == "delete":
+            out += [{"word": t_words[i], "status": "missed"} for i in range(i1, i2)]
+        elif op == "insert":
+            out += [{"word": h_words[j], "status": "extra"} for j in range(j1, j2)]
+        else:                                                      # replace: pair them up
+            for k in range(max(i2 - i1, j2 - j1)):
+                tw = t_words[i1 + k] if i1 + k < i2 else None
+                hw = h_words[j1 + k] if j1 + k < j2 else None
+                if tw and hw:
+                    close = difflib.SequenceMatcher(None, gnani.normalize(tw), gnani.normalize(hw)).ratio() >= 0.8
+                    out.append({"word": tw, "status": "ok" if close else "wrong", "heard": hw})
+                elif tw:
+                    out.append({"word": tw, "status": "missed"})
+                else:
+                    out.append({"word": hw, "status": "extra"})
+    return out
+
+
+def mock_tips(messages: list[dict]) -> str:
+    return json.dumps({"summary": "(preview) Good attempt. One word was skipped.",
+                       "tips": [{"word": "जाने", "tip": "(preview) Say it as 'jaa-ne', with a long 'aa'. It means 'to go'."}],
+                       "encouragement": "(preview) Try once more along with the slow clip."})
+
+
+REPORT = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pronunciation report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{{font:18px/1.6 system-ui,"Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Kannada",sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem}}
+.w{{display:inline-block;margin:.15rem;padding:.15rem .45rem;border-radius:8px;font-size:1.5rem}}
+.ok{{background:#e3f7e8}}.missed{{background:#ffe3e3;text-decoration:line-through}}.wrong{{background:#fff1cc}}.extra{{background:#eee;color:#777}}
+small{{display:block;font-size:.7rem;color:#555}} audio{{width:100%}} h2{{margin-top:1.6rem}}</style></head><body>
+<h1>{text}</h1><p><i>{roman}</i></p><p>{meaning}</p>
+<h2>Score: {score}% of words understood</h2>
+<p>{words}</p>
+<p>Green: said clearly. Red: missed. Yellow: heard as something else. Grey: extra word.</p>
+<h2>Listen</h2>
+<p>Native speaker (Timbre)</p><audio controls src="{ref}"></audio>
+<p>Your attempt</p><audio controls src="{attempt}"></audio>
+{shadow}
+<h2>Tips</h2><p>{summary}</p><ul>{tips}</ul><p>{encouragement}</p>
+<p>You said: “{heard}” <i>{heard_roman}</i></p>
+</body></html>"""
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Pronunciation and shadowing coach with Gnani Timbre v3.0, Prisma v3.0 and Evon v3.5.")
+    p.add_argument("attempt", nargs="?", default=str(HERE / "public" / "sample.wav"), help="your recorded attempt (default public/sample.wav)")
+    p.add_argument("--phrase", default="hi-01", help="phrase id from data/phrases.json (default hi-01)")
+    p.add_argument("--list", action="store_true", help="list the practice phrases and stop")
+    p.add_argument("--mic", action="store_true", help="say the phrase into your microphone")
+    p.add_argument("--voice", default="Lakshmi", choices=gnani.ALL_VOICES, help="native-speaker voice (default Lakshmi)")
+    p.add_argument("--slow", action="store_true", help="play the reference at the slower speed (0.8)")
+    p.add_argument("--out", default="out", help="output folder (default out)")
+    p.add_argument("--dry-run", action="store_true", help="simulate Timbre, Prisma and Evon")
+    return p
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    phrases = gnani.load_json(HERE / "data" / "phrases.json")
+    if args.list:
+        for pid, p in phrases.items():
+            print(f"  {pid}  [{p['language']}]  {p['text']}  {gnani.romanise(p['text'])}  ({p['meaning']})")
+        return
+    if args.phrase not in phrases:
+        raise gnani.GnaniError(f"Error: unknown phrase '{args.phrase}'. Run with --list to see them.")
+    phrase = phrases[args.phrase]
+    lang = phrase["language"]
+    client = gnani.Gnani(dry_run=args.dry_run)
+    llm = gnani.LLM(dry_run=args.dry_run, usage=client.usage, mock=mock_tips)
+    play = gnani.player() if args.mic else None
+    out_dir = Path(args.out) / ("dry-run" if args.dry_run else "") / "coach" / args.phrase
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"Phrase: {phrase['text']}  ({phrase['meaning']})")
+    print(f"        {gnani.romanise(phrase['text'])}")
+    speed = 0.8 if args.slow else 1.0
+    # The voice and the words are part of the name, so changing either makes a new clip.
+    ref_path = out_dir / f"reference_{args.voice}_{speed}_{gnani.file_hash(phrase['text'])[:6]}.wav"
+    if ref_path.is_file() and not args.dry_run:
+        reference, _ = gnani.load_audio(ref_path, 24000)
+    else:
+        reference = client.tts_pcm(phrase["text"], args.voice, lang, speed, 24000)
+        gnani.write_wav(ref_path, reference, 24000)
+    if play:
+        print("Listen...")
+        play(reference, 24000)
+
+    if args.mic:
+        print("Now say it. Pause when you're done.")
+        attempt = gnani.record_until_silence(SAMPLE_RATE, max_s=12)
+        mock = None
+    else:
+        if not Path(args.attempt).is_file():
+            raise gnani.GnaniError(f"Error: recording not found: {args.attempt}")
+        attempt, _ = gnani.load_audio(args.attempt, SAMPLE_RATE)
+        mock = gnani.ref_text_for(args.attempt)
+    gnani.write_wav(out_dir / "attempt.wav", attempt, SAMPLE_RATE)
+    # No keyterms here on purpose: they would nudge the recogniser towards the right words and hide mistakes.
+    heard = client.stt(gnani.wav_bytes(attempt, SAMPLE_RATE), language=lang, fmt="verbatim", mock_text=mock).get("transcript", "")
+    print(f"Heard: {heard or '(nothing)'}")
+    if heard:
+        print(f"       {gnani.romanise(heard)}")
+
+    words = align(phrase["text"], heard)
+    target_count = sum(1 for w in words if w["status"] != "extra")
+    score = round(100 * sum(1 for w in words if w["status"] == "ok") / max(1, target_count))
+    for w in words:
+        mark = {"ok": "ok   ", "missed": "MISSED", "wrong": "HEARD ", "extra": "extra "}[w["status"]]
+        print(f"  {mark} {w['word']}  {gnani.romanise(w['word'])}"
+              + (f"  (heard: {w['heard']}  {gnani.romanise(w['heard'])})" if w.get("heard") else ""))
+    print(f"Score: {score}% of words understood")
+
+    work = [w["word"] for w in words if w["status"] in ("missed", "wrong")]
+    tips = {"summary": "Every word came through clearly.", "tips": [], "encouragement": "Try the next phrase."}
+    shadow_html = ""
+    if work:
+        tips = llm.chat_json([
+            {"role": "system", "content": (
+                "You are a friendly spoken-language coach for adult learners. The learner tried to say a phrase; some words "
+                "were missed or heard as other words. In simple English, give one short, practical tip per problem word "
+                "(syllables, long vs short vowels, which sound to stress), with a romanised spelling. Return JSON: "
+                '{"summary": "...", "tips": [{"word": "...", "tip": "..."}], "encouragement": "..."}')},
+            {"role": "user", "content": f"Phrase ({lang}): {phrase['text']}\nMeaning: {phrase['meaning']}\n"
+                                        f"Learner said: {heard}\nProblem words: {work}"}], max_tokens=400)
+        # Shadowing clip: each problem word slowly, then the whole phrase slowly
+        clips = []
+        for w in work:
+            clips += [client.tts_pcm(f"<slow> {w}", args.voice, lang, 0.8, 24000), gnani.silence(0.8, 24000)]
+        clips.append(client.tts_pcm(phrase["text"], args.voice, lang, 0.8, 24000))
+        gnani.write_wav(out_dir / "shadow.wav", np.concatenate(clips), 24000)
+        shadow_html = '<p>Repeat after this slow clip</p><audio controls src="shadow.wav"></audio>'
+        if play:
+            print("Repeat after the slow clip...")
+            play(np.concatenate(clips), 24000)
+    for t in tips.get("tips", []):
+        print(f"  tip for {t.get('word')}: {t.get('tip')}")
+
+    word_html = "".join(f'<span class="w {w["status"]}">{html.escape(w["word"])}'
+                        f'<small>{html.escape(gnani.romanise(w["word"]))}</small>'
+                        + (f'<small>heard: {html.escape(w["heard"])} ({html.escape(gnani.romanise(w["heard"]))})</small>' if w.get("heard") else "") + "</span>" for w in words)
+    page = REPORT.format(text=html.escape(phrase["text"]), roman=html.escape(gnani.romanise(phrase["text"])),
+                         heard_roman=html.escape(gnani.romanise(heard)), meaning=html.escape(phrase["meaning"]), score=score, words=word_html,
+                         ref=ref_path.name, attempt="attempt.wav", shadow=shadow_html,
+                         summary=html.escape(tips.get("summary", "")), encouragement=html.escape(tips.get("encouragement", "")),
+                         tips="".join(f"<li><b>{html.escape(str(t.get('word', '')))}</b>: {html.escape(str(t.get('tip', '')))}</li>"
+                                      for t in tips.get("tips", [])), heard=html.escape(heard))
+    (out_dir / "report.html").write_text(page, encoding="utf-8")
+    (out_dir / "result.json").write_text(json.dumps({"phrase": phrase, "heard": heard, "score": score, "words": words, **tips},
+                                                    ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Report: {out_dir / 'report.html'}")
+    gnani.print_usage(client.usage, args.dry_run)
+
+
+if __name__ == "__main__":
+    gnani.run_main(main)
 ```
 
-**Mac**
-
-```bash
-python3 tests/test_smoke.py
-```
-
-It runs the sample in preview mode. Add `--live` to run it for real with your key.
-
-## FAQ
-
-**Which languages are included?**
-Three phrases each in Hindi, Tamil and Kannada. Add more for any Timbre language.
-
-**Can I read it if I don't know the script?**
-Yes. Every phrase and every transcript is also shown romanised.
-
-**Is this a phonetic score?**
-No. It shows which words a speech recogniser understood, which is a useful practice signal.
-
-**What is the shadowing clip?**
-Each problem word spoken slowly, then the whole phrase slowly, for you to repeat.
-
-**Can I slow the reference down?**
-Yes, with `--slow`.
-
----
-
-Last tested: 2026-12-21. Dry run, and a live run against the Gnani API on the sample recordings (Windows, Python 3.14).
+</details>
