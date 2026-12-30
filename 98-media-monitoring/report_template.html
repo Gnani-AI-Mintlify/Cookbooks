@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media monitoring report</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --soft: #8881; --mark: #ffe08a; --warn: #a34700; }
+  @media (prefers-color-scheme: dark) { :root { --mark: #7a5a00; --warn: #ffb27a; } }
+  body { font: 16px/1.55 system-ui, "Nirmala UI", "Noto Sans Devanagari", sans-serif; max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .4rem .7rem; border-bottom: 1px solid var(--line); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .mention { border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; margin: .7rem 0; }
+  .where { font-size: .9rem; overflow-wrap: anywhere; }
+  .check { color: var(--warn); font-weight: 600; }
+  mark { background: var(--mark); color: inherit; padding: 0 .2em; border-radius: 3px; }
+  audio { width: 100%; height: 36px; margin-top: .4rem; }
+  label { margin-right: 1rem; }
+  .test { border: 2px solid var(--warn); padding: .6rem 1rem; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Media monitoring report</h1>
+<div id="page"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const page = document.getElementById("page");
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;  // textContent: words from a recording are never run as code
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
+if (data.test) add(page, "p", "This is a test run. The words come from a saved run, or are a fixed sample sentence.", "test");
+const unsure = data.mentions.filter(m => m.match === "check").length;
+add(page, "p", `${data.mentions.length} mention(s) in ${data.programmes.length} programme(s). ${unsure} to check by ear.`);
+
+add(page, "h2", "Mentions in each programme");
+const table = add(add(page, "div", undefined, "scroll"), "table");
+const head = add(table, "tr");
+add(head, "th", "Programme"); add(head, "th", "Length", "n");
+data.names.forEach(n => add(head, "th", n, "n"));
+data.programmes.forEach(p => {
+  const row = add(table, "tr");
+  add(row, "td", p.label + (p.words ? "" : " (no words heard)"));
+  add(row, "td", p.length, "n");
+  data.names.forEach(n => add(row, "td", data.mentions.filter(m => m.programme === p.label && m.name === n).length, "n"));
+});
+
+add(page, "h2", "Mentions found");
+const pick = add(page, "p");
+const lab = add(pick, "label", "Show ");
+const select = add(lab, "select");
+["All names", ...data.names].forEach(n => add(select, "option", n));
+const list = add(page, "div");
+function draw() {
+  list.replaceChildren();
+  const some = data.mentions.filter(m => select.selectedIndex === 0 || m.name === select.value);
+  if (!some.length) add(list, "p", "No mentions found.");
+  some.forEach(m => {
+    const box = add(list, "div", undefined, "mention");
+    const where = add(box, "div", undefined, "where");
+    add(where, "strong", m.name);
+    where.append(` · ${m.programme} · about ${m.time} · `);
+    add(where, "span", m.match === "check" ? "sounds similar: check by ear" : m.match, m.match === "check" ? "check" : "");
+    const words = add(box, "div");
+    words.append("… " + m.before + " ");
+    add(words, "mark", m.said);
+    words.append((/^[\s.,;:!?।')]/.test(m.after) ? "" : " ") + m.after + " …");
+    if (m.tone) add(box, "div", `Evon's label: ${m.tone}` + (m.quote ? `. It relied on: “${m.quote}”` : ""), "where");
+    const sound = add(box, "audio");
+    sound.controls = true;
+    sound.preload = "none";
+    sound.src = m.clip.split("/").map(encodeURIComponent).join("/");
+    sound.setAttribute("aria-label", `${m.name} in ${m.programme} at ${m.time}`);
+  });
+}
+select.addEventListener("change", draw);
+draw();
+</script>
+</body>
+</html>

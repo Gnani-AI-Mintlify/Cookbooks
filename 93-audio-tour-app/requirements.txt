@@ -1,0 +1,8 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# Makes MP3 files, which are small enough for a phone on mobile data
+lameenc~=1.9.0
+# Draws the QR codes for the signs
+qrcode~=8.2

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
+<title>Twitch chat text to speech overlay</title>
+<style>
+  /* The page is see-through, so on stream only the message box shows. */
+  body { margin: 0; padding: 24px; background: transparent; font: 600 28px/1.4 "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", system-ui, sans-serif; }
+  #box { max-width: 640px; padding: 16px 22px; border-radius: 14px; background: #18181bee; color: #fff; opacity: 0; transition: opacity .25s; overflow-wrap: anywhere; }
+  #box.on { opacity: 1; }
+  #name { color: #c4b5fd; font-size: 22px; }
+  #start { font: inherit; padding: 14px 22px; border: 0; border-radius: 12px; background: #6d28d9; color: #fff; cursor: pointer; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<button id="start" hidden>Click to start the voice</button>
+<div id="box" aria-live="polite"><div id="name"></div><div id="text"></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const audio = new AudioContext();
+let playing = null, events = null;
+
+function hide() { $("box").classList.remove("on"); }
+
+function stop() {
+  if (playing) { playing.node.onended = null; playing.node.stop(); playing = null; }
+  hide();
+}
+
+async function play(message) {
+  const answer = await fetch(`/clip/${message.play}`);
+  if (!answer.ok) return;
+  const sound = await audio.decodeAudioData(await answer.arrayBuffer());
+  stop();
+  const node = audio.createBufferSource();
+  node.buffer = sound; node.connect(audio.destination);
+  node.onended = () => { playing = null; hide(); };
+  playing = { number: message.play, node };
+  // textContent, never innerHTML: a viewer's message must not be able to add anything to the page.
+  $("name").textContent = message.name; $("text").textContent = message.text;
+  $("box").classList.add("on");
+  node.start();
+}
+
+// The program only speaks while a page is listening, so listen once sound is allowed.
+function listen() {
+  if (events) return;
+  $("start").hidden = true;
+  events = new EventSource("/events");
+  events.onmessage = (e) => {
+    const message = JSON.parse(e.data);
+    if (message.play) play(message);
+    if (message.stop && playing && playing.number === message.stop) stop();
+  };
+}
+
+// OBS lets a page play sound by itself. A normal browser wants a click first.
+audio.onstatechange = () => { if (audio.state === "running") listen(); };
+if (audio.state === "running") listen();
+else setTimeout(() => { if (audio.state !== "running") $("start").hidden = false; }, 500);
+$("start").onclick = () => audio.resume();
+</script>
+</body>
+</html>

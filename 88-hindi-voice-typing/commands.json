@@ -1,0 +1,17 @@
+{
+  "language": "hi-IN",
+  "numbers": "digits",
+  "pause_ms": 700,
+  "keep_automatic_marks": false,
+  "write_as_words": ["सिर्फ़ शब्द", "केवल शब्द"],
+  "commands": [
+    {"write": "।", "say": ["पूर्ण विराम", "फुल स्टॉप", "full stop"]},
+    {"write": ",", "say": ["अल्पविराम", "अल्प विराम", "कॉमा", "कोमा", "comma"]},
+    {"write": "?", "say": ["प्रश्न चिह्न", "प्रश्नचिन्ह", "प्रश्नवाचक चिह्न", "question mark"]},
+    {"write": "!", "say": ["विस्मय चिह्न", "विस्मयादिबोधक चिह्न", "exclamation mark"]},
+    {"write": ":", "say": ["कोलन", "colon"]},
+    {"write": "new line", "say": ["नई लाइन", "नयी लाइन", "नई पंक्ति", "अगली लाइन", "new line"]},
+    {"write": "new paragraph", "say": ["नया पैराग्राफ", "नया पैरा", "नया अनुच्छेद", "new paragraph"]},
+    {"write": "undo", "say": ["पिछला हटाओ", "पिछला हटाइए", "पिछला मिटाओ"]}
+  ]
+}

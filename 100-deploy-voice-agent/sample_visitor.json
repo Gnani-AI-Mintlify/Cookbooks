@@ -1,0 +1,11 @@
+{
+  "_note": "What the pretend visitor asks. make-sample turns these lines into sample_visitor/1.wav, 2.wav and so on.",
+  "voice": "Prakash",
+  "language": "hi-IN",
+  "says": [
+    "नमस्ते, लाइब्रेरी कितने बजे खुलती है?",
+    "मैं कॉलेज में पढ़ता हूँ। मेंबरशिप के कितने पैसे लगेंगे?",
+    "और एक बार में कितनी किताबें घर ले जा सकते हैं?",
+    "क्या वहाँ कॉफ़ी मिलती है?"
+  ]
+}

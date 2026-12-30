@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Hindi voice typing</title>
+<style>
+  :root { color-scheme: light dark; --line: #8886; --accent: #0b6e4f; --stop: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 860px; padding: 20px 16px 40px; font: 17px/1.5 "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, sans-serif; }
+  h1 { font-size: 1.4rem; margin: 0 0 12px; }
+  button { font: inherit; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid #2f7de1; outline-offset: 2px; }
+  #mic { background: var(--accent); color: #fff; border-color: transparent; font-size: 1.15rem; padding: 14px 22px; }
+  #mic.on { background: var(--stop); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+  .meter { width: 120px; height: 10px; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+  .meter div { height: 100%; width: 0; background: var(--accent); }
+  textarea { width: 100%; min-height: 340px; padding: 14px; font-family: inherit; font-size: 1.2rem; line-height: 1.8; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; resize: vertical; }
+  #status { min-height: 1.6em; }
+  #status.bad { color: var(--stop); font-weight: 600; }
+  @media (prefers-color-scheme: dark) { #status.bad { color: #ff8a80; } }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<h1>हिंदी में बोलकर टाइप करें <small>(Hindi voice typing)</small></h1>
+<div class="row">
+  <button id="mic">बोलना शुरू करें (Start)</button>
+  <div class="meter" title="Microphone level"><div id="level"></div></div>
+  <button id="sample">Try the sample recording</button>
+</div>
+<div id="status" role="status" aria-live="polite">Press Start, speak, and pause. The words appear where the cursor is.</div>
+<label for="text">आपका पाठ (Your text). You can also click in it and type.</label>
+<textarea id="text" lang="hi" spellcheck="false"></textarea>
+<div class="row">
+  <button id="words" hidden></button>
+  <button id="copy">Copy</button>
+  <button id="save">Save as a text file</button>
+  <button id="clear">Clear</button>
+</div>
+<details open>
+  <summary>Spoken commands: say one, then pause</summary>
+  <table><thead><tr><th>Say</th><th>You get</th></tr></thead><tbody id="commands"></tbody></table>
+  <p>In the middle of a sentence these stay ordinary words. To type them at the end of one, first say <b id="escape"></b>.</p>
+</details>
+<script>
+const $ = (id) => document.getElementById(id), box = $("text");
+const NAMES = { "new line": "a new line", "new paragraph": "a new paragraph (an empty line)", undo: "takes out the last thing you said" };
+let context, stream, node, running = false, stopping = false, sound = [], history = [], last = null, lastLoud = 0;
+
+const say = (message, bad = false) => { $("status").textContent = message; $("status").className = bad ? "bad" : ""; };
+
+async function post(path, body) {
+  let reply;
+  try { reply = await fetch(path, { method: "POST", body }); }
+  catch { throw new Error("The program in the terminal has stopped. Your text is still here: copy it, start the program again and reload this page."); }
+  const data = await reply.json().catch(() => ({ error: `The program answered ${reply.status}. Start it again and reload this page.` }));
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+// Put new text where the cursor is. `before` replaces everything to the left of the cursor.
+function put(before) {
+  let after = box.value.slice(box.selectionEnd);
+  if (after && !/^[\s।,?!:;.)]/.test(after) && !/\s$/.test(before)) after = " " + after;
+  box.value = before + after;
+  box.selectionStart = box.selectionEnd = before.length;
+  box.scrollTop = after ? box.scrollTop : box.scrollHeight;
+}
+
+async function place(phrase) {
+  const before = box.value.slice(0, box.selectionStart), rest = box.value.slice(box.selectionEnd);
+  $("words").hidden = true;
+  if (phrase.error) {   // show the gap in the text, so it is never missed
+    put(before + (before && !/\s$/.test(before) ? " " : "") + "[छूट गया]");
+    return phrase.error;
+  }
+  const result = await post("/type", JSON.stringify({ before, heard: phrase.heard, paused: phrase.paused }));
+  if (box.value !== before + rest && box.value.slice(0, box.selectionStart) !== before) return place(phrase);   // you typed meanwhile: do it again
+  if (result.undo) {
+    const step = history.pop();
+    if (step && step.after === before) put(step.before);
+    else { history = []; return "The text has changed since, so nothing was taken out. Delete it with the keyboard."; }
+  } else if (result.text !== before) {
+    put(result.text);
+    history.push({ before, after: result.text });
+  }
+  if (result.commands.length) {   // a wrong guess is one click away from the plain words
+    last = { before, after: result.undo ? box.value.slice(0, box.selectionStart) : result.text, heard: phrase.heard };
+    $("words").textContent = `Not a command? Type “${phrase.heard}”`;
+    $("words").hidden = false;
+  }
+}
+
+$("words").onclick = async () => {
+  try {
+    if (box.value.slice(0, last.after.length) !== last.after) return say("The text has changed since. Type the words with the keyboard.", true);
+    box.selectionStart = box.selectionEnd = last.after.length;
+    const result = await post("/type", JSON.stringify({ before: last.before, heard: last.heard, as_words: true }));
+    put(result.text);
+    history.push({ before: last.before, after: result.text });
+    $("words").hidden = true;
+  } catch (err) { say(err.message, true); }
+};
+
+// One loop does everything in order: send the new sound, get back finished phrases, type them.
+async function pump(id, mic) {
+  let problem = "";
+  while (true) {
+    await new Promise((done) => setTimeout(done, 250));
+    const stop = stopping, body = new Blob(sound.splice(0));
+    const reply = await post(`/audio?id=${id}&stop=${mic && stop ? 1 : 0}`, body);
+    for (const phrase of reply.phrases) problem = (await place(phrase)) || problem;
+    if (problem) say(problem, true);
+    else if (reply.waiting) say("Typing...");
+    else if (mic && !stop && Date.now() - lastLoud > 10000) say("I can't hear anything. Check that the right microphone is on, and speak closer to it.", true);
+    else if (mic && !stop) say(reply.speaking ? "Listening..." : "Speak, then pause.");
+    if ((!mic || stop) && !reply.waiting && !reply.phrases.length) return problem;
+    if (mic && stop) { mic = false; }
+  }
+}
+
+const WORKLET = `registerProcessor("mic", class extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Int16Array(2048); this.n = 0; }
+  process([input]) {
+    for (const x of input[0] || []) {
+      this.buf[this.n++] = Math.max(-1, Math.min(1, x)) * 32767;
+      if (this.n === 2048) { this.port.postMessage(this.buf.slice()); this.n = 0; }
+    }
+    return true;
+  }
+});`;
+
+async function openMic() {
+  say("Allow the microphone when your browser asks.");
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, autoGainControl: true } });
+  context = new AudioContext();
+  await context.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+  node = new AudioWorkletNode(context, "mic", { numberOfOutputs: 1 });
+  node.port.onmessage = ({ data }) => {
+    let peak = 0;
+    for (const s of data) peak = Math.max(peak, Math.abs(s));
+    if (peak > 500) lastLoud = Date.now();
+    $("level").style.width = Math.min(100, peak / 200) + "%";
+    sound.push(data);
+  };
+  context.createMediaStreamSource(stream).connect(node);
+  node.connect(context.destination);   // keeps it running; it outputs silence
+  stream.getAudioTracks()[0].onended = () => { stopping = true; closeMic(); };
+}
+
+function closeMic() {
+  if (stream) stream.getTracks().forEach((track) => track.stop());
+  if (context) context.close();
+  stream = context = node = null;
+  $("level").style.width = "0";
+}
+
+async function begin(mic) {
+  running = true; stopping = false; sound = []; lastLoud = Date.now();
+  $("sample").disabled = true;
+  let problem = "";
+  try {
+    if (mic) await openMic();
+    else $("mic").disabled = true;
+    const { id } = await post("/start", JSON.stringify(mic ? { rate: context.sampleRate } : { sample: true }));
+    if (mic) { $("mic").textContent = "रोकें (Stop)"; $("mic").className = "on"; }
+    problem = await pump(id, mic);
+  } catch (err) {
+    problem = err.name === "NotAllowedError" ? "The browser was not allowed to use the microphone. Click the icon beside the address to allow it, then press Start."
+      : err.name === "NotFoundError" ? "No microphone was found. Plug one in, or try the sample recording." : err.message;
+  }
+  closeMic();
+  running = false;
+  $("mic").textContent = "बोलना शुरू करें (Start)"; $("mic").className = "";
+  $("mic").disabled = $("sample").disabled = false;
+  say(problem || "Done. Read it through, then Copy or Save.", !!problem);
+}
+
+$("mic").onclick = () => {
+  if (!running) return begin(true);
+  if (!stream || stopping) return;
+  stopping = true;   // the loop sends the last sound, then finishes
+  say("Typing the last words...");
+  stream.getTracks().forEach((track) => track.stop());
+};
+$("sample").onclick = () => begin(false);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(box.value); say("Copied. Paste it into your letter or message with Ctrl + V (Mac: Cmd + V)."); }
+  catch { box.select(); say("Press Ctrl + C (Mac: Cmd + C) to copy.", true); }
+};
+$("save").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\ufeff" + box.value.replace(/\n/g, "\r\n")], { type: "text/plain;charset=utf-8" }));
+  link.download = "hindi_text.txt";
+  link.click();
+  say("Saved hindi_text.txt in your Downloads folder.");
+};
+$("clear").onclick = () => { if (!box.value || confirm("Clear all the text?")) { box.value = ""; history = []; $("words").hidden = true; } };
+window.onbeforeunload = (e) => { if (box.value) e.preventDefault(); };   // don't lose a letter to a closed tab
+
+fetch("/commands").then((r) => r.json()).then(({ commands, write_as_words }) => {
+  for (const { write, say: phrases } of commands) {
+    const row = $("commands").insertRow();
+    row.insertCell().textContent = phrases.filter((p) => /[\u0900-\u097F]/.test(p)).join(" / ") || phrases.join(" / ");
+    row.insertCell().textContent = NAMES[write] || write;
+  }
+  $("escape").textContent = write_as_words[0] || "";
+});
+</script>
+</body>
+</html>

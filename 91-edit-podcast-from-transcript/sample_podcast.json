@@ -1,0 +1,19 @@
+{
+  "_note": "The practice recording: what each person says, in which Timbre 3 voice. The phone call and the microphone question are mistakes to cut out whole. 'basically', 'and honestly' and the first 'we learnt' are words to cut. 'gap' is the quiet time after a line, in seconds.",
+  "language": "en-IN",
+  "voices": {"Nisha": "Shivani", "Rohan": "Avinash"},
+  "lines": [
+    {"who": "Nisha", "text": "Welcome to Small Shop Stories. I'm Nisha.", "gap": 0.6},
+    {"who": "Nisha", "text": "Today I'm talking to Rohan, who runs a bakery in Pune.", "gap": 0.7},
+    {"who": "Rohan", "text": "Thank you Nisha, happy to be here.", "gap": 0.6},
+    {"who": "Nisha", "text": "How did the bakery begin?", "gap": 0.8},
+    {"who": "Rohan", "text": "Sorry, can we stop for a second? My phone is ringing.", "gap": 0.9},
+    {"who": "Rohan", "text": "We started with one oven and basically no customers.", "gap": 0.7},
+    {"who": "Nisha", "text": "Wait, is this microphone even on?", "gap": 0.8},
+    {"who": "Rohan", "text": "Our first big order was two hundred cupcakes, and honestly, we burnt the first batch.", "gap": 0.7},
+    {"who": "Rohan", "text": "After that we learnt, we learnt to keep a spare oven.", "gap": 0.7},
+    {"who": "Nisha", "text": "What would you tell someone who is starting today?", "gap": 0.7},
+    {"who": "Rohan", "text": "Start small, and write down every cost.", "gap": 0.6},
+    {"who": "Nisha", "text": "Thank you Rohan, and thank you for listening.", "gap": 0.4}
+  ]
+}

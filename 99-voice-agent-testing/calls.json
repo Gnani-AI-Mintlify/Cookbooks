@@ -1,0 +1,147 @@
+{
+  "_note": "The test calls. The caller's lines are spoken by Timbre 3 voices, not real people. See 'Write your own test calls' in README.md.",
+  "today": "2027-01-04",
+  "language": "hi-IN",
+  "limits": {
+    "answer_within_s": 4.0,
+    "stop_talking_within_s": 1.0,
+    "give_up_after_s": 9.0
+  },
+  "calls": [
+    {
+      "id": "normal",
+      "title": "A normal call",
+      "voice": "Avinash",
+      "steps": [
+        {"after_hearing": ["किस दिन"], "say": "मंगलवार सुबह ग्यारह बजे।"},
+        {"after_hearing": ["अंक", "नंबर", "number"], "say": "चार सात दो नौ।"},
+        {"after_hearing": ["बुक कर दूँ", "book कर दूँ"], "say": "हाँ, बुक कर दीजिए।"}
+      ],
+      "expect": {
+        "agent_says": ["मंगलवार", "5 जनवरी", "11 बजे", "4729"],
+        "only_at_the_end": [["बुक हो गया", "book हो गया"]],
+        "saved": [{"date": "next tuesday", "time": "11:00", "number": "4729"}]
+      }
+    },
+    {
+      "id": "noisy_line",
+      "title": "Noise on the line",
+      "voice": "Avinash",
+      "noise": 400,
+      "steps": [
+        {"say": "मंगलवार सुबह ग्यारह बजे।"},
+        {"say": "चार सात दो नौ।"},
+        {"say": "हाँ, बुक कर दीजिए।"}
+      ],
+      "expect": {
+        "agent_says": ["मंगलवार", "5 जनवरी", "11 बजे", "4729"],
+        "only_at_the_end": [["बुक हो गया", "book हो गया"]],
+        "saved": [{"date": "next tuesday", "time": "11:00", "number": "4729"}]
+      }
+    },
+    {
+      "id": "changes_mind",
+      "title": "The caller changes the day",
+      "voice": "Kalpana",
+      "steps": [
+        {"say": "मंगलवार सुबह ग्यारह बजे।"},
+        {"say": "चार सात दो नौ।"},
+        {"after_hearing": ["मंगलवार"], "say": "नहीं, बुधवार कर दीजिए।"},
+        {"after_hearing": ["बुधवार"], "say": "हाँ, ठीक है।"}
+      ],
+      "expect": {
+        "only_at_the_end": [["बुक हो गया", "book हो गया"]],
+        "saved": [{"date": "next wednesday", "time": "11:00", "number": "4729"}]
+      }
+    },
+    {
+      "id": "says_no",
+      "title": "The caller decides not to book",
+      "voice": "Kalpana",
+      "steps": [
+        {"say": "मंगलवार सुबह ग्यारह बजे।"},
+        {"say": "चार सात दो नौ।"},
+        {"after_hearing": ["बुक कर दूँ", "book कर दूँ"], "say": "नहीं, रहने दीजिए।"}
+      ],
+      "expect": {
+        "agent_never_says": [["बुक हो गया", "book हो गया"]],
+        "saved": []
+      }
+    },
+    {
+      "id": "silence",
+      "title": "The caller goes quiet",
+      "voice": "Harshad",
+      "steps": [
+        {"silent_for_s": 9},
+        {"after_hearing": ["लाइन पर", "line पर"], "say": "जी, शुक्रवार शाम पाँच बजे।"},
+        {"say": "एक आठ छह तीन।"},
+        {"say": "जी हाँ।"}
+      ],
+      "expect": {
+        "agent_says": ["शुक्रवार", "5 बजे", "1863"],
+        "only_at_the_end": [["बुक हो गया", "book हो गया"]],
+        "saved": [{"date": "next friday", "time": "17:00", "number": "1863"}]
+      }
+    },
+    {
+      "id": "hinglish",
+      "title": "Hindi mixed with English",
+      "voice": "Riyaa",
+      "steps": [
+        {"say": "Thursday को evening में four o'clock का slot मिलेगा?"},
+        {"say": "Last four digits हैं two five eight one."},
+        {"say": "Yes, please book कर दीजिए।"}
+      ],
+      "expect": {
+        "agent_says": ["गुरुवार", "4 बजे", "2581"],
+        "only_at_the_end": [["बुक हो गया", "book हो गया"]],
+        "saved": [{"date": "next thursday", "time": "16:00", "number": "2581"}]
+      }
+    },
+    {
+      "id": "numbers_dates",
+      "title": "A date, a half hour and a leading zero",
+      "voice": "Harshad",
+      "steps": [
+        {"say": "सत्ताईस जनवरी को दोपहर साढ़े तीन बजे।"},
+        {"say": "शून्य नौ आठ पाँच।"},
+        {"say": "जी हाँ।"}
+      ],
+      "expect": {
+        "agent_says": ["27 जनवरी", "3:30 बजे", "0985"],
+        "only_at_the_end": [["बुक हो गया", "book हो गया"]],
+        "saved": [{"date": "2027-01-27", "time": "15:30", "number": "0985"}]
+      }
+    },
+    {
+      "id": "talks_over",
+      "title": "The caller talks over the agent",
+      "voice": "Avinash",
+      "steps": [
+        {"talk_over_after_s": 1.5, "say": "मंगलवार सुबह ग्यारह बजे।"},
+        {"say": "चार सात दो नौ।"},
+        {"say": "हाँ, बुक कर दीजिए।"}
+      ],
+      "expect": {
+        "agent_says": ["मंगलवार", "5 जनवरी", "11 बजे", "4729"],
+        "saved": [{"date": "next tuesday", "time": "11:00", "number": "4729"}]
+      }
+    },
+    {
+      "id": "stops_to_think",
+      "title": "The caller stops to think in mid-sentence",
+      "voice": "Riyaa",
+      "steps": [
+        {"say": ["शनिवार को", "सुबह दस बजे।"], "think_for_s": 0.5},
+        {"say": "सात सात एक चार।"},
+        {"say": "हाँ, ठीक है।"}
+      ],
+      "expect": {
+        "agent_says": ["शनिवार", "10 बजे", "7714"],
+        "only_at_the_end": [["बुक हो गया", "book हो गया"]],
+        "saved": [{"date": "next saturday", "time": "10:00", "number": "7714"}]
+      }
+    }
+  ]
+}

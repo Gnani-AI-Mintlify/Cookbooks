@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Talk to the agent</title>
+<style nonce="__ONCE__">
+  body { margin: 0; font: 17px/1.5 system-ui, "Nirmala UI", sans-serif; color: #1d2733; background: #f3f5f4; }
+  main { max-width: 34rem; margin: 0 auto; padding: 1.25rem; }
+  h1 { font-size: 1.4rem; margin: .5rem 0 0; }
+  .note { font-size: .9rem; color: #51606e; }
+  [hidden] { display: none !important; }
+  label { display: block; margin: 1rem 0 .3rem; }
+  input { width: 100%; box-sizing: border-box; font: inherit; padding: .7rem; border: 1px solid #8996a3; border-radius: .5rem; }
+  button { font: inherit; font-weight: 600; width: 100%; padding: .95rem; margin-top: .8rem; border: 0; border-radius: .6rem; background: #0b6b57; color: #fff; }
+  button.on { background: #b3341f; }
+  button.quiet { background: #dfe5e2; color: #1d2733; }
+  button:disabled { background: #c3cbc7; color: #51606e; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #f0a92e; outline-offset: 2px; }
+  #status { min-height: 1.6rem; margin: 1rem 0 0; font-weight: 600; }
+  #status.bad { color: #a22a16; }
+  #level { height: .4rem; width: 0; background: #0b6b57; border-radius: .2rem; margin-top: .5rem; }
+  #lines p { margin: .6rem 0; padding: .7rem .9rem; border-radius: .7rem; background: #fff; }
+  #lines p.you { background: #d9ece5; margin-left: 2.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Talk to the agent</h1>
+  <p class="note">You will talk to a computer (an AI), not a person. It can be wrong. Your voice is sent to this website and to Gnani, which turns it into text and answers.</p>
+  <div id="door">
+    <div id="code-box" hidden>
+      <label for="code">Access code (from the person who invited you)</label>
+      <input id="code" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </div>
+    <button id="start">Start the call</button>
+  </div>
+  <div id="call" hidden>
+    <button id="talk" disabled>Speak</button>
+    <div id="level"></div>
+    <button id="leave" class="quiet">End the call</button>
+    <p class="note" id="clock"></p>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="lines"></div>
+</main>
+<script nonce="__ONCE__">
+"use strict";
+const $ = (id) => document.getElementById(id);
+const NEEDS_CODE = "__NEEDS_CODE__" === "yes";
+const QUIET_MS = 1300;      // a pause this long after speaking sends the question
+let line, audio, voiceRate, playUntil = 0, endsAt = 0, mic = null, ended = "";
+
+function say(text, bad = false) { $("status").textContent = text; $("status").className = bad ? "bad" : ""; }
+function write(text, who) {
+  const p = document.createElement("p");
+  p.textContent = text;     // text only: nothing the agent says can become part of the page
+  p.className = who;
+  $("lines").append(p);
+  p.scrollIntoView({ block: "nearest" });
+}
+
+// The code can come in the link, after a #. Browsers don't send that part to any server, and it is removed from the address bar.
+if (NEEDS_CODE) {
+  $("code").value = decodeURIComponent(location.hash.slice(1));
+  $("code-box").hidden = !!$("code").value;
+  history.replaceState(null, "", location.pathname);
+}
+
+$("start").onclick = () => {
+  if (!navigator.mediaDevices) return say("The browser hides the microphone here. Open the page at an address that starts with https://.", true);
+  if (NEEDS_CODE && !$("code").value.trim()) return say("Type your access code first.", true);
+  audio = new AudioContext();   // must start inside a click, or phones stay silent
+  audio.resume();
+  ended = ""; playUntil = 0;
+  $("start").disabled = true;
+  $("lines").textContent = "";
+  say("Connecting...");
+  line = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/talk`);
+  line.binaryType = "arraybuffer";
+  line.onopen = () => line.send(JSON.stringify({ type: "hello", code: $("code").value.trim() }));
+  line.onmessage = ({ data }) => (typeof data === "string" ? hear(JSON.parse(data)) : play(data));
+  line.onclose = () => {
+    closeMic();
+    $("call").hidden = true;
+    $("door").hidden = false;
+    $("start").disabled = false;
+    say(ended || "The connection was lost. Start the call again.", !ended);
+    endsAt = 0;
+  };
+};
+
+function hear(event) {
+  if (event.type === "refused") { ended = event.message; $("code-box").hidden = !NEEDS_CODE; }
+  if (event.type === "ended") ended = event.message;
+  if (event.type === "ready") {
+    $("title").textContent = document.title = event.title;
+    voiceRate = event.rate;
+    endsAt = Date.now() + event.seconds * 1000;
+    $("door").hidden = true;
+    $("call").hidden = false;
+    $("talk").disabled = true;
+    say(`${event.name} is answering...`);
+  }
+  if (event.type === "heard") {
+    if (mic) { closeMic(); $("talk").disabled = true; }   // the server stopped listening at its limit
+    write(event.text, "you"); say("Thinking...");
+  }
+  if (event.type === "say") { write(event.text, "agent"); say("Speaking..."); }
+  if (event.type === "problem") {
+    if (mic) { closeMic(); $("talk").disabled = true; }   // the question was cut at the limit, and then something failed
+    write(event.message, "agent");
+  }
+  if (event.type === "listen") {      // the agent has sent everything, but may still be heard
+    setTimeout(() => {
+      if (line.readyState !== WebSocket.OPEN) return;
+      $("talk").disabled = false;
+      say("Press Speak and ask your question.");
+    }, Math.max(0, (playUntil - audio.currentTime) * 1000));
+  }
+}
+
+function play(bytes) {
+  const samples = new Int16Array(bytes), sound = audio.createBuffer(1, samples.length, voiceRate), track = sound.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) track[i] = samples[i] / 32768;
+  const source = audio.createBufferSource();
+  source.buffer = sound;
+  source.connect(audio.destination);
+  playUntil = Math.max(playUntil, audio.currentTime + 0.05);
+  source.start(playUntil);
+  playUntil += sound.duration;
+}
+
+const WORKLET = `registerProcessor("mic", class extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Int16Array(2048); this.n = 0; }
+  process([input]) {
+    for (const x of input[0] || []) {
+      this.buf[this.n++] = Math.max(-1, Math.min(1, x)) * 32767;
+      if (this.n === 2048) { this.port.postMessage(this.buf.slice()); this.n = 0; }
+    }
+    return true;
+  }
+});`;
+
+$("talk").onclick = async () => {
+  if (mic) return finish();
+  $("talk").disabled = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    mic = { stream, context: new AudioContext(), spoke: false, quietSince: 0, floor: 200 };
+    await mic.context.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+    const node = new AudioWorkletNode(mic.context, "mic", { numberOfOutputs: 1 });
+    line.send(JSON.stringify({ type: "speech", rate: mic.context.sampleRate }));
+    node.port.onmessage = ({ data }) => listen(data);
+    mic.context.createMediaStreamSource(stream).connect(node);
+    node.connect(mic.context.destination);   // keeps it running; it outputs silence
+    $("talk").textContent = "Send";
+    $("talk").className = "on";
+    say("Listening. Stop speaking to send, or press Send.");
+  } catch (err) {
+    closeMic();
+    say(err.name === "NotAllowedError" ? "The browser was not allowed to use the microphone. Click the icon beside the address to allow it, then press Speak."
+      : err.name === "NotFoundError" ? "No microphone was found. Plug one in, then press Speak." : "The microphone could not be started.", true);
+  }
+  $("talk").disabled = false;
+};
+
+function listen(samples) {
+  if (!mic || line.readyState !== WebSocket.OPEN) return;
+  line.send(samples.buffer);
+  let sum = 0;
+  for (const s of samples) sum += s * s;
+  const loud = Math.sqrt(sum / samples.length), now = Date.now();
+  $("level").style.width = Math.min(100, loud / 40) + "%";
+  mic.floor = Math.min(Math.max(loud, 20), mic.floor * 1.01);   // follows the noise of the room
+  if (loud > Math.max(4 * mic.floor, 250)) { mic.spoke = true; mic.quietSince = now; }
+  else if (mic.spoke && now - mic.quietSince > QUIET_MS) finish();
+}
+
+function finish() {
+  closeMic();
+  $("talk").disabled = true;
+  if (line.readyState === WebSocket.OPEN) line.send(JSON.stringify({ type: "sent" }));
+  say("Sent. Waiting for the answer...");
+}
+
+function closeMic() {
+  if (mic) { mic.stream.getTracks().forEach((track) => track.stop()); mic.context.close(); }
+  mic = null;
+  $("talk").textContent = "Speak";
+  $("talk").className = "";
+  $("level").style.width = "0";
+}
+
+$("leave").onclick = () => { ended = "The call is over. Thank you."; line.close(); audio.close(); };
+setInterval(() => {
+  const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+  $("clock").textContent = endsAt ? `Time left: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "";
+}, 500);
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="PAGE_LANGUAGE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAGE_TITLE</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --back: #14213d; --panel: #1f3057; --text: #fdf6e3; --muted: #c3cbdc; --main: #ffc857; --ink: #14213d; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 18px/1.6 "Noto Sans", "Nirmala UI", "Kohinoor Devanagari", system-ui, sans-serif;
+         color: var(--text); background: var(--back); }
+  main { max-width: 720px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  h1 { font-size: 30px; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+  h1:focus, h2:focus { outline: none; }
+  h2 { font-size: 22px; margin: 0; overflow-wrap: anywhere; }
+  p { margin: 0; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); font-size: 16px; }
+  .notice { background: #fff3d6; color: #1c1c1c; border-left: 6px solid #d98200; padding: 10px 12px; }
+  button { font: inherit; min-height: 48px; padding: 8px 14px; border: 2px solid var(--main); border-radius: 12px;
+           background: transparent; color: var(--text); cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .row button { flex: 1 1 30%; }
+  /* The choices fill the rest of the screen, so they can be tapped without looking: the top one is 1. */
+  .big { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .big button { flex: 1; min-height: 110px; background: var(--main); color: var(--ink); font-size: 24px; font-weight: 700;
+                display: flex; align-items: center; gap: 16px; text-align: left; overflow-wrap: anywhere; }
+  .big b { flex: none; min-width: 52px; height: 52px; border-radius: 26px; background: var(--ink); color: var(--main);
+           display: grid; place-items: center; }
+  .big span { min-width: 0; }
+  #words { background: var(--panel); border-radius: 12px; padding: 12px 16px; }
+  #words p + p { margin-top: 10px; }
+  #words b { color: var(--main); }
+</style>
+</head>
+<body>
+<main>
+  <p class="notice" id="test" hidden></p>
+  <div id="cover">
+    <h1 id="title"></h1>
+    <p class="muted" id="about"></p>
+  </div>
+  <div id="bar" hidden>
+    <h2 id="now" tabindex="-1"></h2>
+    <p class="muted" id="found"></p>
+  </div>
+  <div class="row" id="controls" hidden>
+    <button id="play"></button><button id="again"></button><button id="back"></button>
+    <button id="skip"></button><button id="toggle"></button>
+  </div>
+  <p class="notice" id="problem" role="alert" hidden></p>
+  <div id="words" hidden></div>
+  <div class="big" id="choices"></div>
+  <p class="muted" id="keys"></p>
+  <audio id="audio"></audio>
+</main>
+<script>
+const STORY = /*STORY_DATA*/null;
+const WAIT = 10000;   // milliseconds of silence before the choices are read again
+const REPEATS = 2;    // how many times they are read again before the page goes quiet
+
+const el = (id) => document.getElementById(id);
+const audio = el("audio"); // one player for every clip: phones allow the next clip only on a player the listener started
+const W = STORY.words;
+const KEY = "audio-story:" + location.pathname + ":" + STORY.title;
+
+// What this browser remembers: the path so far, the endings found, and whether the words are shown.
+const memory = { path: [], found: [], showWords: false };
+try { Object.assign(memory, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* private window: start fresh */ }
+const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* the story still works */ } };
+const leadsTo = (from, to) => STORY.scenes[from].go === to || STORY.scenes[from].choices.some((c) => c.to === to);
+const goodPath = (path) => path[0] === STORY.first && path.every((key, i) => STORY.scenes[key] && (!i || leadsTo(path[i - 1], key)));
+if (!goodPath(memory.path)) memory.path = []; // the story was changed since the last visit
+memory.found = memory.found.filter((key) => STORY.scenes[key]?.ending);
+
+let playing = "";    // which clip is loaded: help, scene, ask or menu
+let options = [];    // the choices on the screen: [{label, run}]
+let timer = 0;
+let repeats = 0;
+
+const scene = () => STORY.scenes[memory.path.at(-1)];
+const asking = () => playing === "ask" || playing === "menu";
+
+function play(kind, sound) {
+  clearTimeout(timer);
+  playing = kind;
+  URL.revokeObjectURL(audio.src);
+  audio.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(sound), (c) => c.charCodeAt(0))], { type: "audio/mpeg" }));
+  resume();
+}
+
+function resume() {
+  clearTimeout(timer);
+  el("problem").hidden = true;
+  audio.play().catch((why) => {
+    if (why.name !== "AbortError") el("problem").hidden = false; // AbortError: another clip was started first
+    draw();
+  });
+}
+
+function begin(path) {
+  memory.path = path;
+  if (path.length > 1) return playScene();
+  remember();
+  options = [];
+  play("help", STORY.help);
+  show();
+}
+
+function playScene() {
+  remember();
+  repeats = 0;
+  options = [];
+  play("scene", scene().sound);
+  show();
+}
+
+function goTo(key) {
+  memory.path.push(key);
+  playScene();
+}
+
+// Read the choices out. They can be picked from the first word on, so nobody has to wait for the end.
+function ask() {
+  const { choices, ending } = scene();
+  options = ending
+    ? [{ label: W.restart, run: () => { memory.path = [STORY.first]; playScene(); } }, { label: W.last_choice, run: lastChoice }]
+    : choices.map(({ label, to }) => ({ label, run: () => goTo(to) }));
+  play(ending ? "menu" : "ask", ending ? STORY.menu : scene().ask);
+  show();
+}
+
+// Go back to the scene before this one that had a choice, and read only its choices.
+function lastChoice() {
+  const at = memory.path.slice(0, -1).findLastIndex((key) => STORY.scenes[key].choices.length);
+  if (at < 0) return;
+  memory.path.length = at + 1;
+  remember();
+  repeats = 0;
+  ask();
+}
+
+function sceneOver() {
+  if (scene().go) return goTo(scene().go);
+  if (scene().ending && !memory.found.includes(memory.path.at(-1))) {
+    memory.found.push(memory.path.at(-1));
+    remember();
+  }
+  ask();
+}
+
+audio.onended = () => {
+  if (playing === "help") return playScene();
+  if (playing === "scene") return sceneOver();
+  if (repeats < REPEATS) timer = setTimeout(() => { repeats += 1; resume(); }, WAIT);
+  draw();
+};
+audio.onplay = audio.onpause = draw;
+
+function choose(number) {
+  if (options[number - 1]) options[number - 1].run();
+}
+
+function playOrPause() {
+  if (audio.paused || audio.ended) resume(); else audio.pause();
+}
+
+function skip() {
+  if (playing === "help") playScene(); else if (playing === "scene") sceneOver();
+}
+
+function draw() {
+  el("play").textContent = audio.paused || audio.ended ? "▶ " + W.play : "❚❚ " + W.pause;
+}
+
+function show() {
+  const started = Boolean(playing);
+  el("cover").hidden = started;
+  el("bar").hidden = el("controls").hidden = !started;
+  el("found").textContent = W.found.replace("{found}", memory.found.length)
+    .replace("{all}", Object.values(STORY.scenes).filter((s) => s.ending).length);
+  el("choices").replaceChildren(...options.map(({ label, run }, i) => {
+    const button = document.createElement("button");
+    button.append(Object.assign(document.createElement("b"), { textContent: i + 1 }),
+                  Object.assign(document.createElement("span"), { textContent: label }));
+    button.onclick = run;
+    return button;
+  }));
+  if (!started) return;
+  el("now").textContent = asking() ? scene().ending || W.choose : W.listening;
+  el("back").disabled = !memory.path.slice(0, -1).some((key) => STORY.scenes[key].choices.length);
+  el("skip").disabled = asking();
+  el("toggle").textContent = memory.showWords ? W.hide_words : W.show_words;
+  el("words").hidden = !memory.showWords || playing === "help";
+  el("words").replaceChildren(...scene().words.map(({ who, text }) => {
+    const line = document.createElement("p");
+    if (who) line.append(Object.assign(document.createElement("b"), { textContent: who + ": " }));
+    line.append(text);
+    return line;
+  }));
+  draw();
+  if (document.activeElement === document.body) el("now").focus({ preventScroll: true }); // the button just pressed is gone
+}
+
+el("play").onclick = playOrPause;
+el("again").onclick = () => { if (playing === "help") begin(memory.path); else playScene(); };
+el("back").onclick = lastChoice;
+el("skip").onclick = skip;
+el("toggle").onclick = () => { memory.showWords = !memory.showWords; remember(); show(); };
+
+// After a mouse click, the button would keep the focus and catch the space bar, so give the focus back.
+el("controls").onclick = (event) => { if (event.pointerType === "mouse") el("now").focus({ preventScroll: true }); };
+
+document.onkeydown = (event) => {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  // The place of the key, not the sign on it: a Hindi keyboard may type १ for 1.
+  const digit = /^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1] ?? (/^\d$/.test(event.key) ? event.key : "");
+  if (digit >= "1" && digit <= "4") return choose(Number(digit));
+  if (!playing) return;
+  if (digit === "0") el("again").click();
+  else if (digit === "9") lastChoice();
+  else if (event.key === "ArrowRight") skip();
+  else if (event.key === " " && event.target.tagName !== "BUTTON") { event.preventDefault(); playOrPause(); }
+};
+
+el("title").textContent = STORY.title;
+el("about").textContent = STORY.about;
+el("keys").textContent = W.keys;
+el("problem").textContent = W.problem;
+el("test").textContent = W.test;
+el("test").hidden = !STORY.test;
+el("again").textContent = W.again;
+el("back").textContent = W.back;
+el("skip").textContent = W.skip;
+const saved = [...memory.path];
+options = [{ label: W.start, run: () => begin([STORY.first]) }];
+if (saved.length > 1) options.unshift({ label: W.resume, run: () => begin(saved) });
+show();
+el("choices").firstChild.focus(); // Enter or the space bar starts the story
+</script>
+</body>
+</html>

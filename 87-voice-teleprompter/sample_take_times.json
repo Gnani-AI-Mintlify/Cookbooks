@@ -1,0 +1,62 @@
+[
+  {
+    "start_s": 1.0,
+    "end_s": 6.2,
+    "line": 1,
+    "what": "reads line 1"
+  },
+  {
+    "start_s": 6.8,
+    "end_s": 12.72,
+    "line": 2,
+    "what": "reads line 2, then stops for 5 seconds"
+  },
+  {
+    "start_s": 17.72,
+    "end_s": 22.28,
+    "line": 3,
+    "what": "reads line 3"
+  },
+  {
+    "start_s": 22.88,
+    "end_s": 29.12,
+    "line": 3,
+    "what": "adds words that are not in the script"
+  },
+  {
+    "start_s": 29.72,
+    "end_s": 37.72,
+    "line": 4,
+    "what": "comes back, and says दस for पंद्रह"
+  },
+  {
+    "start_s": 38.32,
+    "end_s": 44.72,
+    "line": 5,
+    "what": "reads line 5"
+  },
+  {
+    "start_s": 45.32,
+    "end_s": 54.36,
+    "line": 5,
+    "what": "says she will repeat it, and reads line 5 again"
+  },
+  {
+    "start_s": 54.96,
+    "end_s": 62.08,
+    "line": 7,
+    "what": "skips line 6 and reads line 7"
+  },
+  {
+    "start_s": 62.68,
+    "end_s": 67.24,
+    "line": 8,
+    "what": "reads line 8"
+  },
+  {
+    "start_s": 67.84,
+    "end_s": 74.24,
+    "line": 9,
+    "what": "reads line 9"
+  }
+]

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <!-- Tara Didi, drawn for this cookbook. Each PNG in this folder is one group below, saved on its own. -->
+  <g id="body">
+    <!-- hair behind the head, and the plait -->
+    <path d="M296 470 C270 210 420 110 545 112 C690 114 810 220 786 480 C782 570 750 670 652 730 L428 730 C330 670 298 570 296 470Z" fill="#2b1d2a"/>
+    <path d="M735 610 C800 660 800 760 770 850 C760 890 735 900 722 870 C700 800 690 700 700 640Z" fill="#2b1d2a"/>
+    <path d="M716 868 q26 22 52 -4 l-6 34 q-20 14 -40 0Z" fill="#e4572e"/>
+    <!-- kurta, dupatta, neck -->
+    <path d="M150 1080 C160 900 270 838 420 812 L660 812 C810 838 920 900 930 1080Z" fill="#1b998b"/>
+    <path d="M462 720 L618 720 L622 822 C600 880 480 880 458 822Z" fill="#b9744a"/>
+    <path d="M440 806 C470 900 610 900 640 806 L668 818 C640 940 440 940 412 818Z" fill="#f4c95d"/>
+    <path d="M250 872 C330 900 380 980 392 1080 L240 1080 C232 1000 226 930 214 890Z" fill="#f4c95d"/>
+    <path d="M262 930 l70 40 M256 990 l108 40" stroke="#e4572e" stroke-width="10" stroke-linecap="round"/>
+    <!-- ears and earrings -->
+    <ellipse cx="318" cy="500" rx="34" ry="48" fill="#c68253"/><ellipse cx="762" cy="500" rx="34" ry="48" fill="#c68253"/>
+    <circle cx="314" cy="562" r="15" fill="#f4c95d"/><circle cx="766" cy="562" r="15" fill="#f4c95d"/>
+    <!-- face -->
+    <path d="M330 440 C330 270 430 220 540 220 C650 220 750 270 750 440 C750 640 660 772 540 772 C420 772 330 640 330 440Z" fill="#d69563"/>
+    <!-- front hair with a centre parting -->
+    <path d="M540 176 C420 170 320 260 316 470 C352 430 370 370 420 330 C470 292 520 270 540 214 C560 270 610 292 660 330 C710 370 728 430 764 470 C760 260 660 170 540 176Z" fill="#2b1d2a"/>
+    <circle cx="540" cy="372" r="13" fill="#c1272d"/>
+    <!-- eyebrows, nose, cheeks -->
+    <path d="M392 420 q46 -30 92 -6 M596 414 q46 -24 92 6" fill="none" stroke="#2b1d2a" stroke-width="13" stroke-linecap="round"/>
+    <path d="M536 510 q-24 50 4 58 q14 4 24 -4" fill="none" stroke="#a8663d" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="406" cy="582" rx="38" ry="24" fill="#e58a6b" opacity=".45"/><ellipse cx="674" cy="582" rx="38" ry="24" fill="#e58a6b" opacity=".45"/>
+  </g>
+  <g id="eyes_open">
+    <ellipse cx="440" cy="486" rx="42" ry="36" fill="#fff"/><ellipse cx="640" cy="486" rx="42" ry="36" fill="#fff"/>
+    <circle cx="444" cy="488" r="25" fill="#4a2c1d"/><circle cx="636" cy="488" r="25" fill="#4a2c1d"/>
+    <circle cx="444" cy="488" r="13" fill="#150c08"/><circle cx="636" cy="488" r="13" fill="#150c08"/>
+    <circle cx="453" cy="478" r="7" fill="#fff"/><circle cx="645" cy="478" r="7" fill="#fff"/>
+    <path d="M394 482 q46 -56 92 0 M594 482 q46 -56 92 0" fill="none" stroke="#2b1d2a" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g id="eyes_closed">
+    <path d="M396 488 q44 30 88 0 M596 488 q44 30 88 0" fill="none" stroke="#2b1d2a" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g id="mouth_closed">
+    <path d="M478 656 q62 34 124 0" fill="none" stroke="#9c3b33" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <g id="mouth_small">
+    <path d="M482 654 q58 -14 116 0 q-14 42 -58 42 q-44 0 -58 -42Z" fill="#5a1720" stroke="#b5483f" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M500 657 q40 -7 80 0 l-4 9 q-36 6 -72 0Z" fill="#fff"/>
+  </g>
+  <g id="mouth_open">
+    <path d="M472 644 q68 -20 136 0 q-2 98 -68 98 q-66 0 -68 -98Z" fill="#5a1720" stroke="#b5483f" stroke-width="13" stroke-linejoin="round"/>
+    <path d="M490 647 q50 -11 100 0 l-4 17 q-46 8 -92 0Z" fill="#fff"/>
+    <path d="M502 714 q38 -30 76 0 q-14 20 -38 20 q-24 0 -38 -20Z" fill="#e0707a"/>
+  </g>
+  <g id="mouth_wide">
+    <path d="M456 644 q84 -16 168 0 q-20 58 -84 58 q-64 0 -84 -58Z" fill="#5a1720" stroke="#b5483f" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M474 648 q66 -10 132 0 l-10 20 q-56 9 -112 0Z" fill="#fff"/>
+    <path d="M506 690 q34 -16 68 0 q-34 14 -68 0Z" fill="#e0707a"/>
+  </g>
+  <g id="mouth_round">
+    <ellipse cx="540" cy="680" rx="43" ry="48" fill="#5a1720" stroke="#b5483f" stroke-width="15"/>
+    <path d="M514 704 q26 -20 52 0 q-26 24 -52 0Z" fill="#e0707a"/>
+  </g>
+  <g id="mouth_pucker">
+    <ellipse cx="540" cy="672" rx="25" ry="22" fill="#5a1720" stroke="#b5483f" stroke-width="18"/>
+  </g>
+</svg>

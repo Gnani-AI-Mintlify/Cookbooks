@@ -1,0 +1,7 @@
+# Only for the optional test on your own computer. The sheet itself needs no Python.
+# Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# Runs Code.gs (JavaScript) on your computer
+quickjs-ng~=0.18.0.2

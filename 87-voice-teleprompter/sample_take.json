@@ -1,0 +1,18 @@
+{
+  "_note": "What the made-up presenter Ritu says in the sample recording. Timbre 3 reads it. 'line' is the script line the teleprompter should be on when the part ends (counting only spoken lines, from 1). 'gap_s' is the quiet after the part.",
+  "language": "hi-IN",
+  "voice": "Riyaa",
+  "gap_s": 0.6,
+  "parts": [
+    {"line": 1, "what": "reads line 1", "text": "नमस्ते दोस्तों! मैं हूँ रितु, और आज हम बात करेंगे सेकंड हैंड laptop की।"},
+    {"line": 2, "what": "reads line 2, then stops for 5 seconds", "gap_s": 5.0, "text": "इंदौर में हर हफ़्ते सैकड़ों पुराने laptop बिकते हैं, लेकिन हर सौदा अच्छा नहीं होता।"},
+    {"line": 3, "what": "reads line 3", "text": "इसलिए पैसे देने से पहले, ये चार चीज़ें ज़रूर जाँच लीजिए।"},
+    {"line": 3, "what": "adds words that are not in the script", "text": "वैसे कल मेरे चाचा जी भी यही पूछ रहे थे। उनके साथ चाय पी, और पूरी कहानी सुनाई।"},
+    {"line": 4, "what": "comes back, and says दस for पंद्रह", "text": "पहली चीज़ है battery। Laptop को बिना charger के चलाइए, और देखिए कि दस मिनट में कितने percent कम हुए।"},
+    {"line": 5, "what": "reads line 5", "text": "दूसरी चीज़ है screen। एक पूरी सफ़ेद photo खोलिए, और कोनों में काले धब्बे ढूँढिए।"},
+    {"line": 5, "what": "says she will repeat it, and reads line 5 again", "text": "रुकिए, यह फिर से बोलती हूँ। दूसरी चीज़ है screen। एक पूरी सफ़ेद photo खोलिए, और कोनों में काले धब्बे ढूँढिए।"},
+    {"line": 7, "what": "skips line 6 and reads line 7", "text": "चौथी चीज़ है bill। बिना bill का laptop चोरी का भी हो सकता है, इसलिए दुकानदार से bill ज़रूर माँगिए।"},
+    {"line": 8, "what": "reads line 8", "text": "अगर चारों जाँच सही निकलें, तो दाम पर आराम से बात कीजिए।"},
+    {"line": 9, "what": "reads line 9", "text": "वीडियो अच्छा लगा हो, तो इसे अपने दोस्तों के साथ share कीजिए। अगले हफ़्ते फिर मिलेंगे, धन्यवाद!"}
+  ]
+}

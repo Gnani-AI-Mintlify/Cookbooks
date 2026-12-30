@@ -1,0 +1,11 @@
+{
+  "_note": "What Prisma heard in sample_video.mp4. dry_run.py replays it, so a test run uses the real gaps of the practice film.",
+  "duration_seconds": 47,
+  "segments": [
+    {"start_time": 7.404, "end_time": 11.104, "text": "दादी, इस पुराने डिब्बे में क्या है?"},
+    {"start_time": 11.104, "end_time": 14.144, "text": "खुद खोलकर देख लो, बेटा।"},
+    {"start_time": 19.98, "end_time": 24.832, "text": "अरे, ये तो बहुत सुंदर है, ये किसने बनाई?"},
+    {"start_time": 28.748, "end_time": 33.056, "text": "उन्होंने बनाई थी हमारी पहली बारिश में।"},
+    {"start_time": 41.612, "end_time": 45.824, "text": "दादी, अगली बारिश में हम दूसरी बनायेंगे।"}
+  ]
+}

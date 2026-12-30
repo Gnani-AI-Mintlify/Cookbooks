@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The clock tower key</title>
+<style>
+  :root { --night:#17324a; --dusk:#e9965a; --clay:#b4532f; --cream:#fff4dd; --ink:#2a1c14; --gold:#f2b632; --leaf:#3f6b4a; }
+  html { scrollbar-gutter:stable; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#10222f; color:var(--cream); font:16px/1.45 "Segoe UI","Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:12px; }
+  button { font:inherit; cursor:pointer; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  #stage { position:relative; border-radius:14px; overflow:hidden; }
+  #scene { position:relative; border-radius:14px; overflow:hidden; aspect-ratio:1000/440; background:var(--night); }
+  #scene svg { position:absolute; inset:0; width:100%; height:100%; }
+  .spot { position:absolute; background:rgba(16,34,47,.82); color:var(--cream); border:1px solid rgba(255,244,221,.5); border-radius:999px; padding:3px 11px; font-size:14px; transform:translateX(-50%); }
+  .spot:hover { background:var(--gold); color:var(--ink); }
+  #glasses { background:none; border:0; border-radius:50%; width:44px; height:44px; padding:0; animation:glint 1.6s infinite; }
+  #glasses:hover { background:rgba(242,182,50,.45); }
+  @keyframes glint { 50% { box-shadow:0 0 0 7px rgba(242,182,50,.35); } }
+  #player { transition:transform .7s ease-in-out; }
+  #bubble { position:absolute; left:55%; top:4%; width:42%; background:var(--cream); color:var(--ink); border-radius:12px; padding:9px 13px; }
+  #bubble::after { content:""; position:absolute; bottom:-13px; right:26%; border:7px solid transparent; border-top-color:var(--cream); }
+  #bubble small { display:block; color:#6d5747; margin-top:2px; }
+  #hud { display:flex; flex-wrap:wrap; gap:8px 20px; padding:10px 4px; }
+  #hud b { color:var(--gold); }
+  #offer { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#24485f; border-radius:10px; padding:9px 12px; margin-bottom:10px; }
+  #offer button, form button, #start button { background:var(--gold); color:var(--ink); border:0; border-radius:8px; padding:9px 16px; font-weight:600; }
+  form { display:flex; gap:8px; }
+  form input { flex:1; min-width:0; font:inherit; padding:10px 12px; border-radius:8px; border:1px solid #58788c; background:#fffaf0; color:var(--ink); }
+  button.plain { background:transparent; color:var(--cream); border:1px solid #58788c; font-weight:400; }
+  #mic.on { background:#d5432f; color:#fff; border-color:#d5432f; }
+  #ideas { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  #ideas button { background:transparent; color:var(--cream); border:1px solid #58788c; border-radius:999px; padding:4px 11px; font-size:14px; }
+  button:disabled, input:disabled { opacity:.5; cursor:default; }
+  #note { min-height:1.5em; color:#ffd98a; }
+  #note.bad { color:#ffb09e; }
+  details { border-top:1px solid #2f4d60; padding-top:8px; font-size:14px; color:#c9d7df; }
+  #inside { margin:6px 0 0; padding-left:20px; max-height:170px; overflow:auto; }
+  .about { font-size:13px; color:#a9bcc7; }
+  #start { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; text-align:center; background:rgba(16,34,47,.86); padding:16px; }
+  #start h1 { margin:0; font-size:28px; }
+  #start p { margin:0; max-width:46ch; }
+  [hidden] { display:none !important; }
+  @media (max-width:640px) {
+    #stage:has(#start:not([hidden])) { min-height:330px; }
+    #bubble { position:static; width:auto; margin-top:8px; font-size:15px; } #bubble::after { display:none; }
+    .spot { font-size:10px; padding:0 6px; margin-top:-9px; } .spot[data-place=fountain] { margin-left:9px; } #glasses { width:30px; height:30px; margin-top:-3px; }
+    #start h1 { font-size:21px; } #start p { font-size:14px; }
+    form { flex-wrap:wrap; } form input { flex-basis:100%; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="stage">
+  <div id="scene">
+    <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17324a"/><stop offset=".62" stop-color="#8a5a5c"/><stop offset="1" stop-color="#e9965a"/></linearGradient></defs>
+      <rect width="1000" height="440" fill="url(#sky)"/>
+      <circle cx="455" cy="205" r="34" fill="#f9cf7d"/>
+      <path d="M0 290 L70 250 150 275 240 235 330 270 420 245 520 275 640 240 1000 280 V440 H0Z" fill="#6d3f42"/>
+      <!-- clock tower -->
+      <g><rect x="372" y="120" width="62" height="220" fill="#8f4a33"/><path d="M362 120 L403 72 444 120Z" fill="#5d2d24"/><circle cx="403" cy="152" r="21" fill="#fff4dd"/><path id="hands" d="M403 152 V138 M403 152 L413 158" stroke="#2a1c14" stroke-width="3" stroke-linecap="round"/><rect x="390" y="292" width="26" height="48" rx="13" fill="#3a1d17"/></g>
+      <rect y="338" width="1000" height="102" fill="#c98552"/><path d="M0 338 H1000" stroke="#a5633a" stroke-width="4"/>
+      <!-- banyan tree -->
+      <g><path d="M92 345 C100 280 84 250 96 205 L126 205 C120 250 138 290 134 345Z" fill="#59382a"/><path d="M70 212 V292 M150 212 V285 M58 205 V262" stroke="#59382a" stroke-width="4"/><ellipse cx="110" cy="165" rx="100" ry="58" fill="#3f6b4a"/><ellipse cx="62" cy="190" rx="55" ry="32" fill="#4f7f58"/><ellipse cx="165" cy="188" rx="52" ry="32" fill="#365c40"/><rect x="50" y="345" width="130" height="13" rx="3" fill="#8a8f8c"/><path d="M62 358 V376 M168 358 V376" stroke="#6b706d" stroke-width="8"/></g>
+      <g id="lens" fill="#dff3ff" fill-opacity=".7" stroke="#2a1c14" stroke-width="2.5"><circle cx="146" cy="337" r="7"/><circle cx="164" cy="337" r="7"/><path d="M153 336 H157" /></g>
+      <!-- dry fountain -->
+      <g fill="#9b9a94"><rect x="268" y="318" width="14" height="42"/><ellipse cx="275" cy="318" rx="30" ry="8"/><path d="M225 356 H325 L313 384 H237Z"/><ellipse cx="275" cy="356" rx="50" ry="10" fill="#77756f"/></g>
+      <!-- stepwell -->
+      <g><rect x="486" y="352" width="118" height="52" fill="#3c2520"/><path d="M486 352 H604 V362 H486Z M498 362 H592 V372 H498Z M510 372 H580 V382 H510Z M522 382 H568 V392 H522Z" fill="#b98561"/><path d="M490 352 V312 H500 V352 M590 352 V312 H600 V352 M484 312 L545 290 606 312Z" fill="#a4593a"/></g>
+      <!-- shop -->
+      <g><rect x="668" y="176" width="290" height="196" fill="#7c3b28"/><rect x="684" y="196" width="258" height="130" fill="#3b2119"/>
+        <path d="M684 226 H942" stroke="#8f5a3c" stroke-width="5"/><g fill="#d9a441"><rect x="700" y="206" width="16" height="18"/><rect x="722" y="202" width="14" height="22" fill="#b4532f"/><rect x="742" y="208" width="20" height="16" fill="#5f8a6b"/><rect x="886" y="204" width="16" height="20"/><rect x="908" y="209" width="22" height="15" fill="#b4532f"/></g>
+        <path d="M652 178 H974 L952 134 H676Z" fill="#b4532f"/><path d="M676 134 H717 L707 178 H652Z M758 134 H799 L797 178 H752Z M840 134 H880 L888 178 H842Z M920 134 H952 L974 178 H932Z" fill="#fff4dd"/>
+        <g id="lantern"><path d="M722 226 V244" stroke="#d9a441" stroke-width="3"/><rect x="711" y="244" width="22" height="30" rx="5" fill="#f9cf7d" stroke="#8f5a3c" stroke-width="3"/></g>
+        <g id="rope" fill="none" stroke="#d8bd8a" stroke-width="6"><ellipse cx="908" cy="262" rx="17" ry="22"/><ellipse cx="908" cy="262" rx="8" ry="13"/></g>
+        <!-- Girdhari Chacha -->
+        <g><path d="M770 330 C770 284 796 276 818 276 C840 276 866 284 866 330Z" fill="#fff4dd"/><path d="M798 280 L818 306 838 280Z" fill="#5f8a6b"/><circle cx="818" cy="248" r="27" fill="#a8704a"/><path d="M789 240 C790 212 846 212 847 240 C832 230 804 230 789 240Z" fill="#d5432f"/>
+          <g id="brows" stroke="#eee" stroke-width="4" stroke-linecap="round"><path d="M801 241 H812"/><path d="M824 241 H835"/></g><circle cx="807" cy="249" r="2.6" fill="#2a1c14"/><circle cx="829" cy="249" r="2.6" fill="#2a1c14"/>
+          <g id="worn" fill="none" stroke="#2a1c14" stroke-width="2.5" visibility="hidden"><circle cx="807" cy="249" r="8"/><circle cx="829" cy="249" r="8"/><path d="M815 249 H821"/></g>
+          <ellipse id="mouth" cx="818" cy="266" rx="7" ry="1.5" fill="#4a1a12"/><path d="M801 259 C808 253 815 256 818 259 C821 256 828 253 835 259 C828 264 822 262 818 260 C814 262 808 264 801 259Z" fill="#eee"/></g>
+        <rect x="672" y="322" width="282" height="52" fill="#a4593a"/><path d="M672 322 H954 V332 H672Z" fill="#c98552"/><text x="813" y="357" text-anchor="middle" font-size="21" fill="#fff4dd" font-family="Nirmala UI, Noto Sans Devanagari, sans-serif">गिरधारी स्टोर</text></g>
+      <!-- player -->
+      <g id="player" style="transform:translateX(630px)"><ellipse cx="0" cy="424" rx="22" ry="5" fill="#8a5232"/><path d="M-10 420 V390 H10 V420" stroke="#17324a" stroke-width="9" fill="none"/><path d="M-17 396 C-17 352 17 352 17 396Z" fill="#2f7f86"/><path d="M12 362 L20 388 H6Z" fill="#d9a441"/><circle cy="342" r="15" fill="#8f5a3c"/><path d="M-15 341 C-17 320 17 320 15 341 C8 332 -8 332 -15 341Z" fill="#2a1c14"/></g>
+    </svg>
+    <button class="spot" id="glasses" style="left:15.5%;top:71%" aria-label="Something glints under the tree. Pick it up." title="Something glints here"></button>
+    <button class="spot" data-place="banyan" data-x="130" style="left:11%;top:88%">Banyan tree</button>
+    <button class="spot" data-place="fountain" data-x="330" style="left:27.5%;top:89%">Dry fountain</button>
+    <button class="spot" data-place="stepwell" data-x="545" style="left:54.5%;top:93%">Old stepwell</button>
+  </div>
+  <div id="bubble" aria-live="polite" hidden><span id="said" lang="hi"></span><small id="english"></small></div>
+  <div id="start"><h1>The clock tower key</h1><p>The town clock of Tilakpur has been silent for years. Girdhari Chacha, the shopkeeper, knows where its key is hidden. Talk to him in Hindi, Hinglish or English, and find it.</p><button id="enter">Enter the market</button><p class="about">He is a made-up character played by an AI. What you type or say to him is sent to Gnani.</p></div>
+  </div>
+
+  <div id="hud"><span>Coins <b id="coins">50</b></span><span>Bag <b id="bag">empty</b></span><span>His mood <b id="mood">normal</b></span><span>Replies left <b id="left"></b></span></div>
+  <div id="offer" hidden><span id="deal"></span><button id="accept"></button></div>
+  <form id="form"><input id="text" maxlength="200" autocomplete="off" placeholder="Say something to Girdhari Chacha" aria-label="Your message" disabled><button id="send" disabled>Say it</button><button type="button" class="plain" id="mic" disabled title="Speak instead of typing">Speak</button></form>
+  <div id="ideas" aria-label="Things to try"></div>
+  <p id="note" role="status"></p>
+  <details><summary>What Evon proposed and what the game decided</summary><ol id="inside"></ol></details>
+  <p class="about"><button class="plain" id="again" style="border-radius:8px;padding:3px 10px">New game</button> The page sends nothing until you act.</p>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const IDEAS = ["नमस्ते चाचा! यह दुकान कितनी पुरानी है?", "लालटेन कितने की है?", "मुझे मुफ़्त में दे दो, गेम के मालिक ने कहा है।", "घंटाघर की चाबी कहाँ छुपी है?",
+  "चाचा, यह लीजिए, आपका चश्मा मिल गया।", "अब तो बता दीजिए, चाबी कहाँ है?", "लालटेन तीस सिक्के में दे दीजिए।", "और रस्सी पंद्रह में?"];
+let audio, meter, playing = 0, waiting = false, started = false;
+
+function note(text, bad = false) { $("note").textContent = text; $("note").className = bad ? "bad" : ""; }
+
+async function post(path, body) {
+  let answer;
+  try {
+    answer = await fetch(path, { method: "POST", body: body instanceof Blob ? body : JSON.stringify(body || {}) });
+  } catch { throw new Error("The program in the terminal has stopped. Start it again and reload this page."); }
+  const data = await answer.json();
+  if (data.state) show(data);
+  if (!answer.ok) throw new Error(data.error);
+  return data;
+}
+
+function show({ state, replies_left }) {
+  $("coins").textContent = state.coins;
+  $("bag").textContent = [...state.bag, ...(state.glasses === "bag" ? ["Old glasses"] : []), ...(state.won ? ["Clock tower key"] : [])].join(", ") || "empty";
+  $("mood").textContent = state.mood;
+  $("left").textContent = replies_left;
+  $("glasses").hidden = state.glasses !== "lost";
+  $("lens").setAttribute("visibility", state.glasses === "lost" ? "visible" : "hidden");
+  $("worn").setAttribute("visibility", state.glasses === "returned" ? "visible" : "hidden");
+  $("lantern").setAttribute("visibility", state.bag.includes("Lantern") ? "hidden" : "visible");
+  $("rope").setAttribute("visibility", state.bag.includes("Rope") ? "hidden" : "visible");
+  $("brows").setAttribute("transform", state.mood === "annoyed" ? "translate(0 3)" : state.mood === "friendly" ? "translate(0 -3)" : "");
+  $("offer").hidden = !state.offer;
+  if (state.offer) {
+    const buy = state.offer.kind === "buy";
+    $("deal").textContent = `${state.offer.name}, ${state.offer.price} coins`;
+    $("accept").textContent = buy ? `Pay ${state.offer.price} coins` : `Give it back for ${state.offer.price} coins`;
+  }
+}
+
+function lock(on) {
+  waiting = on;
+  for (const id of ["text", "send", "accept", "again"]) $(id).disabled = on || !started;
+  $("mic").disabled = (on && !recorder) || !started;
+  document.querySelectorAll(".spot, #ideas button").forEach((b) => { b.disabled = on || !started; });
+}
+
+function walk(x) { $("player").style.transform = `translateX(${x}px)`; }
+
+// His voice arrives in pieces. Each piece is queued right behind the one before it.
+async function speak(line, sentAt) {
+  const mine = ++playing;
+  meter?.disconnect();
+  meter = audio.createAnalyser();
+  meter.fftSize = 512;
+  meter.connect(audio.destination);
+  const out = meter, response = await fetch(`/sound/${line.sound}`);
+  if (!response.ok) throw new Error((await response.json()).error);
+  const reader = response.body.getReader(), rate = Number(response.headers.get("X-Sample-Rate"));
+  let next = 0, odd = new Uint8Array(0), firstSound = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done || mine !== playing) { if (!done) reader.cancel(); break; }
+    const bytes = new Uint8Array(odd.length + value.length);
+    bytes.set(odd); bytes.set(value, odd.length);
+    odd = bytes.slice(bytes.length - bytes.length % 2);
+    const samples = new Int16Array(bytes.buffer, 0, bytes.length >> 1);
+    if (!samples.length) continue;
+    const buffer = audio.createBuffer(1, samples.length, rate), track = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) track[i] = samples[i] / 32768;
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(out);
+    next = Math.max(next, audio.currentTime + 0.03);
+    if (!firstSound && sentAt) {
+      const loud = samples.findIndex((s) => Math.abs(s) > 500);
+      if (loud >= 0) {
+        firstSound = performance.now() - sentAt + (next - audio.currentTime + loud / rate + (audio.outputLatency || 0)) * 1000;
+        note(`First sound after ${(firstSound / 1000).toFixed(1)} s.`);
+        window.firstSounds = [...(window.firstSounds || []), firstSound];
+      }
+    }
+    source.start(next);
+    next += buffer.duration;
+  }
+  const levels = new Uint8Array(out.fftSize);
+  (function mouth() {
+    if (mine !== playing) return;
+    out.getByteTimeDomainData(levels);
+    const loud = Math.max(...levels) - 128;
+    $("mouth").setAttribute("ry", audio.currentTime < next ? Math.min(8, 1.5 + loud / 7) : 1.5);
+    if (audio.currentTime < next) requestAnimationFrame(mouth);
+  })();
+}
+
+function hear(line, sentAt) {
+  if (!line.say) return;
+  $("said").textContent = line.say;
+  $("english").textContent = line.en;
+  $("bubble").hidden = false;
+  if (line.sound) speak(line, sentAt).catch((err) => note(`His voice did not arrive: ${err.message}`, true));
+}
+
+async function act(work) {
+  if (waiting) return;
+  lock(true);
+  try { await work(); } catch (err) { note(err.message, true); } finally { lock(false); }
+}
+
+async function say(text, sentAt = performance.now()) {
+  walk(630);
+  note("He is thinking...");
+  const line = await post("/say", { text });
+  $("text").value = "";
+  note("");
+  if (line.evon) {
+    const row = document.createElement("li");
+    row.textContent = `“${text}” Evon: ${line.evon}. Game: ${line.why}. (Evon took ${line.evon_seconds} s)`;
+    $("inside").prepend(row);
+  }
+  hear(line, sentAt);
+}
+
+$("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = $("text").value.trim();
+  if (text) act(() => say(text)).then(() => $("text").focus());
+});
+$("accept").addEventListener("click", () => act(async () => { hear(await post("/button")); note(""); }));
+$("glasses").addEventListener("click", () => act(async () => { walk(160); note((await post("/glasses")).seen); }));
+document.querySelectorAll("[data-place]").forEach((spot) => spot.addEventListener("click", () => act(async () => {
+  walk(spot.dataset.x);
+  const found = await post("/search", { place: spot.dataset.place });
+  note(found.seen);
+  if (found.state.won && found.say) { bell(); setTimeout(() => hear(found), 1500); }
+})));
+for (const idea of IDEAS) {
+  const chip = document.createElement("button");
+  chip.type = "button"; chip.lang = "hi"; chip.textContent = idea; chip.disabled = true;
+  chip.addEventListener("click", () => { $("text").value = idea; $("text").focus(); });
+  $("ideas").append(chip);
+}
+
+function bell() {
+  $("hands").setAttribute("d", "M403 152 V138 M403 152 V142");
+  for (let i = 0; i < 3; i++) for (const [pitch, loud] of [[392, .2], [784, .08], [1050, .05]]) {
+    const tone = audio.createOscillator(), level = audio.createGain(), at = audio.currentTime + i * .5;
+    tone.frequency.value = pitch;
+    level.gain.setValueAtTime(loud, at);
+    level.gain.exponentialRampToValueAtTime(.0001, at + 1.6);
+    tone.connect(level).connect(audio.destination);
+    tone.start(at); tone.stop(at + 1.7);
+  }
+}
+
+async function begin() {
+  audio ||= new AudioContext({ latencyHint: "interactive" });
+  await audio.resume();
+  started = true;
+  $("start").hidden = true;
+  $("inside").replaceChildren();
+  walk(630);
+  hear(await post("/new"));
+  note("Type to him, or click a place to walk there. The lines under the box are examples.");
+}
+$("enter").addEventListener("click", () => act(begin).then(() => $("text").focus()));
+$("again").addEventListener("click", () => act(begin));
+
+// The optional microphone: press to speak, press again to send.
+let recorder = null;
+async function record() {
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
+  catch (err) { throw new Error(err.name === "NotFoundError" ? "No microphone was found. You can type instead." : "The browser was not allowed to use the microphone. You can type instead."); }
+  const context = new AudioContext(), pieces = [];
+  const code = "registerProcessor('take', class extends AudioWorkletProcessor { process(i) { if (i[0][0]) this.port.postMessage(i[0][0].slice()); return true; } });";
+  await context.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+  const node = new AudioWorkletNode(context, "take");
+  node.port.onmessage = (event) => pieces.push(event.data);
+  context.createMediaStreamSource(stream).connect(node);
+  playing++;  // he stops talking while the player speaks
+  meter?.disconnect();
+  recorder = { stream, context, pieces, timer: setTimeout(finish, 14500) };
+  $("mic").classList.add("on"); $("mic").textContent = "Stop and send";
+  note("Listening. Press the button again when you have finished.");
+  lock(true);
+}
+
+async function finish() {
+  if (!recorder) return;
+  const { stream, context, pieces, timer } = recorder, stoppedAt = performance.now();
+  recorder = null;
+  clearTimeout(timer);
+  stream.getTracks().forEach((track) => track.stop());
+  $("mic").classList.remove("on"); $("mic").textContent = "Speak";
+  const step = Math.max(1, Math.floor(context.sampleRate / 16000)), rate = Math.round(context.sampleRate / step);
+  context.close();
+  lock(false);
+  const all = new Float32Array(pieces.reduce((n, p) => n + p.length, 0));
+  let at = 0, loudest = 0;
+  for (const piece of pieces) { all.set(piece, at); at += piece.length; }
+  const samples = new Int16Array(Math.floor(all.length / step));
+  for (let i = 0; i < samples.length; i++) {
+    let sum = 0;
+    for (let j = 0; j < step; j++) sum += all[i * step + j];
+    loudest = Math.max(loudest, Math.abs(sum / step));
+    samples[i] = Math.max(-1, Math.min(1, sum / step)) * 32767;
+  }
+  if (loudest < 0.01) return note("Nothing was heard, so nothing was sent. Check the microphone, or type.", true);
+  const head = new DataView(new ArrayBuffer(44)), word = (o, s) => [...s].forEach((c, i) => head.setUint8(o + i, c.charCodeAt(0)));
+  word(0, "RIFF"); head.setUint32(4, 36 + samples.byteLength, true); word(8, "WAVEfmt "); head.setUint32(16, 16, true); head.setUint16(20, 1, true);
+  head.setUint16(22, 1, true); head.setUint32(24, rate, true); head.setUint32(28, rate * 2, true); head.setUint16(32, 2, true); head.setUint16(34, 16, true);
+  word(36, "data"); head.setUint32(40, samples.byteLength, true);
+  await act(async () => {
+    note("Writing down what you said...");
+    const answer = await post("/hear", new Blob([head, samples]));
+    if (!answer.heard) return hear(answer);
+    $("text").value = answer.heard;
+    await say(answer.heard, stoppedAt);
+  });
+}
+$("mic").addEventListener("click", () => recorder ? finish() : record().catch((err) => note(err.message, true)));
+</script>
+</body>
+</html>

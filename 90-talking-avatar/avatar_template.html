@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking avatar</title>
+<style>
+  body { margin: 0; background: #f6f3ec; color: #222; font-family: "Noto Sans", "Nirmala UI", "Kohinoor Devanagari", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; text-align: center; }
+  #stage { position: relative; aspect-ratio: 1; border-radius: 20px; overflow: hidden; }
+  #stage img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+  #stage img.on { visibility: visible; }
+  #words { min-height: 3.2em; margin: 14px 0; font-size: 21px; line-height: 1.55; }
+  button { font: inherit; font-size: 18px; padding: 10px 22px; border: 0; border-radius: 10px; background: #14213d; color: #fff; cursor: pointer; }
+  button:focus-visible, summary:focus-visible { outline: 3px solid #e4572e; outline-offset: 2px; }
+  details { margin-top: 22px; text-align: left; font-size: 15px; }
+  summary { cursor: pointer; }
+  canvas { width: 100%; height: 90px; background: #fff; border-radius: 8px; margin-top: 10px; cursor: pointer; }
+  .key span { display: inline-block; margin: 6px 12px 0 0; }
+  .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; }
+</style>
+</head>
+<body>
+<main>
+  <div id="stage"></div>
+  <p id="words"></p>
+  <button id="play">Play</button>
+  <details>
+    <summary>Check the mouth against the sound</summary>
+    <canvas id="strip" width="1120" height="180"></canvas>
+    <div class="key" id="key"></div>
+    <p>Two seconds on each side of now. Tall bars are loud sound, no bar is silence, and the colour is the mouth shape.
+       Click the strip to jump. <span id="now"></span></p>
+  </details>
+  <audio id="audio" preload="auto"></audio>
+</main>
+<script>
+const AVATAR = /*AVATAR_DATA*/null;
+const COLOURS = { closed: "#9aa0a6", small: "#e9a23b", open: "#d7263d", wide: "#1b998b", round: "#3f6fd8", pucker: "#8a4fbf" };
+const el = (id) => document.getElementById(id);
+const audio = el("audio"), images = {};
+
+document.documentElement.lang = AVATAR.language.split("-")[0];
+el("stage").style.background = AVATAR.background;
+el("stage").style.aspectRatio = AVATAR.size.join(" / ");  // the shape of the drawings
+for (const name in AVATAR.images) {  // every drawing is loaded once; showing one is a class change
+  const img = document.createElement("img");
+  img.src = AVATAR.images[name];
+  img.alt = name === "body" ? "Cartoon character" : "";
+  el("stage").appendChild(img);
+  images[name] = img;
+}
+images.body.classList.add("on");
+for (const shape in COLOURS) {
+  const item = document.createElement("span"), dot = document.createElement("i");
+  dot.style.background = COLOURS[shape];
+  item.append(dot, shape);
+  el("key").appendChild(item);
+}
+
+function draw() {
+  // The audio clock decides the frame, so the mouth can't drift away from the voice.
+  const t = audio.currentTime, last = AVATAR.mouth.length - 1;
+  const frame = Math.min(last, Math.floor(t * AVATAR.fps));
+  const mouth = AVATAR.mouth[frame], eyes = AVATAR.eyes[frame];
+  for (const name in images) {
+    if (name !== "body") images[name].classList.toggle("on", name === "mouth_" + mouth || name === "eyes_" + eyes);
+  }
+  const line = AVATAR.sentences.filter((s) => s.start <= t + 0.05).pop() || AVATAR.sentences[0];
+  if (el("words").textContent !== line.text) el("words").textContent = line.text;
+  el("now").textContent = t.toFixed(2) + " s: " + mouth;
+  const canvas = el("strip"), g = canvas.getContext("2d"), span = 2 * AVATAR.fps, bar = canvas.width / (2 * span);
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = -span; i < span; i++) {
+    const f = frame + i;
+    if (f < 0 || f > last) continue;
+    g.fillStyle = COLOURS[AVATAR.mouth[f]];
+    const h = AVATAR.levels[f] * (canvas.height - 24);
+    g.fillRect((i + span) * bar, canvas.height - 12 - h, bar - 2, h);
+    g.fillRect((i + span) * bar, canvas.height - 10, bar - 2, 10);
+  }
+  g.fillStyle = "#14213d";
+  g.fillRect(canvas.width / 2 - 1, 0, 3, canvas.height);
+}
+function tick() { draw(); if (!audio.paused) requestAnimationFrame(tick); }
+
+el("play").onclick = () => { if (audio.paused) audio.play(); else audio.pause(); };
+audio.onplay = () => { el("play").textContent = "Pause"; tick(); };
+audio.onpause = () => { el("play").textContent = "Play"; draw(); };
+audio.onseeked = draw;
+el("strip").onclick = (e) => {
+  const box = el("strip").getBoundingClientRect();
+  audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + ((e.clientX - box.left) / box.width - 0.5) * 4));
+};
+audio.src = AVATAR.audio;
+draw();
+</script>
+</body>
+</html>

@@ -1186,7 +1186,7 @@ class Speeds(unittest.TestCase):
     def test_only_supported_speeds_are_used(self):
         """Timbre 3 supports 0.8, 1.0 and 1.2 (https://docs.gnani.ai/api/TTS/limits.md)."""
         wrong = []
-        for path in sorted(ROOT.glob("[0-9][0-9]-*/**/*")):
+        for path in sorted(ROOT.glob("[0-9][0-9]*-*/**/*")):
             if path.suffix not in (".py", ".json", ".md") or {"out", ".venv", "node_modules"} & set(path.parts) \
                     or path.parts[len(ROOT.parts)].startswith("61-"):
                 continue
