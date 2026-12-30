@@ -1,0 +1,7 @@
+# Send only these files to the builder, and nothing else (above all, no .env).
+*
+!Dockerfile
+!requirements.txt
+!voice_server.py
+!talk.html
+!agent.json

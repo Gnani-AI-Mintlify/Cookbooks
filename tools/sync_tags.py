@@ -60,7 +60,7 @@ def main() -> int:
     problems = 0
 
     # A cookbook can also be split into sub-folders (31-payment-soundbox/online/), one level deep.
-    for path in sorted([*ROOT.glob("[0-9][0-9]-*/*.py"), *ROOT.glob("[0-9][0-9]-*/*/*.py")]):
+    for path in sorted([*ROOT.glob("[0-9][0-9]*-*/*.py"), *ROOT.glob("[0-9][0-9]*-*/*/*.py")]):
         source = path.read_text(encoding="utf-8")
         updated = KEY_RE.sub(lambda _: key_block, source)
         updated = EDITS_RE.sub(lambda _: edits_block, updated)
@@ -90,7 +90,7 @@ def main() -> int:
                 print(f"updated      {readme.relative_to(ROOT)}")
 
     # Tags used in sample inputs and script templates must exist in the list.
-    for path in sorted([*ROOT.glob("[0-9][0-9]-*/*"), *ROOT.glob("[0-9][0-9]-*/*/*")]):
+    for path in sorted([*ROOT.glob("[0-9][0-9]*-*/*"), *ROOT.glob("[0-9][0-9]*-*/*/*")]):
         if not path.is_file() or path.suffix not in {".py", ".json", ".txt", ".srt", ".md"} or path.name == "README.md":
             continue  # READMEs are generated docs that show bad tags on purpose
         if path.suffix in {".py", ".md"} and (ROOT / path.relative_to(ROOT).parts[0] / "gnani.py").exists():

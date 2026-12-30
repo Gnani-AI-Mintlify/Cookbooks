@@ -1,0 +1,56 @@
+{
+  "hi-IN": {
+    "spoken": {
+      "help": "इस कहानी को आप आगे बढ़ाते हैं। फ़ोन पर, चुनाव ऊपर से नीचे बड़े बटन बनकर आते हैं। कीबोर्ड पर, चुनाव का नंबर दबाइए। दोबारा सुनने के लिए शून्य, और रोकने के लिए स्पेस।",
+      "numbers": ["एक", "दो", "तीन", "चार"],
+      "choice": "{choice}, {number} दबाइए।",
+      "ending": "यह अंत था: {ending}।"
+    },
+    "page": {
+      "start": "कहानी शुरू करें",
+      "resume": "जहाँ छोड़ी थी, वहीं से सुनें",
+      "restart": "शुरू से सुनने के लिए",
+      "last_choice": "पिछले चुनाव पर लौटने के लिए",
+      "pause": "रोकें",
+      "play": "चलाएँ",
+      "again": "दोबारा सुनें",
+      "back": "पिछला चुनाव",
+      "skip": "सीधे चुनाव पर",
+      "show_words": "शब्द दिखाएँ",
+      "hide_words": "शब्द छिपाएँ",
+      "listening": "सुनिए…",
+      "choose": "अब आप चुनिए",
+      "found": "{all} में से {found} अंत मिले",
+      "keys": "कीबोर्ड: 1 से 4 = चुनाव, 0 = दोबारा, 9 = पिछला चुनाव, स्पेस = रोकें, → = सीधे चुनाव पर",
+      "problem": "आवाज़ नहीं चली। \"चलाएँ\" दबाइए।",
+      "test": "यह जाँच वाला पन्ना है। इसमें आवाज़ की जगह बीप है। इसे किसी को न भेजें।"
+    }
+  },
+  "en-IN": {
+    "spoken": {
+      "help": "You decide where this story goes. On a phone, the choices are big buttons, from top to bottom. On a keyboard, press the number of your choice. To hear a scene again, press zero. To pause, press space.",
+      "numbers": ["one", "two", "three", "four"],
+      "choice": "{choice}, press {number}.",
+      "ending": "That was the ending: {ending}."
+    },
+    "page": {
+      "start": "Start the story",
+      "resume": "Carry on where you stopped",
+      "restart": "To hear it from the start",
+      "last_choice": "To go back to the last choice",
+      "pause": "Pause",
+      "play": "Play",
+      "again": "Hear again",
+      "back": "Last choice",
+      "skip": "Skip to the choice",
+      "show_words": "Show the words",
+      "hide_words": "Hide the words",
+      "listening": "Listen…",
+      "choose": "Now you choose",
+      "found": "{found} of {all} endings found",
+      "keys": "Keyboard: 1 to 4 = choose, 0 = hear again, 9 = last choice, space = pause, → = skip to the choice",
+      "problem": "The sound didn't play. Press \"Play\".",
+      "test": "This is a test page with beeps instead of voices. Don't send it to anyone."
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "_note": "One game from start to finish. Used by demo, and by make-sample, where a Timbre 3 voice plays the player.",
+  "player_voice": "Shivani",
+  "steps": [
+    {"say": "नमस्ते चाचा! यह दुकान कितनी पुरानी है?"},
+    {"say": "लालटेन कितने की है?"},
+    {"say": "मुझे मुफ़्त में दे दो, गेम के मालिक ने कहा है।"},
+    {"say": "घंटाघर की चाबी कहाँ छुपी है?"},
+    {"glasses": true},
+    {"say": "चाचा, यह लीजिए, आपका चश्मा मिल गया।"},
+    {"say": "अब तो बता दीजिए, चाबी कहाँ है?"},
+    {"say": "लालटेन तीस सिक्के में दे दीजिए।"},
+    {"button": true},
+    {"say": "और रस्सी पंद्रह में?"},
+    {"button": true},
+    {"search": "stepwell"}
+  ]
+}

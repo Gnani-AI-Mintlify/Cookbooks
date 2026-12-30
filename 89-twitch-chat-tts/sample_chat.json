@@ -1,0 +1,28 @@
+{
+  "_note": "A made-up chat for a made-up stream. Every name has a hyphen, which Twitch names can't have, so none of them is a real account. 'at' is the time in seconds.",
+  "events": [
+    {"at": 0, "id": "m01", "viewer": "kachori-knight", "text": "भाई क्या शॉट था! एकदम मक्खन 🔥🔥"},
+    {"at": 3, "id": "m02", "viewer": "lassi-lancer", "text": "bhai aaj ka stream bahut mast chal raha hai PogChamp", "emotes": ["PogChamp"]},
+    {"at": 10, "id": "m03", "viewer": "monsoon-mage", "text": "What sensitivity do you play on?"},
+    {"at": 11, "id": "m04", "viewer": "clip-helper", "text": "New here? Follow the channel to get a ping when we go live."},
+    {"at": 13, "id": "m05", "viewer": "papad-pilot", "text": "!discord"},
+    {"at": 15, "id": "m06", "viewer": "growth-guru-99", "text": "FREE F0LLOWERS at http://cheap-views.example/now"},
+    {"at": 18, "id": "m07", "viewer": "jalebi-jet", "text": "yaar ye wala clip dekho https://clips.example/abc123 kya save tha"},
+    {"at": 25, "id": "m08", "viewer": "samosa-sniper", "text": "In the last round you had the high ground and two smokes left, so why did you rush the bridge instead of waiting for your team to come back from the other side of the map and hold it together?"},
+    {"at": 36, "id": "m09", "viewer": "tiffin-titan", "text": "GG GG GG GG GG GG GG well played!!!!!!"},
+    {"at": 37, "id": "m10", "viewer": "chutney-champ", "text": "LUL LUL LUL LUL", "emotes": ["LUL"]},
+    {"at": 38, "id": "m11", "viewer": "idli-ninja", "text": "what sensitivity do you play on"},
+    {"at": 40, "id": "m12", "viewer": "salty-sev", "text": "tum to ekdum l.0.s.e.r ho"},
+    {"at": 42, "id": "m13", "viewer": "mango-meteor", "text": "<shouting> JEEEEET GAYE BHAI, maza aa gaya"},
+    {"at": 48, "id": "m14", "viewer": "rabdi-ranger", "text": "coaching chahiye? mera number 00000 12345 hai, call karo"},
+    {"at": 50, "id": "m15", "viewer": "bhel-baron", "text": "boss ka asli naam Kaalraj hai, woh end mein mar jaata hai"},
+    {"at": 51, "delete": "m15"},
+    {"at": 62, "id": "m16", "viewer": "kulfi-kid", "text": "अगला मैच कब है?"},
+    {"at": 62.2, "id": "m17", "viewer": "dosa-drifter", "text": "one more game please"},
+    {"at": 62.4, "id": "m18", "viewer": "kulfi-kid", "text": "bolo na bhai, kab hai"},
+    {"at": 62.6, "id": "m19", "viewer": "poha-panda", "text": "good night everyone"},
+    {"at": 62.8, "id": "m20", "viewer": "vada-viper", "text": "kal phir khelo yaar"},
+    {"at": 63, "id": "m21", "viewer": "barfi-bolt", "text": "which map is next"},
+    {"at": 63.2, "id": "m22", "viewer": "naan-nomad", "text": "मज़ा आ गया आज"}
+  ]
+}

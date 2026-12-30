@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio tour</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --main: #0b5d5b; --soft: #e3f0ee; --line: #c9d6d3; --text: #1c2524; --muted: #53615f; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 18px/1.6 "Noto Sans", "Nirmala UI", "Kohinoor Devanagari", system-ui, sans-serif;
+         color: var(--text); background: #fff; }
+  main { max-width: 600px; margin: 0 auto; padding: 16px 16px 40px; }
+  h1 { font-size: 28px; line-height: 1.3; margin: 8px 0; overflow-wrap: anywhere; }
+  h2 { font-size: 26px; line-height: 1.3; margin: 12px 0; overflow-wrap: anywhere; }
+  h1:focus, h2:focus { outline: none; }
+  button { font: inherit; min-height: 48px; padding: 8px 14px; border: 2px solid var(--main); border-radius: 10px;
+           background: #fff; color: var(--main); cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #d98200; outline-offset: 2px; }
+  button[aria-pressed="true"], button.main { background: var(--main); color: #fff; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .muted { color: var(--muted); font-size: 16px; margin: 8px 0; }
+  .notice { background: #fff3d6; border-left: 5px solid #d98200; padding: 10px 12px; margin: 12px 0; }
+  ol { list-style: none; margin: 12px 0; padding: 0; }
+  li button { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; margin-bottom: 8px;
+              border: 1px solid var(--line); color: var(--text); }
+  .badge { flex: none; min-width: 40px; height: 40px; padding: 0 6px; border-radius: 20px; background: var(--soft);
+           color: var(--main); font-weight: 700; display: grid; place-items: center; }
+  .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .small { display: block; color: var(--muted); font-size: 15px; }
+  #play { width: 100%; min-height: 64px; font-size: 22px; }
+  #seek { width: 100%; height: 40px; margin: 8px 0 0; accent-color: var(--main); }
+  .times { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+  .halves button { flex: 1 1 45%; }
+  #words { margin: 20px 0; }
+  #words p { margin: 0 0 12px; overflow-wrap: anywhere; }
+  #offline { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="notice" id="test" hidden>This is a test run with beeps instead of a voice. Don't put it online.</p>
+  <div class="row" id="languages" role="group" aria-label="Language / भाषा"></div>
+
+  <div id="list">
+    <h1 id="title" tabindex="-1"></h1>
+    <p class="muted" id="progress"></p>
+    <p class="notice" id="notfound" role="status" hidden></p>
+    <button class="main" id="resume" hidden></button>
+    <ol id="stops"></ol>
+    <button id="reset" hidden></button>
+    <div id="offline">
+      <button id="save" hidden></button>
+      <p class="muted" id="saveNote" role="status"></p>
+    </div>
+    <p class="muted" id="about"></p>
+  </div>
+
+  <div id="stop" hidden>
+    <p><button id="back"></button></p>
+    <h2 id="stopTitle" tabindex="-1"></h2>
+    <p class="muted" id="otherLanguage" hidden></p>
+    <button class="main" id="play"></button>
+    <input type="range" id="seek" min="0" step="1" value="0">
+    <div class="times"><span id="now">0:00</span><span id="length"></span></div>
+    <div class="row halves"><button id="rewind"></button><button id="restart"></button></div>
+    <div class="notice" id="problem" role="alert" hidden><p id="problemText"></p><button id="retry"></button></div>
+    <div id="words"></div>
+    <div class="row halves"><button id="previous"></button><button class="main" id="next"></button></div>
+  </div>
+  <audio id="audio" preload="none"></audio>
+</main>
+<script>
+const TOUR = /*TOUR_DATA*/null;
+
+// The words on the buttons. To add a language, copy the "en" block and translate it.
+const WORDS = {
+  en: { heard: (n, all) => `${n} of ${all} stops heard`, resume: "Continue: stop", done: "Heard", back: "All stops",
+        play: "Play", pause: "Pause", loading: "Loading…", rewind: "Back 10 seconds", restart: "From the start",
+        previous: "Previous", next: "Next stop", end: "Finish", seek: "Position in this stop", reset: "Clear my progress",
+        only: (name) => `This stop is only in ${name}.`, missing: (n) => `There is no stop ${n} in this tour. Pick one below.`,
+        problem: "The sound didn't load. You can read the words below, or try again where there is signal.",
+        retry: "Try again", save: (mb) => `Save on this phone (${mb} MB)`, saving: (n, all) => `Saving ${n} of ${all}…`,
+        saved: "Saved. This tour now opens without signal, in this language and this browser.",
+        saveWhy: "Save it here, while you have signal, if the signal inside is weak.",
+        saveFailed: "Not everything could be saved. Check your signal and try again.",
+        saveHttps: "Saving for offline use works only at an https:// address." },
+  hi: { heard: (n, all) => `${all} में से ${n} पड़ाव सुने`, resume: "जारी रखें: पड़ाव", done: "सुना हुआ", back: "सभी पड़ाव",
+        play: "सुनें", pause: "रोकें", loading: "लोड हो रहा है…", rewind: "10 सेकंड पीछे", restart: "शुरू से",
+        previous: "पिछला", next: "अगला पड़ाव", end: "समाप्त", seek: "इस पड़ाव में स्थान", reset: "मेरी प्रगति मिटाएँ",
+        only: (name) => `यह पड़ाव केवल ${name} में है।`, missing: (n) => `इस टूर में पड़ाव ${n} नहीं है। नीचे से चुनें।`,
+        problem: "आवाज़ लोड नहीं हुई। नीचे लिखे शब्द पढ़ें, या सिग्नल मिलने पर फिर कोशिश करें।",
+        retry: "फिर कोशिश करें", save: (mb) => `इस फ़ोन में सेव करें (${mb} MB)`, saving: (n, all) => `${all} में से ${n} सेव हो रहा है…`,
+        saved: "सेव हो गया। अब यह टूर इस भाषा और इस ब्राउज़र में बिना सिग्नल के खुलेगा।",
+        saveWhy: "अंदर सिग्नल कमज़ोर हो सकता है, इसलिए सिग्नल रहते यहीं सेव कर लें।",
+        saveFailed: "सब कुछ सेव नहीं हो सका। सिग्नल देखें और फिर कोशिश करें।",
+        saveHttps: "ऑफ़लाइन के लिए सेव करना केवल https:// पते पर काम करता है।" },
+};
+
+const el = (id) => document.getElementById(id);
+const audio = el("audio");
+const HOME = new URL("./", location.href).href; // the tour's own address: two tours on one website stay apart
+const KEY = "audio-tour:" + HOME;
+const clock = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+// What this phone remembers: language, heard stops, the last stop, and the second reached in each sound file.
+const memory = { lang: null, heard: [], last: null, at: {} };
+try { Object.assign(memory, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* private window: start fresh */ }
+const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* the tour still works */ } };
+const numbers = TOUR.stops.map((s) => s.number);
+const files = new Set(TOUR.stops.flatMap((s) => TOUR.languages.filter((l) => s[l]).map((l) => s[l].audio)));
+memory.heard = memory.heard.filter((n) => numbers.includes(n)); // forget stops that are gone
+if (!numbers.includes(memory.last)) memory.last = null;
+for (const file of Object.keys(memory.at)) if (!files.has(file)) delete memory.at[file]; // a changed stop starts over
+
+const wanted = (navigator.languages || []).map((l) => l.split("-")[0]);
+if (!TOUR.languages.includes(memory.lang)) {
+  memory.lang = wanted.map((w) => TOUR.languages.find((l) => l.startsWith(w + "-"))).find(Boolean) || TOUR.languages[0];
+}
+
+let current = null; // the open stop
+let part = null;    // its title, words and sound in the language being used
+let startAt = 0;    // where to start once the sound has loaded
+let wantPlay = false;
+
+const t = () => WORDS[memory.lang.split("-")[0]] || WORDS.en;
+const languageOf = (stop) => (stop[memory.lang] ? memory.lang : TOUR.languages.find((l) => stop[l]));
+function languageName(code, inLanguage) {
+  try { return new Intl.DisplayNames([inLanguage], { type: "language" }).of(code.split("-")[0]); } catch { return code; }
+}
+
+function show(focus) {
+  const typed = decodeURIComponent(location.hash.slice(1));
+  const stop = TOUR.stops.find((s) => String(s.number) === typed);
+  el("notfound").hidden = !typed || Boolean(stop);
+  el("notfound").textContent = t().missing(typed.slice(0, 10));
+  document.documentElement.lang = memory.lang;
+  for (const button of el("languages").children) button.setAttribute("aria-pressed", button.value === memory.lang);
+  el("list").hidden = Boolean(stop);
+  el("stop").hidden = !stop;
+  if (stop) showStop(stop); else showList();
+  if (focus) { scrollTo(0, 0); el(stop ? "stopTitle" : "title").focus(); }
+}
+
+function showList() {
+  halt();
+  current = part = null;
+  el("title").textContent = document.title = TOUR.title[memory.lang];
+  el("progress").textContent = t().heard(memory.heard.length, TOUR.stops.length);
+  el("about").textContent = TOUR.about[memory.lang] || "";
+  el("resume").hidden = memory.last === null;
+  el("resume").textContent = `${t().resume} ${memory.last}`;
+  el("reset").hidden = memory.last === null && !memory.heard.length;
+  el("reset").textContent = t().reset;
+  el("stops").replaceChildren(...TOUR.stops.map((stop) => {
+    const lang = languageOf(stop);
+    const button = document.createElement("button");
+    const badge = Object.assign(document.createElement("span"), { className: "badge", textContent: stop.number });
+    const name = Object.assign(document.createElement("span"), { className: "name", textContent: stop[lang].title, lang });
+    const notes = [clock(stop[lang].seconds)];
+    if (lang !== memory.lang) notes.push(languageName(lang, memory.lang));
+    if (memory.heard.includes(stop.number)) notes.push("✓ " + t().done);
+    name.append(Object.assign(document.createElement("span"), { className: "small", textContent: notes.join(" · "), lang: memory.lang }));
+    button.append(badge, name);
+    button.onclick = () => { location.hash = stop.number; };
+    const item = document.createElement("li");
+    item.append(button);
+    return item;
+  }));
+  showSaved();
+}
+
+function showStop(stop) {
+  const lang = languageOf(stop);
+  const same = part && part.audio === stop[lang].audio;
+  current = stop;
+  part = stop[lang];
+  memory.last = stop.number;
+  remember();
+  document.title = `${stop.number}. ${part.title}`;
+  el("stopTitle").textContent = `${stop.number}. ${part.title}`;
+  el("stopTitle").lang = el("words").lang = lang;
+  el("otherLanguage").hidden = lang === memory.lang;
+  el("otherLanguage").textContent = t().only(languageName(lang, memory.lang));
+  el("words").replaceChildren(...part.text.split("\n").map((line) => Object.assign(document.createElement("p"), { textContent: line })));
+  el("back").textContent = "← " + t().back;
+  el("rewind").textContent = t().rewind;
+  el("restart").textContent = t().restart;
+  el("previous").textContent = t().previous;
+  el("previous").disabled = stop === TOUR.stops[0];
+  el("next").textContent = stop === TOUR.stops.at(-1) ? t().end : t().next;
+  el("retry").textContent = t().retry;
+  el("problemText").textContent = t().problem;
+  el("seek").setAttribute("aria-label", t().seek);
+  if (!same) {
+    halt();
+    el("problem").hidden = true;
+    el("seek").max = Math.floor(part.seconds);
+    el("length").textContent = clock(part.seconds);
+    startAt = memory.at[part.audio] || 0;
+    audio.src = part.audio;
+  }
+  draw();
+}
+
+function halt() {
+  wantPlay = false;
+  audio.pause();
+}
+
+const position = () => (audio.readyState > 0 && !startAt ? audio.currentTime : startAt);
+
+function draw() {
+  if (!part) return;
+  el("play").textContent = audio.paused ? (wantPlay ? t().loading : "▶ " + t().play) : "❚❚ " + t().pause;
+  el("seek").value = Math.floor(position());
+  el("seek").setAttribute("aria-valuetext", clock(position()));
+  el("now").textContent = clock(position());
+}
+
+function jump(seconds) {
+  const to = Math.max(0, Math.min(seconds, part.seconds - 0.5));
+  if (audio.readyState > 0) { startAt = 0; audio.currentTime = to; } else startAt = to;
+  memory.at[part.audio] = Math.floor(to);
+  remember();
+  draw();
+}
+
+function play() {
+  wantPlay = true;
+  el("problem").hidden = true;
+  if (audio.error) audio.load();
+  audio.play().catch((why) => {
+    if (why.name === "AbortError") return; // another stop was opened first
+    wantPlay = false;
+    if (why.name !== "NotAllowedError") el("problem").hidden = false;
+    draw();
+  });
+  draw();
+}
+
+audio.onloadedmetadata = () => { if (startAt) { audio.currentTime = startAt; startAt = 0; } };
+audio.onplaying = audio.onpause = draw;
+audio.onerror = () => { if (part && wantPlay) { wantPlay = false; el("problem").hidden = false; draw(); } };
+audio.ontimeupdate = () => {
+  if (!part || startAt || audio.paused) return;
+  const second = Math.floor(audio.currentTime);
+  if (memory.at[part.audio] !== second) { memory.at[part.audio] = second; remember(); }
+  draw();
+};
+audio.onended = () => {
+  wantPlay = false;
+  if (!memory.heard.includes(current.number)) memory.heard.push(current.number);
+  memory.at[part.audio] = 0;
+  remember();
+  draw();
+};
+
+el("play").onclick = () => { if (audio.paused && !wantPlay) play(); else { halt(); draw(); } };
+el("retry").onclick = () => { startAt = position(); audio.load(); play(); };
+el("seek").oninput = () => jump(Number(el("seek").value));
+el("rewind").onclick = () => jump(position() - 10);
+el("restart").onclick = () => jump(0);
+el("back").onclick = () => { location.hash = ""; };
+el("resume").onclick = () => { location.hash = memory.last; };
+el("previous").onclick = () => { location.hash = TOUR.stops[TOUR.stops.indexOf(current) - 1].number; };
+el("next").onclick = () => { location.hash = TOUR.stops[TOUR.stops.indexOf(current) + 1]?.number ?? ""; };
+el("reset").onclick = () => { memory.heard = []; memory.last = null; memory.at = {}; remember(); show(true); };
+
+// Saving for offline use: the page and the sound of one language go into the browser's own store, and sw.js reads them back.
+const canSave = window.isSecureContext && "serviceWorker" in navigator && "caches" in window && location.protocol !== "file:";
+const clipsToSave = () => TOUR.stops.map((stop) => stop[languageOf(stop)]);
+
+async function isSaved() {
+  if (!(await caches.has(KEY))) return false;
+  const store = await caches.open(KEY);
+  const page = await store.match(HOME);
+  if (!page || !(await page.text()).includes(TOUR.version)) return false;
+  for (const clip of clipsToSave()) if (!(await store.match(HOME + clip.audio))) return false;
+  return Boolean(await navigator.serviceWorker.getRegistration(HOME));
+}
+
+async function showSaved(note) {
+  const lang = memory.lang;
+  const saved = canSave && (await isSaved().catch(() => false));
+  if (lang !== memory.lang) return; // the visitor switched language while this was checking
+  el("save").hidden = !canSave || saved;
+  el("save").disabled = false;
+  el("save").textContent = t().save((clipsToSave().reduce((sum, c) => sum + c.bytes, 0) / 1e6).toFixed(1));
+  el("saveNote").textContent = !canSave ? t().saveHttps : saved ? t().saved : note || t().saveWhy;
+}
+
+async function save() {
+  const clips = clipsToSave();
+  el("save").disabled = true;
+  try {
+    await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    const page = await fetch(HOME, { cache: "reload" });
+    const newest = await page.clone().text();
+    if (!page.ok) throw new Error("page");
+    if (!newest.includes(TOUR.version)) return location.reload(); // the tour was changed after this page was opened
+    const store = await caches.open(KEY);
+    for (const [i, clip] of clips.entries()) {
+      el("saveNote").textContent = t().saving(i + 1, clips.length);
+      if (await store.match(HOME + clip.audio)) continue;
+      const reply = await fetch(HOME + clip.audio);
+      // Some web hosts answer a missing file with an ordinary web page.
+      if (!reply.ok || (reply.headers.get("Content-Type") || "").includes("text/html")) throw new Error(clip.audio);
+      await store.put(HOME + clip.audio, reply);
+    }
+    await store.put(HOME, page); // last, so a half-finished save never replaces an older complete one
+    for (const old of await store.keys()) {
+      if (old.url !== HOME && !files.has(old.url.slice(HOME.length))) await store.delete(old);
+    }
+    showSaved();
+  } catch {
+    showSaved(t().saveFailed);
+  }
+}
+el("save").onclick = save;
+
+for (const code of TOUR.languages) {
+  const button = Object.assign(document.createElement("button"), { value: code, textContent: languageName(code, code), lang: code });
+  button.onclick = () => { memory.lang = code; remember(); show(); };
+  el("languages").append(button);
+}
+el("languages").hidden = TOUR.languages.length < 2;
+el("test").hidden = !TOUR.test;
+window.onhashchange = () => show(true);
+show();
+</script>
+</body>
+</html>

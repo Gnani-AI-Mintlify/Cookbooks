@@ -1,0 +1,8 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# The live connection to Prisma, which hears the speaker
+websockets~=17.4
+# The small web server for the teleprompter page
+aiohttp~=3.14.5

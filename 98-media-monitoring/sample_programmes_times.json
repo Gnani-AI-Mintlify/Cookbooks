@@ -1,0 +1,78 @@
+{
+ "radio_gulmohar_news.wav": [
+  {
+   "from": 2.0,
+   "to": 7.28,
+   "text": "नमस्कार, आप सुन रहे हैं रेडियो गुलमोहर। सुबह के आठ बजे हैं।"
+  },
+  {
+   "from": 7.68,
+   "to": 12.64,
+   "text": "इंदौर की स्कूटर कंपनी ज़ोर्विका ने आज अपना नया कारखाना शुरू किया।"
+  },
+  {
+   "from": 13.24,
+   "to": 18.44,
+   "text": "कंपनी की प्रमुख ईशानी वर्देकर ने बताया कि यहाँ तीन सौ लोगों को काम मिलेगा।"
+  },
+  {
+   "from": 18.74,
+   "to": 24.82,
+   "text": "लेकिन कुछ ग्राहक नाराज़ हैं। उनका कहना है कि ज़ोर्विका की मरम्मत में महीनों लगते हैं।"
+  },
+  {
+   "from": 25.42,
+   "to": 28.62,
+   "text": "अब मौसम। आज हल्की बारिश हो सकती है।"
+  }
+ ],
+ "kitchen_table_podcast.wav": [
+  {
+   "from": 0.3,
+   "to": 4.06,
+   "text": "Welcome back to Kitchen Table. Today we are talking about tea."
+  },
+  {
+   "from": 4.46,
+   "to": 9.66,
+   "text": "My favourite this month is Chai Tarang. It is strong, and it is not too sweet."
+  },
+  {
+   "from": 10.06,
+   "to": 14.46,
+   "text": "I tried Chai Tarang too, and honestly, I found it weak."
+  },
+  {
+   "from": 14.86,
+   "to": 20.06,
+   "text": "Fair enough. My neighbour rides a Zorvika, and she takes a flask of it to work."
+  },
+  {
+   "from": 20.46,
+   "to": 23.58,
+   "text": "That is all for today. Thank you for listening."
+  }
+ ],
+ "shaam_ki_charcha_tv.wav": [
+  {
+   "from": 0.3,
+   "to": 5.42,
+   "text": "शाम की चर्चा में आपका स्वागत है। आज बात चाय की दुकानों की।"
+  },
+  {
+   "from": 5.82,
+   "to": 10.86,
+   "text": "ठंड बढ़ते ही चाय की माँग ज़ोर पकड़ रही है। लोगों में खुशी की तरंग है।"
+  },
+  {
+   "from": 11.26,
+   "to": 13.9,
+   "text": "क्या पैकेट वाली चाय भी बिक रही है?"
+  },
+  {
+   "from": 14.3,
+   "to": 18.22,
+   "text": "जी हाँ। चाय तरंग वालों ने पिछले हफ़्ते ही दाम घटाए हैं।"
+  }
+ ]
+}

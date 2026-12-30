@@ -1,0 +1,8 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# Writes the Anki deck file (.apkg)
+genanki~=0.13.1
+# Turns the voice into MP3, which Anki plays on computers and phones
+lameenc~=1.9.0

@@ -1,0 +1,7 @@
+# The names to watch for. One name per line.
+# After the name you can add other spellings or short forms, with commas between them.
+# Lines that start with # are notes. They are ignored.
+
+Zorvika, ज़ोर्विका
+Ishani Vardekar, ईशानी वर्देकर, Vardekar
+Chai Tarang, चाय तरंग

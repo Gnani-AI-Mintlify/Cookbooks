@@ -1,0 +1,6 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# Fast maths on the sound, so an hour-long recording is quick to cut
+numpy>=1.26

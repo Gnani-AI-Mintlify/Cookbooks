@@ -170,8 +170,31 @@ jobs:
           d 83-address-landmark-capture/capture_address.py pin 560034 --place Pune
           d 83-address-landmark-capture/capture_address.py make-sample --out "$O/83/customers"
           d 83-address-landmark-capture/capture_address.py call --audio "$O/83/customers" --no-llm --out "$O/83/out"
+          d 87-voice-teleprompter/follow_voice.py make-sample --out "$O/87/take.wav"
+          d 87-voice-teleprompter/follow_voice.py follow --out "$O/87"
+          d 87-voice-teleprompter/check_matching.py
+          d 88-hindi-voice-typing/type_hindi_by_voice.py type-recording --out "$O/88"
+          d 88-hindi-voice-typing/type_hindi_by_voice.py make-sample --out "$O/88/sample_letter.wav"
+          d 89-twitch-chat-tts/speak_chat.py speak --out "$O/89"
+          d 89-twitch-chat-tts/speak_chat.py speak --cap 200 --out "$O/89cap"
+          d 90-talking-avatar/make_avatar.py --out "$O/90"
+          d 91-edit-podcast-from-transcript/edit_podcast.py make-sample --out "$O/91/sample_podcast.wav"
+          d 91-edit-podcast-from-transcript/edit_podcast.py transcribe --out "$O/91/out"
+          d 93-audio-tour-app/make_tour.py make --out "$O/93"
+          d 94-anki-text-to-speech/make_anki_deck.py --out "$O/94"
+          d 94-anki-text-to-speech/make_anki_deck.py --both-ways --out "$O/94both"
+          # 95 only runs with its own tester below: this one answers MP3 requests with bytes that are not a real MP3
+          d 96-ai-npc/play_npc_game.py demo --no-llm --out "$O/96"
+          d 96-ai-npc/play_npc_game.py make-sample --out "$O/96/player"
+          d 96-ai-npc/play_npc_game.py tricks --no-llm --out "$O/96tricks"
+          d 97-interactive-audio-story/make_story.py make --out "$O/97"
+          d 98-media-monitoring/monitor_media.py monitor --out "$O/98"
+          d 98-media-monitoring/monitor_media.py make-sample --out "$O/98/sample"
+          d 99-voice-agent-testing/test_voice_agent.py plan
+          d 99-voice-agent-testing/test_voice_agent.py make-callers --out "$O/99"
+          d 100-deploy-voice-agent/voice_server.py demo --no-llm --out "$O/100"
 
-      - name: Dry-run cookbooks 68 to 83 with their own testers (these replay the saved answers)
+      - name: Dry-run cookbooks 68 to 100 with their own testers (these replay the saved answers)
         run: |
           set -e
           (cd 68-twilio-refill-call && python3 dry_run.py call_refills.py simulate --out "$O/68own")
@@ -196,6 +219,45 @@ jobs:
           (cd 82-fleet-incident-report && python3 dry_run.py check_rules.py)
           (cd 83-address-landmark-capture && python3 dry_run.py capture_address.py call --no-llm --out "$O/83own")
           (cd 83-address-landmark-capture && python3 dry_run.py selftest)
+          (cd 87-voice-teleprompter && python3 dry_run.py follow_voice.py follow --out "$O/87own")
+          (cd 87-voice-teleprompter && python3 dry_run.py check_matching.py)
+          (cd 88-hindi-voice-typing && python3 dry_run.py type_hindi_by_voice.py type-recording --out "$O/88own")
+          (cd 88-hindi-voice-typing && python3 check_rules.py)
+          (cd 89-twitch-chat-tts && python3 dry_run.py speak_chat.py speak --out "$O/89own")
+          (cd 89-twitch-chat-tts && python3 check_rules.py)
+          (cd 90-talking-avatar && python3 dry_run.py make_avatar.py --out "$O/90own")
+          (cd 91-edit-podcast-from-transcript && python3 dry_run.py edit_podcast.py transcribe --out "$O/91own")
+          (cd 91-edit-podcast-from-transcript && python3 dry_run.py edit_podcast.py cut --transcript sample_edit.txt --out "$O/91own")
+          (cd 91-edit-podcast-from-transcript && python3 dry_run.py selftest)
+          (cd 93-audio-tour-app && python3 dry_run.py make_tour.py make --out "$O/93own")
+          (cd 93-audio-tour-app && python3 make_tour.py signs --url https://example.github.io/my-tour/ --out "$O/93own")
+          (cd 94-anki-text-to-speech && python3 dry_run.py make_anki_deck.py --out "$O/94own")
+          (cd 94-anki-text-to-speech && python3 check_rules.py)
+          (cd 95-google-sheets-text-to-speech && python3 dry_run.py speak_sheet.py speak --out "$O/95own")
+          (cd 95-google-sheets-text-to-speech && python3 check_script.py)
+          (cd 96-ai-npc && python3 dry_run.py play_npc_game.py demo --no-llm --spoken --out "$O/96own")
+          (cd 96-ai-npc && python3 check_rules.py)
+          (cd 97-interactive-audio-story && python3 dry_run.py make_story.py make --out "$O/97own")
+          (cd 97-interactive-audio-story && python3 make_story.py check)
+          (cd 98-media-monitoring && python3 dry_run.py monitor_media.py monitor --out "$O/98own")
+          (cd 98-media-monitoring && python3 dry_run.py selftest)
+          (cd 98-media-monitoring && python3 check_matching.py)
+          (cd 99-voice-agent-testing && python3 check_rules.py)
+          (cd 99-voice-agent-testing && python3 dry_run.py test_voice_agent.py run --out "$O/99own")
+          (cd 99-voice-agent-testing && python3 dry_run.py test_voice_agent.py prove --faults drops_zero cuts_in keeps_talking --parallel 12 --out "$O/99prove")
+          (cd 100-deploy-voice-agent && python3 dry_run.py voice_server.py demo --no-llm --out "$O/100own")
+          (cd 100-deploy-voice-agent && python3 check_limits.py)
+          (cd 100-deploy-voice-agent && python3 voice_server.py package --out "$O/100upload")
+
+      - name: Dry-run cookbook 92 (needs ffmpeg, which GitHub's computer doesn't have)
+        run: |
+          set -e
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          python3 tools/dry_run.py 92-audio-description/add_audio_description.py add --poll 0 --out "$O/92"
+          (cd 92-audio-description && python3 dry_run.py add_audio_description.py gaps --poll 0 --out "$O/92own")
+          (cd 92-audio-description && python3 dry_run.py add_audio_description.py add --poll 0 --out "$O/92own")
+          (cd 92-audio-description && python3 dry_run.py make_sample_video.py --out "$O/92own/film.mp4")
+          (cd 92-audio-description && python3 check_fitting.py)
 
       - name: Dry-run cookbook 66 (own environment, LiveKit's Gnani plugin needs an older websockets)
         run: |

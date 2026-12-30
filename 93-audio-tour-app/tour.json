@@ -1,0 +1,68 @@
+{
+  "title": {
+    "hi-IN": "मोरपंखी बावड़ी",
+    "en-IN": "Morpankhi Baoli"
+  },
+  "about": {
+    "hi-IN": "यह जगह और इसकी कहानियाँ काल्पनिक हैं। आवाज़ कंप्यूटर से बनी है।",
+    "en-IN": "This place and its stories are made up. The voice is made by a computer."
+  },
+  "languages": ["hi-IN", "en-IN"],
+  "voices": {
+    "hi-IN": "Kalpana",
+    "en-IN": "Kalpana"
+  },
+  "stops": [
+    {
+      "number": 1,
+      "hi-IN": {
+        "title": "मोर वाला दरवाज़ा",
+        "text": "नमस्ते! मोरपंखी बावड़ी में आपका स्वागत है। बावड़ी यानी सीढ़ियों वाला कुआँ। दरवाज़े के ऊपर देखिए, पत्थर में दो मोर बने हैं। कहते हैं, कारीगर ने एक मोर की पूँछ जानबूझकर अधूरी छोड़ी थी, ताकि हर आने वाला उसे अपने मन में पूरा करे। अब दरवाज़े से अंदर आइए और पहली सीढ़ी पर रुकिए।"
+      },
+      "en-IN": {
+        "title": "The peacock gate",
+        "text": "Welcome to Morpankhi Baoli. A baoli is a well that you walk down into, on steps. Look above the gate. Two peacocks are carved in the stone. They say the carver left one tail unfinished on purpose, so that every visitor could finish it in their own mind. Now walk through the gate, and stop at the first step."
+      }
+    },
+    {
+      "number": 2,
+      "hi-IN": {
+        "title": "लंबी सीढ़ियाँ",
+        "text": "यहाँ से सीढ़ियाँ नीचे पानी तक जाती हैं। <pauses> ज़रा रुककर एक ताली बजाइए। सुना आपने? दीवारें आवाज़ लौटाती हैं। गाँव के बच्चे इसे बावड़ी का जवाब कहते हैं। सीढ़ियाँ चिकनी हो सकती हैं, इसलिए दीवार की तरफ़ से धीरे उतरिए।"
+      },
+      "en-IN": {
+        "title": "The long stairs",
+        "text": "From here, the steps go all the way down to the water. <pauses> Stop for a moment and clap once. Did you hear that? The walls send the sound back. The village children call it the well's answer. The steps can be slippery, so keep to the wall and go down slowly."
+      }
+    },
+    {
+      "number": 3,
+      "hi-IN": {
+        "title": "ठंडा बरामदा",
+        "text": "अब आप बीच की मंज़िल पर हैं। महसूस कीजिए, यहाँ हवा ऊपर से ठंडी है। गर्मी की दोपहर में मुसाफ़िर इसी बरामदे में आराम करते थे। दाईं ओर के खंभे पर छोटे-छोटे निशान देखिए। कहानी है कि हर मुसाफ़िर जाने से पहले एक निशान बनाता था।"
+      },
+      "en-IN": {
+        "title": "The cool hall",
+        "text": "You are now on the middle floor. Can you feel that the air is cooler than it was at the top? On summer afternoons, travellers rested in this hall. Look at the small marks on the pillar to your right. The story goes that every traveller made one mark before leaving."
+      }
+    },
+    {
+      "number": 4,
+      "hi-IN": {
+        "title": "पानी के पास",
+        "text": "यह बावड़ी का सबसे नीचे का हिस्सा है। ऊपर देखिए, आसमान एक छोटा-सा चौकोर टुकड़ा लगता है। पानी में उसी की परछाईं है। कृपया रेलिंग के पीछे रहिए और पानी में सिक्के मत डालिए।"
+      },
+      "en-IN": {
+        "title": "Beside the water",
+        "text": "This is the lowest part of the well. Look up. The sky is now one small square, and you can see the same square in the water. Please stay behind the railing, and do not throw coins into the water."
+      }
+    },
+    {
+      "number": 5,
+      "hi-IN": {
+        "title": "चौकीदार की कहानी",
+        "text": "एक राज़ की बात सुनिए। <pauses> पुराने चौकीदार कहते थे कि पहली बारिश की रात, दरवाज़े का अधूरा मोर पानी पीने नीचे आता है। सुबह सीढ़ियों पर एक पंख मिलता है। सच है या नहीं, यह आप तय कीजिए। हमारे साथ घूमने के लिए धन्यवाद!"
+      }
+    }
+  ]
+}

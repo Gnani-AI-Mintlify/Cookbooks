@@ -1,0 +1,21 @@
+{
+  "voices": {
+    "hi-IN": "Riyaa",
+    "en-IN": "Harshad"
+  },
+  "say": {
+    "hi-IN": "{name} का मैसेज: {text}",
+    "en-IN": "{name} says: {text}"
+  },
+  "only_after": "",
+  "ignore_viewers": ["clip-helper", "nightbot", "streamelements"],
+  "blocked_words": ["loser", "pagal", "पागल", "free followers"],
+  "extra_emotes": ["KEKW", "monkaS"],
+  "max_message_characters": 120,
+  "same_viewer_wait_seconds": 15,
+  "repeat_window_seconds": 60,
+  "max_waiting": 4,
+  "max_wait_seconds": 30,
+  "hold_seconds": 2,
+  "daily_character_cap": 5000
+}

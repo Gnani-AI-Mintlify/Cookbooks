@@ -1,0 +1,18 @@
+# Settings for the web host Render, so you don't have to fill in a long form.
+# No key is written here. "sync: false" makes Render ask you for the value on its own page.
+services:
+  - type: web
+    name: my-voice-agent
+    runtime: docker
+    plan: free            # without this line, Render picks a paid plan
+    region: singapore     # the nearest Render region to India. It can't be changed later
+    healthCheckPath: /health
+    envVars:
+      - key: GNANI_API_KEY
+        sync: false
+      - key: ACCESS_CODES
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.vachana.ai/v1
+      - key: LLM_MODEL
+        value: evon-v3.5

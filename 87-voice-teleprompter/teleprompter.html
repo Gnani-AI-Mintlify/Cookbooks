@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice activated teleprompter</title>
+<style>
+  /* White on black, because a teleprompter is read from two metres away and must not light up the speaker's face. */
+  :root { --size: 52px; --bg: #000; --ink: #fff; --read: #8a8f98; --note: #7fc8ff; --bar: #15181c; --go: #35c46a; --wait: #ffb020; --bad: #ff7a6b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+    font-family: system-ui, "Nirmala UI", "Noto Sans Devanagari", sans-serif; }
+  header { background: var(--bar); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 16px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #59606a; background: transparent; color: inherit; cursor: pointer; }
+  button.main { background: #fff; color: #000; font-weight: 600; }
+  button:disabled { opacity: .4; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--note); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: #3a4149; }
+  #status { flex: 1; min-width: 15em; }
+  #status::before { content: "●"; margin-right: 8px; color: var(--read); }
+  #status.go::before { color: var(--go); } #status.wait::before { color: var(--wait); }
+  #status.bad { color: var(--bad); } #status.bad::before { color: var(--bad); }
+  #screen { flex: 1; overflow-y: auto; padding: 0 5vw; }
+  #screen.mirror { transform: scaleX(-1); }
+  #screen::before { content: ""; display: block; height: 22vh; } #screen::after { content: ""; display: block; height: 70vh; }
+  .line { display: block; width: 100%; text-align: start; border: 0; border-left: 6px solid transparent; border-radius: 0; padding: .18em .5em;
+    font-size: var(--size); line-height: 1.5; }
+  .line.now { border-left-color: var(--go); } .waiting .line.now { border-left-color: var(--wait); }
+  .line .read { color: var(--read); }
+  .note { color: var(--note); font-size: calc(var(--size) * .5); padding: .2em 1.2em; }
+</style>
+</head>
+<body>
+<header>
+  <button class="main" id="mic" disabled>Start with my microphone</button>
+  <button id="sample" disabled>Play the sample</button>
+  <button id="stop" disabled>Stop</button>
+  <span id="status" role="status">Connecting…</span>
+  <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Bigger text">A+</button>
+  <button id="mirror" aria-pressed="false">Mirror</button><button id="top">Back to the top</button>
+</header>
+<div id="screen"></div>
+<script>
+const $ = (id) => document.getElementById(id), screen_ = $("screen");
+let socket, context, stream, player, on = false, position = 0, words = [], lines = [];   // words: one <span> per spoken word
+
+function say(text, kind) { $("status").textContent = text; $("status").className = kind || ""; screen_.classList.toggle("waiting", kind === "wait"); }
+function running(yes) { on = yes; $("mic").disabled = yes; $("sample").disabled = yes || !$("sample").dataset.ok; $("stop").disabled = !yes; }
+
+function connect() {   // one connection per run; the program sends the script first
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(`ws://${location.host}/ws`);
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); draw(m); $("sample").dataset.ok = m.sample ? "1" : ""; resolve(ws); };
+    ws.onerror = () => reject(new Error("The program isn't running. Start it again in the terminal."));
+  });
+}
+
+function draw(script) {   // textContent only, so nothing in a script can run as code
+  screen_.textContent = ""; words = []; lines = [];
+  for (const row of script.rows) {
+    if (row.line === null) { const div = document.createElement("div"); div.className = "note"; div.textContent = row.text; screen_.append(div); continue; }
+    const line = document.createElement("button"), text = Array.from(row.text);
+    line.className = "line"; line.dataset.first = words.length;
+    row.words.forEach(([from, to], i) => {
+      const end = i + 1 < row.words.length ? row.words[i + 1][0] : text.length;   // the comma or space after a word goes with it
+      const span = document.createElement("span"); span.textContent = text.slice(i ? from : 0, end).join("");
+      span.dataset.line = lines.length; words.push(span); line.append(span);
+    });
+    line.onclick = () => goTo(+line.dataset.first);
+    lines.push(line); screen_.append(line);
+  }
+  position = Math.min(position, words.length);
+  mark(false);
+}
+
+function mark(smooth = true) {   // grey what has been read, and keep the line being read near the top third
+  words.forEach((w, i) => w.className = i < position ? "read" : "");
+  const now = lines[+words[Math.min(position, words.length - 1)].dataset.line];
+  lines.forEach((l) => { l.classList.toggle("now", l === now); l === now ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"); });
+  const next = words[Math.min(position, words.length - 1)];   // a long line is followed row by row
+  const y = next.getBoundingClientRect().top - screen_.getBoundingClientRect().top + screen_.scrollTop - screen_.clientHeight * .28;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  screen_.scrollTo({ top: y, behavior: smooth && !calm ? "smooth" : "auto" });
+}
+
+function goTo(word) {   // a click or an arrow key always wins over the voice
+  position = Math.max(0, Math.min(word, words.length));
+  if (on && socket.readyState === 1) socket.send(JSON.stringify({ go_to: position }));
+  mark();
+}
+
+function handle(m) {
+  if (m.event === "state") say(m.state === "paused" ? "Quiet. Waiting for you." : "Listening.", m.state === "paused" ? "wait" : "go");
+  if (m.event === "move") {
+    position = m.to; mark();
+    say({ read: "Following.", skip: "Jumped ahead with you.", back: "Went back with you.", off: "Not in the script. Waiting here." }[m.kind], m.kind === "off" ? "wait" : "go");
+  }
+  if (m.event === "done") finish(m.message);
+  if (m.event === "error") finish(m.message, true);
+}
+
+function silence() {
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  if (player) { player.pause(); player = null; }
+}
+function finish(text, isError) { silence(); running(false); say(text, isError ? "bad" : ""); }
+
+const WORKLET = `registerProcessor("mic", class extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Int16Array(1024); this.n = 0; }
+  process([input]) {
+    for (const x of input[0] || []) {
+      this.buf[this.n++] = Math.max(-1, Math.min(1, x)) * 32767;
+      if (this.n === 1024) { this.port.postMessage(this.buf.slice()); this.n = 0; }
+    }
+    return true;
+  }
+});`;
+
+async function start(source) {
+  running(true);
+  try {
+    let rate = 0;
+    if (source === "mic") {
+      say("Allow the microphone when your browser asks.");
+      context = context || new AudioContext();
+      await context.resume();
+      rate = context.sampleRate;
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    } else position = 0;
+    socket = await connect();
+    const ws = socket;
+    ws.onmessage = (e) => handle(JSON.parse(e.data));
+    ws.onclose = () => { if (on && ws === socket) finish("The connection to the program closed.", true); };
+    ws.send(JSON.stringify({ source, rate, position }));
+    if (source === "mic") {
+      if (!context.micReady) { await context.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }))); context.micReady = true; }
+      const worklet = new AudioWorkletNode(context, "mic", { numberOfOutputs: 1 });
+      worklet.port.onmessage = (e) => { if (ws.readyState === 1 && stream) ws.send(e.data.buffer); };
+      context.createMediaStreamSource(stream).connect(worklet);
+      worklet.connect(context.destination);   // keeps it running; it outputs silence
+    } else {
+      player = new Audio("/sample.wav");
+      player.play().catch(() => {});   // you hear the presenter while the page follows her
+    }
+  } catch (err) {
+    if (socket) socket.close();
+    finish(err.name === "NotAllowedError" ? "The browser was not allowed to use the microphone. Click the icon beside the address to allow it." :
+           err.name === "NotFoundError" ? "No microphone was found." : err.message, true);
+  }
+}
+
+$("mic").onclick = () => start("mic");
+$("sample").onclick = () => start("sample");
+$("stop").onclick = () => { silence(); say("Stopping…"); $("stop").disabled = true; if (socket.readyState === 1) socket.send(JSON.stringify({ stop: true })); };
+$("top").onclick = () => goTo(0);
+
+const saved = (() => { try { return JSON.parse(localStorage.getItem("teleprompter") || "{}"); } catch { return {}; } })();
+const keep = () => { try { localStorage.setItem("teleprompter", JSON.stringify(saved)); } catch {} };
+function size(px) { saved.size = Math.max(24, Math.min(120, px)); document.documentElement.style.setProperty("--size", saved.size + "px"); keep(); if (words.length) mark(false); }
+function mirror(yes) { saved.mirror = yes; screen_.classList.toggle("mirror", yes); $("mirror").setAttribute("aria-pressed", yes); keep(); }
+$("bigger").onclick = () => size((saved.size || 52) + 6);
+$("smaller").onclick = () => size((saved.size || 52) - 6);
+$("mirror").onclick = () => mirror(!saved.mirror);
+if (saved.size) size(saved.size);
+if (saved.mirror) mirror(true);
+
+document.addEventListener("keydown", (e) => {   // a presentation clicker sends PageUp and PageDown
+  const step = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (!step || !words.length) return;
+  e.preventDefault();
+  const line = +words[Math.min(position, words.length - 1)].dataset.line + step;
+  if (lines[line]) goTo(+lines[line].dataset.first);
+});
+connect().then((ws) => { ws.close(); running(false); say("Ready. Press Start and read aloud."); }).catch((err) => say(err.message, "bad"));
+</script>
+</body>
+</html>

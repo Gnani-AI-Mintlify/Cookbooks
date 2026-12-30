@@ -1,0 +1,20 @@
+{
+  "_note": "The practice film, made by make_sample_video.py. 'seconds' is how long each picture stays on screen. 'at' is when a line starts.",
+  "language": "hi-IN",
+  "voices": {"MEERA": "Riyaa", "DADI": "Lakshmi"},
+  "scenes": [
+    {"picture": "scenes/1_house.png", "seconds": 7},
+    {"picture": "scenes/2_box.png", "seconds": 7},
+    {"picture": "scenes/3_boat_in_box.png", "seconds": 6},
+    {"picture": "scenes/4_who_made_it.png", "seconds": 5},
+    {"picture": "scenes/5_dadi_points.png", "seconds": 8},
+    {"picture": "scenes/6_courtyard.png", "seconds": 14}
+  ],
+  "lines": [
+    {"at": 7.8, "who": "MEERA", "text": "दादी, इस पुराने डिब्बे में क्या है?"},
+    {"at": 11.2, "who": "DADI", "text": "खुद खोलकर देख लो, बेटा।"},
+    {"at": 20.4, "who": "MEERA", "text": "अरे, यह तो बहुत सुंदर है! यह किसने बनाई?"},
+    {"at": 29.2, "who": "DADI", "text": "उन्होंने बनाई थी। हमारी पहली बारिश में।"},
+    {"at": 42.0, "who": "MEERA", "text": "दादी, अगली बारिश में हम दूसरी बनाएँगे!"}
+  ]
+}
