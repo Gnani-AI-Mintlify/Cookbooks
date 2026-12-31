@@ -8,7 +8,7 @@ Each project (we call them "cookbooks" or "recipes") is a folder with a small pr
 >
 > **Something not working?** Tell us through [GitHub Issues](../../issues). Never paste your API key, or a real customer's recording or details, into an issue.
 
-The cookbooks are numbered from 01 to 100. Some numbers aren't used, so a gap doesn't mean a folder is missing.
+The cookbooks are numbered from 1 to 100. Some numbers aren't used, so a gap doesn't mean a folder is missing.
 
 ## Contents
 
@@ -29,10 +29,10 @@ The cookbooks are numbered from 01 to 100. Some numbers aren't used, so a gap do
 
 ## New here? Start with this
 
-1. **See or hear the result first.** Cookbooks 01 to 45, 61, 65 to 68, 71 to 78, 80 to 83 and 87 to 100 each have a `sample.mp3` showing what they make (31 has one in each of its two folders). Cookbooks 58 to 60, 62 to 64, 69, 70 and 79 have a sample result file to read instead. Open a few and pick the one you like. Cookbooks 46 to 57 come with sample input recordings, and you hear the result when you run them.
-2. **Start with an easy one.** [01 Audiobook](01-audiobook-public-domain) or [03 Quiz host](03-quiz-host) take about 15 minutes.
+1. **See or hear the result first.** Cookbooks 1 to 45, 61, 65 to 68, 71 to 78, 80 to 83 and 87 to 100 each have a `sample.mp3` showing what they make (31 has one in each of its two folders). Cookbooks 58 to 60, 62 to 64, 69, 70 and 79 have a sample result file to read instead. Open a few and pick the one you like. Cookbooks 46 to 57 come with sample input recordings, and you hear the result when you run them.
+2. **Start with an easy one.** [1 Audiobook](1-audiobook-public-domain) or [3 Quiz host](3-quiz-host) take about 15 minutes.
 3. **Open that folder's README** and follow "Run it, step by step". It walks you through installing Python, getting a key, and running the program, on Windows or Mac.
-4. **Test first.** Every cookbook except [07](07-indic-character-bot) (a Telegram bot, which only runs live) has a test run that pretends to call Gnani, so you see what will happen before anything is sent.
+4. **Test first.** Every cookbook except [7](7-indic-character-bot) (a Telegram bot, which only runs live) has a test run that pretends to call Gnani, so you see what will happen before anything is sent.
 
 ## Words you'll see
 
@@ -58,15 +58,15 @@ Cookbooks/
 ├── README.md                  <- you are here
 ├── .env.example               <- key template, if you want one key file for ALL cookbooks
 ├── requirements.txt           <- add-ons for ALL cookbooks at once
-├── 01-audiobook-public-domain/
+├── 1-audiobook-public-domain/
 │   ├── README.md              <- the step-by-step guide for this cookbook
 │   ├── make_audiobook.py      <- the program you run
 │   ├── sample_chapter.txt     <- sample input (edit to use your own)
 │   ├── cast.json              <- sample settings (edit to change voices)
-│   ├── sample.mp3             <- what the result sounds like (cookbooks 01 to 45, 61, 65 to 68, 71 to 78, 80 to 83 and 87 to 100)
+│   ├── sample.mp3             <- what the result sounds like (cookbooks 1 to 45, 61, 65 to 68, 71 to 78, 80 to 83 and 87 to 100)
 │   ├── .env.example           <- key template for just this cookbook
 │   └── requirements.txt       <- add-ons for just this cookbook
-├── 02-audio-microdrama/       <- every cookbook folder follows the same pattern
+├── 2-audio-microdrama/        <- every cookbook folder follows the same pattern
 ├── ...
 ├── 31-payment-soundbox/       <- two versions inside: online/ and offline/, each a full cookbook
 ├── 32-accessible-textbook/
@@ -123,7 +123,7 @@ The `tools` folder holds files the cookbooks share:
 
 | File | What it's for | Will you use it? |
 |---|---|---|
-| [tools/dry_run.py](tools/dry_run.py) | Runs cookbooks 01 to 45 against a pretend Gnani service (46 to 57 have a `--dry-run` option built in, and 58 onwards have their own `dry_run.py`) | Yes, in the "test it first" step |
+| [tools/dry_run.py](tools/dry_run.py) | Runs cookbooks 1 to 45 against a pretend Gnani service (46 to 57 have a `--dry-run` option built in, and 58 onwards have their own `dry_run.py`) | Yes, in the "test it first" step |
 | [tools/tags.json](tools/tags.json) | The official list of voices and audio tags | No (maintainers only) |
 | [tools/sync_tags.py](tools/sync_tags.py) | Copies that list and the shared code into every program | No (maintainers only) |
 | [tools/test_fixes.py](tools/test_fixes.py) | Checks that mistakes fixed earlier haven't come back | No (maintainers only) |
@@ -139,12 +139,12 @@ The `tools` folder holds files the cookbooks share:
 
 | # | Cookbook | What you get | Needs | Level |
 |---|---|---|---|---|
-| 01 | [Audiobooks from public-domain Indian literature](01-audiobook-public-domain) | A narrated story with a voice per character | Nothing extra | Beginner |
-| 02 | [Audio microdramas](02-audio-microdrama) | A finished drama episode, plus each line as its own file | Nothing extra | Beginner |
-| 03 | [Audio host for a quiz app](03-quiz-host) | Quiz-host audio clips and a list your app can play from | Nothing extra | Beginner |
-| 04 | [SRT to timed voiceover](04-srt-to-voiceover) | A voiceover that lines up with a video's subtitles | Nothing extra | Beginner |
-| 06 | [Radio and audio ad variants](06-ad-variants) | Five different readings of one ad, each fitted to the slot length | Nothing extra | Beginner |
-| 09 | [Listen-to-article for publishers](09-listen-to-article) | An article read aloud, with chapter markers | Nothing extra | Beginner |
+| 1 | [Audiobooks from public-domain Indian literature](1-audiobook-public-domain) | A narrated story with a voice per character | Nothing extra | Beginner |
+| 2 | [Audio microdramas](2-audio-microdrama) | A finished drama episode, plus each line as its own file | Nothing extra | Beginner |
+| 3 | [Audio host for a quiz app](3-quiz-host) | Quiz-host audio clips and a list your app can play from | Nothing extra | Beginner |
+| 4 | [SRT to timed voiceover](4-srt-to-voiceover) | A voiceover that lines up with a video's subtitles | Nothing extra | Beginner |
+| 6 | [Radio and audio ad variants](6-ad-variants) | Five different readings of one ad, each fitted to the slot length | Nothing extra | Beginner |
+| 9 | [Listen-to-article for publishers](9-listen-to-article) | An article read aloud, with chapter markers | Nothing extra | Beginner |
 | 10 | [Training modules for frontline staff](10-training-modules) | Narrated audio for each slide of a PowerPoint deck | Nothing extra | Beginner |
 | 31 | [Payment soundbox for small shops](31-payment-soundbox) | A spoken "payment received" alert for any amount, in two versions: online (whole sentences) or offline (no internet needed) | Nothing extra | Beginner |
 | 35 | [Bilingual read-along storybook](35-bilingual-readalong) | A children's story read aloud page by page in Hindi and English, with timings that light up each word as it is read | A web browser | Beginner |
@@ -154,8 +154,8 @@ The `tools` folder holds files the cookbooks share:
 | 94 | [Anki text to speech: make a deck that speaks Hindi](94-anki-text-to-speech) | An Anki deck from your word list, with each word and example sentence spoken on the card, and a page to hear it first. The import into Anki itself is not tested yet | Anki (free) to study the deck | Beginner |
 | 95 | [Google Sheets text to speech: turn each row into an MP3](95-google-sheets-text-to-speech) | A menu in your Google Sheet that turns each new or changed row into an MP3 in your Drive, with the link beside the row. The Google side has not been tried with a real account yet | A Google account; no Python | Beginner |
 | 97 | [Interactive audio story with your own branching script](97-interactive-audio-story) | A story listeners steer with buttons or number keys, spoken by a voice per character, as one web page you can share. Your script is checked for dead ends and loops first | A web browser | Beginner |
-| 07 | [Indic character bot for Telegram](07-indic-character-bot) | A Telegram bot that replies with voice notes | A Telegram bot token | Intermediate |
-| 08 | [Talking toy on Raspberry Pi](08-talking-toy-raspberry-pi) | Toy phrases that play offline at the press of a button | A Raspberry Pi (optional for testing) | Intermediate |
+| 7 | [Indic character bot for Telegram](7-indic-character-bot) | A Telegram bot that replies with voice notes | A Telegram bot token | Intermediate |
+| 8 | [Talking toy on Raspberry Pi](8-talking-toy-raspberry-pi) | Toy phrases that play offline at the press of a button | A Raspberry Pi (optional for testing) | Intermediate |
 | 12 | [Smart-home announcements](12-smart-home-announcements) | Spoken home announcements, saved so common ones play offline | Home Assistant (optional) | Intermediate |
 | 32 | [Accessible textbook chapters for visually impaired students](32-accessible-textbook) | A textbook chapter as audio a blind student can move through by heading, with tables and maths read out properly | Nothing extra | Intermediate |
 | 36 | [Shorts and Reels voiceover factory](36-shorts-voiceover-factory) | Voiceovers that last exactly 30 or 60 seconds, with captions burned into a vertical video | ffmpeg (free) | Intermediate |
@@ -167,7 +167,7 @@ The `tools` folder holds files the cookbooks share:
 
 | # | Cookbook | What you get | Needs | Level |
 |---|---|---|---|---|
-| 05 | [Game localisation pipeline](05-game-localisation) | Game dialogue translated and voiced in several languages | Nothing extra | Intermediate |
+| 5 | [Game localisation pipeline](5-game-localisation) | Game dialogue translated and voiced in several languages | Nothing extra | Intermediate |
 | 11 | [Brand voice with voice cloning](11-brand-voice-cloning) | One consented, cloned voice speaking ads in several languages | A voice recording and written consent | Advanced |
 | 13 | [Discharge instructions in the patient's language](13-discharge-instructions) | Slow, clear audio of hospital instructions, plus a printed sheet with a QR code | Nothing extra | Intermediate |
 | 15 | [Hourly news bulletin](15-hourly-news-bulletin) | A three-minute news bulletin read by an anchor and reporters | Nothing extra | Intermediate |
@@ -274,10 +274,10 @@ Every cookbook's README has exact commands for Windows and Mac, in a section cal
 2. Make a private Python space: `python -m venv .venv`, then activate it.
 3. Install the add-ons: `python -m pip install -r requirements.txt`
 4. Copy `.env.example` to `.env` and paste your Gnani key into it.
-5. Test with the dry run (every cookbook except 07).
+5. Test with the dry run (every cookbook except 7).
 6. Run it for real and open the result in the `out` folder.
 
-Direct links: [01](01-audiobook-public-domain/README.md#run-it-step-by-step) · [02](02-audio-microdrama/README.md#run-it-step-by-step) · [03](03-quiz-host/README.md#run-it-step-by-step) · [04](04-srt-to-voiceover/README.md#run-it-step-by-step) · [05](05-game-localisation/README.md#run-it-step-by-step) · [06](06-ad-variants/README.md#run-it-step-by-step) · [07](07-indic-character-bot/README.md#run-it-step-by-step) · [08](08-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [09](09-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#run-it-step-by-step) · [47](47-docs-support-agent/README.md#run-it-step-by-step) · [48](48-post-call-qa-scorecards/README.md#run-it-step-by-step) · [49](49-mock-interview-coach/README.md#run-it-step-by-step) · [50](50-cross-language-dubbing/README.md#run-it-step-by-step) · [51](51-live-agent-assist/README.md#run-it-step-by-step) · [52](52-voice-crm-logger/README.md#run-it-step-by-step) · [53](53-standup-action-items/README.md#run-it-step-by-step) · [54](54-voice-sql-runner/README.md#run-it-step-by-step) · [55](55-pronunciation-coach/README.md#run-it-step-by-step) · [56](56-delivery-pod-logger/README.md#run-it-step-by-step) · [57](57-accessibility-widget/README.md#run-it-step-by-step) · [58](58-support-ticket-router/README.md#run-it-step-by-step) · [59](59-bank-complaint-triage/README.md#run-it-step-by-step) · [60](60-circular-digest/README.md#run-it-step-by-step) · [61](61-text-to-speech-mcp-server/README.md#run-it-step-by-step) · [62](62-credit-memo/README.md#run-it-step-by-step) · [63](63-swap-openai-for-evon/README.md#run-it-step-by-step) · [64](64-bot-safety-tests/README.md#run-it-step-by-step) · [65](65-live-voice-translator/README.md#run-it-step-by-step) · [66](66-livekit-hotel-agent/README.md#run-it-step-by-step) · [67](67-pipecat-plan-advisor/README.md#run-it-step-by-step) · [68](68-twilio-refill-call/README.md#run-it-step-by-step) · [69](69-n8n-voice-notes/README.md#run-it-step-by-step) · [70](70-csv-call-campaign/README.md#run-it-step-by-step) · [71](71-python-sdk-quickstart/README.md#run-it-step-by-step) · [72](72-loan-prescreen-call/README.md#run-it-step-by-step) · [73](73-promise-to-pay/README.md#run-it-step-by-step) · [74](74-claim-status-line/README.md#run-it-step-by-step) · [75](75-policy-explainer/README.md#run-it-step-by-step) · [76](76-medical-scribe/README.md#run-it-step-by-step) · [77](77-churn-risk-spotter/README.md#run-it-step-by-step) · [78](78-insurance-pitch-practice/README.md#run-it-step-by-step) · [79](79-make-voice-notes/README.md#run-it-step-by-step) · [80](80-transit-route-finder/README.md#run-it-step-by-step) · [81](81-ev-charging-helpline/README.md#run-it-step-by-step) · [82](82-fleet-incident-report/README.md#run-it-step-by-step) · [83](83-address-landmark-capture/README.md#run-it-step-by-step) · [87](87-voice-teleprompter/README.md#run-it-step-by-step) · [88](88-hindi-voice-typing/README.md#run-it-step-by-step) · [89](89-twitch-chat-tts/README.md#run-it-step-by-step) · [90](90-talking-avatar/README.md#run-it-step-by-step) · [91](91-edit-podcast-from-transcript/README.md#run-it-step-by-step) · [92](92-audio-description/README.md#run-it-step-by-step) · [93](93-audio-tour-app/README.md#run-it-step-by-step) · [94](94-anki-text-to-speech/README.md#run-it-step-by-step) · [95](95-google-sheets-text-to-speech/README.md#run-it-step-by-step) · [96](96-ai-npc/README.md#run-it-step-by-step) · [97](97-interactive-audio-story/README.md#run-it-step-by-step) · [98](98-media-monitoring/README.md#run-it-step-by-step) · [99](99-voice-agent-testing/README.md#run-it-step-by-step) · [100](100-deploy-voice-agent/README.md#run-it-step-by-step)
+Direct links: [1](1-audiobook-public-domain/README.md#run-it-step-by-step) · [2](2-audio-microdrama/README.md#run-it-step-by-step) · [3](3-quiz-host/README.md#run-it-step-by-step) · [4](4-srt-to-voiceover/README.md#run-it-step-by-step) · [5](5-game-localisation/README.md#run-it-step-by-step) · [6](6-ad-variants/README.md#run-it-step-by-step) · [7](7-indic-character-bot/README.md#run-it-step-by-step) · [8](8-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [9](9-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#run-it-step-by-step) · [47](47-docs-support-agent/README.md#run-it-step-by-step) · [48](48-post-call-qa-scorecards/README.md#run-it-step-by-step) · [49](49-mock-interview-coach/README.md#run-it-step-by-step) · [50](50-cross-language-dubbing/README.md#run-it-step-by-step) · [51](51-live-agent-assist/README.md#run-it-step-by-step) · [52](52-voice-crm-logger/README.md#run-it-step-by-step) · [53](53-standup-action-items/README.md#run-it-step-by-step) · [54](54-voice-sql-runner/README.md#run-it-step-by-step) · [55](55-pronunciation-coach/README.md#run-it-step-by-step) · [56](56-delivery-pod-logger/README.md#run-it-step-by-step) · [57](57-accessibility-widget/README.md#run-it-step-by-step) · [58](58-support-ticket-router/README.md#run-it-step-by-step) · [59](59-bank-complaint-triage/README.md#run-it-step-by-step) · [60](60-circular-digest/README.md#run-it-step-by-step) · [61](61-text-to-speech-mcp-server/README.md#run-it-step-by-step) · [62](62-credit-memo/README.md#run-it-step-by-step) · [63](63-swap-openai-for-evon/README.md#run-it-step-by-step) · [64](64-bot-safety-tests/README.md#run-it-step-by-step) · [65](65-live-voice-translator/README.md#run-it-step-by-step) · [66](66-livekit-hotel-agent/README.md#run-it-step-by-step) · [67](67-pipecat-plan-advisor/README.md#run-it-step-by-step) · [68](68-twilio-refill-call/README.md#run-it-step-by-step) · [69](69-n8n-voice-notes/README.md#run-it-step-by-step) · [70](70-csv-call-campaign/README.md#run-it-step-by-step) · [71](71-python-sdk-quickstart/README.md#run-it-step-by-step) · [72](72-loan-prescreen-call/README.md#run-it-step-by-step) · [73](73-promise-to-pay/README.md#run-it-step-by-step) · [74](74-claim-status-line/README.md#run-it-step-by-step) · [75](75-policy-explainer/README.md#run-it-step-by-step) · [76](76-medical-scribe/README.md#run-it-step-by-step) · [77](77-churn-risk-spotter/README.md#run-it-step-by-step) · [78](78-insurance-pitch-practice/README.md#run-it-step-by-step) · [79](79-make-voice-notes/README.md#run-it-step-by-step) · [80](80-transit-route-finder/README.md#run-it-step-by-step) · [81](81-ev-charging-helpline/README.md#run-it-step-by-step) · [82](82-fleet-incident-report/README.md#run-it-step-by-step) · [83](83-address-landmark-capture/README.md#run-it-step-by-step) · [87](87-voice-teleprompter/README.md#run-it-step-by-step) · [88](88-hindi-voice-typing/README.md#run-it-step-by-step) · [89](89-twitch-chat-tts/README.md#run-it-step-by-step) · [90](90-talking-avatar/README.md#run-it-step-by-step) · [91](91-edit-podcast-from-transcript/README.md#run-it-step-by-step) · [92](92-audio-description/README.md#run-it-step-by-step) · [93](93-audio-tour-app/README.md#run-it-step-by-step) · [94](94-anki-text-to-speech/README.md#run-it-step-by-step) · [95](95-google-sheets-text-to-speech/README.md#run-it-step-by-step) · [96](96-ai-npc/README.md#run-it-step-by-step) · [97](97-interactive-audio-story/README.md#run-it-step-by-step) · [98](98-media-monitoring/README.md#run-it-step-by-step) · [99](99-voice-agent-testing/README.md#run-it-step-by-step) · [100](100-deploy-voice-agent/README.md#run-it-step-by-step)
 
 ### Want to try many cookbooks? Set up once in this main folder
 
@@ -320,7 +320,7 @@ open -e .env
 Paste your key after `GNANI_API_KEY=` and save. Then run any cookbook from this main folder by putting its folder name in front, for example:
 
 ```bash
-python 03-quiz-host/make_quiz_host.py
+python 3-quiz-host/make_quiz_host.py
 ```
 
 The programs look for a `.env` in their own folder first, then in this main folder, so one key file here works for all of them. If a cookbook's own `.env` has no key in it, the key in this one is used.
@@ -356,13 +356,13 @@ Only these 13 tags work: `<clears throat>`, `<coughs>`, `<excited>`, `<exhales>`
 - Any other tag, like `<chuckle>` or `<softly>`, is quietly ignored by Gnani, with no error. Every program here checks your tags first and stops if one is wrong, before anything is sent.
 - `<pauses>` adds about half a second of silence.
 -
-- In story files (cookbooks 01, 02 and 17), speaker names are written in CAPITALS, like `NARRATOR:`.
+- In story files (cookbooks 1, 2 and 17), speaker names are written in CAPITALS, like `NARRATOR:`.
 
 Full list and rules: [Audio tags docs](https://docs.gnani.ai/api/TTS/tts-audio-tags).
 
 ## Try any cookbook with a test run
 
-For cookbooks 01 to 45, `tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would use. Each cookbook's README gives the exact command for its test run. Cookbooks 46 to 57 use `--dry-run` on their own program instead, 58 onwards have their own `dry_run.py`, and 07 has no test run. From inside a cookbook folder it looks like this:
+For cookbooks 1 to 45, `tools/dry_run.py` runs a program against a pretend Gnani service. It returns a beep instead of a voice (and fixed sample text instead of a real transcript), then tells you how many characters a real run would use. Each cookbook's README gives the exact command for its test run. Cookbooks 46 to 57 use `--dry-run` on their own program instead, 58 onwards have their own `dry_run.py`, and 7 has no test run. From inside a cookbook folder it looks like this:
 
 ```bash
 python ../tools/dry_run.py ad_variants.py
@@ -370,7 +370,7 @@ python ../tools/dry_run.py ad_variants.py
 
 Cookbooks 46 to 57 have this built in: add `--dry-run` to the command, as their READMEs show. Cookbooks 58 onwards each have their own `dry_run.py`, so their folder works on its own.
 
-In cookbooks 01 to 45, 58 to 65, 72 to 78, 80 to 83, 96, 98 and 100, Evon (the AI writing model) is not pretended, so each README shows the flag or sample file to use instead during a dry run.
+In cookbooks 1 to 45, 58 to 65, 72 to 78, 80 to 83, 96, 98 and 100, Evon (the AI writing model) is not pretended, so each README shows the flag or sample file to use instead during a dry run.
 
 ## Limits
 
@@ -437,7 +437,7 @@ This is normal. It isn't stuck, and only that one line takes longer. If all 4 tr
 ## For maintainers
 
 - To report a security problem, see [SECURITY.md](SECURITY.md).
-- To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook except 07 on each push, with no API key.
+- To fix a cookbook or add a new one, see [CONTRIBUTING.md](CONTRIBUTING.md). CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `sync_tags.py --check` and a dry run of every cookbook except 7 on each push, with no API key.
 - The root `requirements.txt` pins the versions last tested. Each cookbook's own `requirements.txt` uses the same versions, so bump them together and re-run every cookbook.
 - `tools/tags.json` holds the Timbre 3 model ID, the 13 tags and the 13 voices, and `tools/client_block.py` holds the API client every script uses. Edit either, then run `python3 tools/sync_tags.py` to update every script. `--check` fails if anything is out of sync or a sample uses an unknown tag.
 - `tools/key_block.py` holds `load_key()`, which reads `.env`. It is copied into every script the same way. Cookbooks 46 to 57 have their own version in `gnani.py`: keep the 12 copies identical.

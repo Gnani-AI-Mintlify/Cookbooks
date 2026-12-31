@@ -770,7 +770,7 @@ Defaults are found next to the script, so it runs from any folder. The exit code
 Other cookbooks that work with video and sound:
 
 - **[Subtitles for regional creators](../22-regional-subtitles)**, to add Hindi subtitles to the same video for deaf and hard-of-hearing viewers
-- **[SRT to timed voiceover](../04-srt-to-voiceover)**, to replace the speech in a video instead of adding to it
+- **[SRT to timed voiceover](../4-srt-to-voiceover)**, to replace the speech in a video instead of adding to it
 - **[Edit a podcast from its transcript](../91-edit-podcast-from-transcript)**, to cut words out of a recording
 
 ## Common questions

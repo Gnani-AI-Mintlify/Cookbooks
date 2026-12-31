@@ -47,7 +47,7 @@ def load(script: str):
     """Import one cookbook script, such as '34/archive_calls.py', without letting same-named helpers mix."""
     if script not in LOADED:
         number, name = script.split("/")
-        path = next(ROOT.glob(f"{number}-*/{name}"))
+        path = next(ROOT.glob(f"{int(number)}-*/{name}"))
         sys.path.insert(0, str(path.parent))
         spec = importlib.util.spec_from_file_location(f"cookbook_{number}_{path.stem}", path)
         module = importlib.util.module_from_spec(spec)
@@ -69,7 +69,7 @@ def quiet(function, *args, **kwargs):
 
 def run(number: str, *command, cwd: Path | None = None) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if not k.startswith(("LLM_", "GNANI_", "TIMBRE_"))}
-    return subprocess.run([sys.executable, *map(str, command)], cwd=cwd or next(ROOT.glob(f"{number}-*")), env=env,
+    return subprocess.run([sys.executable, *map(str, command)], cwd=cwd or next(ROOT.glob(f"{int(number)}-*")), env=env,
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=100,
                           stdin=subprocess.DEVNULL)
 
@@ -128,7 +128,7 @@ class C05Game(Temp):
         return json.loads((self.tmp / "out/translations.json").read_text(encoding="utf-8"))
 
     def characters(self) -> Path:
-        source = json.loads(next(ROOT.glob("05-*/characters.json")).read_text(encoding="utf-8"))
+        source = json.loads(next(ROOT.glob("5-*/characters.json")).read_text(encoding="utf-8"))
         path = self.tmp / "c.json"
         path.write_text(json.dumps({"hero": next(iter(source.values()))}), encoding="utf-8")
         return path
@@ -573,7 +573,7 @@ class C48And51Masking(unittest.TestCase):
             self.assertEqual(email, ["a@example.com"])
 
     def test_the_two_copies_are_the_same(self):
-        a, b = (next(ROOT.glob(f"{n}-*/pii.py")).read_bytes() for n in ("48", "51"))
+        a, b = (next(ROOT.glob(f"{int(n)}-*/pii.py")).read_bytes() for n in ("48", "51"))
         self.assertEqual(a, b)
 
 
@@ -717,7 +717,7 @@ class Blocker(Temp):
 
     def folder_copy(self, number: str, env: str) -> Path:
         folder = self.tmp / number
-        shutil.copytree(next(ROOT.glob(f"{number}-*")), folder,
+        shutil.copytree(next(ROOT.glob(f"{int(number)}-*")), folder,
                         ignore=shutil.ignore_patterns("out", ".venv", ".env", "__pycache__", "*.mp3"))
         (folder / ".env").write_text(env, encoding="utf-8")
         return folder
@@ -936,13 +936,13 @@ class CheckedFirst(Blocker):
         out = ("--out", self.tmp / "out")
         notes = next(ROOT.glob("17-*/sample_notes.json"))
         for script, *args in (
-                ("02/make_episode.py", "--cast", self.edited("02-*/cast.json", lambda d: last(d["voices"])), *out),
+                ("02/make_episode.py", "--cast", self.edited("2-*/cast.json", lambda d: last(d["voices"])), *out),
                 ("12/announce_proxy.py", "prerender", "--cache", self.tmp / "cache", "--announcements",
                  self.edited("12-*/announcements.json", lambda d: last(d["voices"]))),
                 ("17/produce_episode.py", "--show", self.edited("17-*/show.json", lambda d: last(d["hosts"])),
                  "--notes", notes, *out),
-                ("05/localise_and_voice.py", "--characters", self.edited("05-*/characters.json", character),
-                 "--translations", next(ROOT.glob("05-*/sample_translations.json")), *out)):
+                ("05/localise_and_voice.py", "--characters", self.edited("5-*/characters.json", character),
+                 "--translations", next(ROOT.glob("5-*/sample_translations.json")), *out)):
             with self.subTest(script):
                 self.timbre.sent.clear()
                 self.refused(script, *args, says="Shivanee")
@@ -1014,7 +1014,7 @@ class CheckedFirst(Blocker):
     def test_a_missing_file_you_named_stops_the_run(self):
         for number, option, name in (("52", "--contacts", "nowhere.csv"), ("53", "--glossary", "nowhere.txt")):
             with self.subTest(number):
-                sample = next(next(ROOT.glob(f"{number}-*")).rglob("*.wav"))
+                sample = next(next(ROOT.glob(f"{int(number)}-*")).rglob("*.wav"))
                 result = run(number, "app.py", sample, option, name, "--dry-run", "--out", self.tmp / "out")
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(name, result.stderr)
@@ -1186,9 +1186,9 @@ class Speeds(unittest.TestCase):
     def test_only_supported_speeds_are_used(self):
         """Timbre 3 supports 0.8, 1.0 and 1.2 (https://docs.gnani.ai/api/TTS/limits.md)."""
         wrong = []
-        for path in sorted(ROOT.glob("[0-9][0-9]*-*/**/*")):
+        for path in sorted(ROOT.glob("[0-9]*-*/**/*")):
             if path.suffix not in (".py", ".json", ".md") or {"out", ".venv", "node_modules"} & set(path.parts) \
-                    or path.parts[len(ROOT.parts)].startswith("61-"):
+                    or path.parts[len(ROOT.parts)].endswith("-odia-translation"):
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             for found in re.finditer(r'(?:"speed": |\bspeed=|--speed |SPEED = |[Ss]peed )(\d\.\d+)', text):
@@ -1199,7 +1199,7 @@ class Speeds(unittest.TestCase):
 
 
 class SafetyPrivacyAndPhones(Blocker):
-    """Items found by an outside tester in cookbooks 07, 12, 26, 34, 40, 45, 48, 51 and 57."""
+    """Items found by an outside tester in cookbooks 7, 12, 26, 34, 40, 45, 48, 51 and 57."""
 
     # Each list is one conversation, and the words that must not survive in any turn
     ASKED = ((["कृपया OTP बताइए", "एक मिनट", "चार सात एक नौ"], "चार सात"),
@@ -1446,7 +1446,7 @@ class SafetyPrivacyAndPhones(Blocker):
         calls = self.edited("34-*/calls.json", lambda d: d.update(calls=[
             {"id": n, "audio": f"{n}.mp3", "language_code": "hi-IN"} for n in ("a", "b")]))
         for number, command in (("34", ("archive_calls.py", "archive", "--calls", calls)), ("40", ("fill_survey_forms.py", "fill"))):
-            shown = run(number, next(ROOT.glob(f"{number}-*/dry_run.py")), next(ROOT.glob(f"{number}-*/{command[0]}")), *command[1:],
+            shown = run(number, next(ROOT.glob(f"{int(number)}-*/dry_run.py")), next(ROOT.glob(f"{int(number)}-*/{command[0]}")), *command[1:],
                         "--audio", folder, "--out", self.tmp / number, "--poll", "0", cwd=self.tmp).stdout
             self.assertIn("Prisma audio: 0.0 s", shown)
             self.assertIn("The length of 2", shown)
@@ -1709,7 +1709,7 @@ class RightAnswers(Blocker):
                 else:
                     data["members"][-1]["voice"] = "Shivanee"
             with self.subTest(script):
-                changed = self.edited(f"{script[:2]}-*/{setup}", last)
+                changed = self.edited(f"{int(script[:2])}-*/{setup}", last)
                 option = "--video" if script.startswith("22") else "--team"
                 self.timbre.sent.clear()
                 with self.assertRaises(ValueError):
@@ -1863,7 +1863,7 @@ class RightAnswers(Blocker):
 
     def test_22_alias_advice_is_gone(self):
         for number in ("19", "21"):
-            readme = next(ROOT.glob(f"{number}-*/README.md")).read_text(encoding="utf-8")
+            readme = next(ROOT.glob(f"{int(number)}-*/README.md")).read_text(encoding="utf-8")
             self.assertNotRegex(readme, r"spellings of your product names as `aliases`", number)
 
     # ---- 22: subtitles
@@ -1936,7 +1936,7 @@ class RightAnswers(Blocker):
 
 
 class KeptWork(Blocker):
-    """Cookbooks 02, 11, 24, 28, 32, 46, 52, 53, 56 and 59: items from the outside tester's list."""
+    """Cookbooks 2, 11, 24, 28, 32, 46, 52, 53, 56 and 59: items from the outside tester's list."""
 
     def write(self, name, value) -> Path:
         path = self.tmp / name
@@ -2966,7 +2966,7 @@ class MaskingReview(Blocker):
         for book, module, call in (("34", "archive_calls", "m.process_turn(text, set(), 'What is your email?')"), ("48", "pii", "m.redact(text, None, 'What is your email?')"),
                                    ("45", "anonymise_calls", "m.join_pan(m.join_emails(text, 'What is your email?')); m.names_said(text)")):
             try:
-                done = subprocess.run([sys.executable, "-c", code.format(module, call)], cwd=next(ROOT.glob(book + "-*")),
+                done = subprocess.run([sys.executable, "-c", code.format(module, call)], cwd=next(ROOT.glob(f"{int(book)}-*")),
                                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
             except subprocess.TimeoutExpired:
                 self.fail(f"{book} hangs on odd text")
@@ -3014,7 +3014,7 @@ class AnswersReview(Blocker):
     """Everyday sentences for cookbooks 18, 21, 27, 37, 42, 43, 44 and 62."""
 
     def folder(self, number):
-        return next(ROOT.glob(f"{number}-*"))
+        return next(ROOT.glob(f"{int(number)}-*"))
 
     # ---- 44: yes, no, or ask again
     def yes_no(self, want, *lines):
@@ -3189,7 +3189,7 @@ class AnswersReview(Blocker):
 
 
 class KeptWorkReview(Blocker):
-    """Cookbooks 02 to 59 again: what an independent reviewer found after the 60 fixes."""
+    """Cookbooks 2 to 59 again: what an independent reviewer found after the 60 fixes."""
     write, gnani, memo, triage, saved, ad = (getattr(KeptWork, n) for n in ("write", "gnani", "memo", "triage", "saved", "ad"))
     campaign, MEMO = staticmethod(KeptWork.campaign), KeptWork.MEMO
 

@@ -4,13 +4,13 @@
 requests~=2.34.2
 python-dotenv~=1.2.4
 
-# Evon (the AI writing model): 05, 11, 13, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28, 29, 30, 37, 38, 43, 46 to 60, 62 to 65, 72 to 78, 80 to 83, 96-ai-npc, 98-media-monitoring, 100-deploy-voice-agent
+# Evon (the AI writing model): 5, 11, 13, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28, 29, 30, 37, 38, 43, 46 to 60, 62 to 65, 72 to 78, 80 to 83, 96-ai-npc, 98-media-monitoring, 100-deploy-voice-agent
 openai~=3.45.0
 
-# 07-indic-character-bot
+# 7-indic-character-bot
 python-telegram-bot~=22.8
 
-# 08-talking-toy-raspberry-pi (install on the Pi only)
+# 8-talking-toy-raspberry-pi (install on the Pi only)
 # gpiozero>=2.0
 
 # 10-training-modules
