@@ -1,0 +1,17 @@
+{
+  "voices": {
+    "hi-IN": "Kalpana",
+    "en-IN": "Shivani",
+    "bn-IN": "Tarika",
+    "gu-IN": "Riyaa",
+    "kn-IN": "Lakshmi",
+    "ml-IN": "Lakshmi",
+    "mr-IN": "Vasudha",
+    "pa-IN": "Harshad",
+    "ta-IN": "Lakshmi",
+    "te-IN": "Lakshmi"
+  },
+  "speed": 1.0,
+  "max_characters_per_request": 600,
+  "daily_character_cap": 5000
+}

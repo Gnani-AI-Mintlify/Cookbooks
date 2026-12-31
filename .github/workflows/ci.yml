@@ -120,6 +120,7 @@ jobs:
           d 59-bank-complaint-triage/triage_complaints.py --no-llm --out "$O/59"
           d 60-circular-digest/digest_circulars.py check
           d 60-circular-digest/digest_circulars.py digest --no-llm --out "$O/60"
+          d 61-text-to-speech-mcp-server/speech_server.py demo --out "$O/61"
           d 62-credit-memo/make_credit_memo.py --no-llm --out "$O/62cm"
           d 63-swap-openai-for-evon/compare_answers.py --no-llm --out "$O/63se"
           d 64-bot-safety-tests/test_bot.py --no-llm --out "$O/64"
@@ -194,9 +195,11 @@ jobs:
           d 99-voice-agent-testing/test_voice_agent.py make-callers --out "$O/99"
           d 100-deploy-voice-agent/voice_server.py demo --no-llm --out "$O/100"
 
-      - name: Dry-run cookbooks 68 to 100 with their own testers (these replay the saved answers)
+      - name: Dry-run cookbooks 61 and 68 to 100 with their own testers (these replay the saved answers)
         run: |
           set -e
+          (cd 61-text-to-speech-mcp-server && python3 dry_run.py speech_server.py demo --out "$O/61own")
+          (cd 61-text-to-speech-mcp-server && python3 check_server.py)
           (cd 68-twilio-refill-call && python3 dry_run.py call_refills.py simulate --out "$O/68own")
           (cd 70-csv-call-campaign && python3 dry_run.py selftest --out "$O/70")
           (cd 71-python-sdk-quickstart && python3 dry_run.py quickstart.py)

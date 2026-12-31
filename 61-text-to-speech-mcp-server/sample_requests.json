@@ -1,0 +1,48 @@
+{
+  "_note": "What an AI app could ask this server while it helps Meera, who runs a made-up tiffin service in Pune. Two requests are wrong on purpose, to show what the server answers.",
+  "requests": [
+    {
+      "tool": "list_voices",
+      "arguments": {}
+    },
+    {
+      "tool": "save_speech",
+      "arguments": {
+        "text": "नमस्ते! आज के डिब्बे में है दाल तड़का, जीरा राइस, दो रोटी और गाजर का हलवा। <pauses> डिलीवरी साढ़े बारह बजे तक हो जाएगी।",
+        "language": "hi-IN",
+        "file_name": "menu_hindi"
+      }
+    },
+    {
+      "tool": "save_speech",
+      "arguments": {
+        "text": "Hello! Today's lunch box has dal tadka, jeera rice, two rotis and carrot halwa. <pauses> It will reach you by half past twelve.",
+        "language": "en-IN",
+        "voice": "Prakash",
+        "file_name": "menu_english"
+      }
+    },
+    {
+      "tool": "save_speech",
+      "arguments": {
+        "text": "कल का ऑर्डर आज रात नौ बजे तक बता दें।",
+        "language": "hi-IN",
+        "file_name": "../reminder"
+      }
+    },
+    {
+      "tool": "speak_aloud",
+      "arguments": {
+        "text": "Kal ka order aaj raat nau baje tak bata dein.",
+        "language": "hi-IN"
+      }
+    },
+    {
+      "tool": "speak_aloud",
+      "arguments": {
+        "text": "कल का ऑर्डर आज रात नौ बजे तक बता दें।",
+        "language": "hi-IN"
+      }
+    }
+  ]
+}
