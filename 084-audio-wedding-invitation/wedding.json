@@ -1,0 +1,32 @@
+{
+  "voice": "Vasudha",
+  "hindi": {
+    "opening": "सादर नमस्कार।",
+    "guest_opening": "{guest}, सादर नमस्कार।",
+    "invitation": "देशपांडे परिवार और नायर परिवार बड़े हर्ष के साथ आपको मीरा और अर्जुन के विवाह में आमंत्रित करते हैं।",
+    "closing": "आपके आने से हमारी खुशी और बढ़ जाएगी। हम सब आपकी राह देखेंगे।"
+  },
+  "english": {
+    "opening": "Warm greetings.",
+    "guest_opening": "Dear {guest}, warm greetings.",
+    "invitation": "The Deshpande family and the Nair family joyfully invite you to the wedding of Meera and Arjun.",
+    "closing": "Your presence will make our celebration complete. We look forward to seeing you."
+  },
+  "functions": [
+    {
+      "date": "2027-11-20",
+      "time": "18:30",
+      "hindi": {"name": "मेहंदी और संगीत", "venue": "देशपांडे निवास, 12 नदी किनारा रोड, पुणे"},
+      "english": {"name": "Mehendi and Sangeet", "venue": "Deshpande Nivas, 12 Riverside Road, Pune"}
+    },
+    {
+      "date": "2027-11-21",
+      "time": "11:48",
+      "hindi": {"name": "विवाह", "venue": "चंदन बाग़, पुणे", "note": "विवाह के बाद भोजन में हमारे साथ ज़रूर रहें"},
+      "english": {"name": "The wedding", "venue": "Chandan Bagh, Pune", "note": "Please stay and join us for lunch after the ceremony"}
+    }
+  ],
+  "say": {
+    "Mehendi": "Mehndi"
+  }
+}

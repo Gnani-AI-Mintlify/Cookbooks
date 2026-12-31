@@ -21,7 +21,7 @@ Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md)
 3. Dry-run the cookbook (no network):
 
    ```bash
-   python3 tools/dry_run.py 3-quiz-host/make_quiz_host.py --questions 3-quiz-host/questions.json
+   python3 tools/dry_run.py 003-quiz-host/make_quiz_host.py --questions 003-quiz-host/questions.json
    ```
 
 4. Run the checks for mistakes fixed earlier (a few seconds). If you fixed a mistake, add a test for it there:
@@ -51,7 +51,7 @@ Built a project with Timbre 3 that isn't a cookbook (an app, a demo, a product)?
 
 ### What a cookbook needs
 
-- Use the next free number after the last folder (for example `101-short-name/`), with one runnable script, sample input, a `README.md` and a short `sample.mp3` (a text-only cookbook ships a sample result file instead).
+- Use the next free number after the last folder, always with three digits (for example `101-short-name/`), with one runnable script, sample input, a `README.md` and a short `sample.mp3` (a text-only cookbook ships a sample result file instead).
 - Follow the README layout the others use: What you need, Setup, How it works, numbered steps, Full script, Run it, tips, Next steps.
 - Paste the API client block between the `timbre-client:start` and `timbre-client:end` markers (copy it from any script), then run `sync_tags.py`.
 - Use only the tags and voices in [tools/tags.json](tools/tags.json).

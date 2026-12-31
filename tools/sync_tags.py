@@ -59,7 +59,7 @@ def main() -> int:
     block = build_block(groups)
     problems = 0
 
-    # A cookbook can also be split into sub-folders (31-payment-soundbox/online/), one level deep.
+    # A cookbook can also be split into sub-folders (031-payment-soundbox/online/), one level deep.
     for path in sorted([*ROOT.glob("[0-9]*-*/*.py"), *ROOT.glob("[0-9]*-*/*/*.py")]):
         source = path.read_text(encoding="utf-8")
         updated = KEY_RE.sub(lambda _: key_block, source)

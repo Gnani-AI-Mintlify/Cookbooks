@@ -1,0 +1,10 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# Opens phone recordings (M4A, MP3 and others), so you don't need to install ffmpeg
+av~=19.1.0
+# Fast maths on the sound, to find the pauses in a long recording
+numpy>=1.26
+# Talks to Evon, Gnani's AI writing model, which points at names to check
+openai~=3.45.0

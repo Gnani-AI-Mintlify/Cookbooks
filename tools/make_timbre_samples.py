@@ -31,17 +31,17 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "46-realtime-voice-agent"))
+sys.path.insert(0, str(ROOT / "046-realtime-voice-agent"))
 import gnani  # noqa: E402  (the shared client; every copy in 46-57 is the same)
 
 TTS_RATE = 24000
-CALLS = ROOT / "48-post-call-qa-scorecards" / "samples" / "calls"
+CALLS = ROOT / "048-post-call-qa-scorecards" / "samples" / "calls"
 CALL_VOICES = {                          # (agent, customer); the scripts' Hindi verbs fix each speaker's gender
     "call_001": ("Shivani", "Avinash"),  # Priya (f) calls Ramesh (m)
     "call_002": ("Shivani", "Kalpana"),  # agent (f) and Anita (f): two clearly different female voices
     "sales_call": ("Harshad", "Riyaa"),  # Vikas (m) and a customer whose lines don't fix a gender
 }
-CALLER = ROOT / "46-realtime-voice-agent" / "samples" / "caller.wav"
+CALLER = ROOT / "046-realtime-voice-agent" / "samples" / "caller.wav"
 CALLER_VOICE = "Avinash"
 
 
@@ -85,33 +85,33 @@ def make_caller(client: gnani.Gnani, rate: int = 16000) -> None:
 F, M = "Shivani", "Avinash"
 # path: [(voice, what is said)], language. One line: one speaker. Several: a conversation, 0.6 s apart.
 MONO: dict[str, tuple[list[tuple[str, str]], str]] = {
-    "47-docs-support-agent/samples/questions/q1.wav": ([(M, "मेरा रिफंड कब तक आएगा? मैंने UPI से पेमेंट किया था।")], "hi-IN"),
-    "47-docs-support-agent/samples/questions/q2.wav": ([("Kalpana", "UPI से एक दिन में कितने पैसे भेज सकते हैं?")], "hi-IN"),
-    "47-docs-support-agent/samples/questions/q3.wav": ([("Harshad", "क्या आप लोन भी देते हैं?")], "hi-IN"),
-    "47-docs-support-agent/samples/whatsapp/voice_note.ogg": (
+    "047-docs-support-agent/samples/questions/q1.wav": ([(M, "मेरा रिफंड कब तक आएगा? मैंने UPI से पेमेंट किया था।")], "hi-IN"),
+    "047-docs-support-agent/samples/questions/q2.wav": ([("Kalpana", "UPI से एक दिन में कितने पैसे भेज सकते हैं?")], "hi-IN"),
+    "047-docs-support-agent/samples/questions/q3.wav": ([("Harshad", "क्या आप लोन भी देते हैं?")], "hi-IN"),
+    "047-docs-support-agent/samples/whatsapp/voice_note.ogg": (
         [("Lakshmi", "என் ரீஃபண்ட் எப்போது வரும்? நான் யூபிஐ மூலம் பணம் செலுத்தினேன்.")], "ta-IN"),
-    "49-mock-interview-coach/samples/answers/q1.wav": ([("Riyaa", None)], "en-IN"),   # None: say the .ref.txt
-    "49-mock-interview-coach/samples/answers/q2.wav": ([("Riyaa", None)], "en-IN"),
-    "49-mock-interview-coach/samples/answers/q3.wav": ([("Riyaa", None)], "en-IN"),
-    "50-cross-language-dubbing/samples/explainer.wav": ([(F, None)], "hi-IN"),    # a teacher, line by line
-    "52-voice-crm-logger/public/sample.wav": ([(M, "आज HSR लेआउट में निंबस पे के कार्तिक रमन से मिला। उन्हें गुरुवार तक "
+    "049-mock-interview-coach/samples/answers/q1.wav": ([("Riyaa", None)], "en-IN"),   # None: say the .ref.txt
+    "049-mock-interview-coach/samples/answers/q2.wav": ([("Riyaa", None)], "en-IN"),
+    "049-mock-interview-coach/samples/answers/q3.wav": ([("Riyaa", None)], "en-IN"),
+    "050-cross-language-dubbing/samples/explainer.wav": ([(F, None)], "hi-IN"),    # a teacher, line by line
+    "052-voice-crm-logger/public/sample.wav": ([(M, "आज HSR लेआउट में निंबस पे के कार्तिक रमन से मिला। उन्हें गुरुवार तक "
                                                  "प्रिज़्मा लेटेंसी डेक भेजना है, और मीरा अय्यर से इंट्रो करवाना है। अगले हफ्ते "
                                                  "मंगलवार को फॉलो अप कॉल रखनी है।")], "hi-IN"),
-    "53-standup-action-items/public/sample.wav": ([
+    "053-standup-action-items/public/sample.wav": ([
         (M, "ठीक है, स्टैंडअप शुरू करते हैं। मैं राहुल। कल मैंने पेमेंट वेबहुक का रिट्राई लॉजिक मर्ज किया। आज लोड टेस्ट चलाऊँगा।"),
         (F, "प्रिया हियर। एपीआई लेटेंसी स्पाइक हो रही है, पी नाइंटी फाइव अब आठ सौ मिलीसेकंड तक जा रहा है। गुरुवार तक फिक्स पुश "
             "कर देंगे। ब्लॉकर यह है कि स्टेजिंग डेटाबेस का एक्सेस नहीं है।"),
         ("Harshad", "अर्जुन। मैंने तय किया है कि हम रेडिस कैश वापस लाएँगे, पोस्टग्रेस रीड रेप्लिका नहीं। प्रिया का एक्सेस मैं आज "
                     "शाम तक दिलवा दूँगा।"),
         (M, "ठीक है। और रिलीज़ अगले सोमवार ही रहेगी, फ्रीज़ शुक्रवार को।")], "hi-IN"),
-    "54-voice-sql-runner/public/sample.wav": ([(M, "पिछले महीने बेंगलुरु में किस एसकेयू का स्टॉक सबसे कम था?")], "hi-IN"),
-    "55-pronunciation-coach/public/sample.wav": ([(F, "मुझे स्टेशन का रास्ता बताइए")], "hi-IN"),  # skips "जाने" on purpose
-    "56-delivery-pod-logger/public/sample.wav": ([(M, "ऑर्डर चार आठ दो एक कोरमंगला गेट पे डिलीवर हो गया, कस्टमर ने कैश आठ सौ "
+    "054-voice-sql-runner/public/sample.wav": ([(M, "पिछले महीने बेंगलुरु में किस एसकेयू का स्टॉक सबसे कम था?")], "hi-IN"),
+    "055-pronunciation-coach/public/sample.wav": ([(F, "मुझे स्टेशन का रास्ता बताइए")], "hi-IN"),  # skips "जाने" on purpose
+    "056-delivery-pod-logger/public/sample.wav": ([(M, "ऑर्डर चार आठ दो एक कोरमंगला गेट पे डिलीवर हो गया, कस्टमर ने कैश आठ सौ "
                                                     "पचास दिया।")], "hi-IN"),
-    "56-delivery-pod-logger/public/update_2.wav": ([(M, "ऑर्डर चार आठ तीन शून्य, इंदिरानगर। कस्टमर घर पे नहीं है, फ़ोन भी नहीं "
+    "056-delivery-pod-logger/public/update_2.wav": ([(M, "ऑर्डर चार आठ तीन शून्य, इंदिरानगर। कस्टमर घर पे नहीं है, फ़ोन भी नहीं "
                                                       "उठा रहे। कल ट्राई करूँगा।")], "hi-IN"),
-    "56-delivery-pod-logger/public/update_3.wav": ([(M, "ऑर्डर चार आठ चार चार डिलीवर्ड, जयनगर। यूपीआई से आठ सौ रुपये आए।")], "hi-IN"),
-    "57-accessibility-widget/public/sample.wav": ([(F, "अगला सेक्शन पढ़ो")], "hi-IN"),
+    "056-delivery-pod-logger/public/update_3.wav": ([(M, "ऑर्डर चार आठ चार चार डिलीवर्ड, जयनगर। यूपीआई से आठ सौ रुपये आए।")], "hi-IN"),
+    "057-accessibility-widget/public/sample.wav": ([(F, "अगला सेक्शन पढ़ो")], "hi-IN"),
 }
 
 
@@ -149,7 +149,7 @@ def main() -> None:
         for name in ("call_001", "call_002", "sales_call"):
             make_call(client, name)
     if want("51"):
-        make_call(client, "call_002", folder=ROOT / "51-live-agent-assist" / "samples")
+        make_call(client, "call_002", folder=ROOT / "051-live-agent-assist" / "samples")
     if want("46"):
         make_caller(client)
     for rel in MONO:

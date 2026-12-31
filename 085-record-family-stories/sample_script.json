@@ -1,0 +1,38 @@
+{
+  "_note": "What the made-up grandmother says in the practice recordings. The last one is spoiled on purpose by a fan next to the phone.",
+  "voice": "Kalpana",
+  "language": "hi-IN",
+  "speed": 0.8,
+  "recordings": [
+    {
+      "file": "1 home.m4a",
+      "lines": [
+        {"text": "हमारा घर इटारसी में था, रेल की पटरी के बिल्कुल पास।", "pause": 1.4},
+        {"text": "रात को मालगाड़ी निकलती, तो रसोई के बर्तन बजने लगते थे।", "pause": 6},
+        {"text": "अम्मा कहती थीं, सो जाओ, यह तो रोज़ की मेहमान है।", "pause": 1}
+      ]
+    },
+    {
+      "file": "2 tamarind.m4a",
+      "lines": [
+        {"text": "मेरी सहेली थी कमला। स्कूल से लौटते हुए हम इमली तोड़ते थे।", "pause": 1.5},
+        {"text": "एक दिन चौकीदार आ गया। <laugh> कमला तो भाग गई, और मैं पेड़ पर ही बैठी रह गई!", "pause": 1}
+      ]
+    },
+    {
+      "file": "3 wedding.m4a",
+      "lines": [
+        {"text": "शादी हुई उन्नीस सौ बासठ में। <pauses> नहीं नहीं, तिरसठ में।", "pause": 1.5},
+        {"text": "बारात भोपाल से आई थी। इतनी बारिश हुई कि बैंड वाले भीग गए, और तुम्हारे दादाजी हँसते रहे।", "pause": 1}
+      ]
+    },
+    {
+      "file": "4 kitchen.m4a",
+      "volume": 0.04,
+      "noise": 2500,
+      "lines": [
+        {"text": "गुड़ और तिल की ख़ुशबू।", "pause": 1}
+      ]
+    }
+  ]
+}

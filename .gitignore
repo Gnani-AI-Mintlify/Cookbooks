@@ -4,16 +4,14 @@ __pycache__/
 *.pyc
 .venv/
 toy_audio/
-12-smart-home-announcements/cache/
+012-smart-home-announcements/cache/
 _overnight/
-54-voice-sql-runner/data/shop.db
+054-voice-sql-runner/data/shop.db
 # Local only: an old working copy of cookbook 1 (its fixes are in 1 now) and video scripts and references
 /cook1/
 /videos/
 # On hold: not ready to release yet
 /[0-9]*-odia-translation/
 # Your own files, named the way the READMEs suggest (my_calls.json, my_visits/): they can hold private details
-/[0-9]-*/my_*
-/[0-9][0-9]-*/my_*
 /[0-9][0-9][0-9]-*/my_*
-!/64-bot-safety-tests/my_bot.py
+!/064-bot-safety-tests/my_bot.py

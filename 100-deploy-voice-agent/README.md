@@ -778,9 +778,9 @@ The page tells visitors that they talk to an AI and where their voice goes. Keep
 
 Other Gnani cookbooks that go well with this one:
 
-- **A voice agent that stops when you interrupt it**, to let callers talk over the agent ([46](../46-realtime-voice-agent))
-- **Narration server**, to compare ways of streaming the voice ([14](../14-narration-server))
-- **Safety test suite for Indian-language bots**, for questions people use to break a bot ([64](../64-bot-safety-tests))
+- **A voice agent that stops when you interrupt it**, to let callers talk over the agent ([46](../046-realtime-voice-agent))
+- **Narration server**, to compare ways of streaming the voice ([14](../014-narration-server))
+- **Safety test suite for Indian-language bots**, for questions people use to break a bot ([64](../064-bot-safety-tests))
 
 <details>
 <summary><strong>Full script</strong> (the whole of voice_server.py, for reading on the web)</summary>

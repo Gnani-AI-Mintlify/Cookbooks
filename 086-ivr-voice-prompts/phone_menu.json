@@ -1,0 +1,67 @@
+{
+  "voice": "Shivani",
+  "languages": {"hi": "1", "en": "2"},
+
+  "facts": {
+    "opens": {"time": "07:30"},
+    "closes": {"time": "20:00"},
+    "sunday_closes": {"time": "13:00"},
+    "help_phone": {"phone": "0731 000 1234"},
+    "report_hours": {"number": 24}
+  },
+
+  "always": {
+    "welcome": {
+      "hi": "नमस्ते। किरण डायग्नोस्टिक सेंटर, इंदौर में आपका स्वागत है।",
+      "en": "Welcome to Kiran Diagnostic Centre, Indore."
+    },
+    "closed": {
+      "hi": "नमस्ते। किरण डायग्नोस्टिक सेंटर अभी बंद है। सेंटर {opens} खुलता है। ज़रूरी मदद के लिए {help_phone} पर फ़ोन कीजिए।",
+      "en": "Kiran Diagnostic Centre is closed now. We open at {opens}. For urgent help, please call {help_phone}."
+    },
+    "wrong-key": {
+      "hi": "माफ़ कीजिए, यह बटन इस मेनू में नहीं है।",
+      "en": "Sorry, that key is not in this menu."
+    },
+    "no-input": {
+      "hi": "हमें आपका जवाब नहीं मिला।",
+      "en": "We did not get your choice."
+    },
+    "hold": {
+      "hi": "कृपया लाइन पर बने रहिए। हम आपकी बात रिसेप्शन से करवा रहे हैं।",
+      "en": "Please stay on the line. We are connecting you to reception."
+    },
+    "goodbye": {
+      "hi": "फ़ोन करने के लिए धन्यवाद। नमस्ते।",
+      "en": "Thank you for calling. Goodbye."
+    }
+  },
+
+  "menus": {
+    "main-menu": [
+      {"key": "1", "hi": "घर पर सैंपल देने के लिए", "en": "To give a sample at home", "go": "home-menu"},
+      {"key": "2", "hi": "रिपोर्ट की जानकारी के लिए", "en": "To ask about a report", "go": "reports"},
+      {"key": "3", "hi": "खुलने का समय जानने के लिए", "en": "For our opening hours", "go": "timings"},
+      {"key": "0", "hi": "रिसेप्शन से बात करने के लिए", "en": "To speak to reception", "go": "hold"},
+      {"key": "9", "hi": "यह मेनू फिर से सुनने के लिए", "en": "To hear this menu again", "go": "repeat"}
+    ],
+    "home-menu": [
+      {"key": "1", "hi": "नया समय बुक करने के लिए", "en": "To book a new visit", "go": "hold"},
+      {"key": "2", "hi": "समय बदलने या रद्द करने के लिए", "en": "To change or cancel a visit", "go": "hold"},
+      {"key": "*", "hi": "पिछले मेनू पर जाने के लिए", "en": "To go back", "go": "main-menu"}
+    ]
+  },
+
+  "messages": {
+    "reports": {
+      "hi": "ज़्यादातर रिपोर्ट सैंपल देने के {report_hours} घंटे के अंदर तैयार हो जाती हैं। रिपोर्ट तैयार होने पर हम आपको मैसेज भेजते हैं।",
+      "en": "Most reports are ready within {report_hours} hours of giving the sample. We send you a message when yours is ready.",
+      "then": "main-menu"
+    },
+    "timings": {
+      "hi": "हम सोमवार से शनिवार, {opens} से {closes} तक, और रविवार को {opens} से {sunday_closes} तक खुले रहते हैं।",
+      "en": "We are open Monday to Saturday, from {opens} to {closes}, and on Sunday from {opens} to {sunday_closes}.",
+      "then": "main-menu"
+    }
+  }
+}
