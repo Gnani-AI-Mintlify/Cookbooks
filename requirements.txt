@@ -25,6 +25,11 @@ lameenc~=1.9.0
 # 17-podcast-production, 23-voice-note-archive
 mutagen~=1.48.1
 
+# 61-text-to-speech-mcp-server (needs Python 3.11 or newer)
+mcp~=2.4.1
+pydantic>=2.12
+anyio~=4.9
+
 # 60-circular-digest, 75-policy-explainer
 pypdf~=7.4.2
 

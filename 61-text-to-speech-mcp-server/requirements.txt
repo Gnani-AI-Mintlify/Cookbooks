@@ -1,0 +1,10 @@
+# Python add-ons this cookbook needs. Install them with:
+#   python -m pip install -r requirements.txt
+requests~=2.34.2
+python-dotenv~=1.2.4
+# The official toolkit for MCP, the way AI apps talk to tools
+mcp~=2.4.1
+# Describes each tool to the AI app (mcp uses it too)
+pydantic>=2.12
+# Runs one clip at a time (mcp uses it too)
+anyio~=4.9
