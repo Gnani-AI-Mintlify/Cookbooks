@@ -37,7 +37,7 @@ def note(number: str, name: str, result: str, detail: str) -> None:
 
 
 def folder(number: str) -> Path:
-    return next(ROOT.glob(f"{number}-*"))
+    return next(ROOT.glob(f"{int(number)}-*"))
 
 
 def sample(number: str, out: Path, *command) -> tuple[bool, str]:

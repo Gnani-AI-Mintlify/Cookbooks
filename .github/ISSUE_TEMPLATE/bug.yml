@@ -13,7 +13,7 @@ body:
     id: cookbook
     attributes:
       label: Which cookbook?
-      placeholder: 03-quiz-host
+      placeholder: 3-quiz-host
     validations:
       required: true
   - type: textarea

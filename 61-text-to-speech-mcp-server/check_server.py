@@ -101,7 +101,7 @@ def check_settings(folder: Path) -> None:
     for name, change, words in (
         ("a misspelled voice", {"voices": {**SETTINGS["voices"], "hi-IN": "kalpana"}}, "is not a voice"),
         ("a missing language", {"voices": {"hi-IN": "Kalpana"}}, "needs one line for each"),
-        ("a speed between two steps", {"speed": 1.1}, "must be one of"),
+        ("a speed between two steps", {"speed": 2}, "must be one of"),
         ("speed as true", {"speed": True}, "must be one of"),
         ("a limit of 0", {"daily_character_cap": 0}, "whole number"),
         ("a limit in quotes", {"daily_character_cap": "5000"}, "whole number"),

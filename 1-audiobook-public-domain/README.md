@@ -100,7 +100,7 @@ This is a password that lets the program use Gnani's voices through your account
 
 A **terminal** is a window where you type commands.
 
-- **Windows:** open this folder (`01-audiobook-public-domain`, the one with this README and `sample.mp3` in it) in File Explorer. Click the address bar at the top, type `powershell` and press **Enter**. A blue or black window opens, already inside this folder.
+- **Windows:** open this folder (`1-audiobook-public-domain`, the one with this README and `sample.mp3` in it) in File Explorer. Click the address bar at the top, type `powershell` and press **Enter**. A blue or black window opens, already inside this folder.
 - **Mac:** in Finder, right-click this folder and choose **Services > New Terminal at Folder** (on some Macs it's switched off: **System Settings > Keyboard > Keyboard Shortcuts > Services > Files and Folders** turns it on). (If you don't see it, open the **Terminal** app, type `cd ` with a space after it, drag this folder into the window, and press **Enter**.)
 
 **Keep this window open.** Every command in this guide is typed into it.
@@ -308,7 +308,7 @@ This takes about a minute. **You should see** one line per paragraph as it's spo
   NARRATOR   उस शाम हवा ठंडी थी। <pauses> दूर कहीं मंदिर की घंट
   MEERA      <giggle> दादी, आज कौन सी कहानी सुनाओगी?
   ...
-Saved C:\...\01-audiobook-public-domain\out\chapter_01.wav (51.7s). Characters: 604
+Saved C:\...\1-audiobook-public-domain\out\chapter_01.wav (51.7s). Characters: 604
 ```
 
 The `Saved` line shows the full path to this folder on your computer (on a Mac, with `/` instead of `\`).

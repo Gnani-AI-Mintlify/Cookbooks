@@ -120,7 +120,7 @@ This is a password that lets the program use Gnani's voices through your account
 
 A **terminal** is a window where you type commands.
 
-- **Windows:** open this folder (`08-talking-toy-raspberry-pi`) in File Explorer. Click the address bar at the top, type `powershell` and press **Enter**. A blue or black window opens, already inside this folder.
+- **Windows:** open this folder (`8-talking-toy-raspberry-pi`) in File Explorer. Click the address bar at the top, type `powershell` and press **Enter**. A blue or black window opens, already inside this folder.
 - **Mac:** in Finder, right-click this folder and choose **Services > New Terminal at Folder**. (If you don't see it, open the **Terminal** app, type `cd ` with a space after it, drag this folder into the window, and press **Enter**.)
 
 **Keep this window open.** Every laptop command in this guide is typed into it.

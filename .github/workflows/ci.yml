@@ -39,14 +39,14 @@ jobs:
         run: |
           set -e
           d() { echo "--- $1"; python3 tools/dry_run.py "$@" > /dev/null; }
-          d 01-audiobook-public-domain/make_audiobook.py --chapter 01-audiobook-public-domain/sample_chapter.txt --cast 01-audiobook-public-domain/cast.json --out "$O/01.wav"
-          d 02-audio-microdrama/make_episode.py --script 02-audio-microdrama/episode_03.txt --cast 02-audio-microdrama/cast.json --out "$O/02"
-          d 03-quiz-host/make_quiz_host.py --questions 03-quiz-host/questions.json --out "$O/03"
-          d 04-srt-to-voiceover/srt_to_voiceover.py --srt 04-srt-to-voiceover/explainer_hi.srt --voice Vasudha --language hi-IN --out "$O/04.wav"
-          d 05-game-localisation/localise_and_voice.py --translations 05-game-localisation/sample_translations.json --languages hi-IN --out "$O/05"
-          d 06-ad-variants/ad_variants.py --ad 06-ad-variants/ad.json --out "$O/06"
-          d 08-talking-toy-raspberry-pi/talking_toy.py render --phrases 08-talking-toy-raspberry-pi/phrases.json --out "$O/08"
-          d 09-listen-to-article/article_to_audio.py --article 09-listen-to-article/sample_article.md --voice Shivani --language hi-IN --out "$O/09"
+          d 1-audiobook-public-domain/make_audiobook.py --chapter 1-audiobook-public-domain/sample_chapter.txt --cast 1-audiobook-public-domain/cast.json --out "$O/01.wav"
+          d 2-audio-microdrama/make_episode.py --script 2-audio-microdrama/episode_03.txt --cast 2-audio-microdrama/cast.json --out "$O/02"
+          d 3-quiz-host/make_quiz_host.py --questions 3-quiz-host/questions.json --out "$O/03"
+          d 4-srt-to-voiceover/srt_to_voiceover.py --srt 4-srt-to-voiceover/explainer_hi.srt --voice Vasudha --language hi-IN --out "$O/04.wav"
+          d 5-game-localisation/localise_and_voice.py --translations 5-game-localisation/sample_translations.json --languages hi-IN --out "$O/05"
+          d 6-ad-variants/ad_variants.py --ad 6-ad-variants/ad.json --out "$O/06"
+          d 8-talking-toy-raspberry-pi/talking_toy.py render --phrases 8-talking-toy-raspberry-pi/phrases.json --out "$O/08"
+          d 9-listen-to-article/article_to_audio.py --article 9-listen-to-article/sample_article.md --voice Shivani --language hi-IN --out "$O/09"
           d 10-training-modules/pptx_to_training_audio.py --deck 10-training-modules/sample_deck.pptx --voice Yashraj --language hi-IN --out "$O/10"
           d 11-brand-voice-cloning/brand_voice_campaign.py --translations 11-brand-voice-cloning/sample_translations.json --out "$O/11"
           d 12-smart-home-announcements/announce_proxy.py prerender --cache "$O/12"
@@ -288,4 +288,4 @@ jobs:
           for t in 4[6-9]-*/tests/test_smoke.py 5[0-7]-*/tests/test_smoke.py; do echo "--- $t"; python3 "$t"; done
 
       - name: Telegram bot compiles (it needs a live bot token to run)
-        run: python3 -m py_compile 07-indic-character-bot/indic_voice_bot.py
+        run: python3 -m py_compile 7-indic-character-bot/indic_voice_bot.py

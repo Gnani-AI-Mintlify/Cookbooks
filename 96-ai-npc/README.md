@@ -766,7 +766,7 @@ What you type is sent to Gnani, with the last six exchanges. If you press **Spea
 
 Other Gnani cookbooks that go well with this one:
 
-- **[Game localisation pipeline](../05-game-localisation)**, to translate and voice the fixed dialogue of a whole game
+- **[Game localisation pipeline](../5-game-localisation)**, to translate and voice the fixed dialogue of a whole game
 - **[Talking avatar that speaks Hindi](../90-talking-avatar)**, for a character whose mouth shapes follow the sound more closely
 - **[Safety test suite for Indian-language bots](../64-bot-safety-tests)**, for more ways people try to break a bot
 
