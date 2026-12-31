@@ -21,7 +21,7 @@ from test_fixes import Temp, load, quiet, run
 
 
 def folder(number: str):
-    return next(test_fixes.ROOT.glob(f"{int(number)}-*"))
+    return next(test_fixes.ROOT.glob(f"{int(number):03}-*"))
 
 
 # ---------------------------------------------------------------------------

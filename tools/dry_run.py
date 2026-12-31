@@ -5,7 +5,7 @@ per character, like a real voice), which is enough to test parsing, tag checks,
 stitching, timing and file output. Real timings still differ a little, so take
 sample output for a README from a live run.
 
-    python tools/dry_run.py 3-quiz-host/make_quiz_host.py --questions 3-quiz-host/questions.json
+    python tools/dry_run.py 003-quiz-host/make_quiz_host.py --questions 003-quiz-host/questions.json
 
 Every request the script would have sent is written to out/dry_run_requests.json.
 """

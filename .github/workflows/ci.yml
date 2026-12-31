@@ -39,215 +39,215 @@ jobs:
         run: |
           set -e
           d() { echo "--- $1"; python3 tools/dry_run.py "$@" > /dev/null; }
-          d 1-audiobook-public-domain/make_audiobook.py --chapter 1-audiobook-public-domain/sample_chapter.txt --cast 1-audiobook-public-domain/cast.json --out "$O/01.wav"
-          d 2-audio-microdrama/make_episode.py --script 2-audio-microdrama/episode_03.txt --cast 2-audio-microdrama/cast.json --out "$O/02"
-          d 3-quiz-host/make_quiz_host.py --questions 3-quiz-host/questions.json --out "$O/03"
-          d 4-srt-to-voiceover/srt_to_voiceover.py --srt 4-srt-to-voiceover/explainer_hi.srt --voice Vasudha --language hi-IN --out "$O/04.wav"
-          d 5-game-localisation/localise_and_voice.py --translations 5-game-localisation/sample_translations.json --languages hi-IN --out "$O/05"
-          d 6-ad-variants/ad_variants.py --ad 6-ad-variants/ad.json --out "$O/06"
-          d 8-talking-toy-raspberry-pi/talking_toy.py render --phrases 8-talking-toy-raspberry-pi/phrases.json --out "$O/08"
-          d 9-listen-to-article/article_to_audio.py --article 9-listen-to-article/sample_article.md --voice Shivani --language hi-IN --out "$O/09"
-          d 10-training-modules/pptx_to_training_audio.py --deck 10-training-modules/sample_deck.pptx --voice Yashraj --language hi-IN --out "$O/10"
-          d 11-brand-voice-cloning/brand_voice_campaign.py --translations 11-brand-voice-cloning/sample_translations.json --out "$O/11"
-          d 12-smart-home-announcements/announce_proxy.py prerender --cache "$O/12"
-          d 12-smart-home-announcements/announce_proxy.py selftest --cache "$O/12"
-          d 13-discharge-instructions/make_discharge_pack.py render --draft 13-discharge-instructions/sample_approved.json --out "$O/13"
-          d 14-narration-server/narration_server.py bench --words-per-sec 200 --out "$O/14"
-          d 15-hourly-news-bulletin/make_bulletin.py --scripts 15-hourly-news-bulletin/sample_scripts.json --time 18:00 --out "$O/16"
-          d 16-brand-pronunciation/brand_lexicon.py audition --no-suggest --out "$O/19/audition"
-          d 16-brand-pronunciation/brand_lexicon.py render --out "$O/19/render"
-          d 17-podcast-production/produce_episode.py --script 17-podcast-production/episode_07.txt --show 17-podcast-production/show.json --notes 17-podcast-production/sample_notes.json --out "$O/21/episode_07"
-          d 18-station-announcements/make_announcements.py --translations 18-station-announcements/sample_translations.json --out "$O/22"
-          d 19-team-meeting-minutes/meeting_to_minutes.py --no-llm --poll 0 --out "$O/27"
-          d 19-team-meeting-minutes/make_sample_meeting.py --out "$O/27/standup.wav"
-          d 20-live-call-captions/live_call_captions.py make-call --out "$O/32/call.wav"
-          d 20-live-call-captions/live_call_captions.py caption --audio "$O/32/call.wav" --no-browser --out "$O/32"
-          d 21-hybrid-meeting-transcripts/hybrid_transcript.py --no-llm --poll 0 --out "$O/34"
-          d 21-hybrid-meeting-transcripts/make_sample_meeting.py --out "$O/34/review.wav"
-          d 22-regional-subtitles/make_subtitles.py --no-hinglish --poll 0 --out "$O/35"
-          d 22-regional-subtitles/make_sample_vlog.py --out "$O/35/vlog.wav"
-          d 24-hands-free-field-forms/voice_form_filler.py make-sample --out "$O/42/answers"
-          d 24-hands-free-field-forms/voice_form_filler.py fill --answers "$O/42/answers" --no-llm --out "$O/42"
-          d 25-live-lecture-captions/lecture_captions.py make-lecture --out "$O/45/lecture.wav"
-          d 25-live-lecture-captions/lecture_captions.py caption --audio "$O/45/lecture.wav" --no-browser --session-minutes 0.5 --out "$O/45"
-          d 26-front-desk-phrasebook/front_desk_phrasebook.py make-sample --out "$O/49/visitors"
-          d 26-front-desk-phrasebook/front_desk_phrasebook.py listen --audio "$O/49/visitors" --no-llm --out "$O/49"
-          d 27-reading-fluency/reading_fluency.py make-sample --out-dir "$O/50/readings"
-          d 27-reading-fluency/reading_fluency.py assess --out "$O/50"
-          d 28-clinic-appointment-booking/book_appointments.py make-sample --out "$O/57/calls"
-          d 28-clinic-appointment-booking/book_appointments.py answer --audio "$O/57/calls" --no-llm --out "$O/57"
-          d 29-viva-voice-tutor/viva_tutor.py make-sample --out "$O/62/answers"
-          d 29-viva-voice-tutor/viva_tutor.py practise --answers "$O/62/answers" --no-llm --out "$O/62"
-          d 30-spoken-english-coach/coach_english.py make-sample --out "$O/63/learner"
-          d 30-spoken-english-coach/coach_english.py coach --audio "$O/63/learner" --no-llm --out "$O/63"
-          d 23-voice-note-archive/voice_note_archive.py index --no-llm --poll 0 --db "$O/36/archive.db"
-          d 23-voice-note-archive/voice_note_archive.py search payment --db "$O/36/archive.db"
-          d 23-voice-note-archive/make_sample_export.py --out "$O/36/export"
-          d 31-payment-soundbox/online/announce_payment.py --out "$O/31on"
-          d 31-payment-soundbox/offline/make_soundbox.py prerender --out "$O/31off"
-          d 31-payment-soundbox/offline/make_soundbox.py announce --out "$O/31off"
-          d 32-accessible-textbook/make_talking_book.py prepare --out "$O/32"
-          d 32-accessible-textbook/make_talking_book.py render --spoken "$O/32/spoken.json"
-          d 33-live-compliance-monitor/monitor_compliance.py make-call --out "$O/33/call.wav"
-          d 33-live-compliance-monitor/monitor_compliance.py monitor --audio "$O/33/call.wav" --no-browser --out "$O/33"
-          d 34-call-archive-pipeline/archive_calls.py make-sample --out "$O/34arch/calls"
-          d 34-call-archive-pipeline/archive_calls.py archive --poll 0 --out "$O/34arch/archive"
-          d 34-call-archive-pipeline/archive_calls.py evaluate --poll 0 --out "$O/34arch/eval"
-          d 34-call-archive-pipeline/archive_calls.py search payment --archive "$O/34arch/archive/archive.jsonl"
-          d 35-bilingual-readalong/make_readalong.py --out "$O/35"
-          d 36-shorts-voiceover-factory/make_shorts.py --no-video --out "$O/36"
-          d 37-live-cricket-commentary/commentate_match.py --no-llm --out "$O/37"
-          d 38-catalogue-audio/voice_catalogue.py --no-llm --out "$O/38"
-          d 38-catalogue-audio/voice_catalogue.py --catalogue 38-catalogue-audio/catalogue_week2.csv --no-llm --out "$O/38"
-          d 39-guided-workout-timelines/make_session.py --session 39-guided-workout-timelines/session.json --out "$O/39"
-          d 40-field-survey-recordings/fill_survey_forms.py make-sample --out "$O/40/recordings"
-          d 40-field-survey-recordings/fill_survey_forms.py fill --poll 0 --out "$O/40/survey"
-          d 40-field-survey-recordings/fill_survey_forms.py check --answers "$O/40/survey/interviews"
-          d 41-long-audio-over-rest/transcribe_in_pieces.py make-sample --out "$O/41/report.wav"
-          d 41-long-audio-over-rest/transcribe_in_pieces.py transcribe --out "$O/41/out"
-          d 41-long-audio-over-rest/transcribe_in_pieces.py transcribe --audio "$O/41/report.wav" --carry chain --out "$O/41/beeps"
-          d 41-long-audio-over-rest/transcribe_in_pieces.py compare --poll 0 --out "$O/41/compare"
-          d 42-voice-product-search/search_by_voice.py make-sample --out "$O/42vs/recordings"
-          d 42-voice-product-search/search_by_voice.py search --audio "$O/42vs/recordings" --out "$O/42vs/search"
-          d 43-restaurant-voice-ordering/take_orders.py make-sample --out "$O/43/calls"
-          d 43-restaurant-voice-ordering/take_orders.py answer --audio "$O/43/calls" --no-llm --out "$O/43/out"
-          d 44-voice-pension-form/fill_form.py make-sample --out "$O/44/applicants"
-          d 44-voice-pension-form/fill_form.py fill --audio "$O/44/applicants" --out "$O/44/out"
-          d 45-call-anonymiser/anonymise_calls.py make-sample --out "$O/45/calls"
-          d 45-call-anonymiser/anonymise_calls.py anonymise --audio "$O/45/calls" --out "$O/45/out"
-          d 58-support-ticket-router/route_tickets.py --no-llm --out "$O/58"
-          d 58-support-ticket-router/route_tickets.py --no-llm --tickets 58-support-ticket-router/tickets_fresh.csv --out "$O/58fresh"
-          d 59-bank-complaint-triage/triage_complaints.py --no-llm --out "$O/59"
-          d 60-circular-digest/digest_circulars.py check
-          d 60-circular-digest/digest_circulars.py digest --no-llm --out "$O/60"
-          d 61-text-to-speech-mcp-server/speech_server.py demo --out "$O/61"
-          d 62-credit-memo/make_credit_memo.py --no-llm --out "$O/62cm"
-          d 63-swap-openai-for-evon/compare_answers.py --no-llm --out "$O/63se"
-          d 64-bot-safety-tests/test_bot.py --no-llm --out "$O/64"
-          d 65-live-voice-translator/translate_live.py make-sample --out "$O/65/speaker"
-          d 65-live-voice-translator/translate_live.py translate --audio "$O/65/speaker/speech.wav" --no-llm --out "$O/65"
-          d 65-live-voice-translator/translate_live.py clone --out "$O/65/my_voice.json"
-          d 67-pipecat-plan-advisor/advise_plan.py pick --hours 2 --days 28 --budget 350
-          d 67-pipecat-plan-advisor/advise_plan.py make-sample --out "$O/67/caller"
-          d 68-twilio-refill-call/call_refills.py check-answers
-          d 68-twilio-refill-call/call_refills.py make-sample --out "$O/68/patients"
-          d 68-twilio-refill-call/call_refills.py simulate --out "$O/68"
+          d 001-audiobook-public-domain/make_audiobook.py --chapter 001-audiobook-public-domain/sample_chapter.txt --cast 001-audiobook-public-domain/cast.json --out "$O/01.wav"
+          d 002-audio-microdrama/make_episode.py --script 002-audio-microdrama/episode_03.txt --cast 002-audio-microdrama/cast.json --out "$O/02"
+          d 003-quiz-host/make_quiz_host.py --questions 003-quiz-host/questions.json --out "$O/03"
+          d 004-srt-to-voiceover/srt_to_voiceover.py --srt 004-srt-to-voiceover/explainer_hi.srt --voice Vasudha --language hi-IN --out "$O/04.wav"
+          d 005-game-localisation/localise_and_voice.py --translations 005-game-localisation/sample_translations.json --languages hi-IN --out "$O/05"
+          d 006-ad-variants/ad_variants.py --ad 006-ad-variants/ad.json --out "$O/06"
+          d 008-talking-toy-raspberry-pi/talking_toy.py render --phrases 008-talking-toy-raspberry-pi/phrases.json --out "$O/08"
+          d 009-listen-to-article/article_to_audio.py --article 009-listen-to-article/sample_article.md --voice Shivani --language hi-IN --out "$O/09"
+          d 010-training-modules/pptx_to_training_audio.py --deck 010-training-modules/sample_deck.pptx --voice Yashraj --language hi-IN --out "$O/10"
+          d 011-brand-voice-cloning/brand_voice_campaign.py --translations 011-brand-voice-cloning/sample_translations.json --out "$O/11"
+          d 012-smart-home-announcements/announce_proxy.py prerender --cache "$O/12"
+          d 012-smart-home-announcements/announce_proxy.py selftest --cache "$O/12"
+          d 013-discharge-instructions/make_discharge_pack.py render --draft 013-discharge-instructions/sample_approved.json --out "$O/13"
+          d 014-narration-server/narration_server.py bench --words-per-sec 200 --out "$O/14"
+          d 015-hourly-news-bulletin/make_bulletin.py --scripts 015-hourly-news-bulletin/sample_scripts.json --time 18:00 --out "$O/16"
+          d 016-brand-pronunciation/brand_lexicon.py audition --no-suggest --out "$O/19/audition"
+          d 016-brand-pronunciation/brand_lexicon.py render --out "$O/19/render"
+          d 017-podcast-production/produce_episode.py --script 017-podcast-production/episode_07.txt --show 017-podcast-production/show.json --notes 017-podcast-production/sample_notes.json --out "$O/21/episode_07"
+          d 018-station-announcements/make_announcements.py --translations 018-station-announcements/sample_translations.json --out "$O/22"
+          d 019-team-meeting-minutes/meeting_to_minutes.py --no-llm --poll 0 --out "$O/27"
+          d 019-team-meeting-minutes/make_sample_meeting.py --out "$O/27/standup.wav"
+          d 020-live-call-captions/live_call_captions.py make-call --out "$O/32/call.wav"
+          d 020-live-call-captions/live_call_captions.py caption --audio "$O/32/call.wav" --no-browser --out "$O/32"
+          d 021-hybrid-meeting-transcripts/hybrid_transcript.py --no-llm --poll 0 --out "$O/34"
+          d 021-hybrid-meeting-transcripts/make_sample_meeting.py --out "$O/34/review.wav"
+          d 022-regional-subtitles/make_subtitles.py --no-hinglish --poll 0 --out "$O/35"
+          d 022-regional-subtitles/make_sample_vlog.py --out "$O/35/vlog.wav"
+          d 024-hands-free-field-forms/voice_form_filler.py make-sample --out "$O/42/answers"
+          d 024-hands-free-field-forms/voice_form_filler.py fill --answers "$O/42/answers" --no-llm --out "$O/42"
+          d 025-live-lecture-captions/lecture_captions.py make-lecture --out "$O/45/lecture.wav"
+          d 025-live-lecture-captions/lecture_captions.py caption --audio "$O/45/lecture.wav" --no-browser --session-minutes 0.5 --out "$O/45"
+          d 026-front-desk-phrasebook/front_desk_phrasebook.py make-sample --out "$O/49/visitors"
+          d 026-front-desk-phrasebook/front_desk_phrasebook.py listen --audio "$O/49/visitors" --no-llm --out "$O/49"
+          d 027-reading-fluency/reading_fluency.py make-sample --out-dir "$O/50/readings"
+          d 027-reading-fluency/reading_fluency.py assess --out "$O/50"
+          d 028-clinic-appointment-booking/book_appointments.py make-sample --out "$O/57/calls"
+          d 028-clinic-appointment-booking/book_appointments.py answer --audio "$O/57/calls" --no-llm --out "$O/57"
+          d 029-viva-voice-tutor/viva_tutor.py make-sample --out "$O/62/answers"
+          d 029-viva-voice-tutor/viva_tutor.py practise --answers "$O/62/answers" --no-llm --out "$O/62"
+          d 030-spoken-english-coach/coach_english.py make-sample --out "$O/63/learner"
+          d 030-spoken-english-coach/coach_english.py coach --audio "$O/63/learner" --no-llm --out "$O/63"
+          d 023-voice-note-archive/voice_note_archive.py index --no-llm --poll 0 --db "$O/36/archive.db"
+          d 023-voice-note-archive/voice_note_archive.py search payment --db "$O/36/archive.db"
+          d 023-voice-note-archive/make_sample_export.py --out "$O/36/export"
+          d 031-payment-soundbox/online/announce_payment.py --out "$O/31on"
+          d 031-payment-soundbox/offline/make_soundbox.py prerender --out "$O/31off"
+          d 031-payment-soundbox/offline/make_soundbox.py announce --out "$O/31off"
+          d 032-accessible-textbook/make_talking_book.py prepare --out "$O/32"
+          d 032-accessible-textbook/make_talking_book.py render --spoken "$O/32/spoken.json"
+          d 033-live-compliance-monitor/monitor_compliance.py make-call --out "$O/33/call.wav"
+          d 033-live-compliance-monitor/monitor_compliance.py monitor --audio "$O/33/call.wav" --no-browser --out "$O/33"
+          d 034-call-archive-pipeline/archive_calls.py make-sample --out "$O/34arch/calls"
+          d 034-call-archive-pipeline/archive_calls.py archive --poll 0 --out "$O/34arch/archive"
+          d 034-call-archive-pipeline/archive_calls.py evaluate --poll 0 --out "$O/34arch/eval"
+          d 034-call-archive-pipeline/archive_calls.py search payment --archive "$O/34arch/archive/archive.jsonl"
+          d 035-bilingual-readalong/make_readalong.py --out "$O/35"
+          d 036-shorts-voiceover-factory/make_shorts.py --no-video --out "$O/36"
+          d 037-live-cricket-commentary/commentate_match.py --no-llm --out "$O/37"
+          d 038-catalogue-audio/voice_catalogue.py --no-llm --out "$O/38"
+          d 038-catalogue-audio/voice_catalogue.py --catalogue 038-catalogue-audio/catalogue_week2.csv --no-llm --out "$O/38"
+          d 039-guided-workout-timelines/make_session.py --session 039-guided-workout-timelines/session.json --out "$O/39"
+          d 040-field-survey-recordings/fill_survey_forms.py make-sample --out "$O/40/recordings"
+          d 040-field-survey-recordings/fill_survey_forms.py fill --poll 0 --out "$O/40/survey"
+          d 040-field-survey-recordings/fill_survey_forms.py check --answers "$O/40/survey/interviews"
+          d 041-long-audio-over-rest/transcribe_in_pieces.py make-sample --out "$O/41/report.wav"
+          d 041-long-audio-over-rest/transcribe_in_pieces.py transcribe --out "$O/41/out"
+          d 041-long-audio-over-rest/transcribe_in_pieces.py transcribe --audio "$O/41/report.wav" --carry chain --out "$O/41/beeps"
+          d 041-long-audio-over-rest/transcribe_in_pieces.py compare --poll 0 --out "$O/41/compare"
+          d 042-voice-product-search/search_by_voice.py make-sample --out "$O/42vs/recordings"
+          d 042-voice-product-search/search_by_voice.py search --audio "$O/42vs/recordings" --out "$O/42vs/search"
+          d 043-restaurant-voice-ordering/take_orders.py make-sample --out "$O/43/calls"
+          d 043-restaurant-voice-ordering/take_orders.py answer --audio "$O/43/calls" --no-llm --out "$O/43/out"
+          d 044-voice-pension-form/fill_form.py make-sample --out "$O/44/applicants"
+          d 044-voice-pension-form/fill_form.py fill --audio "$O/44/applicants" --out "$O/44/out"
+          d 045-call-anonymiser/anonymise_calls.py make-sample --out "$O/45/calls"
+          d 045-call-anonymiser/anonymise_calls.py anonymise --audio "$O/45/calls" --out "$O/45/out"
+          d 058-support-ticket-router/route_tickets.py --no-llm --out "$O/58"
+          d 058-support-ticket-router/route_tickets.py --no-llm --tickets 058-support-ticket-router/tickets_fresh.csv --out "$O/58fresh"
+          d 059-bank-complaint-triage/triage_complaints.py --no-llm --out "$O/59"
+          d 060-circular-digest/digest_circulars.py check
+          d 060-circular-digest/digest_circulars.py digest --no-llm --out "$O/60"
+          d 061-text-to-speech-mcp-server/speech_server.py demo --out "$O/61"
+          d 062-credit-memo/make_credit_memo.py --no-llm --out "$O/62cm"
+          d 063-swap-openai-for-evon/compare_answers.py --no-llm --out "$O/63se"
+          d 064-bot-safety-tests/test_bot.py --no-llm --out "$O/64"
+          d 065-live-voice-translator/translate_live.py make-sample --out "$O/65/speaker"
+          d 065-live-voice-translator/translate_live.py translate --audio "$O/65/speaker/speech.wav" --no-llm --out "$O/65"
+          d 065-live-voice-translator/translate_live.py clone --out "$O/65/my_voice.json"
+          d 067-pipecat-plan-advisor/advise_plan.py pick --hours 2 --days 28 --budget 350
+          d 067-pipecat-plan-advisor/advise_plan.py make-sample --out "$O/67/caller"
+          d 068-twilio-refill-call/call_refills.py check-answers
+          d 068-twilio-refill-call/call_refills.py make-sample --out "$O/68/patients"
+          d 068-twilio-refill-call/call_refills.py simulate --out "$O/68"
           # .m4a notes need ffmpeg, which GitHub's computer doesn't have, so this makes that note as .ogg
           mkdir -p "$O/69"
-          sed 's/\.m4a/.ogg/' 69-n8n-voice-notes/sample_notes.json > "$O/69/notes.json"
-          d 69-n8n-voice-notes/make_sample_notes.py --notes "$O/69/notes.json" --out "$O/69/notes"
+          sed 's/\.m4a/.ogg/' 069-n8n-voice-notes/sample_notes.json > "$O/69/notes.json"
+          d 069-n8n-voice-notes/make_sample_notes.py --notes "$O/69/notes.json" --out "$O/69/notes"
           # 69's workflow file only: its full test needs Node.js and a big n8n download
-          python3 69-n8n-voice-notes/dry_run.py --check-only
-          d 72-loan-prescreen-call/prescreen_loan.py check --work salaried --work-months 36 --income 55000 --emi 3500 --loan 250000 --loan-months 36
-          d 72-loan-prescreen-call/prescreen_loan.py make-sample --out "$O/72/callers"
-          d 72-loan-prescreen-call/prescreen_loan.py call --audio "$O/72/callers" --no-llm --out "$O/72/out"
-          d 73-promise-to-pay/extract_promises.py make-sample --out "$O/73/calls"
-          d 73-promise-to-pay/extract_promises.py extract --no-llm --poll 0 --out "$O/73"
-          d 74-claim-status-line/answer_claim_calls.py digits "double five two"
-          d 74-claim-status-line/answer_claim_calls.py make-sample --out "$O/74/callers"
-          d 74-claim-status-line/answer_claim_calls.py answer --no-llm --out "$O/74"
-          d 74-claim-status-line/check_replies.py
-          d 75-policy-explainer/explain_policy.py check
-          d 75-policy-explainer/test_wording.py
-          d 75-policy-explainer/explain_policy.py ask --no-llm --out "$O/75"
-          d 76-medical-scribe/write_doctor_note.py make-sample --out "$O/76/dictations"
-          d 76-medical-scribe/write_doctor_note.py note --audio "$O/76/dictations" --no-llm --out "$O/76"
-          d 76-medical-scribe/write_doctor_note.py check-rules
-          d 78-insurance-pitch-practice/practise_pitch.py make-sample --out "$O/78/agents"
-          d 78-insurance-pitch-practice/practise_pitch.py practise --no-llm --out "$O/78"
+          python3 069-n8n-voice-notes/dry_run.py --check-only
+          d 072-loan-prescreen-call/prescreen_loan.py check --work salaried --work-months 36 --income 55000 --emi 3500 --loan 250000 --loan-months 36
+          d 072-loan-prescreen-call/prescreen_loan.py make-sample --out "$O/72/callers"
+          d 072-loan-prescreen-call/prescreen_loan.py call --audio "$O/72/callers" --no-llm --out "$O/72/out"
+          d 073-promise-to-pay/extract_promises.py make-sample --out "$O/73/calls"
+          d 073-promise-to-pay/extract_promises.py extract --no-llm --poll 0 --out "$O/73"
+          d 074-claim-status-line/answer_claim_calls.py digits "double five two"
+          d 074-claim-status-line/answer_claim_calls.py make-sample --out "$O/74/callers"
+          d 074-claim-status-line/answer_claim_calls.py answer --no-llm --out "$O/74"
+          d 074-claim-status-line/check_replies.py
+          d 075-policy-explainer/explain_policy.py check
+          d 075-policy-explainer/test_wording.py
+          d 075-policy-explainer/explain_policy.py ask --no-llm --out "$O/75"
+          d 076-medical-scribe/write_doctor_note.py make-sample --out "$O/76/dictations"
+          d 076-medical-scribe/write_doctor_note.py note --audio "$O/76/dictations" --no-llm --out "$O/76"
+          d 076-medical-scribe/write_doctor_note.py check-rules
+          d 078-insurance-pitch-practice/practise_pitch.py make-sample --out "$O/78/agents"
+          d 078-insurance-pitch-practice/practise_pitch.py practise --no-llm --out "$O/78"
           # 79's Make.com scenario file, carried out against a pretend Gnani
-          python3 79-make-voice-notes/dry_run.py
-          d 80-transit-route-finder/find_route.py check
-          d 80-transit-route-finder/find_route.py route "Hauz Khas" "Terminal 3" --at "2026-12-28 08:02"
-          d 80-transit-route-finder/find_route.py route "Hill Gate" "Tech Park" --at "2026-12-28 08:02" --timetable 80-transit-route-finder/sample_city
-          d 80-transit-route-finder/find_route.py make-sample --out "$O/80/riders"
-          d 80-transit-route-finder/find_route.py ask --no-llm --out "$O/80"
-          d 80-transit-route-finder/check_routes.py
-          d 81-ev-charging-helpline/answer_ev_calls.py make-sample --out "$O/81/callers"
-          d 81-ev-charging-helpline/answer_ev_calls.py answer --no-llm --out "$O/81"
-          d 81-ev-charging-helpline/check_replies.py
-          d 82-fleet-incident-report/write_incident_report.py make-sample --out "$O/82/rec"
-          d 82-fleet-incident-report/write_incident_report.py report --audio "$O/82/rec" --no-llm --out "$O/82/out"
-          d 83-address-landmark-capture/capture_address.py pin 560034 --place Pune
-          d 83-address-landmark-capture/capture_address.py make-sample --out "$O/83/customers"
-          d 83-address-landmark-capture/capture_address.py call --audio "$O/83/customers" --no-llm --out "$O/83/out"
-          d 87-voice-teleprompter/follow_voice.py make-sample --out "$O/87/take.wav"
-          d 87-voice-teleprompter/follow_voice.py follow --out "$O/87"
-          d 87-voice-teleprompter/check_matching.py
-          d 88-hindi-voice-typing/type_hindi_by_voice.py type-recording --out "$O/88"
-          d 88-hindi-voice-typing/type_hindi_by_voice.py make-sample --out "$O/88/sample_letter.wav"
-          d 89-twitch-chat-tts/speak_chat.py speak --out "$O/89"
-          d 89-twitch-chat-tts/speak_chat.py speak --cap 200 --out "$O/89cap"
-          d 90-talking-avatar/make_avatar.py --out "$O/90"
-          d 91-edit-podcast-from-transcript/edit_podcast.py make-sample --out "$O/91/sample_podcast.wav"
-          d 91-edit-podcast-from-transcript/edit_podcast.py transcribe --out "$O/91/out"
-          d 93-audio-tour-app/make_tour.py make --out "$O/93"
-          d 94-anki-text-to-speech/make_anki_deck.py --out "$O/94"
-          d 94-anki-text-to-speech/make_anki_deck.py --both-ways --out "$O/94both"
+          python3 079-make-voice-notes/dry_run.py
+          d 080-transit-route-finder/find_route.py check
+          d 080-transit-route-finder/find_route.py route "Hauz Khas" "Terminal 3" --at "2026-12-28 08:02"
+          d 080-transit-route-finder/find_route.py route "Hill Gate" "Tech Park" --at "2026-12-28 08:02" --timetable 080-transit-route-finder/sample_city
+          d 080-transit-route-finder/find_route.py make-sample --out "$O/80/riders"
+          d 080-transit-route-finder/find_route.py ask --no-llm --out "$O/80"
+          d 080-transit-route-finder/check_routes.py
+          d 081-ev-charging-helpline/answer_ev_calls.py make-sample --out "$O/81/callers"
+          d 081-ev-charging-helpline/answer_ev_calls.py answer --no-llm --out "$O/81"
+          d 081-ev-charging-helpline/check_replies.py
+          d 082-fleet-incident-report/write_incident_report.py make-sample --out "$O/82/rec"
+          d 082-fleet-incident-report/write_incident_report.py report --audio "$O/82/rec" --no-llm --out "$O/82/out"
+          d 083-address-landmark-capture/capture_address.py pin 560034 --place Pune
+          d 083-address-landmark-capture/capture_address.py make-sample --out "$O/83/customers"
+          d 083-address-landmark-capture/capture_address.py call --audio "$O/83/customers" --no-llm --out "$O/83/out"
+          d 087-voice-teleprompter/follow_voice.py make-sample --out "$O/87/take.wav"
+          d 087-voice-teleprompter/follow_voice.py follow --out "$O/87"
+          d 087-voice-teleprompter/check_matching.py
+          d 088-hindi-voice-typing/type_hindi_by_voice.py type-recording --out "$O/88"
+          d 088-hindi-voice-typing/type_hindi_by_voice.py make-sample --out "$O/88/sample_letter.wav"
+          d 089-twitch-chat-tts/speak_chat.py speak --out "$O/89"
+          d 089-twitch-chat-tts/speak_chat.py speak --cap 200 --out "$O/89cap"
+          d 090-talking-avatar/make_avatar.py --out "$O/90"
+          d 091-edit-podcast-from-transcript/edit_podcast.py make-sample --out "$O/91/sample_podcast.wav"
+          d 091-edit-podcast-from-transcript/edit_podcast.py transcribe --out "$O/91/out"
+          d 093-audio-tour-app/make_tour.py make --out "$O/93"
+          d 094-anki-text-to-speech/make_anki_deck.py --out "$O/94"
+          d 094-anki-text-to-speech/make_anki_deck.py --both-ways --out "$O/94both"
           # 95 only runs with its own tester below: this one answers MP3 requests with bytes that are not a real MP3
-          d 96-ai-npc/play_npc_game.py demo --no-llm --out "$O/96"
-          d 96-ai-npc/play_npc_game.py make-sample --out "$O/96/player"
-          d 96-ai-npc/play_npc_game.py tricks --no-llm --out "$O/96tricks"
-          d 97-interactive-audio-story/make_story.py make --out "$O/97"
-          d 98-media-monitoring/monitor_media.py monitor --out "$O/98"
-          d 98-media-monitoring/monitor_media.py make-sample --out "$O/98/sample"
-          d 99-voice-agent-testing/test_voice_agent.py plan
-          d 99-voice-agent-testing/test_voice_agent.py make-callers --out "$O/99"
+          d 096-ai-npc/play_npc_game.py demo --no-llm --out "$O/96"
+          d 096-ai-npc/play_npc_game.py make-sample --out "$O/96/player"
+          d 096-ai-npc/play_npc_game.py tricks --no-llm --out "$O/96tricks"
+          d 097-interactive-audio-story/make_story.py make --out "$O/97"
+          d 098-media-monitoring/monitor_media.py monitor --out "$O/98"
+          d 098-media-monitoring/monitor_media.py make-sample --out "$O/98/sample"
+          d 099-voice-agent-testing/test_voice_agent.py plan
+          d 099-voice-agent-testing/test_voice_agent.py make-callers --out "$O/99"
           d 100-deploy-voice-agent/voice_server.py demo --no-llm --out "$O/100"
 
       - name: Dry-run cookbooks 61 and 68 to 100 with their own testers (these replay the saved answers)
         run: |
           set -e
-          (cd 61-text-to-speech-mcp-server && python3 dry_run.py speech_server.py demo --out "$O/61own")
-          (cd 61-text-to-speech-mcp-server && python3 check_server.py)
-          (cd 68-twilio-refill-call && python3 dry_run.py call_refills.py simulate --out "$O/68own")
-          (cd 70-csv-call-campaign && python3 dry_run.py selftest --out "$O/70")
-          (cd 71-python-sdk-quickstart && python3 dry_run.py quickstart.py)
-          (cd 71-python-sdk-quickstart && python3 test_quickstart.py)
-          (cd 72-loan-prescreen-call && python3 dry_run.py prescreen_loan.py call --no-llm --out "$O/72own")
-          (cd 72-loan-prescreen-call && python3 dry_run.py selftest)
-          (cd 73-promise-to-pay && python3 dry_run.py extract_promises.py extract --no-llm --poll 0 --out "$O/73own")
-          (cd 73-promise-to-pay && python3 dry_run.py check_rules.py)
-          (cd 74-claim-status-line && python3 dry_run.py answer_claim_calls.py answer --no-llm --out "$O/74own")
-          (cd 75-policy-explainer && python3 dry_run.py explain_policy.py ask --no-llm --out "$O/75own")
-          (cd 76-medical-scribe && python3 dry_run.py write_doctor_note.py note --no-llm --out "$O/76own")
-          (cd 77-churn-risk-spotter && python3 dry_run.py spot_churn_risk.py make-sample --out "$O/77/calls")
-          (cd 77-churn-risk-spotter && python3 dry_run.py spot_churn_risk.py spot --no-llm --poll 0 --out "$O/77")
-          (cd 77-churn-risk-spotter && python3 dry_run.py checks.py)
-          (cd 78-insurance-pitch-practice && python3 dry_run.py practise_pitch.py practise --no-llm --out "$O/78own")
-          (cd 78-insurance-pitch-practice && python3 dry_run.py check_rules.py)
-          (cd 80-transit-route-finder && python3 dry_run.py find_route.py ask --no-llm --out "$O/80own")
-          (cd 81-ev-charging-helpline && python3 dry_run.py answer_ev_calls.py answer --no-llm --out "$O/81own")
-          (cd 82-fleet-incident-report && python3 dry_run.py write_incident_report.py report --no-llm --out "$O/82own")
-          (cd 82-fleet-incident-report && python3 dry_run.py check_rules.py)
-          (cd 83-address-landmark-capture && python3 dry_run.py capture_address.py call --no-llm --out "$O/83own")
-          (cd 83-address-landmark-capture && python3 dry_run.py selftest)
-          (cd 87-voice-teleprompter && python3 dry_run.py follow_voice.py follow --out "$O/87own")
-          (cd 87-voice-teleprompter && python3 dry_run.py check_matching.py)
-          (cd 88-hindi-voice-typing && python3 dry_run.py type_hindi_by_voice.py type-recording --out "$O/88own")
-          (cd 88-hindi-voice-typing && python3 check_rules.py)
-          (cd 89-twitch-chat-tts && python3 dry_run.py speak_chat.py speak --out "$O/89own")
-          (cd 89-twitch-chat-tts && python3 check_rules.py)
-          (cd 90-talking-avatar && python3 dry_run.py make_avatar.py --out "$O/90own")
-          (cd 91-edit-podcast-from-transcript && python3 dry_run.py edit_podcast.py transcribe --out "$O/91own")
-          (cd 91-edit-podcast-from-transcript && python3 dry_run.py edit_podcast.py cut --transcript sample_edit.txt --out "$O/91own")
-          (cd 91-edit-podcast-from-transcript && python3 dry_run.py selftest)
-          (cd 93-audio-tour-app && python3 dry_run.py make_tour.py make --out "$O/93own")
-          (cd 93-audio-tour-app && python3 make_tour.py signs --url https://example.github.io/my-tour/ --out "$O/93own")
-          (cd 94-anki-text-to-speech && python3 dry_run.py make_anki_deck.py --out "$O/94own")
-          (cd 94-anki-text-to-speech && python3 check_rules.py)
-          (cd 95-google-sheets-text-to-speech && python3 dry_run.py speak_sheet.py speak --out "$O/95own")
-          (cd 95-google-sheets-text-to-speech && python3 check_script.py)
-          (cd 96-ai-npc && python3 dry_run.py play_npc_game.py demo --no-llm --spoken --out "$O/96own")
-          (cd 96-ai-npc && python3 check_rules.py)
-          (cd 97-interactive-audio-story && python3 dry_run.py make_story.py make --out "$O/97own")
-          (cd 97-interactive-audio-story && python3 make_story.py check)
-          (cd 98-media-monitoring && python3 dry_run.py monitor_media.py monitor --out "$O/98own")
-          (cd 98-media-monitoring && python3 dry_run.py selftest)
-          (cd 98-media-monitoring && python3 check_matching.py)
-          (cd 99-voice-agent-testing && python3 check_rules.py)
-          (cd 99-voice-agent-testing && python3 dry_run.py test_voice_agent.py run --out "$O/99own")
-          (cd 99-voice-agent-testing && python3 dry_run.py test_voice_agent.py prove --faults drops_zero cuts_in keeps_talking --parallel 12 --out "$O/99prove")
+          (cd 061-text-to-speech-mcp-server && python3 dry_run.py speech_server.py demo --out "$O/61own")
+          (cd 061-text-to-speech-mcp-server && python3 check_server.py)
+          (cd 068-twilio-refill-call && python3 dry_run.py call_refills.py simulate --out "$O/68own")
+          (cd 070-csv-call-campaign && python3 dry_run.py selftest --out "$O/70")
+          (cd 071-python-sdk-quickstart && python3 dry_run.py quickstart.py)
+          (cd 071-python-sdk-quickstart && python3 test_quickstart.py)
+          (cd 072-loan-prescreen-call && python3 dry_run.py prescreen_loan.py call --no-llm --out "$O/72own")
+          (cd 072-loan-prescreen-call && python3 dry_run.py selftest)
+          (cd 073-promise-to-pay && python3 dry_run.py extract_promises.py extract --no-llm --poll 0 --out "$O/73own")
+          (cd 073-promise-to-pay && python3 dry_run.py check_rules.py)
+          (cd 074-claim-status-line && python3 dry_run.py answer_claim_calls.py answer --no-llm --out "$O/74own")
+          (cd 075-policy-explainer && python3 dry_run.py explain_policy.py ask --no-llm --out "$O/75own")
+          (cd 076-medical-scribe && python3 dry_run.py write_doctor_note.py note --no-llm --out "$O/76own")
+          (cd 077-churn-risk-spotter && python3 dry_run.py spot_churn_risk.py make-sample --out "$O/77/calls")
+          (cd 077-churn-risk-spotter && python3 dry_run.py spot_churn_risk.py spot --no-llm --poll 0 --out "$O/77")
+          (cd 077-churn-risk-spotter && python3 dry_run.py checks.py)
+          (cd 078-insurance-pitch-practice && python3 dry_run.py practise_pitch.py practise --no-llm --out "$O/78own")
+          (cd 078-insurance-pitch-practice && python3 dry_run.py check_rules.py)
+          (cd 080-transit-route-finder && python3 dry_run.py find_route.py ask --no-llm --out "$O/80own")
+          (cd 081-ev-charging-helpline && python3 dry_run.py answer_ev_calls.py answer --no-llm --out "$O/81own")
+          (cd 082-fleet-incident-report && python3 dry_run.py write_incident_report.py report --no-llm --out "$O/82own")
+          (cd 082-fleet-incident-report && python3 dry_run.py check_rules.py)
+          (cd 083-address-landmark-capture && python3 dry_run.py capture_address.py call --no-llm --out "$O/83own")
+          (cd 083-address-landmark-capture && python3 dry_run.py selftest)
+          (cd 087-voice-teleprompter && python3 dry_run.py follow_voice.py follow --out "$O/87own")
+          (cd 087-voice-teleprompter && python3 dry_run.py check_matching.py)
+          (cd 088-hindi-voice-typing && python3 dry_run.py type_hindi_by_voice.py type-recording --out "$O/88own")
+          (cd 088-hindi-voice-typing && python3 check_rules.py)
+          (cd 089-twitch-chat-tts && python3 dry_run.py speak_chat.py speak --out "$O/89own")
+          (cd 089-twitch-chat-tts && python3 check_rules.py)
+          (cd 090-talking-avatar && python3 dry_run.py make_avatar.py --out "$O/90own")
+          (cd 091-edit-podcast-from-transcript && python3 dry_run.py edit_podcast.py transcribe --out "$O/91own")
+          (cd 091-edit-podcast-from-transcript && python3 dry_run.py edit_podcast.py cut --transcript sample_edit.txt --out "$O/91own")
+          (cd 091-edit-podcast-from-transcript && python3 dry_run.py selftest)
+          (cd 093-audio-tour-app && python3 dry_run.py make_tour.py make --out "$O/93own")
+          (cd 093-audio-tour-app && python3 make_tour.py signs --url https://example.github.io/my-tour/ --out "$O/93own")
+          (cd 094-anki-text-to-speech && python3 dry_run.py make_anki_deck.py --out "$O/94own")
+          (cd 094-anki-text-to-speech && python3 check_rules.py)
+          (cd 095-google-sheets-text-to-speech && python3 dry_run.py speak_sheet.py speak --out "$O/95own")
+          (cd 095-google-sheets-text-to-speech && python3 check_script.py)
+          (cd 096-ai-npc && python3 dry_run.py play_npc_game.py demo --no-llm --spoken --out "$O/96own")
+          (cd 096-ai-npc && python3 check_rules.py)
+          (cd 097-interactive-audio-story && python3 dry_run.py make_story.py make --out "$O/97own")
+          (cd 097-interactive-audio-story && python3 make_story.py check)
+          (cd 098-media-monitoring && python3 dry_run.py monitor_media.py monitor --out "$O/98own")
+          (cd 098-media-monitoring && python3 dry_run.py selftest)
+          (cd 098-media-monitoring && python3 check_matching.py)
+          (cd 099-voice-agent-testing && python3 check_rules.py)
+          (cd 099-voice-agent-testing && python3 dry_run.py test_voice_agent.py run --out "$O/99own")
+          (cd 099-voice-agent-testing && python3 dry_run.py test_voice_agent.py prove --faults drops_zero cuts_in keeps_talking --parallel 12 --out "$O/99prove")
           (cd 100-deploy-voice-agent && python3 dry_run.py voice_server.py demo --no-llm --out "$O/100own")
           (cd 100-deploy-voice-agent && python3 check_limits.py)
           (cd 100-deploy-voice-agent && python3 voice_server.py package --out "$O/100upload")
@@ -256,19 +256,19 @@ jobs:
         run: |
           set -e
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
-          python3 tools/dry_run.py 92-audio-description/add_audio_description.py add --poll 0 --out "$O/92"
-          (cd 92-audio-description && python3 dry_run.py add_audio_description.py gaps --poll 0 --out "$O/92own")
-          (cd 92-audio-description && python3 dry_run.py add_audio_description.py add --poll 0 --out "$O/92own")
-          (cd 92-audio-description && python3 dry_run.py make_sample_video.py --out "$O/92own/film.mp4")
-          (cd 92-audio-description && python3 check_fitting.py)
+          python3 tools/dry_run.py 092-audio-description/add_audio_description.py add --poll 0 --out "$O/92"
+          (cd 092-audio-description && python3 dry_run.py add_audio_description.py gaps --poll 0 --out "$O/92own")
+          (cd 092-audio-description && python3 dry_run.py add_audio_description.py add --poll 0 --out "$O/92own")
+          (cd 092-audio-description && python3 dry_run.py make_sample_video.py --out "$O/92own/film.mp4")
+          (cd 092-audio-description && python3 check_fitting.py)
 
       - name: Dry-run cookbook 66 (own environment, LiveKit's Gnani plugin needs an older websockets)
         run: |
           set -e
           python3 -m venv "$RUNNER_TEMP/v66"
           P="$RUNNER_TEMP/v66/bin/python"
-          "$P" -m pip install -q -r 66-livekit-hotel-agent/requirements.txt
-          cd 66-livekit-hotel-agent
+          "$P" -m pip install -q -r 066-livekit-hotel-agent/requirements.txt
+          cd 066-livekit-hotel-agent
           "$P" dry_run.py hotel_agent.py make-sample --out "$O/66/caller"
           "$P" dry_run.py hotel_agent.py call --audio "$O/66/caller" --out "$O/66"
           "$P" ../tools/test_fixes.py C66Hotel
@@ -278,14 +278,14 @@ jobs:
           set -e
           python3 -m venv "$RUNNER_TEMP/v67"
           P="$RUNNER_TEMP/v67/bin/python"
-          "$P" -m pip install -q -r 67-pipecat-plan-advisor/requirements.txt
-          cd 67-pipecat-plan-advisor
+          "$P" -m pip install -q -r 067-pipecat-plan-advisor/requirements.txt
+          cd 067-pipecat-plan-advisor
           "$P" dry_run.py advise_plan.py call --out "$O/67call"
 
       - name: Smoke-test cookbooks 46 to 57 (each has its own tests/test_smoke.py)
         run: |
           set -e
-          for t in 4[6-9]-*/tests/test_smoke.py 5[0-7]-*/tests/test_smoke.py; do echo "--- $t"; python3 "$t"; done
+          for t in 04[6-9]-*/tests/test_smoke.py 05[0-7]-*/tests/test_smoke.py; do echo "--- $t"; python3 "$t"; done
 
       - name: Telegram bot compiles (it needs a live bot token to run)
-        run: python3 -m py_compile 7-indic-character-bot/indic_voice_bot.py
+        run: python3 -m py_compile 007-indic-character-bot/indic_voice_bot.py

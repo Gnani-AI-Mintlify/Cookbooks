@@ -4,56 +4,56 @@
 requests~=2.34.2
 python-dotenv~=1.2.4
 
-# Evon (the AI writing model): 5, 11, 13, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28, 29, 30, 37, 38, 43, 46 to 60, 62 to 65, 72 to 78, 80 to 83, 96-ai-npc, 98-media-monitoring, 100-deploy-voice-agent
+# Evon (the AI writing model): 5, 11, 13, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28, 29, 30, 37, 38, 43, 46 to 60, 62 to 65, 72 to 78, 80 to 83, 096-ai-npc, 098-media-monitoring, 100-deploy-voice-agent
 openai~=3.45.0
 
-# 7-indic-character-bot
+# 007-indic-character-bot
 python-telegram-bot~=22.8
 
-# 8-talking-toy-raspberry-pi (install on the Pi only)
+# 008-talking-toy-raspberry-pi (install on the Pi only)
 # gpiozero>=2.0
 
-# 10-training-modules
+# 010-training-modules
 python-pptx~=1.0.2
 
-# 13-discharge-instructions, 93-audio-tour-app
+# 013-discharge-instructions, 093-audio-tour-app
 qrcode~=8.2
 
-# 17-podcast-production, 93-audio-tour-app, 94-anki-text-to-speech, 97-interactive-audio-story
+# 017-podcast-production, 093-audio-tour-app, 094-anki-text-to-speech, 097-interactive-audio-story
 lameenc~=1.9.0
 
-# 17-podcast-production, 23-voice-note-archive
+# 017-podcast-production, 023-voice-note-archive
 mutagen~=1.48.1
 
-# 61-text-to-speech-mcp-server (needs Python 3.11 or newer)
+# 061-text-to-speech-mcp-server (needs Python 3.11 or newer)
 mcp~=2.4.1
 pydantic>=2.12
 anyio~=4.9
 
-# 60-circular-digest, 75-policy-explainer
+# 060-circular-digest, 075-policy-explainer
 pypdf~=7.4.2
 
-# 14-narration-server, 65-live-voice-translator, 68-twilio-refill-call, 87-voice-teleprompter, 100-deploy-voice-agent
+# 014-narration-server, 065-live-voice-translator, 068-twilio-refill-call, 087-voice-teleprompter, 100-deploy-voice-agent
 aiohttp~=3.14.5
 
-# 14-narration-server, 20-live-call-captions, 24-hands-free-field-forms, 25-live-lecture-captions, 33-live-compliance-monitor, 42-voice-product-search, 46 to 57, 65-live-voice-translator, 68-twilio-refill-call, 87-voice-teleprompter, 89-twitch-chat-tts, 99-voice-agent-testing
+# 014-narration-server, 020-live-call-captions, 024-hands-free-field-forms, 025-live-lecture-captions, 033-live-compliance-monitor, 042-voice-product-search, 46 to 57, 065-live-voice-translator, 068-twilio-refill-call, 087-voice-teleprompter, 089-twitch-chat-tts, 099-voice-agent-testing
 websockets~=17.4
 
-# 46 to 57, 91-edit-podcast-from-transcript, 92-audio-description, 98-media-monitoring (sounddevice is only used for the microphone and speaker; 78 can use it for its microphone)
+# 46 to 57, 091-edit-podcast-from-transcript, 092-audio-description, 098-media-monitoring (sounddevice is only used for the microphone and speaker; 78 can use it for its microphone)
 numpy>=1.26
 sounddevice>=0.4.6
 
-# 94-anki-text-to-speech
+# 094-anki-text-to-speech
 genanki~=0.13.1
 
-# 95-google-sheets-text-to-speech (runs the sheet's JavaScript in the tests)
+# 095-google-sheets-text-to-speech (runs the sheet's JavaScript in the tests)
 quickjs-ng~=0.18.0.2
 
-# 68-twilio-refill-call
+# 068-twilio-refill-call
 twilio~=9.14.1
 
-# 71-python-sdk-quickstart
+# 071-python-sdk-quickstart
 gnani-vachana[llm]~=0.13.1
 
-# 66-livekit-hotel-agent and 67-pipecat-plan-advisor are not covered by this file: their Gnani plugins
+# 066-livekit-hotel-agent and 067-pipecat-plan-advisor are not covered by this file: their Gnani plugins
 # need an older websockets. Give each its own .venv and install its own requirements.txt.

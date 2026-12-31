@@ -21,7 +21,7 @@ Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md)
 3. Dry-run the cookbook (no network):
 
    ```bash
-   python3 tools/dry_run.py 3-quiz-host/make_quiz_host.py --questions 3-quiz-host/questions.json
+   python3 tools/dry_run.py 003-quiz-host/make_quiz_host.py --questions 003-quiz-host/questions.json
    ```
 
 4. Run the checks for mistakes fixed earlier (a few seconds). If you fixed a mistake, add a test for it there:

@@ -47,7 +47,7 @@ def load(script: str):
     """Import one cookbook script, such as '34/archive_calls.py', without letting same-named helpers mix."""
     if script not in LOADED:
         number, name = script.split("/")
-        path = next(ROOT.glob(f"{int(number)}-*/{name}"))
+        path = next(ROOT.glob(f"{int(number):03}-*/{name}"))
         sys.path.insert(0, str(path.parent))
         spec = importlib.util.spec_from_file_location(f"cookbook_{number}_{path.stem}", path)
         module = importlib.util.module_from_spec(spec)
@@ -69,7 +69,7 @@ def quiet(function, *args, **kwargs):
 
 def run(number: str, *command, cwd: Path | None = None) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if not k.startswith(("LLM_", "GNANI_", "TIMBRE_"))}
-    return subprocess.run([sys.executable, *map(str, command)], cwd=cwd or next(ROOT.glob(f"{int(number)}-*")), env=env,
+    return subprocess.run([sys.executable, *map(str, command)], cwd=cwd or next(ROOT.glob(f"{int(number):03}-*")), env=env,
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=100,
                           stdin=subprocess.DEVNULL)
 
@@ -128,7 +128,7 @@ class C05Game(Temp):
         return json.loads((self.tmp / "out/translations.json").read_text(encoding="utf-8"))
 
     def characters(self) -> Path:
-        source = json.loads(next(ROOT.glob("5-*/characters.json")).read_text(encoding="utf-8"))
+        source = json.loads(next(ROOT.glob("005-*/characters.json")).read_text(encoding="utf-8"))
         path = self.tmp / "c.json"
         path.write_text(json.dumps({"hero": next(iter(source.values()))}), encoding="utf-8")
         return path
@@ -162,7 +162,7 @@ class C13Discharge(Temp):
     def setUp(self):
         super().setUp()
         self.m = load("13/make_discharge_pack.py")
-        self.sample = json.loads(next(ROOT.glob("13-*/sample_approved.json")).read_text(encoding="utf-8"))
+        self.sample = json.loads(next(ROOT.glob("013-*/sample_approved.json")).read_text(encoding="utf-8"))
 
     def test_sample_is_approved(self):
         self.assertEqual(self.m.approval_hash(self.sample), self.sample["approval"]["sha256"])
@@ -178,8 +178,8 @@ class C13Discharge(Temp):
         out = self.tmp / "pack"
         out.mkdir()
         (out / "manifest.json").write_text(json.dumps({"patient_ref": "OTHER"}), encoding="utf-8")
-        args = types.SimpleNamespace(draft=next(ROOT.glob("13-*/sample_approved.json")), out=out, speed=1.0,
-                                     template=next(ROOT.glob("13-*/sheet_template.html")), audio_url=None)
+        args = types.SimpleNamespace(draft=next(ROOT.glob("013-*/sample_approved.json")), out=out, speed=1.0,
+                                     template=next(ROOT.glob("013-*/sheet_template.html")), audio_url=None)
         self.m.TimbreClient, real = (lambda: self.fail("went on to voice it")), self.m.TimbreClient
         try:
             with self.assertRaisesRegex(ValueError, "another patient"):
@@ -193,8 +193,8 @@ class C13Discharge(Temp):
         def fail(*a, **k):
             raise RuntimeError("service down")
         self.m.TimbreClient, real = (lambda: types.SimpleNamespace(synthesize=fail)), self.m.TimbreClient
-        args = types.SimpleNamespace(draft=next(ROOT.glob("13-*/sample_approved.json")), out=self.tmp / "pack", speed=1.0,
-                                     template=next(ROOT.glob("13-*/sheet_template.html")), audio_url=None)
+        args = types.SimpleNamespace(draft=next(ROOT.glob("013-*/sample_approved.json")), out=self.tmp / "pack", speed=1.0,
+                                     template=next(ROOT.glob("013-*/sheet_template.html")), audio_url=None)
         try:
             with self.assertRaises(RuntimeError):
                 quiet(self.m.cmd_render, args)
@@ -247,7 +247,7 @@ class C24Forms(Temp):
     def setUp(self):
         super().setUp()
         self.m = load("24/voice_form_filler.py")
-        self.form = self.m.load_form(next(ROOT.glob("24-*/form.json")))
+        self.form = self.m.load_form(next(ROOT.glob("024-*/form.json")))
 
     def test_a_field_without_a_recording_is_not_complete(self):
         first = self.form["fields"][0]["id"]
@@ -261,7 +261,7 @@ class C24Forms(Temp):
         self.m.TimbreClient = lambda: types.SimpleNamespace(
             synthesize=lambda text, **k: write_silence(Path(k["output_file"]), self.m.RATE))
         try:
-            quiet(self.m.fill, next(ROOT.glob("24-*/form.json")), self.tmp / "a", out, False, True)
+            quiet(self.m.fill, next(ROOT.glob("024-*/form.json")), self.tmp / "a", out, False, True)
         finally:
             for k, v in saved.items():
                 setattr(self.m, k, v)
@@ -317,8 +317,8 @@ class C27Reading(unittest.TestCase):
 class C28Clinic(unittest.TestCase):
     def test_a_promise_without_action_is_sent_back(self):
         m = load("28/book_appointments.py")
-        clinic = m.load_clinic(next(ROOT.glob("28-*/clinic.json")))
-        data = json.loads(next(ROOT.glob("28-*/calendar.json")).read_text(encoding="utf-8"))
+        clinic = m.load_clinic(next(ROOT.glob("028-*/clinic.json")))
+        data = json.loads(next(ROOT.glob("028-*/calendar.json")).read_text(encoding="utf-8"))
         calendar = m.Calendar(data, clinic, "9000000000")
         said = iter(["ज़रा रुकिए, मैं देख रही हूँ।", "किस दिन आना चाहेंगे?"])
         real, m.ask_evon = m.ask_evon, lambda *a: types.SimpleNamespace(
@@ -332,8 +332,8 @@ class C28Clinic(unittest.TestCase):
 
     def test_a_false_cancelled_is_never_spoken(self):
         m = load("28/book_appointments.py")
-        clinic = m.load_clinic(next(ROOT.glob("28-*/clinic.json")))
-        data = json.loads(next(ROOT.glob("28-*/calendar.json")).read_text(encoding="utf-8"))
+        clinic = m.load_clinic(next(ROOT.glob("028-*/clinic.json")))
+        data = json.loads(next(ROOT.glob("028-*/calendar.json")).read_text(encoding="utf-8"))
         look = types.SimpleNamespace(id="1", function=types.SimpleNamespace(name="my_appointments", arguments="{}"))
         def message(text, calls=None):
             return types.SimpleNamespace(content=text, tool_calls=calls, model_dump=lambda **k: {})
@@ -357,8 +357,8 @@ class C28Clinic(unittest.TestCase):
 
     def test_a_complete_reply_without_a_question_mark_is_spoken(self):
         m = load("28/book_appointments.py")
-        clinic = m.load_clinic(next(ROOT.glob("28-*/clinic.json")))
-        data = json.loads(next(ROOT.glob("28-*/calendar.json")).read_text(encoding="utf-8"))
+        clinic = m.load_clinic(next(ROOT.glob("028-*/clinic.json")))
+        data = json.loads(next(ROOT.glob("028-*/calendar.json")).read_text(encoding="utf-8"))
         real = m.ask_evon
         for text in ("कृपया मरीज़ का नाम बताइए।", "डॉक्टर सुबह दस बजे से शाम पाँच बजे तक मिलते हैं।"):
             m.ask_evon = lambda *a: types.SimpleNamespace(content=text, tool_calls=None, model_dump=lambda **k: {})
@@ -449,7 +449,7 @@ class C40Survey(Temp):
 
     def test_corrections_in_answers_csv_are_kept(self):
         m = load("40/fill_survey_forms.py")
-        survey = m.load_survey(next(ROOT.glob("40-*/survey.json")))
+        survey = m.load_survey(next(ROOT.glob("040-*/survey.json")))
         ids = [q["id"] for q in survey["questions"]]
         blank = {"value": 1, "status": "ok", "heard": "x", "at": 0.0}
         answers = {q: dict(blank) for q in ids[:-1]}  # the last question was added to the survey later
@@ -476,7 +476,7 @@ class C40Survey(Temp):
 
     def test_a_table_spoiled_by_excel_is_refused_and_old_corrections_expire(self):
         m = load("40/fill_survey_forms.py")
-        survey = m.load_survey(next(ROOT.glob("40-*/survey.json")))
+        survey = m.load_survey(next(ROOT.glob("040-*/survey.json")))
         name, income = "head_name", "monthly_income"
         folder, table = self.tmp / "interviews", self.tmp / "answers.csv"
         folder.mkdir()
@@ -509,7 +509,7 @@ class C40Survey(Temp):
 class C45Anonymiser(Temp):
     def test_everyday_words_are_not_names_and_common_spellings_are(self):
         m = load("45/anonymise_calls.py")
-        settings = m.load_settings(next(ROOT.glob("45-*/calls.json")), next(ROOT.glob("45-*/sample_calls")))
+        settings = m.load_settings(next(ROOT.glob("045-*/calls.json")), next(ROOT.glob("045-*/sample_calls")))
         cls = next(c for c in vars(m).values() if isinstance(c, type) and hasattr(c, "add_name"))
         book = cls(settings, settings["calls"][0])
         for name in ("माया", "मान", "वर्मा", "जय", "राव", "नेहा", "राजेश"):
@@ -525,7 +525,7 @@ class C45Anonymiser(Temp):
 
     def test_short_names_are_found_in_both_scripts(self):
         m = load("45/anonymise_calls.py")
-        settings = m.load_settings(next(ROOT.glob("45-*/calls.json")), next(ROOT.glob("45-*/sample_calls")))
+        settings = m.load_settings(next(ROOT.glob("045-*/calls.json")), next(ROOT.glob("045-*/sample_calls")))
         names = {"नेहा": "Neha", "आशा": "Asha", "अमन": "Aman", "खान": "Khan", "सिंह": "Singh", "प्रिया": "Priya"}
         book = m.Anonymiser(settings, settings["calls"][0]) if hasattr(m, "Anonymiser") else None
         if book is None:
@@ -538,14 +538,14 @@ class C45Anonymiser(Temp):
 
     def test_plus_91_number_is_found(self):
         m = load("45/anonymise_calls.py")
-        settings = m.load_settings(next(ROOT.glob("45-*/calls.json")), next(ROOT.glob("45-*/sample_calls")))
+        settings = m.load_settings(next(ROOT.glob("045-*/calls.json")), next(ROOT.glob("045-*/sample_calls")))
         cls = next(c for c in vars(m).values() if isinstance(c, type) and hasattr(c, "add_name"))
         for said in ("मेरा नंबर +919876543210 है", "मेरा नंबर +91 9876543210 है"):
             shown, spoken = cls(settings, settings["calls"][0]).redact(said, 1)
             self.assertNotIn("9876543210", shown.replace(" ", ""))
 
     def test_old_copies_of_a_call_are_removed(self):
-        source = next(ROOT.glob("45-*/anonymise_calls.py")).read_text(encoding="utf-8")
+        source = next(ROOT.glob("045-*/anonymise_calls.py")).read_text(encoding="utf-8")
         body = source[source.index("def anonymise_call("):source.index("def anonymise(args)")]
         self.assertRegex(body, r'for place in \("shareable", "held_back"\)[\s\S]+unlink\(missing_ok=True\)')
 
@@ -573,7 +573,7 @@ class C48And51Masking(unittest.TestCase):
             self.assertEqual(email, ["a@example.com"])
 
     def test_the_two_copies_are_the_same(self):
-        a, b = (next(ROOT.glob(f"{int(n)}-*/pii.py")).read_bytes() for n in ("48", "51"))
+        a, b = (next(ROOT.glob(f"{int(n):03}-*/pii.py")).read_bytes() for n in ("48", "51"))
         self.assertEqual(a, b)
 
 
@@ -618,7 +618,7 @@ class C52Crm(unittest.TestCase):
 class C56Delivery(Temp):
     def test_exceptions_from_every_run_are_kept(self):
         import shutil
-        source = next(ROOT.glob("56-*"))
+        source = next(ROOT.glob("056-*"))
         copy_ = self.tmp / source.name
         shutil.copytree(source, copy_, ignore=shutil.ignore_patterns("out", "__pycache__"))
         counts = []
@@ -717,7 +717,7 @@ class Blocker(Temp):
 
     def folder_copy(self, number: str, env: str) -> Path:
         folder = self.tmp / number
-        shutil.copytree(next(ROOT.glob(f"{int(number)}-*")), folder,
+        shutil.copytree(next(ROOT.glob(f"{int(number):03}-*")), folder,
                         ignore=shutil.ignore_patterns("out", ".venv", ".env", "__pycache__", "*.mp3"))
         (folder / ".env").write_text(env, encoding="utf-8")
         return folder
@@ -874,7 +874,7 @@ class PaidOnce(Blocker):
 
     def test_a_new_voice_makes_new_clips(self):
         m = load("26/front_desk_phrasebook.py")
-        book = m.load_phrasebook(next(ROOT.glob("26-*/phrasebook.json")))
+        book = m.load_phrasebook(next(ROOT.glob("026-*/phrasebook.json")))
         quiet(m.build_clips, book, self.tmp, self.timbre)
         code = next(iter(book["languages"]))
         book["languages"][code]["voice"] = "Riyaa" if book["languages"][code]["voice"] != "Riyaa" else "Tarika"
@@ -909,7 +909,7 @@ class PaidOnce(Blocker):
             await asyncio.sleep(1)
             task.cancel()  # what Python does to the running call on Ctrl+C
             await task
-        caller = next(ROOT.glob("46-*")) / "samples/caller.wav"
+        caller = next(ROOT.glob("046-*")) / "samples/caller.wav"
         args = m.build_parser().parse_args(["--caller", str(caller), "--dry-run", "--out", str(self.tmp)])
         with mock.patch.object(m, "agent_greet", talk), self.assertRaises(asyncio.CancelledError):
             quiet(asyncio.run, call())
@@ -934,15 +934,15 @@ class CheckedFirst(Blocker):
         def character(data):
             data[list(data)[-1]]["voices"] = {"bn-IN": "Shivanee"}
         out = ("--out", self.tmp / "out")
-        notes = next(ROOT.glob("17-*/sample_notes.json"))
+        notes = next(ROOT.glob("017-*/sample_notes.json"))
         for script, *args in (
-                ("02/make_episode.py", "--cast", self.edited("2-*/cast.json", lambda d: last(d["voices"])), *out),
+                ("02/make_episode.py", "--cast", self.edited("002-*/cast.json", lambda d: last(d["voices"])), *out),
                 ("12/announce_proxy.py", "prerender", "--cache", self.tmp / "cache", "--announcements",
-                 self.edited("12-*/announcements.json", lambda d: last(d["voices"]))),
-                ("17/produce_episode.py", "--show", self.edited("17-*/show.json", lambda d: last(d["hosts"])),
+                 self.edited("012-*/announcements.json", lambda d: last(d["voices"]))),
+                ("17/produce_episode.py", "--show", self.edited("017-*/show.json", lambda d: last(d["hosts"])),
                  "--notes", notes, *out),
-                ("05/localise_and_voice.py", "--characters", self.edited("5-*/characters.json", character),
-                 "--translations", next(ROOT.glob("5-*/sample_translations.json")), *out)):
+                ("05/localise_and_voice.py", "--characters", self.edited("005-*/characters.json", character),
+                 "--translations", next(ROOT.glob("005-*/sample_translations.json")), *out)):
             with self.subTest(script):
                 self.timbre.sent.clear()
                 self.refused(script, *args, says="Shivanee")
@@ -951,8 +951,8 @@ class CheckedFirst(Blocker):
         for field in ("author", "feed", "show", "slug"):
             with self.subTest(field):
                 self.timbre.sent.clear()
-                self.refused("17/produce_episode.py", "--show", self.edited("17-*/show.json", lambda d: d.pop(field)),
-                             "--notes", next(ROOT.glob("17-*/sample_notes.json")), "--out", self.tmp / "out", says=field)
+                self.refused("17/produce_episode.py", "--show", self.edited("017-*/show.json", lambda d: d.pop(field)),
+                             "--notes", next(ROOT.glob("017-*/sample_notes.json")), "--out", self.tmp / "out", says=field)
 
     def test_26_bad_recordings(self):
         write_silence(self.tmp / "v/a.wav", 24000)
@@ -968,12 +968,12 @@ class CheckedFirst(Blocker):
                 student["recording"] = str(self.tmp / f"s{n}.wav")
                 write_silence(self.tmp / f"s{n}.wav")
             (self.tmp / f"s{n}.wav").write_bytes(b"not a recording")
-        self.refused("27/reading_fluency.py", "assess", "--class-file", self.edited("27-*/class.json", students),
+        self.refused("27/reading_fluency.py", "assess", "--class-file", self.edited("027-*/class.json", students),
                      "--out", self.tmp / "out", says=".wav is not")
 
     def test_28_bad_recording(self):
         m = load("28/book_appointments.py")
-        calls = json.loads(next(ROOT.glob("28-*/sample_calls.json")).read_text(encoding="utf-8"))["calls"]
+        calls = json.loads(next(ROOT.glob("028-*/sample_calls.json")).read_text(encoding="utf-8"))["calls"]
         turns = [m.turn_file(self.tmp / "calls", c, n) for c in calls for n in range(1, len(c["turns"]) + 1)]
         for path in turns:
             write_silence(path, 24000)
@@ -1006,7 +1006,7 @@ class CheckedFirst(Blocker):
                 self.assertIn("line 4", result.stderr)
 
     def test_24_hindi_in_topic_is_explained(self):
-        form = self.edited("24-*/form.json", lambda d: d.update(topic="फ़सल बीमा"))
+        form = self.edited("024-*/form.json", lambda d: d.update(topic="फ़सल बीमा"))
         result = run("24", "dry_run.py", "voice_form_filler.py", "fill", "--form", form, "--out", self.tmp / "out", "--no-llm")
         self.assertIn("write it in English letters", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
@@ -1014,7 +1014,7 @@ class CheckedFirst(Blocker):
     def test_a_missing_file_you_named_stops_the_run(self):
         for number, option, name in (("52", "--contacts", "nowhere.csv"), ("53", "--glossary", "nowhere.txt")):
             with self.subTest(number):
-                sample = next(next(ROOT.glob(f"{int(number)}-*")).rglob("*.wav"))
+                sample = next(next(ROOT.glob(f"{int(number):03}-*")).rglob("*.wav"))
                 result = run(number, "app.py", sample, option, name, "--dry-run", "--out", self.tmp / "out")
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(name, result.stderr)
@@ -1066,7 +1066,7 @@ class Behaviour(Blocker):
         self.assertEqual([os.environ.get(k, "") for k in ("T_A", "T_B", "T_C", "T_D")], ["https://x.in/v1", "", "a # b", "a#b"])
 
     def test_gnani_copies_are_the_same(self):
-        self.assertEqual(len({p.read_bytes() for p in ROOT.glob("[45][0-9]-*/gnani.py")}), 1)
+        self.assertEqual(len({p.read_bytes() for p in ROOT.glob("0[45][0-9]-*/gnani.py")}), 1)
 
     def test_57_the_demo_page_works_on_another_port(self):
         seen = {}
@@ -1098,15 +1098,15 @@ class Behaviour(Blocker):
 
     def test_42_the_sample_searches_work_with_your_own_catalogue(self):
         m = load("42/search_by_voice.py")
-        cat = m.load_catalogue(next(ROOT.glob("42-*/catalogue.json")))
-        sample = self.edited("42-*/sample_searches.json", lambda d: d["searches"][0].update(expect="not-in-this-shop"))
+        cat = m.load_catalogue(next(ROOT.glob("042-*/catalogue.json")))
+        sample = self.edited("042-*/sample_searches.json", lambda d: d["searches"][0].update(expect="not-in-this-shop"))
         searches = quiet(m.load_searches, sample, cat)["searches"]
         self.assertEqual(len(searches), 10)
         self.assertTrue(all(q.get("unchecked") for q in searches if q["expect"] is None))  # this shop may sell those
 
     def test_40_a_question_added_later_does_not_stop_the_run(self):
         m = load("40/fill_survey_forms.py")
-        survey = m.load_survey(next(ROOT.glob("40-*/survey.json")))
+        survey = m.load_survey(next(ROOT.glob("040-*/survey.json")))
         answers = {q["id"]: {"value": 1, "status": "ok", "heard": "x", "at": 0.0} for q in survey["questions"]}
         (self.tmp / "interviews").mkdir()
         (self.tmp / "interviews/HH-1.json").write_text(json.dumps(
@@ -1142,7 +1142,7 @@ class Behaviour(Blocker):
 
         def refused(messages):
             raise RuntimeError("the key has no Evon access")
-        call = next(iter(sorted((next(ROOT.glob("51-*")) / "samples").glob("*.wav"))))
+        call = next(iter(sorted((next(ROOT.glob("051-*")) / "samples").glob("*.wav"))))
         args = m.build_parser().parse_args([str(call), "--dry-run", "--out", str(self.tmp)])
         out = io.StringIO()
         with mock.patch.object(m, "mock_suggest", refused), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
@@ -1347,7 +1347,7 @@ class SafetyPrivacyAndPhones(Blocker):
     def desk(self, transcript, language, evon):
         """One visitor through 'answer'. Returns the visit as staff see it."""
         m, out = load("26/front_desk_phrasebook.py"), self.tmp / "desk"
-        book = next(ROOT.glob("26-*/phrasebook.json"))
+        book = next(ROOT.glob("026-*/phrasebook.json"))
         write_silence(self.tmp / "v.wav")
         fake = types.SimpleNamespace(OpenAI=lambda **_: "evon")
         with mock.patch.dict(sys.modules, {"openai": fake}), mock.patch.object(m, "TimbreClient", lambda: self.timbre), \
@@ -1366,7 +1366,7 @@ class SafetyPrivacyAndPhones(Blocker):
         maybe = self.desk("...", "hi-IN", ("no_match", "He is not breathing?", "check: unsure, maybe emergency"))
         self.assertTrue(maybe["status"].startswith("ALERT"), maybe["status"])
         self.assertEqual(self.desk("रिपोर्ट कहाँ मिलेगी", "hi-IN", ("reports", "Where are reports?", ""))["status"], "ok")
-        page = next(ROOT.glob("26-*/desk_template.html")).read_text(encoding="utf-8")
+        page = next(ROOT.glob("026-*/desk_template.html")).read_text(encoding="utf-8")
         self.assertIn('v.status.startsWith("ALERT")', page)
 
     # ---- 34
@@ -1443,10 +1443,10 @@ class SafetyPrivacyAndPhones(Blocker):
         folder.mkdir()
         for name in ("a", "b"):
             (folder / f"{name}.mp3").write_bytes(b"ID3" + name.encode() * 500)
-        calls = self.edited("34-*/calls.json", lambda d: d.update(calls=[
+        calls = self.edited("034-*/calls.json", lambda d: d.update(calls=[
             {"id": n, "audio": f"{n}.mp3", "language_code": "hi-IN"} for n in ("a", "b")]))
         for number, command in (("34", ("archive_calls.py", "archive", "--calls", calls)), ("40", ("fill_survey_forms.py", "fill"))):
-            shown = run(number, next(ROOT.glob(f"{int(number)}-*/dry_run.py")), next(ROOT.glob(f"{int(number)}-*/{command[0]}")), *command[1:],
+            shown = run(number, next(ROOT.glob(f"{int(number):03}-*/dry_run.py")), next(ROOT.glob(f"{int(number):03}-*/{command[0]}")), *command[1:],
                         "--audio", folder, "--out", self.tmp / number, "--poll", "0", cwd=self.tmp).stdout
             self.assertIn("Prisma audio: 0.0 s", shown)
             self.assertIn("The length of 2", shown)
@@ -1455,7 +1455,7 @@ class SafetyPrivacyAndPhones(Blocker):
 
     def answer(self, qid, said):
         m = load("40/fill_survey_forms.py")
-        survey = m.load_survey(next(ROOT.glob("40-*/survey.json")))
+        survey = m.load_survey(next(ROOT.glob("040-*/survey.json")))
         return m.parse_answer(next(q for q in survey["questions"] if q["id"] == qid), said, survey)
 
     def test_14_40_a_borewell_is_not_a_tap(self):
@@ -1478,7 +1478,7 @@ class SafetyPrivacyAndPhones(Blocker):
 
     def anonymise(self, turns):
         m = load("45/anonymise_calls.py")
-        settings = m.load_settings(next(ROOT.glob("45-*/calls.json")), next(ROOT.glob("45-*/sample_calls")))
+        settings = m.load_settings(next(ROOT.glob("045-*/calls.json")), next(ROOT.glob("045-*/sample_calls")))
         book = m.Redactor(settings, {**settings["calls"][0], "known_names": []})
         for turn in turns:
             for name, gender in m.names_said(turn):
@@ -1549,7 +1549,7 @@ class SafetyPrivacyAndPhones(Blocker):
         def suggest(messages):
             prompts.append(messages[-1]["content"])
             return '{"relevant": false}'
-        sample = next(iter(sorted((next(ROOT.glob("51-*")) / "samples").glob("*.wav"))))
+        sample = next(iter(sorted((next(ROOT.glob("051-*")) / "samples").glob("*.wav"))))
         args = m.build_parser().parse_args([str(sample), "--dry-run", "--out", str(self.tmp)])
 
         class Realtime:  # both sides of the call, in order
@@ -1579,7 +1579,7 @@ class SafetyPrivacyAndPhones(Blocker):
         self.assertIn("[OTP]", prompts[-1])
 
     def test_60_51_the_readme_says_which_audio_is_saved(self):
-        text = next(ROOT.glob("51-*/README.md")).read_text(encoding="utf-8")
+        text = next(ROOT.glob("051-*/README.md")).read_text(encoding="utf-8")
         self.assertNotIn("No audio is saved", text)
         self.assertIn("whisper_*.wav", text)
 
@@ -1606,7 +1606,7 @@ class SafetyPrivacyAndPhones(Blocker):
     def test_11_57_only_listed_websites_are_answered(self):
         ask = self.widget()
         self.assertEqual([ask(Origin="https://good.example"), ask(Origin="https://bad.example"), ask()], [200, 403, 403])
-        self.assertNotIn("only accepts requests from websites you allow", next(ROOT.glob("57-*/README.md")).read_text(encoding="utf-8"))
+        self.assertNotIn("only accepts requests from websites you allow", next(ROOT.glob("057-*/README.md")).read_text(encoding="utf-8"))
 
     def test_56_57_visitors_behind_a_web_server_are_counted_apart(self):
         good = {"Origin": "https://good.example"}
@@ -1652,9 +1652,9 @@ class RightAnswers(Blocker):
             for english in data["hi-IN"]:
                 if "will now leave" in english and change:
                     data["hi-IN"][english] = change
-        args = ["--translations", self.edited("18-*/sample_translations.json", edit), "--out", self.tmp / "out"]
+        args = ["--translations", self.edited("018-*/sample_translations.json", edit), "--out", self.tmp / "out"]
         if station:
-            args += ["--station", self.edited("18-*/station.json", station)]
+            args += ["--station", self.edited("018-*/station.json", station)]
         self.timbre.synthesize = self.right_rate(24000)
         self.start(load("18/make_announcements.py"), *args)
         return self.printed
@@ -1692,7 +1692,7 @@ class RightAnswers(Blocker):
                     data["hi-IN"][english] = text.replace("40", "X").replace("15:25", "40").replace("X", "15:25")
         self.timbre.synthesize = self.right_rate(24000)
         self.start(load("18/make_announcements.py"), "--out", self.tmp / "out",
-                   "--translations", self.edited("18-*/sample_translations.json", edit))
+                   "--translations", self.edited("018-*/sample_translations.json", edit))
         self.assertIn("hi-IN skipped", self.printed)
 
     def test_47_18_19_21_22_misspelled_voice_costs_nothing(self):
@@ -1709,7 +1709,7 @@ class RightAnswers(Blocker):
                 else:
                     data["members"][-1]["voice"] = "Shivanee"
             with self.subTest(script):
-                changed = self.edited(f"{int(script[:2])}-*/{setup}", last)
+                changed = self.edited(f"{int(script[:2]):03}-*/{setup}", last)
                 option = "--video" if script.startswith("22") else "--team"
                 self.timbre.sent.clear()
                 with self.assertRaises(ValueError):
@@ -1743,7 +1743,7 @@ class RightAnswers(Blocker):
     # ---- 37: cricket
     def cricket(self, line, out=False, must=("four",)):
         m = load("37/commentate_match.py")
-        match = m.load_match(next(ROOT.glob("37-*/match.json")))
+        match = m.load_match(next(ROOT.glob("037-*/match.json")))
         return m.check_line(line, {"batter": "समीर ख़ान", "batter_out": out, "must_say": list(must)}, match, [])
 
     def test_15_37_number_spellings_and_false_results(self):
@@ -1759,7 +1759,7 @@ class RightAnswers(Blocker):
         def match(data):
             data.update(batting_team="पुणे पैंथर्स", bowling_team="नागपुर नाइट्स",
                         players={"A One": "अमित राणे", "B Two": "भरत शिंदे"})
-        own = self.edited("37-*/match.json", match)
+        own = self.edited("037-*/match.json", match)
         balls = self.tmp / "my_balls.json"
         balls.write_text(json.dumps([{"id": "19.4", "bowler": "A One", "batter": "B Two", "runs": 0,
                                       "out": {"how": "bowled"}}]), encoding="utf-8")
@@ -1775,7 +1775,7 @@ class RightAnswers(Blocker):
     # ---- 43: restaurant
     def cart(self):
         m = load("43/take_orders.py")
-        shop = m.load_restaurant(next(ROOT.glob("43-*/restaurant.json")))
+        shop = m.load_restaurant(next(ROOT.glob("043-*/restaurant.json")))
         cart = m.Cart(shop, "+91 90000 00001")
         cart.turn = 1
         return m, shop, cart
@@ -1843,8 +1843,8 @@ class RightAnswers(Blocker):
     # ---- 21: names on speakers
     def names(self, *turns):
         m = load("21/hybrid_transcript.py")
-        members = m.load_team(next(ROOT.glob("21-*/team.json")))["members"] if hasattr(m, "load_team") \
-            else self.json("21-*/team.json")["members"]
+        members = m.load_team(next(ROOT.glob("021-*/team.json")))["members"] if hasattr(m, "load_team") \
+            else self.json("021-*/team.json")["members"]
         turns = [{"speaker_id": s, "text": t, "start": i * 5.0, "end": i * 5.0 + 4} for i, (s, t) in enumerate(turns)]
         return m.name_speakers(turns, members)[0]
 
@@ -1863,7 +1863,7 @@ class RightAnswers(Blocker):
 
     def test_22_alias_advice_is_gone(self):
         for number in ("19", "21"):
-            readme = next(ROOT.glob(f"{int(number)}-*/README.md")).read_text(encoding="utf-8")
+            readme = next(ROOT.glob(f"{int(number):03}-*/README.md")).read_text(encoding="utf-8")
             self.assertNotRegex(readme, r"spellings of your product names as `aliases`", number)
 
     # ---- 22: subtitles
@@ -1880,7 +1880,7 @@ class RightAnswers(Blocker):
     def test_24_16_similar_terms_get_their_own_clip(self):
         folder = self.tmp / "lexicon"
         folder.mkdir()
-        data = self.json("16-*/lexicon/hi-IN.json")
+        data = self.json("016-*/lexicon/hi-IN.json")
         data["entries"] = [{"term": t, "say": s, "status": "pending", "note": ""}
                            for t, s in (("Flexipay", "फ्लेक्सीपे"), ("Flexipay+", "फ्लेक्सीपे प्लस"))]
         (folder / "hi-IN.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -1898,14 +1898,14 @@ class RightAnswers(Blocker):
             data["lines"][-1]["voice"] = "Shivanee"
         for change in (twice, voice):
             with self.assertRaises(ValueError):
-                self.start(load("16/brand_lexicon.py"), "render", "--script", self.edited("16-*/script.json", change),
+                self.start(load("16/brand_lexicon.py"), "render", "--script", self.edited("016-*/script.json", change),
                            "--out", self.tmp / "out")
             self.assertEqual(self.timbre.sent, [])
 
     # ---- 42: product search
     def shop(self, change=None):
         m = load("42/search_by_voice.py")
-        cat = m.load_catalogue(self.edited("42-*/catalogue.json", change or (lambda data: None)))
+        cat = m.load_catalogue(self.edited("042-*/catalogue.json", change or (lambda data: None)))
         return m, cat, m.product_keys(cat), {p["id"]: p for p in cat["products"]}
 
     def test_30_42_a_generic_word_offers_what_the_shop_has(self):
@@ -1931,7 +1931,7 @@ class RightAnswers(Blocker):
 
     def test_30_42_control_sample_searches(self):
         m, cat, keys, _ = self.shop()
-        for q in self.json("42-*/sample_searches.json")["searches"]:
+        for q in self.json("042-*/sample_searches.json")["searches"]:
             self.assertTrue(m.is_right(m.find(q["text"], cat, keys), q["expect"]), q["id"])
 
 
@@ -2009,7 +2009,7 @@ class KeptWork(Blocker):
 
     # 28
     def clinic(self, **change) -> dict:
-        return {**json.loads(next(ROOT.glob("28-*/clinic.json")).read_text(encoding="utf-8")), **change}
+        return {**json.loads(next(ROOT.glob("028-*/clinic.json")).read_text(encoding="utf-8")), **change}
 
     def answer(self, *args, stt=None):
         m = load("28/book_appointments.py")
@@ -2073,7 +2073,7 @@ class KeptWork(Blocker):
         self.answer()
         first, out = self.changes(), self.tmp / "out"
         self.assertEqual([c["action"] for c in first], ["booked", "rescheduled", "cancelled"])
-        last = json.loads(next(ROOT.glob("28-*/sample_calls.json")).read_text(encoding="utf-8"))["calls"][3:]
+        last = json.loads(next(ROOT.glob("028-*/sample_calls.json")).read_text(encoding="utf-8"))["calls"][3:]
         self.answer("--calendar", out / "calendar.json", "--calls", self.write("one.json", {"calls": last}))
         self.assertEqual(self.changes(), first)
         self.assertEqual(list(out.glob("calendar_*.json")), [])
@@ -2099,13 +2099,13 @@ class KeptWork(Blocker):
         with mock.patch.dict(os.environ, {"LLM_BASE_URL": "http://localhost:1/v1"}):
             self.start(m, "answer", "--out", self.tmp / "out", ask_evon=ask, transcribe=lambda *a: ("नमस्ते", "hi-IN"))
         self.assertEqual(len(seen), 6)
-        for call in json.loads(next(ROOT.glob("28-*/sample_calls.json")).read_text(encoding="utf-8"))["calls"]:
+        for call in json.loads(next(ROOT.glob("028-*/sample_calls.json")).read_text(encoding="utf-8"))["calls"]:
             self.assertNotIn(call["phone"], "".join(seen))
 
     # 46
     def agent(self, m, words, speak):
         llm = types.SimpleNamespace(stream=lambda *a, **k: iter(words))
-        args = types.SimpleNamespace(prompt=next(ROOT.glob("46-*/samples/agent_prompt.txt")), greeting="नमस्ते, मैं मीरा हूँ।")
+        args = types.SimpleNamespace(prompt=next(ROOT.glob("046-*/samples/agent_prompt.txt")), greeting="नमस्ते, मैं मीरा हूँ।")
         return m.Agent(args, None, llm, m.Player(False)), types.SimpleNamespace(speak=speak)
 
     def test_32_46_a_reply_cut_off_while_playing_is_marked(self):
@@ -2278,7 +2278,7 @@ class KeptWork(Blocker):
     # 59
     def triage(self, *args, fail_after=99, complaints=None):
         m = load("59/triage_complaints.py")
-        answers = json.loads(next(ROOT.glob("59-*/sample_evon_triage.json")).read_text(encoding="utf-8"))
+        answers = json.loads(next(ROOT.glob("059-*/sample_evon_triage.json")).read_text(encoding="utf-8"))
         self.asked = []
 
         def ask(llm, usage, item, text, *rest):
@@ -2310,7 +2310,7 @@ class KeptWork(Blocker):
         self.assertEqual("".join(self.asked), "2456")
         self.assertEqual(self.triage("--only", "TB-1043"), ("23456", "23456"))
         self.assertEqual("".join(self.asked), "3")
-        changed = self.edited("59-*/complaints.json", lambda d: d["complaints"][0].update(text="My card was charged twice at a shop."))
+        changed = self.edited("059-*/complaints.json", lambda d: d["complaints"][0].update(text="My card was charged twice at a shop."))
         self.assertEqual(self.triage("--only", "TB-1043", complaints=changed)[1], "3456")  # no old answer beside a new text
         self.triage(complaints=changed)
         self.assertEqual("".join(self.asked), "2")
@@ -2398,7 +2398,7 @@ class DosesAndLimits(Blocker):
 
     def test_2_66_only_a_plain_yes_books(self):
         # The word lists and yes_or_no() are run on their own, so this works without LiveKit installed.
-        source = next(ROOT.glob("66-*/hotel_agent.py")).read_text(encoding="utf-8")
+        source = next(ROOT.glob("066-*/hotel_agent.py")).read_text(encoding="utf-8")
         import unicodedata
         m = {"re": re, "unicodedata": unicodedata}
         exec(source[source.index("YES = set("):source.index("# ---------------------------------------------------------------------------",
@@ -2454,7 +2454,7 @@ class DosesAndLimits(Blocker):
 
     def test_3_13_the_shipped_approved_translations_still_pass(self):
         m = load("13/make_discharge_pack.py")
-        for line in json.loads(next(ROOT.glob("13-*/sample_approved.json")).read_text(encoding="utf-8"))["lines"]:
+        for line in json.loads(next(ROOT.glob("013-*/sample_approved.json")).read_text(encoding="utf-8"))["lines"]:
             self.assertEqual(m.problems(line), "", line["id"])
 
     def test_40_20_and_33_refuse_a_long_call_and_keep_a_cut_one(self):
@@ -2491,7 +2491,7 @@ class DosesAndLimits(Blocker):
             if len(calls) == 3:
                 raise m.gnani.GnaniError("Error: Evon sent back broken JSON")
             return real(llm, *args, **kwargs)
-        folder = next(ROOT.glob("49-*"))
+        folder = next(ROOT.glob("049-*"))
         command = [folder / "samples/support_executive.json", "--answers", next(p for p in folder.glob("samples/*") if p.is_dir()),
                    "--dry-run", "--out"]
         with mock.patch.object(m.gnani.LLM, "chat_json", fails_on_the_third), self.assertRaises(m.gnani.GnaniError):
@@ -2894,7 +2894,7 @@ class MaskingReview(Blocker):
             m = load("34/archive_calls.py")
             return [m.process_turn(t, {m.fold(n) for n in names}, asked(m, i))["text"] for i, t in enumerate(turns)]
         if book == "45":
-            m, folder = load("45/anonymise_calls.py"), next(ROOT.glob("45-*"))
+            m, folder = load("45/anonymise_calls.py"), next(ROOT.glob("045-*"))
             settings = m.load_settings(folder / "calls.json", folder / "sample_calls")
             redactor = m.Redactor(settings, {**settings["calls"][0], "known_names": []})
             for turn in turns:
@@ -2966,7 +2966,7 @@ class MaskingReview(Blocker):
         for book, module, call in (("34", "archive_calls", "m.process_turn(text, set(), 'What is your email?')"), ("48", "pii", "m.redact(text, None, 'What is your email?')"),
                                    ("45", "anonymise_calls", "m.join_pan(m.join_emails(text, 'What is your email?')); m.names_said(text)")):
             try:
-                done = subprocess.run([sys.executable, "-c", code.format(module, call)], cwd=next(ROOT.glob(f"{int(book)}-*")),
+                done = subprocess.run([sys.executable, "-c", code.format(module, call)], cwd=next(ROOT.glob(f"{int(book):03}-*")),
                                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
             except subprocess.TimeoutExpired:
                 self.fail(f"{book} hangs on odd text")
@@ -2987,7 +2987,7 @@ class MaskingReview(Blocker):
 
     def test_11_no_llm_hears_an_emergency_26(self):
         m = load("26/front_desk_phrasebook.py")
-        book = json.loads((next(ROOT.glob("26-*")) / "phrasebook.json").read_text(encoding="utf-8"))
+        book = json.loads((next(ROOT.glob("026-*")) / "phrasebook.json").read_text(encoding="utf-8"))
         for heard in ("emergency! please help", "इमर्जेंसी है", "एक्सीडेंट हो गया है", "मेरे पिताजी बेहोश हो गए हैं", "बहुत खून बह रहा है",
                       "விபத்து நடந்தது", "মা অজ্ঞান হয়ে গেছে"):
             self.assertEqual(m.match_keyterms(book, heard)[0], "emergency", heard)
@@ -3014,7 +3014,7 @@ class AnswersReview(Blocker):
     """Everyday sentences for cookbooks 18, 21, 27, 37, 42, 43, 44 and 62."""
 
     def folder(self, number):
-        return next(ROOT.glob(f"{int(number)}-*"))
+        return next(ROOT.glob(f"{int(number):03}-*"))
 
     # ---- 44: yes, no, or ask again
     def yes_no(self, want, *lines):
@@ -4007,7 +4007,7 @@ class FirstTimeUser(Blocker):
 
     def test_44_a_second_applicant_keeps_the_first_form(self):
         for person in ("ramvati", "raghunath"):
-            one = self.edited("44-*/sample_applicants.json",
+            one = self.edited("044-*/sample_applicants.json",
                               lambda data: data.update(applicants=[a for a in data["applicants"] if a["id"] == person]))
             self.ran("44", "dry_run.py", "fill_form.py", "fill", "--applicants", one, "--out", self.tmp / "out")
         out = self.tmp / "out"
@@ -4017,7 +4017,7 @@ class FirstTimeUser(Blocker):
 
     def test_13_an_edited_draft_is_not_replaced(self):
         m, out = load("13/make_discharge_pack.py"), self.tmp / "d"
-        sample = json.loads(next(ROOT.glob("13-*/sample_approved.json")).read_text(encoding="utf-8"))
+        sample = json.loads(next(ROOT.glob("013-*/sample_approved.json")).read_text(encoding="utf-8"))
         texts = {line["id"]: line["text"] for line in sample["lines"]}
         notes = self.tmp / "notes.json"
         notes.write_text(json.dumps(sample["notes"], ensure_ascii=False), encoding="utf-8")
@@ -4069,7 +4069,7 @@ class FirstTimeUser(Blocker):
         with mock.patch.dict(sys.modules, {"openai": fake}), mock.patch.object(m, "TimbreClient", lambda: self.timbre), \
                 mock.patch.object(m, "transcribe", lambda *a: ("मेरे पिताजी को साँस नहीं आ रही", "hi-IN")), \
                 mock.patch.object(m, "match_evon", evon), self.assertRaises(ValueError):
-            quiet(m.listen, next(ROOT.glob("26-*/phrasebook.json")), self.tmp / "v", out, True, False)
+            quiet(m.listen, next(ROOT.glob("026-*/phrasebook.json")), self.tmp / "v", out, True, False)
         visits = json.loads((out / "visits.json").read_text(encoding="utf-8"))
         self.assertEqual([v["status"] == "ok" for v in visits], [True, False, True])
         self.assertEqual(len(self.rows(out / "desk_log.csv")), 3)
@@ -4085,7 +4085,7 @@ class FirstTimeUser(Blocker):
 
     def test_40_another_number_is_not_the_answer(self):
         m = load("40/fill_survey_forms.py")
-        survey = json.loads(next(ROOT.glob("40-*/survey.json")).read_text(encoding="utf-8"))
+        survey = json.loads(next(ROOT.glob("040-*/survey.json")).read_text(encoding="utf-8"))
         asked = {q["id"]: q for q in survey["questions"]}
         for question, said in (("monthly_income", "हफ्ते के दो हज़ार"), ("members", "दस से कम"), ("members", "मैं, पत्नी और दो बच्चे"),
                                ("mobile", "9876543210 या 9876543211")):
@@ -4148,12 +4148,12 @@ class FirstTimeUser(Blocker):
         for dose, said in (("two tablets", "2 tablets"), ("one and a half tablets", "one and a half tablets"),
                            ("one-half tablet", "one-half tablet"), ("one 500 mg tablet", "one 500 mg tablet")):
             self.assertEqual(m.dose_in_digits(dose), said)
-        sample = json.loads(next(ROOT.glob("13-*/sample_approved.json")).read_text(encoding="utf-8"))
+        sample = json.loads(next(ROOT.glob("013-*/sample_approved.json")).read_text(encoding="utf-8"))
         self.assertEqual([line["id"] for line in sample["lines"] if m.problems(line)], [])
 
     def test_18_no_heading_and_no_training_course_is_read_out(self):
         m, out = load("18/make_announcements.py"), self.tmp / "a"
-        ready = json.loads(next(ROOT.glob("18-*/sample_translations.json")).read_text(encoding="utf-8"))
+        ready = json.loads(next(ROOT.glob("018-*/sample_translations.json")).read_text(encoding="utf-8"))
         def translate(_llm, text, language, note=""):
             line = ready[language][text]
             return ("रेलवे की घोषणा हिंदी में:\n\n" + line.replace("गाड़ी संख्या", "प्रशिक्षण संख्या") if language == "hi-IN" else line), 10
@@ -4245,7 +4245,7 @@ class OpenItems(Blocker):
 
     def test_43_a_dish_taken_back_in_the_same_sentence_is_checked(self):
         m = load("43/take_orders.py")
-        shop = m.load_restaurant(next(ROOT.glob("43-*/restaurant.json")))
+        shop = m.load_restaurant(next(ROOT.glob("043-*/restaurant.json")))
         cart = m.Cart(shop, "1")
         said = "तीन पनीर टिक्का, और एक चिकन बिरयानी, पर बिरयानी रहने दीजिए।"
         self.assertEqual(m.refused_items(cart, said), {"chicken_biryani"})
@@ -4264,7 +4264,7 @@ class OpenItems(Blocker):
 
     def test_42_dish_soap_by_what_it_is_for(self):
         m = load("42/search_by_voice.py")
-        shop = m.load_catalogue(next(ROOT.glob("42-*/catalogue.json")))
+        shop = m.load_catalogue(next(ROOT.glob("042-*/catalogue.json")))
         find = lambda text: m.find(text, shop, m.product_keys(shop))
         self.assertEqual(find("बर्तन धोने का साबुन")["products"], ["dishbar-chamko"])
         self.assertEqual(find("कपड़े धोने का साबुन")["result"], "not found")
@@ -4303,7 +4303,7 @@ class OpenItems(Blocker):
 
     # ---- safety
     def test_18_the_wrong_event_is_not_announced(self):
-        m, station = load("18/make_announcements.py"), json.loads(next(ROOT.glob("18-*/station.json")).read_text(encoding="utf-8"))
+        m, station = load("18/make_announcements.py"), json.loads(next(ROOT.glob("018-*/station.json")).read_text(encoding="utf-8"))
         words = station["event_words"]["hi-IN"]
         for event, text, fine in (("cancelled", "गाड़ी संख्या 1 2 आज रद्द है।", True), ("cancelled", "गाड़ी संख्या 1 2 आ रही है।", False),
                                   ("arriving", "गाड़ी संख्या 1 2 प्लेटफॉर्म 3 पर आ रही है।", True), ("arriving", "गाड़ी संख्या 1 2 रद्द है।", False),
@@ -4329,7 +4329,7 @@ class OpenItems(Blocker):
         self.assertFalse(m.claims_done("शिकायत दर्ज कर दी है", "मैंने शिकायत दर्ज कर दी है"))
 
     def test_26_more_emergencies_without_evon(self):
-        m, book = load("26/front_desk_phrasebook.py"), json.loads(next(ROOT.glob("26-*/phrasebook.json")).read_text(encoding="utf-8"))
+        m, book = load("26/front_desk_phrasebook.py"), json.loads(next(ROOT.glob("026-*/phrasebook.json")).read_text(encoding="utf-8"))
         for said in ("पिताजी को साँस लेने में तकलीफ़ है", "साँप ने काट लिया", "सीने में दर्द हो रहा है", "she has chest pain", "শ্বাসকষ্ট হচ্ছে", "நெஞ்சு வலி"):
             self.assertIn("emergency", " ".join(m.match_keyterms(book, said)), said)
         self.assertLessEqual(sum(len(p.get("keyterms", [])) for p in book["phrases"]), 200)
@@ -4338,7 +4338,7 @@ class OpenItems(Blocker):
         m = load("27/reading_fluency.py")
         sent = mock.Mock(side_effect=AssertionError("a request was sent"))
         with mock.patch.dict(os.environ, {"GNANI_API_KEY": ""}), mock.patch("requests.post", sent), self.assertRaises(m.TimbreError) as err:
-            quiet(m.assess, next(ROOT.glob("27-*/class.json")), self.tmp / "o", True, True)
+            quiet(m.assess, next(ROOT.glob("027-*/class.json")), self.tmp / "o", True, True)
         self.assertIn("Set GNANI_API_KEY", str(err.exception))
 
     def test_29_58_60_a_report_edited_by_hand_is_kept(self):
@@ -4354,11 +4354,11 @@ class OpenItems(Blocker):
 
 
 class NewCookbooks(Blocker):
-    """Mistakes found in cookbooks 68 to 77 with real calls. 75 has its own tests in 75-*/test_wording.py."""
+    """Mistakes found in cookbooks 68 to 77 with real calls. 75 has its own tests in 075-*/test_wording.py."""
 
     def test_68_family_is_not_a_wrong_number(self):
         m = load("68/call_refills.py")
-        script = json.loads(next(ROOT.glob("68-*/call_script.json")).read_text(encoding="utf-8"))
+        script = json.loads(next(ROOT.glob("068-*/call_script.json")).read_text(encoding="utf-8"))
         said = lambda text, question="greeting": m.decide(text, question, ["सुनीता जोशी", "सुनीता"], script["words"])
         for text in ("मैं उनकी बेटी बोल रही हूँ, मम्मी सो रही हैं।", "नहीं, वो सो रही हैं।", "वो घर पर नहीं हैं।", "She is sleeping."):
             self.assertEqual(said(text), "away", text)
@@ -4373,7 +4373,7 @@ class NewCookbooks(Blocker):
             for before in ("refill_yes", "do_not_call"):
                 call, seen = m.Call.__new__(m.Call), []
                 call.names, call.talk, call.transcripts = ["सुनीता जोशी", "सुनीता"], [], []
-                call.words = json.loads(next(ROOT.glob("68-*/call_script.json")).read_text(encoding="utf-8"))["words"]
+                call.words = json.loads(next(ROOT.glob("068-*/call_script.json")).read_text(encoding="utf-8"))["words"]
                 call.contact, call.clock, call.last_loud, call.outcome = {}, 0.0, 0.0, before
                 call.on_block = lambda contact, why: seen.append(why)
 
@@ -4406,7 +4406,7 @@ class NewCookbooks(Blocker):
         self.assertEqual(n8n.tail(), "Error: the real reason")
 
     def test_72_a_plain_figure_is_used_when_evon_writes_another(self):
-        m, folder = load("72/prescreen_loan.py"), next(ROOT.glob("72-*"))
+        m, folder = load("72/prescreen_loan.py"), next(ROOT.glob("072-*"))
         rules, script = m.load_rules(next(folder.glob("*rules*.json"))), m.load_script(folder / "call_script.json")
 
         def heard(text, args, **facts):
@@ -4425,7 +4425,7 @@ class NewCookbooks(Blocker):
 
     def test_74_the_callers_own_digits_count(self):
         import datetime
-        m, folder = load("74/answer_claim_calls.py"), next(ROOT.glob("74-*"))
+        m, folder = load("74/answer_claim_calls.py"), next(ROOT.glob("074-*"))
         today = datetime.date(2026, 12, 25)
         lines = m.load_lines(folder / "phone_lines.json")
         claims = m.load_claims(folder / "claims.json", lines, today)

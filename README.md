@@ -30,9 +30,9 @@ The cookbooks are numbered from 1 to 100. Some numbers aren't used, so a gap doe
 ## New here? Start with this
 
 1. **See or hear the result first.** Cookbooks 1 to 45, 61, 65 to 68, 71 to 78, 80 to 83 and 87 to 100 each have a `sample.mp3` showing what they make (31 has one in each of its two folders). Cookbooks 58 to 60, 62 to 64, 69, 70 and 79 have a sample result file to read instead. Open a few and pick the one you like. Cookbooks 46 to 57 come with sample input recordings, and you hear the result when you run them.
-2. **Start with an easy one.** [1 Audiobook](1-audiobook-public-domain) or [3 Quiz host](3-quiz-host) take about 15 minutes.
+2. **Start with an easy one.** [1 Audiobook](001-audiobook-public-domain) or [3 Quiz host](003-quiz-host) take about 15 minutes.
 3. **Open that folder's README** and follow "Run it, step by step". It walks you through installing Python, getting a key, and running the program, on Windows or Mac.
-4. **Test first.** Every cookbook except [7](7-indic-character-bot) (a Telegram bot, which only runs live) has a test run that pretends to call Gnani, so you see what will happen before anything is sent.
+4. **Test first.** Every cookbook except [7](007-indic-character-bot) (a Telegram bot, which only runs live) has a test run that pretends to call Gnani, so you see what will happen before anything is sent.
 
 ## Words you'll see
 
@@ -58,7 +58,7 @@ Cookbooks/
 ├── README.md                  <- you are here
 ├── .env.example               <- key template, if you want one key file for ALL cookbooks
 ├── requirements.txt           <- add-ons for ALL cookbooks at once
-├── 1-audiobook-public-domain/
+├── 001-audiobook-public-domain/
 │   ├── README.md              <- the step-by-step guide for this cookbook
 │   ├── make_audiobook.py      <- the program you run
 │   ├── sample_chapter.txt     <- sample input (edit to use your own)
@@ -66,52 +66,52 @@ Cookbooks/
 │   ├── sample.mp3             <- what the result sounds like (cookbooks 1 to 45, 61, 65 to 68, 71 to 78, 80 to 83 and 87 to 100)
 │   ├── .env.example           <- key template for just this cookbook
 │   └── requirements.txt       <- add-ons for just this cookbook
-├── 2-audio-microdrama/        <- every cookbook folder follows the same pattern
+├── 002-audio-microdrama/      <- every cookbook folder follows the same pattern
 ├── ...
-├── 31-payment-soundbox/       <- two versions inside: online/ and offline/, each a full cookbook
-├── 32-accessible-textbook/
-├── 33-live-compliance-monitor/
-├── 34-call-archive-pipeline/
-├── 35-bilingual-readalong/
-├── 36-shorts-voiceover-factory/
-├── 37-live-cricket-commentary/
-├── 38-catalogue-audio/
-├── 39-guided-workout-timelines/
-├── 40-field-survey-recordings/
-├── 41-long-audio-over-rest/
-├── 42-voice-product-search/
-├── 43-restaurant-voice-ordering/
-├── 44-voice-pension-form/
-├── 45-call-anonymiser/
-├── 46-realtime-voice-agent/    <- 46 to 57 have a tests/ folder and preview with --dry-run (see each README)
+├── 031-payment-soundbox/      <- two versions inside: online/ and offline/, each a full cookbook
+├── 032-accessible-textbook/
+├── 033-live-compliance-monitor/
+├── 034-call-archive-pipeline/
+├── 035-bilingual-readalong/
+├── 036-shorts-voiceover-factory/
+├── 037-live-cricket-commentary/
+├── 038-catalogue-audio/
+├── 039-guided-workout-timelines/
+├── 040-field-survey-recordings/
+├── 041-long-audio-over-rest/
+├── 042-voice-product-search/
+├── 043-restaurant-voice-ordering/
+├── 044-voice-pension-form/
+├── 045-call-anonymiser/
+├── 046-realtime-voice-agent/  <- 46 to 57 have a tests/ folder and preview with --dry-run (see each README)
 ├── ...
-├── 57-accessibility-widget/
-├── 58-support-ticket-router/  <- 58 to 60 and 62 to 64 work with text only, so they have no sample.mp3
+├── 057-accessibility-widget/
+├── 058-support-ticket-router/ <- 58 to 60 and 62 to 64 work with text only, so they have no sample.mp3
 ├── ...
-├── 61-text-to-speech-mcp-server/
+├── 061-text-to-speech-mcp-server/
 ├── ...
-├── 64-bot-safety-tests/
-├── 65-live-voice-translator/
-├── 66-livekit-hotel-agent/    <- 66 and 67 need their own .venv (see each README)
-├── 67-pipecat-plan-advisor/
-├── 68-twilio-refill-call/
-├── 69-n8n-voice-notes/        <- 69, 70 and 79 have a sample result file, not a sample.mp3
-├── 70-csv-call-campaign/
+├── 064-bot-safety-tests/
+├── 065-live-voice-translator/
+├── 066-livekit-hotel-agent/   <- 66 and 67 need their own .venv (see each README)
+├── 067-pipecat-plan-advisor/
+├── 068-twilio-refill-call/
+├── 069-n8n-voice-notes/       <- 69, 70 and 79 have a sample result file, not a sample.mp3
+├── 070-csv-call-campaign/
 ├── ...
-├── 83-address-landmark-capture/
-├── 87-voice-teleprompter/
-├── 88-hindi-voice-typing/
-├── 89-twitch-chat-tts/
-├── 90-talking-avatar/
-├── 91-edit-podcast-from-transcript/
-├── 92-audio-description/
-├── 93-audio-tour-app/
-├── 94-anki-text-to-speech/
-├── 95-google-sheets-text-to-speech/
-├── 96-ai-npc/
-├── 97-interactive-audio-story/
-├── 98-media-monitoring/
-├── 99-voice-agent-testing/
+├── 083-address-landmark-capture/
+├── 087-voice-teleprompter/
+├── 088-hindi-voice-typing/
+├── 089-twitch-chat-tts/
+├── 090-talking-avatar/
+├── 091-edit-podcast-from-transcript/
+├── 092-audio-description/
+├── 093-audio-tour-app/
+├── 094-anki-text-to-speech/
+├── 095-google-sheets-text-to-speech/
+├── 096-ai-npc/
+├── 097-interactive-audio-story/
+├── 098-media-monitoring/
+├── 099-voice-agent-testing/
 ├── 100-deploy-voice-agent/
 ├── tools/                     <- shared helpers (you only ever run dry_run.py)
 └── .github/                   <- automatic checks for maintainers. Ignore it.
@@ -139,44 +139,44 @@ The `tools` folder holds files the cookbooks share:
 
 | # | Cookbook | What you get | Needs | Level |
 |---|---|---|---|---|
-| 1 | [Audiobooks from public-domain Indian literature](1-audiobook-public-domain) | A narrated story with a voice per character | Nothing extra | Beginner |
-| 2 | [Audio microdramas](2-audio-microdrama) | A finished drama episode, plus each line as its own file | Nothing extra | Beginner |
-| 3 | [Audio host for a quiz app](3-quiz-host) | Quiz-host audio clips and a list your app can play from | Nothing extra | Beginner |
-| 4 | [SRT to timed voiceover](4-srt-to-voiceover) | A voiceover that lines up with a video's subtitles | Nothing extra | Beginner |
-| 6 | [Radio and audio ad variants](6-ad-variants) | Five different readings of one ad, each fitted to the slot length | Nothing extra | Beginner |
-| 9 | [Listen-to-article for publishers](9-listen-to-article) | An article read aloud, with chapter markers | Nothing extra | Beginner |
-| 10 | [Training modules for frontline staff](10-training-modules) | Narrated audio for each slide of a PowerPoint deck | Nothing extra | Beginner |
-| 31 | [Payment soundbox for small shops](31-payment-soundbox) | A spoken "payment received" alert for any amount, in two versions: online (whole sentences) or offline (no internet needed) | Nothing extra | Beginner |
-| 35 | [Bilingual read-along storybook](35-bilingual-readalong) | A children's story read aloud page by page in Hindi and English, with timings that light up each word as it is read | A web browser | Beginner |
-| 39 | [Guided workout and meditation audio](39-guided-workout-timelines) | One spoken workout or meditation session where every instruction, countdown and breath cue starts on its exact second, plus a cue sheet and captions for an app | Nothing extra | Beginner |
-| 90 | [Talking avatar that speaks Hindi](90-talking-avatar) | A cartoon character that speaks your Hindi script with a moving mouth, as a web page and a video. Not photorealistic. | A web browser (ffmpeg, free, for the video) | Beginner |
-| 93 | [Audio tour app for phones in Hindi and English](93-audio-tour-app) | A phone web page with numbered stops visitors hear in Hindi or English, opened from a list or a printed QR code, with no key or app for them to install | A web browser; a web host to put it online (free ones exist) | Beginner |
-| 94 | [Anki text to speech: make a deck that speaks Hindi](94-anki-text-to-speech) | An Anki deck from your word list, with each word and example sentence spoken on the card, and a page to hear it first. The import into Anki itself is not tested yet | Anki (free) to study the deck | Beginner |
-| 95 | [Google Sheets text to speech: turn each row into an MP3](95-google-sheets-text-to-speech) | A menu in your Google Sheet that turns each new or changed row into an MP3 in your Drive, with the link beside the row. The Google side has not been tried with a real account yet | A Google account; no Python | Beginner |
-| 97 | [Interactive audio story with your own branching script](97-interactive-audio-story) | A story listeners steer with buttons or number keys, spoken by a voice per character, as one web page you can share. Your script is checked for dead ends and loops first | A web browser | Beginner |
-| 7 | [Indic character bot for Telegram](7-indic-character-bot) | A Telegram bot that replies with voice notes | A Telegram bot token | Intermediate |
-| 8 | [Talking toy on Raspberry Pi](8-talking-toy-raspberry-pi) | Toy phrases that play offline at the press of a button | A Raspberry Pi (optional for testing) | Intermediate |
-| 12 | [Smart-home announcements](12-smart-home-announcements) | Spoken home announcements, saved so common ones play offline | Home Assistant (optional) | Intermediate |
-| 32 | [Accessible textbook chapters for visually impaired students](32-accessible-textbook) | A textbook chapter as audio a blind student can move through by heading, with tables and maths read out properly | Nothing extra | Intermediate |
-| 36 | [Shorts and Reels voiceover factory](36-shorts-voiceover-factory) | Voiceovers that last exactly 30 or 60 seconds, with captions burned into a vertical video | ffmpeg (free) | Intermediate |
-| 61 | [Text to speech MCP server: give Claude or Cursor an Indian voice](61-text-to-speech-mcp-server) | A small server on your computer that lets an AI app speak out loud or save audio files in Hindi, English and other Indian languages, with a daily limit. Not tested inside a real AI app yet | An AI app that supports local MCP servers (not for the sample) | Intermediate |
-| 89 | [Twitch chat text to speech in Hindi, Hinglish and English](89-twitch-chat-tts) | Your Twitch chat read aloud on stream through an OBS browser source, with spam, links and blocked words filtered and a daily character cap. Live reading was tested against a pretend Twitch only | Nothing extra for the sample; OBS (free) and a Twitch account for your own stream | Intermediate |
-| 14 | [Low-latency narration server](14-narration-server) | A web page that starts reading aloud almost instantly | A web browser | Advanced |
+| 1 | [Audiobooks from public-domain Indian literature](001-audiobook-public-domain) | A narrated story with a voice per character | Nothing extra | Beginner |
+| 2 | [Audio microdramas](002-audio-microdrama) | A finished drama episode, plus each line as its own file | Nothing extra | Beginner |
+| 3 | [Audio host for a quiz app](003-quiz-host) | Quiz-host audio clips and a list your app can play from | Nothing extra | Beginner |
+| 4 | [SRT to timed voiceover](004-srt-to-voiceover) | A voiceover that lines up with a video's subtitles | Nothing extra | Beginner |
+| 6 | [Radio and audio ad variants](006-ad-variants) | Five different readings of one ad, each fitted to the slot length | Nothing extra | Beginner |
+| 9 | [Listen-to-article for publishers](009-listen-to-article) | An article read aloud, with chapter markers | Nothing extra | Beginner |
+| 10 | [Training modules for frontline staff](010-training-modules) | Narrated audio for each slide of a PowerPoint deck | Nothing extra | Beginner |
+| 31 | [Payment soundbox for small shops](031-payment-soundbox) | A spoken "payment received" alert for any amount, in two versions: online (whole sentences) or offline (no internet needed) | Nothing extra | Beginner |
+| 35 | [Bilingual read-along storybook](035-bilingual-readalong) | A children's story read aloud page by page in Hindi and English, with timings that light up each word as it is read | A web browser | Beginner |
+| 39 | [Guided workout and meditation audio](039-guided-workout-timelines) | One spoken workout or meditation session where every instruction, countdown and breath cue starts on its exact second, plus a cue sheet and captions for an app | Nothing extra | Beginner |
+| 90 | [Talking avatar that speaks Hindi](090-talking-avatar) | A cartoon character that speaks your Hindi script with a moving mouth, as a web page and a video. Not photorealistic. | A web browser (ffmpeg, free, for the video) | Beginner |
+| 93 | [Audio tour app for phones in Hindi and English](093-audio-tour-app) | A phone web page with numbered stops visitors hear in Hindi or English, opened from a list or a printed QR code, with no key or app for them to install | A web browser; a web host to put it online (free ones exist) | Beginner |
+| 94 | [Anki text to speech: make a deck that speaks Hindi](094-anki-text-to-speech) | An Anki deck from your word list, with each word and example sentence spoken on the card, and a page to hear it first. The import into Anki itself is not tested yet | Anki (free) to study the deck | Beginner |
+| 95 | [Google Sheets text to speech: turn each row into an MP3](095-google-sheets-text-to-speech) | A menu in your Google Sheet that turns each new or changed row into an MP3 in your Drive, with the link beside the row. The Google side has not been tried with a real account yet | A Google account; no Python | Beginner |
+| 97 | [Interactive audio story with your own branching script](097-interactive-audio-story) | A story listeners steer with buttons or number keys, spoken by a voice per character, as one web page you can share. Your script is checked for dead ends and loops first | A web browser | Beginner |
+| 7 | [Indic character bot for Telegram](007-indic-character-bot) | A Telegram bot that replies with voice notes | A Telegram bot token | Intermediate |
+| 8 | [Talking toy on Raspberry Pi](008-talking-toy-raspberry-pi) | Toy phrases that play offline at the press of a button | A Raspberry Pi (optional for testing) | Intermediate |
+| 12 | [Smart-home announcements](012-smart-home-announcements) | Spoken home announcements, saved so common ones play offline | Home Assistant (optional) | Intermediate |
+| 32 | [Accessible textbook chapters for visually impaired students](032-accessible-textbook) | A textbook chapter as audio a blind student can move through by heading, with tables and maths read out properly | Nothing extra | Intermediate |
+| 36 | [Shorts and Reels voiceover factory](036-shorts-voiceover-factory) | Voiceovers that last exactly 30 or 60 seconds, with captions burned into a vertical video | ffmpeg (free) | Intermediate |
+| 61 | [Text to speech MCP server: give Claude or Cursor an Indian voice](061-text-to-speech-mcp-server) | A small server on your computer that lets an AI app speak out loud or save audio files in Hindi, English and other Indian languages, with a daily limit. Not tested inside a real AI app yet | An AI app that supports local MCP servers (not for the sample) | Intermediate |
+| 89 | [Twitch chat text to speech in Hindi, Hinglish and English](089-twitch-chat-tts) | Your Twitch chat read aloud on stream through an OBS browser source, with spam, links and blocked words filtered and a daily character cap. Live reading was tested against a pretend Twitch only | Nothing extra for the sample; OBS (free) and a Twitch account for your own stream | Intermediate |
+| 14 | [Low-latency narration server](014-narration-server) | A web page that starts reading aloud almost instantly | A web browser | Advanced |
 
 ### Text-to-speech plus AI writing (Timbre 3 + Evon)
 
 | # | Cookbook | What you get | Needs | Level |
 |---|---|---|---|---|
-| 5 | [Game localisation pipeline](5-game-localisation) | Game dialogue translated and voiced in several languages | Nothing extra | Intermediate |
-| 11 | [Brand voice with voice cloning](11-brand-voice-cloning) | One consented, cloned voice speaking ads in several languages | A voice recording and written consent | Advanced |
-| 13 | [Discharge instructions in the patient's language](13-discharge-instructions) | Slow, clear audio of hospital instructions, plus a printed sheet with a QR code | Nothing extra | Intermediate |
-| 15 | [Hourly news bulletin](15-hourly-news-bulletin) | A three-minute news bulletin read by an anchor and reporters | Nothing extra | Intermediate |
-| 16 | [Brand pronunciation management](16-brand-pronunciation) | A list of how to say brand names, with a page to approve each by ear | A web browser | Intermediate |
-| 17 | [Podcast production pipeline](17-podcast-production) | A two-host podcast episode as MP3, with chapters, show notes and a feed entry | Nothing extra | Intermediate |
-| 18 | [Railway and bus station announcements](18-station-announcements) | Station announcements in Hindi, English and a regional language, with chimes | Nothing extra | Intermediate |
-| 37 | [Live Hindi cricket commentary](37-live-cricket-commentary) | Spoken Hindi commentary for every ball of a match from a scoring app's feed, with excited calls for fours, sixes and wickets and the exact score after each over | Nothing extra | Intermediate |
-| 38 | [Product catalogue audio for online stores](38-catalogue-audio) | Each product's name and description spoken in Hindi, English, Marathi and Tamil, made again only when a product changes | Nothing extra | Intermediate |
-| 75 | [Insurance policy explainer in Hindi](75-policy-explainer) | Answers to questions about an insurance policy PDF, in Hindi and read aloud, with the exact clause and page, and the limits, waiting periods and exclusions that go with it | Nothing extra | Beginner |
+| 5 | [Game localisation pipeline](005-game-localisation) | Game dialogue translated and voiced in several languages | Nothing extra | Intermediate |
+| 11 | [Brand voice with voice cloning](011-brand-voice-cloning) | One consented, cloned voice speaking ads in several languages | A voice recording and written consent | Advanced |
+| 13 | [Discharge instructions in the patient's language](013-discharge-instructions) | Slow, clear audio of hospital instructions, plus a printed sheet with a QR code | Nothing extra | Intermediate |
+| 15 | [Hourly news bulletin](015-hourly-news-bulletin) | A three-minute news bulletin read by an anchor and reporters | Nothing extra | Intermediate |
+| 16 | [Brand pronunciation management](016-brand-pronunciation) | A list of how to say brand names, with a page to approve each by ear | A web browser | Intermediate |
+| 17 | [Podcast production pipeline](017-podcast-production) | A two-host podcast episode as MP3, with chapters, show notes and a feed entry | Nothing extra | Intermediate |
+| 18 | [Railway and bus station announcements](018-station-announcements) | Station announcements in Hindi, English and a regional language, with chimes | Nothing extra | Intermediate |
+| 37 | [Live Hindi cricket commentary](037-live-cricket-commentary) | Spoken Hindi commentary for every ball of a match from a scoring app's feed, with excited calls for fours, sixes and wickets and the exact score after each over | Nothing extra | Intermediate |
+| 38 | [Product catalogue audio for online stores](038-catalogue-audio) | Each product's name and description spoken in Hindi, English, Marathi and Tamil, made again only when a product changes | Nothing extra | Intermediate |
+| 75 | [Insurance policy explainer in Hindi](075-policy-explainer) | Answers to questions about an insurance policy PDF, in Hindi and read aloud, with the exact clause and page, and the limits, waiting periods and exclusions that go with it | Nothing extra | Beginner |
 
 ### Work with written text (Evon only)
 
@@ -184,78 +184,78 @@ These cookbooks have no audio. Each one has a sample result file to read instead
 
 | # | Cookbook | What you get | Needs | Level |
 |---|---|---|---|---|
-| 58 | [Support ticket router for Indian languages](58-support-ticket-router) | Chats and emails sorted into queues and priorities as JSON, with an accuracy report on your own labelled tickets | Nothing extra | Beginner |
-| 59 | [Bank complaint triage with reasoning](59-bank-complaint-triage) | Each complaint sorted into an RBI Ombudsman category, with the AI's reasoning, the date the customer may go to the Ombudsman, and a draft reply in the customer's language | Nothing extra | Beginner |
-| 60 | [Circular and notice digest](60-circular-digest) | A pile of circulars, policies or notices, as PDFs or links, turned into a one-page digest in the reader's language: what changed, who it affects, what to do, with the page and exact words behind each point | Nothing extra | Beginner |
-| 62 | [Credit memo from relationship manager notes](62-credit-memo) | A draft credit memo from Hindi-English visit notes, with the source sentence beside every fact and a list of what is still missing | Nothing extra | Beginner |
-| 63 | [Swap OpenAI for Gnani Evon](63-swap-openai-for-evon) | The few-line change that moves an OpenAI app to Evon, and a side-by-side report of both apps' answers to your own Indian-language questions | Nothing extra (your own OpenAI key is optional) | Beginner |
-| 64 | [Safety test suite for Indian-language bots](64-bot-safety-tests) | 30 tricky messages in 10 Indian languages sent to your bot, and a report of every one that got through: leaked secrets, rude replies and off-topic answers | Nothing extra | Beginner |
+| 58 | [Support ticket router for Indian languages](058-support-ticket-router) | Chats and emails sorted into queues and priorities as JSON, with an accuracy report on your own labelled tickets | Nothing extra | Beginner |
+| 59 | [Bank complaint triage with reasoning](059-bank-complaint-triage) | Each complaint sorted into an RBI Ombudsman category, with the AI's reasoning, the date the customer may go to the Ombudsman, and a draft reply in the customer's language | Nothing extra | Beginner |
+| 60 | [Circular and notice digest](060-circular-digest) | A pile of circulars, policies or notices, as PDFs or links, turned into a one-page digest in the reader's language: what changed, who it affects, what to do, with the page and exact words behind each point | Nothing extra | Beginner |
+| 62 | [Credit memo from relationship manager notes](062-credit-memo) | A draft credit memo from Hindi-English visit notes, with the source sentence beside every fact and a list of what is still missing | Nothing extra | Beginner |
+| 63 | [Swap OpenAI for Gnani Evon](063-swap-openai-for-evon) | The few-line change that moves an OpenAI app to Evon, and a side-by-side report of both apps' answers to your own Indian-language questions | Nothing extra (your own OpenAI key is optional) | Beginner |
+| 64 | [Safety test suite for Indian-language bots](064-bot-safety-tests) | 30 tricky messages in 10 Indian languages sent to your bot, and a report of every one that got through: leaked secrets, rude replies and off-topic answers | Nothing extra | Beginner |
 
 ### Turn speech into text (Prisma, often with Evon)
 
 | # | Cookbook | What you get | Needs | Level |
 |---|---|---|---|---|
-| 69 | [n8n speech to text: voice notes into a sheet](69-n8n-voice-notes) | An n8n workflow to import: voice notes in, the words, a short summary and the next step out, one table row each | Node.js (free) | Beginner |
-| 79 | [Make.com speech to text: voice notes into Google Sheets and Slack](79-make-voice-notes) | A Make scenario to import: email a voice note in, get the words, a short summary and the next step in a sheet row and a Slack message | Make, Google and Slack accounts (free plans) | Beginner |
-| 88 | [Hindi voice typing: speak and get typed Devanagari text](88-hindi-voice-typing) | A browser page that types what you say in Hindi, with spoken commands such as "पूर्ण विराम" and "नई लाइन", into text you can edit, copy or save | A web browser; a microphone (not for the sample) | Beginner |
-| 91 | [Edit a podcast from its transcript](91-edit-podcast-from-transcript) | Your recording back without the words or lines you deleted from its transcript, with each cut checked | Nothing extra; ffmpeg (free) for MP3 or phone recordings | Beginner |
-| 92 | [Add Hindi audio description to a video](92-audio-description) | Your video with a voice that says what is on screen, placed in the gaps between dialogue, and a report of any description that didn't fit. You write the descriptions | ffmpeg (free) | Beginner |
-| 98 | [Media monitoring for radio, TV and podcast recordings](98-media-monitoring) | Every mention of the names you watch, in recordings you already have, with the time, the words around it and a clip. It can't listen to live stations | Nothing extra; ffmpeg (free) for MP3 or video files | Beginner |
-| 19 | [Meeting minutes for code-mixed teams](19-team-meeting-minutes) | Who-said-what notes and action items from a Hindi-English meeting | Nothing extra | Intermediate |
-| 21 | [Transcripts for hour-long hybrid meetings](21-hybrid-meeting-transcripts) | A full meeting transcript with speakers, chapters and captions | ffmpeg (free) | Intermediate |
-| 22 | [Subtitles for regional creators](22-regional-subtitles) | Hindi subtitle files for a video, plus a Hinglish version | Nothing extra | Intermediate |
-| 23 | [Searchable voice-note archive](23-voice-note-archive) | WhatsApp voice notes turned into searchable text | Nothing extra | Intermediate |
-| 34 | [Multilingual call-archive pipeline for banks and call centres](34-call-archive-pipeline) | Recorded calls turned into a searchable archive with account numbers, OTPs and names masked, amounts pulled out, and an accuracy check | Nothing extra | Intermediate |
-| 40 | [Field survey answers from offline recordings](40-field-survey-recordings) | Household interviews recorded on a phone with no network, turned into one filled questionnaire per household, with every unclear answer listed with its time in the recording | Nothing extra | Intermediate |
-| 41 | [Few-minute recordings transcribed in seconds](41-long-audio-over-rest) | The full text of a two- or three-minute recording about 10 seconds after you send it, plus a speed and accuracy test against Prisma Batch | Nothing extra | Intermediate |
-| 20 | [Live call captions for agents](20-live-call-captions) | Live captions of a phone call in a web page | A web browser | Advanced |
-| 25 | [Live lecture captions](25-live-lecture-captions) | Big live captions of a teacher's voice on a projector, plus notes after class | A web browser | Advanced |
-| 52 | [Voice memo to CRM logger](52-voice-crm-logger) | A voice memo after a client meeting turned into a CRM record, a follow-up email draft and a calendar invite | Nothing extra | Intermediate |
-| 53 | [Standup to decisions, blockers and tickets](53-standup-action-items) | A Hinglish standup turned into decisions, blockers and owner-assigned tasks ready for Slack, Linear or Jira | Nothing extra | Intermediate |
-| 73 | [Promise-to-pay extractor for collection calls](73-promise-to-pay) | The amount, date and reason a customer promised on each collection call, checked against their own words, as JSON and a CSV for your CRM; unclear calls go to a person | Nothing extra | Intermediate |
-| 76 | [AI medical scribe for Indian doctors](76-medical-scribe) | A draft doctor's note from spoken Hindi-English notes, with every medicine, dose and "no" marked for the doctor to check | Nothing extra | Intermediate |
-| 77 | [Churn-risk spotter for telecom support calls](77-churn-risk-spotter) | A list of customers who said they may leave, each with a quote checked against the customer's side of the call | Nothing extra | Intermediate |
-| 82 | [Fleet incident report by voice](82-fleet-incident-report) | A driver's spoken report of a breakdown or accident turned into an incident report with type, place and severity, plus the questions still to ask | Nothing extra | Intermediate |
-| 87 | [Voice activated teleprompter for Hindi and Hinglish scripts](87-voice-teleprompter) | A teleprompter page that scrolls as you read, waits when you pause or go off script, and a report of the lines you skipped, repeated or added | A web browser; a microphone for your own script | Intermediate |
-| 33 | [Real-time compliance monitor for calls](33-live-compliance-monitor) | Live alerts, on screen and spoken, when an agent skips a required disclosure or says a banned phrase, plus a report after the call | A web browser | Advanced |
+| 69 | [n8n speech to text: voice notes into a sheet](069-n8n-voice-notes) | An n8n workflow to import: voice notes in, the words, a short summary and the next step out, one table row each | Node.js (free) | Beginner |
+| 79 | [Make.com speech to text: voice notes into Google Sheets and Slack](079-make-voice-notes) | A Make scenario to import: email a voice note in, get the words, a short summary and the next step in a sheet row and a Slack message | Make, Google and Slack accounts (free plans) | Beginner |
+| 88 | [Hindi voice typing: speak and get typed Devanagari text](088-hindi-voice-typing) | A browser page that types what you say in Hindi, with spoken commands such as "पूर्ण विराम" and "नई लाइन", into text you can edit, copy or save | A web browser; a microphone (not for the sample) | Beginner |
+| 91 | [Edit a podcast from its transcript](091-edit-podcast-from-transcript) | Your recording back without the words or lines you deleted from its transcript, with each cut checked | Nothing extra; ffmpeg (free) for MP3 or phone recordings | Beginner |
+| 92 | [Add Hindi audio description to a video](092-audio-description) | Your video with a voice that says what is on screen, placed in the gaps between dialogue, and a report of any description that didn't fit. You write the descriptions | ffmpeg (free) | Beginner |
+| 98 | [Media monitoring for radio, TV and podcast recordings](098-media-monitoring) | Every mention of the names you watch, in recordings you already have, with the time, the words around it and a clip. It can't listen to live stations | Nothing extra; ffmpeg (free) for MP3 or video files | Beginner |
+| 19 | [Meeting minutes for code-mixed teams](019-team-meeting-minutes) | Who-said-what notes and action items from a Hindi-English meeting | Nothing extra | Intermediate |
+| 21 | [Transcripts for hour-long hybrid meetings](021-hybrid-meeting-transcripts) | A full meeting transcript with speakers, chapters and captions | ffmpeg (free) | Intermediate |
+| 22 | [Subtitles for regional creators](022-regional-subtitles) | Hindi subtitle files for a video, plus a Hinglish version | Nothing extra | Intermediate |
+| 23 | [Searchable voice-note archive](023-voice-note-archive) | WhatsApp voice notes turned into searchable text | Nothing extra | Intermediate |
+| 34 | [Multilingual call-archive pipeline for banks and call centres](034-call-archive-pipeline) | Recorded calls turned into a searchable archive with account numbers, OTPs and names masked, amounts pulled out, and an accuracy check | Nothing extra | Intermediate |
+| 40 | [Field survey answers from offline recordings](040-field-survey-recordings) | Household interviews recorded on a phone with no network, turned into one filled questionnaire per household, with every unclear answer listed with its time in the recording | Nothing extra | Intermediate |
+| 41 | [Few-minute recordings transcribed in seconds](041-long-audio-over-rest) | The full text of a two- or three-minute recording about 10 seconds after you send it, plus a speed and accuracy test against Prisma Batch | Nothing extra | Intermediate |
+| 20 | [Live call captions for agents](020-live-call-captions) | Live captions of a phone call in a web page | A web browser | Advanced |
+| 25 | [Live lecture captions](025-live-lecture-captions) | Big live captions of a teacher's voice on a projector, plus notes after class | A web browser | Advanced |
+| 52 | [Voice memo to CRM logger](052-voice-crm-logger) | A voice memo after a client meeting turned into a CRM record, a follow-up email draft and a calendar invite | Nothing extra | Intermediate |
+| 53 | [Standup to decisions, blockers and tickets](053-standup-action-items) | A Hinglish standup turned into decisions, blockers and owner-assigned tasks ready for Slack, Linear or Jira | Nothing extra | Intermediate |
+| 73 | [Promise-to-pay extractor for collection calls](073-promise-to-pay) | The amount, date and reason a customer promised on each collection call, checked against their own words, as JSON and a CSV for your CRM; unclear calls go to a person | Nothing extra | Intermediate |
+| 76 | [AI medical scribe for Indian doctors](076-medical-scribe) | A draft doctor's note from spoken Hindi-English notes, with every medicine, dose and "no" marked for the doctor to check | Nothing extra | Intermediate |
+| 77 | [Churn-risk spotter for telecom support calls](077-churn-risk-spotter) | A list of customers who said they may leave, each with a quote checked against the customer's side of the call | Nothing extra | Intermediate |
+| 82 | [Fleet incident report by voice](082-fleet-incident-report) | A driver's spoken report of a breakdown or accident turned into an incident report with type, place and severity, plus the questions still to ask | Nothing extra | Intermediate |
+| 87 | [Voice activated teleprompter for Hindi and Hinglish scripts](087-voice-teleprompter) | A teleprompter page that scrolls as you read, waits when you pause or go off script, and a report of the lines you skipped, repeated or added | A web browser; a microphone for your own script | Intermediate |
+| 33 | [Real-time compliance monitor for calls](033-live-compliance-monitor) | Live alerts, on screen and spoken, when an agent skips a required disclosure or says a banned phrase, plus a report after the call | A web browser | Advanced |
 
 ### Two-way voice apps (Prisma + Timbre 3, most with Evon)
 
 | # | Cookbook | What you get | Needs | Level |
 |---|---|---|---|---|
-| 24 | [Hands-free data entry for field agents](24-hands-free-field-forms) | A form filled in by speaking, read back to check | Nothing extra | Intermediate |
-| 26 | [Front-desk phrasebook](26-front-desk-phrasebook) | Approved replies played in the visitor's own language | Nothing extra | Intermediate |
-| 27 | [Reading fluency assessment for schools](27-reading-fluency) | A reading-speed report for each child in a class, with practice audio | Nothing extra | Intermediate |
-| 28 | [Clinic appointment booking by phone](28-clinic-appointment-booking) | Appointments booked, moved and cancelled by voice | Nothing extra | Advanced |
-| 29 | [Voice tutor for viva practice](29-viva-voice-tutor) | Spoken exam questions, marked answers and spoken hints | Nothing extra | Intermediate |
-| 30 | [Spoken English coach](30-spoken-english-coach) | Spoken corrections, grammar tips and a pronunciation drill | Nothing extra | Intermediate |
-| 42 | [Voice search for a product catalogue](42-voice-product-search) | Spoken product searches in Hindi or English matched to the right product, even when the brand is misheard, with a spoken answer and the price | Nothing extra | Intermediate |
-| 44 | [Pension form by voice at a help desk](44-voice-pension-form) | A government form filled in by speaking, with every answer read back for a yes or no and anything unclear left for staff, without an AI model | Nothing extra | Intermediate |
-| 72 | [Loan eligibility pre-screen call](72-loan-prescreen-call) | A Hindi call that asks about work, income and EMIs, reads the figures back, checks them against example rules, and says the caller may qualify or a person will look at it | Nothing extra | Intermediate |
-| 74 | [Insurance claim status line](74-claim-status-line) | A bot that hears a claim number in Hindi or English, checks the caller, and says the claim's status and next step from your own file | Nothing extra | Intermediate |
-| 78 | [Insurance agent pitch practice](78-insurance-pitch-practice) | A Hindi practice call with an AI customer who raises doubts one at a time, then marks for the facts you told and the doubts you answered, with your wrong promises quoted | Nothing extra for the sample; a microphone to practise out loud | Intermediate |
-| 80 | [Bus and metro route finder by voice](80-transit-route-finder) | Spoken directions in Hindi, Kannada or Tamil, with the line, the change and when to go, taken from a timetable. The sample is two Delhi Metro lines, from an unofficial timetable | Nothing extra | Intermediate |
-| 81 | [EV charging helpline](81-ev-charging-helpline) | A bot that asks where a driver is, in Hindi or English, finds the nearest free charger that fits the vehicle, and says the address and expected wait | Nothing extra | Intermediate |
-| 83 | [Address verification call with landmark capture](83-address-landmark-capture) | Practice calls after a failed delivery: the customer says the address and landmark, hears it read back, and it is saved as clean fields, with anything unclear marked for a person | Nothing extra | Intermediate |
-| 96 | [AI NPC: a browser game with a talking Hindi shopkeeper](96-ai-npc) | A small browser game where you talk freely to a shopkeeper in Hindi and he answers aloud, while ordinary code keeps the prices, the coins and the secret safe | A web browser (a microphone is optional) | Intermediate |
-| 99 | [Voice agent testing: scripted calls with a pass or fail report](99-voice-agent-testing) | Nine spoken test calls to a voice agent (noise, silence, a changed mind, Hinglish, talking over it), with a pass or fail report on the booking, the words and the delay. Works with your own agent over a WebSocket | Nothing extra for the sample; Python 3.11 or newer | Intermediate |
-| 45 | [Anonymise recorded calls for sharing](45-call-anonymiser) | A copy of each call in new voices, with names, phone, account and OTP numbers swapped for made-up ones, and a check that no real detail can still be heard | Nothing extra | Intermediate |
-| 43 | [Restaurant voice ordering by phone](43-restaurant-voice-ordering) | Phone orders taken in Hindi: dishes added to a cart, a side offered, sold-out dishes swapped, the order and total read back, and a ticket for the kitchen | Nothing extra | Advanced |
-| 49 | [Mock interview coach](49-mock-interview-coach) | Interview questions asked out loud, your spoken answers scored, and spoken feedback on each | Nothing extra | Intermediate |
-| 55 | [Pronunciation coach for Hindi, Tamil and Kannada](55-pronunciation-coach) | Word-by-word feedback on what came through when a learner says a phrase, plus a slow clip to repeat | Nothing extra | Intermediate |
-| 54 | [Voice SQL runner](54-voice-sql-runner) | A question asked out loud answered from a local database, through read-only guardrails, and spoken back | Nothing extra | Intermediate |
-| 56 | [Proof-of-delivery voice logger](56-delivery-pod-logger) | A driver's spoken update turned into a dispatch event, with problems routed to the right team | Nothing extra | Intermediate |
-| 47 | [Support agent grounded in your docs](47-docs-support-agent) | Spoken answers taken only from your help articles, by voice or WhatsApp voice note, and "I don't know" when they don't cover it | Nothing extra | Advanced |
-| 48 | [Post-call QA scorecards](48-post-call-qa-scorecards) | Every call scored against your rubric, pass or fail with timestamped evidence, and a spoken summary for the manager | Nothing extra | Advanced |
-| 50 | [Cross-language dubbing](50-cross-language-dubbing) | A video or recording dubbed into another Indian language, each line fitted to its original timing, with subtitles | ffmpeg (free) for video | Advanced |
-| 46 | [Realtime voice agent with interruption handling](46-realtime-voice-agent) | A voice agent that stops talking the moment the caller does, with latency per turn and a browser playground | A web browser (optional) | Advanced |
-| 51 | [Live agent assist](51-live-agent-assist) | Live captions and playbook suggestions on a call-centre agent's screen during the call | Nothing extra | Advanced |
-| 57 | [Voice accessibility widget for any website](57-accessibility-widget) | One script tag that gives a website "Listen in Hindi, Tamil or English" and spoken navigation | A web browser | Advanced |
-| 65 | [Live translator in your own voice](65-live-voice-translator) | You speak Tamil and the other person hears Hindi, about two seconds later in a stock voice or about three in your own cloned voice, with the delay of every sentence | A web browser and microphone (optional) | Advanced |
-| 66 | [LiveKit phone agent for hotel bookings](66-livekit-hotel-agent) | A LiveKit Hindi voice agent that answers calls in Hindi or English, reads the booking back and saves it after a yes | Nothing extra for the sample calls; a LiveKit project and a phone number for real calls | Advanced |
-| 67 | [Telecom plan advisor with Pipecat](67-pipecat-plan-advisor) | A Pipecat voice bot that hears a caller's usage in Hindi, picks the cheapest recharge plan that covers it and says the exact price | About 300 MB of free disk space. On a Mac: an Apple chip and macOS 14 or newer | Advanced |
-| 71 | [Python SDK in 30 seconds](71-python-sdk-quickstart) | One short script that turns a Hindi question into text, answers it and speaks the answer, with a matching cURL command for each step | Nothing extra | Beginner |
-| 68 | [Pharmacy refill reminder calls with Twilio](68-twilio-refill-call) | A Hindi phone call that asks if a refill is wanted, hears yes, no or later, and leaves the staff a list. Tested with practice calls only, not a real phone call | Nothing extra to practise; a paid Twilio account for real calls | Advanced |
+| 24 | [Hands-free data entry for field agents](024-hands-free-field-forms) | A form filled in by speaking, read back to check | Nothing extra | Intermediate |
+| 26 | [Front-desk phrasebook](026-front-desk-phrasebook) | Approved replies played in the visitor's own language | Nothing extra | Intermediate |
+| 27 | [Reading fluency assessment for schools](027-reading-fluency) | A reading-speed report for each child in a class, with practice audio | Nothing extra | Intermediate |
+| 28 | [Clinic appointment booking by phone](028-clinic-appointment-booking) | Appointments booked, moved and cancelled by voice | Nothing extra | Advanced |
+| 29 | [Voice tutor for viva practice](029-viva-voice-tutor) | Spoken exam questions, marked answers and spoken hints | Nothing extra | Intermediate |
+| 30 | [Spoken English coach](030-spoken-english-coach) | Spoken corrections, grammar tips and a pronunciation drill | Nothing extra | Intermediate |
+| 42 | [Voice search for a product catalogue](042-voice-product-search) | Spoken product searches in Hindi or English matched to the right product, even when the brand is misheard, with a spoken answer and the price | Nothing extra | Intermediate |
+| 44 | [Pension form by voice at a help desk](044-voice-pension-form) | A government form filled in by speaking, with every answer read back for a yes or no and anything unclear left for staff, without an AI model | Nothing extra | Intermediate |
+| 72 | [Loan eligibility pre-screen call](072-loan-prescreen-call) | A Hindi call that asks about work, income and EMIs, reads the figures back, checks them against example rules, and says the caller may qualify or a person will look at it | Nothing extra | Intermediate |
+| 74 | [Insurance claim status line](074-claim-status-line) | A bot that hears a claim number in Hindi or English, checks the caller, and says the claim's status and next step from your own file | Nothing extra | Intermediate |
+| 78 | [Insurance agent pitch practice](078-insurance-pitch-practice) | A Hindi practice call with an AI customer who raises doubts one at a time, then marks for the facts you told and the doubts you answered, with your wrong promises quoted | Nothing extra for the sample; a microphone to practise out loud | Intermediate |
+| 80 | [Bus and metro route finder by voice](080-transit-route-finder) | Spoken directions in Hindi, Kannada or Tamil, with the line, the change and when to go, taken from a timetable. The sample is two Delhi Metro lines, from an unofficial timetable | Nothing extra | Intermediate |
+| 81 | [EV charging helpline](081-ev-charging-helpline) | A bot that asks where a driver is, in Hindi or English, finds the nearest free charger that fits the vehicle, and says the address and expected wait | Nothing extra | Intermediate |
+| 83 | [Address verification call with landmark capture](083-address-landmark-capture) | Practice calls after a failed delivery: the customer says the address and landmark, hears it read back, and it is saved as clean fields, with anything unclear marked for a person | Nothing extra | Intermediate |
+| 96 | [AI NPC: a browser game with a talking Hindi shopkeeper](096-ai-npc) | A small browser game where you talk freely to a shopkeeper in Hindi and he answers aloud, while ordinary code keeps the prices, the coins and the secret safe | A web browser (a microphone is optional) | Intermediate |
+| 99 | [Voice agent testing: scripted calls with a pass or fail report](099-voice-agent-testing) | Nine spoken test calls to a voice agent (noise, silence, a changed mind, Hinglish, talking over it), with a pass or fail report on the booking, the words and the delay. Works with your own agent over a WebSocket | Nothing extra for the sample; Python 3.11 or newer | Intermediate |
+| 45 | [Anonymise recorded calls for sharing](045-call-anonymiser) | A copy of each call in new voices, with names, phone, account and OTP numbers swapped for made-up ones, and a check that no real detail can still be heard | Nothing extra | Intermediate |
+| 43 | [Restaurant voice ordering by phone](043-restaurant-voice-ordering) | Phone orders taken in Hindi: dishes added to a cart, a side offered, sold-out dishes swapped, the order and total read back, and a ticket for the kitchen | Nothing extra | Advanced |
+| 49 | [Mock interview coach](049-mock-interview-coach) | Interview questions asked out loud, your spoken answers scored, and spoken feedback on each | Nothing extra | Intermediate |
+| 55 | [Pronunciation coach for Hindi, Tamil and Kannada](055-pronunciation-coach) | Word-by-word feedback on what came through when a learner says a phrase, plus a slow clip to repeat | Nothing extra | Intermediate |
+| 54 | [Voice SQL runner](054-voice-sql-runner) | A question asked out loud answered from a local database, through read-only guardrails, and spoken back | Nothing extra | Intermediate |
+| 56 | [Proof-of-delivery voice logger](056-delivery-pod-logger) | A driver's spoken update turned into a dispatch event, with problems routed to the right team | Nothing extra | Intermediate |
+| 47 | [Support agent grounded in your docs](047-docs-support-agent) | Spoken answers taken only from your help articles, by voice or WhatsApp voice note, and "I don't know" when they don't cover it | Nothing extra | Advanced |
+| 48 | [Post-call QA scorecards](048-post-call-qa-scorecards) | Every call scored against your rubric, pass or fail with timestamped evidence, and a spoken summary for the manager | Nothing extra | Advanced |
+| 50 | [Cross-language dubbing](050-cross-language-dubbing) | A video or recording dubbed into another Indian language, each line fitted to its original timing, with subtitles | ffmpeg (free) for video | Advanced |
+| 46 | [Realtime voice agent with interruption handling](046-realtime-voice-agent) | A voice agent that stops talking the moment the caller does, with latency per turn and a browser playground | A web browser (optional) | Advanced |
+| 51 | [Live agent assist](051-live-agent-assist) | Live captions and playbook suggestions on a call-centre agent's screen during the call | Nothing extra | Advanced |
+| 57 | [Voice accessibility widget for any website](057-accessibility-widget) | One script tag that gives a website "Listen in Hindi, Tamil or English" and spoken navigation | A web browser | Advanced |
+| 65 | [Live translator in your own voice](065-live-voice-translator) | You speak Tamil and the other person hears Hindi, about two seconds later in a stock voice or about three in your own cloned voice, with the delay of every sentence | A web browser and microphone (optional) | Advanced |
+| 66 | [LiveKit phone agent for hotel bookings](066-livekit-hotel-agent) | A LiveKit Hindi voice agent that answers calls in Hindi or English, reads the booking back and saves it after a yes | Nothing extra for the sample calls; a LiveKit project and a phone number for real calls | Advanced |
+| 67 | [Telecom plan advisor with Pipecat](067-pipecat-plan-advisor) | A Pipecat voice bot that hears a caller's usage in Hindi, picks the cheapest recharge plan that covers it and says the exact price | About 300 MB of free disk space. On a Mac: an Apple chip and macOS 14 or newer | Advanced |
+| 71 | [Python SDK in 30 seconds](071-python-sdk-quickstart) | One short script that turns a Hindi question into text, answers it and speaks the answer, with a matching cURL command for each step | Nothing extra | Beginner |
+| 68 | [Pharmacy refill reminder calls with Twilio](068-twilio-refill-call) | A Hindi phone call that asks if a refill is wanted, hears yes, no or later, and leaves the staff a list. Tested with practice calls only, not a real phone call | Nothing extra to practise; a paid Twilio account for real calls | Advanced |
 | 100 | [Deploy a voice agent on the web, with a secret key and limits](100-deploy-voice-agent) | A small Hindi voice agent on a web address, for people you invite, with the key only on the server and limits on calls and daily use. Tested on a computer, not on a real host | A web browser and microphone; free GitHub and web host accounts to go online | Advanced |
 
 ### Phone campaigns (Campaign Manager API)
@@ -264,7 +264,7 @@ This one uses Gnani's Campaign Manager, which needs its own key. Your `vach_` ke
 
 | # | Cookbook | What you get | Needs | Level |
 |---|---|---|---|---|
-| 70 | [Outbound campaign from a CSV](70-csv-call-campaign) | A checked contact list, a do-not-call list and a call campaign you launch with a typed confirmation and pause with one command. Tested against a pretend service only | Nothing extra for the practice campaign; a Campaign Manager key, an agent and a calling number for real calls | Intermediate |
+| 70 | [Outbound campaign from a CSV](070-csv-call-campaign) | A checked contact list, a do-not-call list and a call campaign you launch with a typed confirmation and pause with one command. Tested against a pretend service only | Nothing extra for the practice campaign; a Campaign Manager key, an agent and a calling number for real calls | Intermediate |
 
 ## How to run any cookbook
 
@@ -277,7 +277,7 @@ Every cookbook's README has exact commands for Windows and Mac, in a section cal
 5. Test with the dry run (every cookbook except 7).
 6. Run it for real and open the result in the `out` folder.
 
-Direct links: [1](1-audiobook-public-domain/README.md#run-it-step-by-step) · [2](2-audio-microdrama/README.md#run-it-step-by-step) · [3](3-quiz-host/README.md#run-it-step-by-step) · [4](4-srt-to-voiceover/README.md#run-it-step-by-step) · [5](5-game-localisation/README.md#run-it-step-by-step) · [6](6-ad-variants/README.md#run-it-step-by-step) · [7](7-indic-character-bot/README.md#run-it-step-by-step) · [8](8-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [9](9-listen-to-article/README.md#run-it-step-by-step) · [10](10-training-modules/README.md#run-it-step-by-step) · [11](11-brand-voice-cloning/README.md#run-it-step-by-step) · [12](12-smart-home-announcements/README.md#run-it-step-by-step) · [13](13-discharge-instructions/README.md#run-it-step-by-step) · [14](14-narration-server/README.md#run-it-step-by-step) · [15](15-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](16-brand-pronunciation/README.md#run-it-step-by-step) · [17](17-podcast-production/README.md#run-it-step-by-step) · [18](18-station-announcements/README.md#run-it-step-by-step) · [19](19-team-meeting-minutes/README.md#run-it-step-by-step) · [20](20-live-call-captions/README.md#run-it-step-by-step) · [21](21-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](22-regional-subtitles/README.md#run-it-step-by-step) · [23](23-voice-note-archive/README.md#run-it-step-by-step) · [24](24-hands-free-field-forms/README.md#run-it-step-by-step) · [25](25-live-lecture-captions/README.md#run-it-step-by-step) · [26](26-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](27-reading-fluency/README.md#run-it-step-by-step) · [28](28-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](29-viva-voice-tutor/README.md#run-it-step-by-step) · [30](30-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](31-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](31-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](32-accessible-textbook/README.md#run-it-step-by-step) · [33](33-live-compliance-monitor/README.md#run-it-step-by-step) · [34](34-call-archive-pipeline/README.md#run-it-step-by-step) · [35](35-bilingual-readalong/README.md#run-it-step-by-step) · [36](36-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](37-live-cricket-commentary/README.md#run-it-step-by-step) · [38](38-catalogue-audio/README.md#run-it-step-by-step) · [39](39-guided-workout-timelines/README.md#run-it-step-by-step) · [40](40-field-survey-recordings/README.md#run-it-step-by-step) · [41](41-long-audio-over-rest/README.md#run-it-step-by-step) · [42](42-voice-product-search/README.md#run-it-step-by-step) · [43](43-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](44-voice-pension-form/README.md#run-it-step-by-step) · [45](45-call-anonymiser/README.md#run-it-step-by-step) · [46](46-realtime-voice-agent/README.md#run-it-step-by-step) · [47](47-docs-support-agent/README.md#run-it-step-by-step) · [48](48-post-call-qa-scorecards/README.md#run-it-step-by-step) · [49](49-mock-interview-coach/README.md#run-it-step-by-step) · [50](50-cross-language-dubbing/README.md#run-it-step-by-step) · [51](51-live-agent-assist/README.md#run-it-step-by-step) · [52](52-voice-crm-logger/README.md#run-it-step-by-step) · [53](53-standup-action-items/README.md#run-it-step-by-step) · [54](54-voice-sql-runner/README.md#run-it-step-by-step) · [55](55-pronunciation-coach/README.md#run-it-step-by-step) · [56](56-delivery-pod-logger/README.md#run-it-step-by-step) · [57](57-accessibility-widget/README.md#run-it-step-by-step) · [58](58-support-ticket-router/README.md#run-it-step-by-step) · [59](59-bank-complaint-triage/README.md#run-it-step-by-step) · [60](60-circular-digest/README.md#run-it-step-by-step) · [61](61-text-to-speech-mcp-server/README.md#run-it-step-by-step) · [62](62-credit-memo/README.md#run-it-step-by-step) · [63](63-swap-openai-for-evon/README.md#run-it-step-by-step) · [64](64-bot-safety-tests/README.md#run-it-step-by-step) · [65](65-live-voice-translator/README.md#run-it-step-by-step) · [66](66-livekit-hotel-agent/README.md#run-it-step-by-step) · [67](67-pipecat-plan-advisor/README.md#run-it-step-by-step) · [68](68-twilio-refill-call/README.md#run-it-step-by-step) · [69](69-n8n-voice-notes/README.md#run-it-step-by-step) · [70](70-csv-call-campaign/README.md#run-it-step-by-step) · [71](71-python-sdk-quickstart/README.md#run-it-step-by-step) · [72](72-loan-prescreen-call/README.md#run-it-step-by-step) · [73](73-promise-to-pay/README.md#run-it-step-by-step) · [74](74-claim-status-line/README.md#run-it-step-by-step) · [75](75-policy-explainer/README.md#run-it-step-by-step) · [76](76-medical-scribe/README.md#run-it-step-by-step) · [77](77-churn-risk-spotter/README.md#run-it-step-by-step) · [78](78-insurance-pitch-practice/README.md#run-it-step-by-step) · [79](79-make-voice-notes/README.md#run-it-step-by-step) · [80](80-transit-route-finder/README.md#run-it-step-by-step) · [81](81-ev-charging-helpline/README.md#run-it-step-by-step) · [82](82-fleet-incident-report/README.md#run-it-step-by-step) · [83](83-address-landmark-capture/README.md#run-it-step-by-step) · [87](87-voice-teleprompter/README.md#run-it-step-by-step) · [88](88-hindi-voice-typing/README.md#run-it-step-by-step) · [89](89-twitch-chat-tts/README.md#run-it-step-by-step) · [90](90-talking-avatar/README.md#run-it-step-by-step) · [91](91-edit-podcast-from-transcript/README.md#run-it-step-by-step) · [92](92-audio-description/README.md#run-it-step-by-step) · [93](93-audio-tour-app/README.md#run-it-step-by-step) · [94](94-anki-text-to-speech/README.md#run-it-step-by-step) · [95](95-google-sheets-text-to-speech/README.md#run-it-step-by-step) · [96](96-ai-npc/README.md#run-it-step-by-step) · [97](97-interactive-audio-story/README.md#run-it-step-by-step) · [98](98-media-monitoring/README.md#run-it-step-by-step) · [99](99-voice-agent-testing/README.md#run-it-step-by-step) · [100](100-deploy-voice-agent/README.md#run-it-step-by-step)
+Direct links: [1](001-audiobook-public-domain/README.md#run-it-step-by-step) · [2](002-audio-microdrama/README.md#run-it-step-by-step) · [3](003-quiz-host/README.md#run-it-step-by-step) · [4](004-srt-to-voiceover/README.md#run-it-step-by-step) · [5](005-game-localisation/README.md#run-it-step-by-step) · [6](006-ad-variants/README.md#run-it-step-by-step) · [7](007-indic-character-bot/README.md#run-it-step-by-step) · [8](008-talking-toy-raspberry-pi/README.md#run-it-step-by-step) · [9](009-listen-to-article/README.md#run-it-step-by-step) · [10](010-training-modules/README.md#run-it-step-by-step) · [11](011-brand-voice-cloning/README.md#run-it-step-by-step) · [12](012-smart-home-announcements/README.md#run-it-step-by-step) · [13](013-discharge-instructions/README.md#run-it-step-by-step) · [14](014-narration-server/README.md#run-it-step-by-step) · [15](015-hourly-news-bulletin/README.md#run-it-step-by-step) · [16](016-brand-pronunciation/README.md#run-it-step-by-step) · [17](017-podcast-production/README.md#run-it-step-by-step) · [18](018-station-announcements/README.md#run-it-step-by-step) · [19](019-team-meeting-minutes/README.md#run-it-step-by-step) · [20](020-live-call-captions/README.md#run-it-step-by-step) · [21](021-hybrid-meeting-transcripts/README.md#run-it-step-by-step) · [22](022-regional-subtitles/README.md#run-it-step-by-step) · [23](023-voice-note-archive/README.md#run-it-step-by-step) · [24](024-hands-free-field-forms/README.md#run-it-step-by-step) · [25](025-live-lecture-captions/README.md#run-it-step-by-step) · [26](026-front-desk-phrasebook/README.md#run-it-step-by-step) · [27](027-reading-fluency/README.md#run-it-step-by-step) · [28](028-clinic-appointment-booking/README.md#run-it-step-by-step) · [29](029-viva-voice-tutor/README.md#run-it-step-by-step) · [30](030-spoken-english-coach/README.md#run-it-step-by-step) · [31 online](031-payment-soundbox/online/README.md#run-it-step-by-step) · [31 offline](031-payment-soundbox/offline/README.md#run-it-step-by-step) · [32](032-accessible-textbook/README.md#run-it-step-by-step) · [33](033-live-compliance-monitor/README.md#run-it-step-by-step) · [34](034-call-archive-pipeline/README.md#run-it-step-by-step) · [35](035-bilingual-readalong/README.md#run-it-step-by-step) · [36](036-shorts-voiceover-factory/README.md#run-it-step-by-step) · [37](037-live-cricket-commentary/README.md#run-it-step-by-step) · [38](038-catalogue-audio/README.md#run-it-step-by-step) · [39](039-guided-workout-timelines/README.md#run-it-step-by-step) · [40](040-field-survey-recordings/README.md#run-it-step-by-step) · [41](041-long-audio-over-rest/README.md#run-it-step-by-step) · [42](042-voice-product-search/README.md#run-it-step-by-step) · [43](043-restaurant-voice-ordering/README.md#run-it-step-by-step) · [44](044-voice-pension-form/README.md#run-it-step-by-step) · [45](045-call-anonymiser/README.md#run-it-step-by-step) · [46](046-realtime-voice-agent/README.md#run-it-step-by-step) · [47](047-docs-support-agent/README.md#run-it-step-by-step) · [48](048-post-call-qa-scorecards/README.md#run-it-step-by-step) · [49](049-mock-interview-coach/README.md#run-it-step-by-step) · [50](050-cross-language-dubbing/README.md#run-it-step-by-step) · [51](051-live-agent-assist/README.md#run-it-step-by-step) · [52](052-voice-crm-logger/README.md#run-it-step-by-step) · [53](053-standup-action-items/README.md#run-it-step-by-step) · [54](054-voice-sql-runner/README.md#run-it-step-by-step) · [55](055-pronunciation-coach/README.md#run-it-step-by-step) · [56](056-delivery-pod-logger/README.md#run-it-step-by-step) · [57](057-accessibility-widget/README.md#run-it-step-by-step) · [58](058-support-ticket-router/README.md#run-it-step-by-step) · [59](059-bank-complaint-triage/README.md#run-it-step-by-step) · [60](060-circular-digest/README.md#run-it-step-by-step) · [61](061-text-to-speech-mcp-server/README.md#run-it-step-by-step) · [62](062-credit-memo/README.md#run-it-step-by-step) · [63](063-swap-openai-for-evon/README.md#run-it-step-by-step) · [64](064-bot-safety-tests/README.md#run-it-step-by-step) · [65](065-live-voice-translator/README.md#run-it-step-by-step) · [66](066-livekit-hotel-agent/README.md#run-it-step-by-step) · [67](067-pipecat-plan-advisor/README.md#run-it-step-by-step) · [68](068-twilio-refill-call/README.md#run-it-step-by-step) · [69](069-n8n-voice-notes/README.md#run-it-step-by-step) · [70](070-csv-call-campaign/README.md#run-it-step-by-step) · [71](071-python-sdk-quickstart/README.md#run-it-step-by-step) · [72](072-loan-prescreen-call/README.md#run-it-step-by-step) · [73](073-promise-to-pay/README.md#run-it-step-by-step) · [74](074-claim-status-line/README.md#run-it-step-by-step) · [75](075-policy-explainer/README.md#run-it-step-by-step) · [76](076-medical-scribe/README.md#run-it-step-by-step) · [77](077-churn-risk-spotter/README.md#run-it-step-by-step) · [78](078-insurance-pitch-practice/README.md#run-it-step-by-step) · [79](079-make-voice-notes/README.md#run-it-step-by-step) · [80](080-transit-route-finder/README.md#run-it-step-by-step) · [81](081-ev-charging-helpline/README.md#run-it-step-by-step) · [82](082-fleet-incident-report/README.md#run-it-step-by-step) · [83](083-address-landmark-capture/README.md#run-it-step-by-step) · [87](087-voice-teleprompter/README.md#run-it-step-by-step) · [88](088-hindi-voice-typing/README.md#run-it-step-by-step) · [89](089-twitch-chat-tts/README.md#run-it-step-by-step) · [90](090-talking-avatar/README.md#run-it-step-by-step) · [91](091-edit-podcast-from-transcript/README.md#run-it-step-by-step) · [92](092-audio-description/README.md#run-it-step-by-step) · [93](093-audio-tour-app/README.md#run-it-step-by-step) · [94](094-anki-text-to-speech/README.md#run-it-step-by-step) · [95](095-google-sheets-text-to-speech/README.md#run-it-step-by-step) · [96](096-ai-npc/README.md#run-it-step-by-step) · [97](097-interactive-audio-story/README.md#run-it-step-by-step) · [98](098-media-monitoring/README.md#run-it-step-by-step) · [99](099-voice-agent-testing/README.md#run-it-step-by-step) · [100](100-deploy-voice-agent/README.md#run-it-step-by-step)
 
 ### Want to try many cookbooks? Set up once in this main folder
 
@@ -320,7 +320,7 @@ open -e .env
 Paste your key after `GNANI_API_KEY=` and save. Then run any cookbook from this main folder by putting its folder name in front, for example:
 
 ```bash
-python 3-quiz-host/make_quiz_host.py
+python 003-quiz-host/make_quiz_host.py
 ```
 
 The programs look for a `.env` in their own folder first, then in this main folder, so one key file here works for all of them. If a cookbook's own `.env` has no key in it, the key in this one is used.
@@ -409,7 +409,7 @@ LLM_REASONING_EFFORT=
 Good to know:
 
 - **Your Gnani key only goes to Gnani.** If `LLM_BASE_URL` isn't a Gnani address and `LLM_API_KEY` is empty, the program stops and asks for `LLM_API_KEY` rather than send your Gnani key somewhere else.
-- **The model must support JSON mode,** and tool calling for cookbooks [28](28-clinic-appointment-booking), [72](72-loan-prescreen-call), [74](74-claim-status-line), [80](80-transit-route-finder), [81](81-ev-charging-helpline), [83](83-address-landmark-capture) and [96](96-ai-npc).
+- **The model must support JSON mode,** and tool calling for cookbooks [28](028-clinic-appointment-booking), [72](072-loan-prescreen-call), [74](074-claim-status-line), [80](080-transit-route-finder), [81](081-ev-charging-helpline), [83](083-address-landmark-capture) and [96](096-ai-npc).
 - **The prompts were tuned on Evon,** including for Hindi and other Indian languages. Check the first results from another model carefully.
 - **Token counts** in each README are Evon's. Other models count differently.
 - **Most cookbooks also run without an AI model.** Their READMEs show the flag or sample file to use. Cookbooks 46 to 57 don't, apart from `--no-translate` in 57: their `--dry-run` is only a preview with made-up answers. The test runs of 66 and 67 replay saved Evon answers, but their real calls need a model. 69 (an n8n workflow), 71 (Gnani's own SDK) and 79 (a Make scenario) call Evon directly, so the settings above don't apply to them.
@@ -452,4 +452,4 @@ The cookbooks are released under the [Apache License 2.0](LICENSE). You can use,
 
 The people, phone numbers, addresses and businesses in the sample files are made up. Any match with real ones is a coincidence, so please don't call or message them.
 
-The licence covers the code and samples in this repository, except the timetable in `80-transit-route-finder/delhi_metro/`, which has its own licence, the ODbL. See [ABOUT_THIS_DATA.md](80-transit-route-finder/delhi_metro/ABOUT_THIS_DATA.md). Calling Gnani's Timbre, Prisma and Evon still needs your own Gnani API key, and that use follows Gnani's terms of service.
+The licence covers the code and samples in this repository, except the timetable in `080-transit-route-finder/delhi_metro/`, which has its own licence, the ODbL. See [ABOUT_THIS_DATA.md](080-transit-route-finder/delhi_metro/ABOUT_THIS_DATA.md). Calling Gnani's Timbre, Prisma and Evon still needs your own Gnani API key, and that use follows Gnani's terms of service.
