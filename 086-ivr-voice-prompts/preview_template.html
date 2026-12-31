@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__: try the phone menu</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1d2430; background: #fff; }
+  .try { display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; }
+  .phone { width: 230px; padding: 1rem; border: 1px solid #cfd5de; border-radius: 16px; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: .8rem 0; }
+  button { font: inherit; padding: .6rem; border: 1px solid #aeb7c4; border-radius: 8px; background: #f5f7fa; color: inherit; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  .call { width: 100%; background: #14663c; border-color: #14663c; color: #fff; }
+  .call.on { background: #a32222; border-color: #a32222; }
+  .now { flex: 1 1 320px; min-height: 9rem; }
+  .words { font-size: 1.25rem; }
+  .soft { color: #5b6575; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: .6rem .5rem; border-bottom: 1px solid #dde1e8; }
+  tr.playing { background: #e8f3ec; }
+  audio { width: 220px; height: 34px; }
+  @media (max-width: 640px) { thead { display: none; } td { display: block; border: 0; padding: .3rem .5rem; } tr { border-bottom: 1px solid #dde1e8; } }
+</style>
+</head>
+<body>
+<h1>Try the phone menu</h1>
+<p>This page plays the same files you upload to your phone system. Press <b>Call</b>, then press keys as a caller would. You can also type them on your keyboard.</p>
+<div class="try">
+  <div class="phone">
+    <button class="call" id="call">Call</button>
+    <div class="keys" id="keys"></div>
+    <label><input type="checkbox" id="closed"> Call when we are closed</label>
+  </div>
+  <div class="now" aria-live="polite">
+    <p class="soft" id="state">Not in a call.</p>
+    <p class="words" id="words"></p>
+  </div>
+</div>
+<h2>All recordings</h2>
+<p id="count"></p>
+<table>
+<thead><tr><th>File</th><th>When it plays, and the words</th><th>Listen</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<script>
+const CALL = __CALL__;
+const WAIT = 5000; // how long the caller has to press a key, in milliseconds. Set the same on your phone system
+const $ = id => document.getElementById(id);
+const player = new Audio();
+const heard = new Set();
+const has = Object.hasOwn; // a menu or message can have any name, even one that JavaScript uses itself
+const url = file => `${CALL.folder}/${file}.wav?v=${CALL.files[file].v}`;
+let lang = null, place = null, tries = 0, timer = null, busy = false;
+
+function show(state, words = "") { $("state").textContent = state; $("words").textContent = words; }
+
+function mark(file) {
+  heard.add(file);
+  $("count").textContent = `Heard to the end: ${heard.size} of ${Object.keys(CALL.files).length}. Listen to all of them before you upload.`;
+}
+
+// Play one file, then do the next thing. A key press replaces both, as on a real phone.
+function play(name, next) {
+  const file = has(CALL.files, name) ? name : `${lang}/${name}`;
+  clearTimeout(timer);
+  document.querySelectorAll("tr.playing").forEach(row => row.classList.remove("playing"));
+  document.querySelector(`tr[data-file="${file}"]`).classList.add("playing");
+  show(`Playing ${file}.wav`, CALL.files[file].words);
+  player.src = url(file);
+  player.onended = () => { mark(file); next(); };
+  player.onerror = () => { end(); show(`Could not play ${file}.wav. Keep this page beside the ${CALL.folder} folder.`); };
+  player.play().catch(() => {}); // a key press during loading stops the old file; that is not a fault
+}
+
+function end(state = "The call has ended.") {
+  clearTimeout(timer);
+  player.pause();
+  player.onended = player.onerror = null;
+  busy = false;
+  place = null;
+  document.querySelectorAll("tr.playing").forEach(row => row.classList.remove("playing"));
+  $("call").textContent = "Call";
+  $("call").classList.remove("on");
+  document.querySelectorAll("#keys button").forEach(b => { b.disabled = true; });
+  show(state);
+}
+
+function waitForKey() { $("state").textContent = "Waiting for a key..."; timer = setTimeout(() => failed("no-input"), WAIT); }
+
+function go(name) {
+  place = has(CALL.menus, name) ? name : null; // keys only work in a menu
+  if (name === "hold") play(name, () => end("The caller now waits for a person. Your phone system connects the call here."));
+  else if (name === "goodbye") play(name, () => end());
+  else if (place) play(name, waitForKey);
+  else play(name, () => go(CALL.then[name]));
+}
+
+function welcome() {
+  if (CALL.languages.length > 1) { place = "welcome"; play("welcome", waitForKey); }
+  else { lang = CALL.languages[0].id; place = null; play("welcome", () => go(CALL.first)); }
+}
+
+function failed(message) {
+  tries += 1;
+  if (place === "welcome") { // no language yet: say it again, then go on in the first language
+    if (tries < CALL.tries) return welcome();
+    lang = CALL.languages[0].id;
+    tries = 0;
+    return go(CALL.first);
+  }
+  const menu = place;
+  place = null;
+  play(message, () => go(tries < CALL.tries ? menu : "goodbye"));
+}
+
+function press(key) {
+  if (!busy || !place) return;
+  clearTimeout(timer);
+  if (place === "welcome") {
+    const chosen = CALL.languages.find(l => l.key === key);
+    if (!chosen) return failed("wrong-key");
+    lang = chosen.id;
+    tries = 0;
+    return go(CALL.first);
+  }
+  const to = CALL.menus[place][key];
+  if (!to) return failed("wrong-key");
+  tries = 0;
+  go(to === "repeat" ? place : to);
+}
+
+$("call").onclick = () => {
+  if (busy) return end();
+  busy = true;
+  lang = null;
+  tries = 0;
+  $("call").textContent = "Hang up";
+  $("call").classList.add("on");
+  document.querySelectorAll("#keys button").forEach(b => { b.disabled = false; });
+  document.querySelectorAll("table audio").forEach(a => a.pause());
+  if ($("closed").checked) { place = null; play("closed", () => end()); } else welcome();
+};
+for (const key of "123456789*0#") {
+  const button = document.createElement("button");
+  button.textContent = key;
+  button.disabled = true;
+  button.onclick = () => press(key);
+  $("keys").append(button);
+}
+document.addEventListener("keydown", event => {
+  if (!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && "0123456789*#".includes(event.key)) press(event.key);
+});
+for (const [file, about] of Object.entries(CALL.files)) {
+  const row = $("rows").insertRow();
+  row.dataset.file = file;
+  row.insertCell().textContent = `${file}.wav`;
+  const cell = row.insertCell();
+  const when = document.createElement("div");
+  when.className = "soft";
+  when.textContent = about.when;
+  cell.append(when, about.words); // added as plain text, never as HTML
+  const audio = document.createElement("audio");
+  audio.controls = true;
+  audio.preload = "none";
+  audio.src = url(file);
+  audio.onended = () => mark(file);
+  row.insertCell().append(audio);
+}
+$("count").textContent = `Heard to the end: 0 of ${Object.keys(CALL.files).length}. Listen to all of them before you upload.`;
+</script>
+</body>
+</html>

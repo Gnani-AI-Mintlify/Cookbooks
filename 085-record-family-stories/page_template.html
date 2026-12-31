@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="$lang"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<style>
+body { font: 1.25rem/1.75 Georgia, "Nirmala UI", "Kohinoor Devanagari", serif; max-width: 42rem; margin: 0 auto; padding: 2rem 1.2rem 6rem; color: #2b2320; background: #fffaf2; }
+h1 { font-size: 2.3rem; line-height: 1.35; margin: 0; } h2 { margin: 3.5rem 0 0; color: #7a3416; }
+.question { color: #6b5a50; margin: .3rem 0 1rem; } audio { width: 100%; margin: .6rem 0; }
+.line { display: flex; gap: .8rem; margin: .5rem 0; } .line span { overflow-wrap: anywhere; }
+button { flex: none; align-self: start; min-height: 2.4rem; padding: 0 .8rem; font: 1rem system-ui, sans-serif; color: #7a3416; background: #fff; border: 1px solid #b98a72; border-radius: 1.2rem; cursor: pointer; }
+mark { background: #ffe37a; padding: 0 .15em; border-radius: .2em; }
+@media print { audio, button { display: none; } }
+</style></head><body>
+<h1>$title</h1>
+<p>$by $elder</p>
+$note$chapters
+<script>
+document.querySelectorAll("button").forEach(b => b.onclick = () => {
+  const own = b.closest("section").querySelector("audio");
+  own.currentTime = +b.dataset.at; own.play();
+});
+document.querySelectorAll("audio").forEach(a => a.onplay = () => document.querySelectorAll("audio").forEach(o => o !== a && o.pause()));
+</script></body></html>

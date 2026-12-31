@@ -171,6 +171,11 @@ jobs:
           d 083-address-landmark-capture/capture_address.py pin 560034 --place Pune
           d 083-address-landmark-capture/capture_address.py make-sample --out "$O/83/customers"
           d 083-address-landmark-capture/capture_address.py call --audio "$O/83/customers" --no-llm --out "$O/83/out"
+          d 084-audio-wedding-invitation/make_invitation.py --guests 084-audio-wedding-invitation/sample_guests.csv --out "$O/84"
+          d 085-record-family-stories/record_stories.py questions --out "$O/85/questions"
+          d 085-record-family-stories/record_stories.py book --no-names --out "$O/85/book"
+          d 085-record-family-stories/record_stories.py make-sample --out "$O/85/sample"
+          d 086-ivr-voice-prompts/make_phone_prompts.py --out "$O/86"
           d 087-voice-teleprompter/follow_voice.py make-sample --out "$O/87/take.wav"
           d 087-voice-teleprompter/follow_voice.py follow --out "$O/87"
           d 087-voice-teleprompter/check_matching.py
@@ -222,6 +227,11 @@ jobs:
           (cd 082-fleet-incident-report && python3 dry_run.py check_rules.py)
           (cd 083-address-landmark-capture && python3 dry_run.py capture_address.py call --no-llm --out "$O/83own")
           (cd 083-address-landmark-capture && python3 dry_run.py selftest)
+          (cd 084-audio-wedding-invitation && python3 dry_run.py make_invitation.py --guests sample_guests.csv --out "$O/84own")
+          (cd 085-record-family-stories && python3 dry_run.py record_stories.py book --no-names --out "$O/85own")
+          (cd 085-record-family-stories && python3 dry_run.py selftest)
+          (cd 086-ivr-voice-prompts && python3 dry_run.py make_phone_prompts.py --out "$O/86own")
+          (cd 086-ivr-voice-prompts && python3 check_rules.py)
           (cd 087-voice-teleprompter && python3 dry_run.py follow_voice.py follow --out "$O/87own")
           (cd 087-voice-teleprompter && python3 dry_run.py check_matching.py)
           (cd 088-hindi-voice-typing && python3 dry_run.py type_hindi_by_voice.py type-recording --out "$O/88own")

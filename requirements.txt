@@ -4,7 +4,7 @@
 requests~=2.34.2
 python-dotenv~=1.2.4
 
-# Evon (the AI writing model): 5, 11, 13, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28, 29, 30, 37, 38, 43, 46 to 60, 62 to 65, 72 to 78, 80 to 83, 096-ai-npc, 098-media-monitoring, 100-deploy-voice-agent
+# Evon (the AI writing model): 5, 11, 13, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28, 29, 30, 37, 38, 43, 46 to 60, 62 to 65, 72 to 78, 80 to 83, 085-record-family-stories, 096-ai-npc, 098-media-monitoring, 100-deploy-voice-agent
 openai~=3.45.0
 
 # 007-indic-character-bot
@@ -19,7 +19,7 @@ python-pptx~=1.0.2
 # 013-discharge-instructions, 093-audio-tour-app
 qrcode~=8.2
 
-# 017-podcast-production, 093-audio-tour-app, 094-anki-text-to-speech, 097-interactive-audio-story
+# 017-podcast-production, 084-audio-wedding-invitation, 093-audio-tour-app, 094-anki-text-to-speech, 097-interactive-audio-story
 lameenc~=1.9.0
 
 # 017-podcast-production, 023-voice-note-archive
@@ -39,9 +39,12 @@ aiohttp~=3.14.5
 # 014-narration-server, 020-live-call-captions, 024-hands-free-field-forms, 025-live-lecture-captions, 033-live-compliance-monitor, 042-voice-product-search, 46 to 57, 065-live-voice-translator, 068-twilio-refill-call, 087-voice-teleprompter, 089-twitch-chat-tts, 099-voice-agent-testing
 websockets~=17.4
 
-# 46 to 57, 091-edit-podcast-from-transcript, 092-audio-description, 098-media-monitoring (sounddevice is only used for the microphone and speaker; 78 can use it for its microphone)
+# 46 to 57, 085-record-family-stories, 091-edit-podcast-from-transcript, 092-audio-description, 098-media-monitoring (sounddevice is only used for the microphone and speaker; 78 can use it for its microphone)
 numpy>=1.26
 sounddevice>=0.4.6
+
+# 085-record-family-stories (opens phone recordings without ffmpeg)
+av~=19.1.0
 
 # 094-anki-text-to-speech
 genanki~=0.13.1
